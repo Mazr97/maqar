@@ -1,5 +1,6 @@
 import type { RoutineDetail, RoutineTrigger } from "@paperclipai/shared";
 import { describeSchedule } from "@/components/ScheduleEditor";
+import { uiText } from "../../i18n/ui-text";
 
 export type RoutineAutomationState = "active" | "paused" | "draft" | "archived";
 
@@ -51,7 +52,7 @@ export function routineStatusDetail({
   if (state === "draft") return null;
   if (state === "archived") return "No longer runs";
   if (state === "paused") return "Run now still works";
-  if (nextRun) return `Next run ${formatNextRun(nextRun, now)}`;
+  if (nextRun) return uiText("Next run {{now}}", { now: formatNextRun(nextRun, now) });
   if (hasEnabledWebhook) return "Runs when a webhook arrives";
   if (hasStandingCheck) return "Checked each time the agent wakes up";
   return "Only runs when you start it";
@@ -103,12 +104,12 @@ export function webhookHealth(trigger: RoutineTrigger): WebhookHealth {
 }
 
 export const WEBHOOK_HEALTH_LABELS: Record<WebhookHealth, string> = {
-  setup: "Setup unfinished",
-  testing: "Testing · events don’t run",
+  setup: uiText("Setup unfinished"),
+  testing: uiText("Testing · events don’t run"),
   paused: "Paused",
-  rejected: "Key rejected",
-  receiving: "Receiving events",
-  waiting: "Waiting for the first event",
+  rejected: uiText("Key rejected"),
+  receiving: uiText("Receiving events"),
+  waiting: uiText("Waiting for the first event"),
 };
 
 /** Which status the webhook dialog shows; each key has one entry in WEBHOOK_STATUS_COPY. */
@@ -134,31 +135,31 @@ export function webhookStatusKey(
 }
 
 export const WEBHOOK_STATUS_COPY: Record<WebhookStatusKey, { title: string; detail: string }> = {
-  setup: { title: "Waiting for a test event", detail: "Send one from your app. Test events never start the routine." },
+  setup: { title: uiText("Waiting for a test event"), detail: uiText("Send one from your app. Test events never start the routine.") },
   setup_testing: {
-    title: "Waiting for a test event",
-    detail: "Send one from your app. It won’t start the routine. Real events are ignored until you finish testing.",
+    title: uiText("Waiting for a test event"),
+    detail: uiText("Send one from your app. It won’t start the routine. Real events are ignored until you finish testing."),
   },
   testing: {
-    title: "Testing",
-    detail: "Send an event from your app. It won’t start the routine. Real events are ignored until you finish testing.",
+    title: uiText("Testing"),
+    detail: uiText("Send an event from your app. It won’t start the routine. Real events are ignored until you finish testing."),
   },
-  waiting: { title: "Ready", detail: "The next event starts this routine." },
-  receiving: { title: "Receiving events", detail: "Each event starts this routine." },
+  waiting: { title: uiText("Ready"), detail: uiText("The next event starts this routine.") },
+  receiving: { title: uiText("Receiving events"), detail: uiText("Each event starts this routine.") },
   rejected: {
-    title: "The last event was rejected",
-    detail: "The key didn’t match. Replace the key, then paste the new one into your app.",
+    title: uiText("The last event was rejected"),
+    detail: uiText("The key didn’t match. Replace the key, then paste the new one into your app."),
   },
   test_rejected: {
-    title: "The last event was rejected",
-    detail: "The key didn’t match. Replace the key, then paste the new one into your app.",
+    title: uiText("The last event was rejected"),
+    detail: uiText("The key didn’t match. Replace the key, then paste the new one into your app."),
   },
-  test_received: { title: "Test event received", detail: "The connection works. No task was created." },
+  test_received: { title: uiText("Test event received"), detail: uiText("The connection works. No task was created.") },
   ignored_while_paused: {
-    title: "Ignoring events while the routine is paused",
-    detail: "Turn the routine on to start it from this webhook. Until then the sending app gets an error.",
+    title: uiText("Ignoring events while the routine is paused"),
+    detail: uiText("Turn the routine on to start it from this webhook. Until then the sending app gets an error."),
   },
-  paused: { title: "Paused", detail: "Events are ignored until you resume this webhook." },
+  paused: { title: uiText("Paused"), detail: uiText("Events are ignored until you resume this webhook.") },
 };
 
 /** Plain-language lines for saved run rules that differ from the defaults. Empty for most routines. */
@@ -173,7 +174,7 @@ export function customRunRules(
     rules.push(
       routine.activityGateScope === "project"
         ? "Skips scheduled runs when nothing changed in its project"
-        : "Skips scheduled runs when nothing changed",
+        : uiText("Skips scheduled runs when nothing changed"),
     );
   }
   return rules;

@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { ChevronRight, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { TaskChatItem } from "./task-chat-model";
+import { useUiText } from "../../i18n/ui-text";
 
 /** One MCP server that the harness could not start for this run. */
 export interface TaskChatMcpStartupFailure {
@@ -65,6 +66,7 @@ function failureLine(failure: TaskChatMcpStartupFailure) {
  * scrolling away as one more activity row.
  */
 export function TaskChatRunHealthBanner({ failures }: { failures: readonly TaskChatMcpStartupFailure[] }) {
+  const tx = useUiText();
   const [open, setOpen] = useState(false);
   const listId = `task-chat-run-health-${useId().replaceAll(":", "")}`;
   if (failures.length === 0) return null;
@@ -102,7 +104,7 @@ export function TaskChatRunHealthBanner({ failures }: { failures: readonly TaskC
           {single ? null : failures.map((failure) => (
             <p key={failure.id} className="min-w-0 whitespace-pre-wrap break-words">{failureLine(failure)}</p>
           ))}
-          <p>The agent ran without these tools. Fix the server&apos;s command or credentials, then try again.</p>
+          <p>{tx("The agent ran without these tools. Fix the server's command or credentials, then try again.")}</p>
         </div>
       ) : null}
     </div>

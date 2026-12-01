@@ -41,6 +41,7 @@ import {
 import { gatewaysQueryKey } from "./NewGatewayDialog";
 import { describeError } from "@/api/errors";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { useUiText } from "../../../i18n/ui-text";
 
 type PanelKey = string;
 type ClientIcon = ComponentType<{ className?: string }>;
@@ -75,6 +76,7 @@ export function ConnectClientDialog({
   createdTokens: ToolMcpGatewayTokenCreated[];
   onTokenCreated: (token: ToolMcpGatewayTokenCreated) => void;
 }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const { pushToast } = useToast();
   const snippets = useMemo(() => orderedSnippets(gateway.clientSnippets ?? []), [gateway.clientSnippets]);
@@ -93,7 +95,7 @@ export function ConnectClientDialog({
   );
   const tokenGroups = useMemo<SearchableSelectGroup<string, TokenOption>[]>(() => [{
     id: "tokens",
-    label: "Available this session",
+    label: tx("Available this session"),
     options: availableTokens.map((token) => ({
       key: token.id,
       value: token.id,
@@ -131,14 +133,14 @@ export function ConnectClientDialog({
       onTokenCreated(token);
       setSelectedTokenId(token.id);
       pushToast({
-        title: "Token issued",
-        body: "The copy buttons now include its full Authorization header.",
+        title: tx("Token issued"),
+        body: tx("The copy buttons now include its full Authorization header."),
         tone: "success",
       });
       await queryClient.invalidateQueries({ queryKey: gatewaysQueryKey(gateway.companyId) });
     },
     onError: (error) => pushToast({
-      title: "Token was not issued",
+      title: tx("Token was not issued"),
       body: describeError(error).body,
       tone: "error",
     }),
@@ -147,10 +149,10 @@ export function ConnectClientDialog({
   async function copyText(value: string, label: string) {
     try {
       await copyTextToClipboard(value);
-      pushToast({ title: "Copied", body: label, tone: "success" });
+      pushToast({ title: tx("Copied"), body: label, tone: "success" });
     } catch (error) {
       pushToast({
-        title: "Copy failed",
+        title: tx("Copy failed"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -182,10 +184,10 @@ export function ConnectClientDialog({
       <DialogContent className={cn("sm:max-w-2xl", ANALYTICS_MASK_CLASS)}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            Client snippets
+            {tx("Client snippets")}
             <Tooltip>
               <TooltipTrigger asChild>
-                <button type="button" aria-label="About client snippets" className="text-muted-foreground hover:text-foreground">
+                <button type="button" aria-label={tx("About client snippets")} className="text-muted-foreground hover:text-foreground">
                   <HelpCircle className="h-4 w-4" />
                 </button>
               </TooltipTrigger>
@@ -196,23 +198,23 @@ export function ConnectClientDialog({
             </Tooltip>
           </DialogTitle>
           <DialogDescription>
-            Choose a client and copy a complete, authenticated configuration.
+            {tx("Choose a client and copy a complete, authenticated configuration.")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
-          <span className="text-xs font-medium text-muted-foreground">Authorization</span>
+          <span className="text-xs font-medium text-muted-foreground">{tx("Authorization")}</span>
           {availableTokens.length > 0 ? (
             <SearchableSelect<string, TokenOption>
               value={selectedTokenId}
               groups={tokenGroups}
               onValueChange={setSelectedTokenId}
-              placeholder="Issue a token"
-              searchPlaceholder="Search tokens…"
-              emptyMessage="No copyable tokens."
+              placeholder={tx("Issue a token")}
+              searchPlaceholder={tx("Search tokens…")}
+              emptyMessage={tx("No copyable tokens.")}
               contentWidth="auto"
               triggerClassName="h-8 w-auto max-w-xs rounded-full px-3"
-              renderValue={(option) => option ? `${option.label} · ${maskedTokenLabel(option.token)}` : "Issue a token"}
+              renderValue={(option) => option ? `${option.label} · ${maskedTokenLabel(option.token)}` : tx("Issue a token")}
               renderOption={(option) => (
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate">{option.label}</span>
@@ -235,7 +237,7 @@ export function ConnectClientDialog({
               disabled={issueTokenMutation.isPending}
               onClick={issueToken}
             >
-              {issueTokenMutation.isPending ? "Issuing…" : "Issue a token"}
+              {issueTokenMutation.isPending ? tx("Issuing…") : tx("Issue a token")}
             </Button>
           )}
           {selectedToken ? (
@@ -243,24 +245,24 @@ export function ConnectClientDialog({
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => void copyText(`Authorization: Bearer ${selectedToken.token}`, "Authorization header")}
+              onClick={() => void copyText(tx("Authorization: Bearer {{token}}", { token: selectedToken.token }), "Authorization header")}
             >
               <Copy className="mr-1 h-3.5 w-3.5" />
-              Copy header
+              {tx("Copy header")}
             </Button>
           ) : null}
         </div>
 
         {!selectedToken ? (
           <p className="text-xs text-muted-foreground">
-            Issue a token before copying a snippet; the full <code>Authorization: Bearer …</code> header is
+            Issue a token before copying a snippet; the full <code>{tx("Authorization: Bearer …")}</code> header is
             required. Existing token secrets cannot be retrieved again, so only tokens issued in this page
             session can fill a snippet.
           </p>
         ) : null}
 
         <div className="grid gap-4 sm:grid-cols-(--gtc-10)">
-          <nav className="flex gap-1 overflow-x-auto sm:flex-col" aria-label="Clients">
+          <nav className="flex gap-1 overflow-x-auto sm:flex-col" aria-label={tx("Clients")}>
             {snippets.map((snippet) => {
               const Icon = CLIENT_ICONS[snippet.client];
               return (
@@ -291,7 +293,7 @@ export function ConnectClientDialog({
               )}
             >
               <LinkIcon className="h-4 w-4 shrink-0" />
-              Raw URL
+              {tx("Raw URL")}
             </button>
           </nav>
 
@@ -299,21 +301,21 @@ export function ConnectClientDialog({
             {active === "raw_url" ? (
               <div className="space-y-3">
                 <div className="space-y-1.5">
-                  <div className="text-sm font-medium text-foreground">Endpoint URL</div>
+                  <div className="text-sm font-medium text-foreground">{tx("Endpoint URL")}</div>
                   <div className="flex items-center gap-2">
                     <code className="min-w-0 flex-1 truncate rounded-md bg-muted px-3 py-2 font-mono text-xs text-muted-foreground">
                       {endpoint}
                     </code>
                     <Button variant="outline" size="sm" onClick={() => void copyText(endpoint, "Endpoint URL")}>
                       <Copy className="mr-1 h-3.5 w-3.5" />
-                      Copy
+                      {tx("Copy")}
                     </Button>
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <div className="text-sm font-medium text-foreground">Authorization header</div>
+                  <div className="text-sm font-medium text-foreground">{tx("Authorization header")}</div>
                   <code className="block truncate rounded-md bg-muted px-3 py-2 font-mono text-xs text-muted-foreground">
-                    {selectedToken ? `Authorization: Bearer ${maskedTokenLabel(selectedToken)}` : "Authorization: Bearer pcgw_•••"}
+                    {selectedToken ? tx("Authorization: Bearer {{selectedToken}}", { selectedToken: maskedTokenLabel(selectedToken) }) : tx("Authorization: Bearer pcgw_•••")}
                   </code>
                 </div>
               </div>
@@ -328,7 +330,7 @@ export function ConnectClientDialog({
                     onClick={() => copyConfigText && void copyText(copyConfigText, `${activeSnippet.label} config`)}
                   >
                     <Copy className="mr-1 h-3.5 w-3.5" />
-                    Copy
+                    {tx("Copy")}
                   </Button>
                 </div>
                 <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-3 font-mono text-xs text-muted-foreground">
@@ -341,7 +343,7 @@ export function ConnectClientDialog({
                 ) : null}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">No client snippets available for this gateway.</p>
+              <p className="text-sm text-muted-foreground">{tx("No client snippets available for this gateway.")}</p>
             )}
 
             <p className="text-xs text-muted-foreground">
@@ -354,7 +356,7 @@ export function ConnectClientDialog({
         <DialogFooter>
           <Button onClick={() => onOpenChange(false)}>
             <Check className="mr-1.5 h-4 w-4" />
-            Done
+            {tx("Done")}
           </Button>
         </DialogFooter>
       </DialogContent>

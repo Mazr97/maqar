@@ -9,6 +9,7 @@ import { taskStatusIconProps } from "@/lib/task-status-presentation";
 import { RecentTaskNavItem } from "./RecentTaskNavItem";
 import { TruncatedText } from "./TruncatedText";
 import { StatusIcon } from "./StatusIcon";
+import { useUiText } from "../i18n/ui-text";
 
 export function SidebarProjectTasks({ project, userId, renderRow, className, renderTask }: {
   project: Pick<Project, "id" | "companyId" | "name">;
@@ -17,6 +18,7 @@ export function SidebarProjectTasks({ project, userId, renderRow, className, ren
   className?: string;
   renderTask?: (task: Issue) => ReactNode;
 }) {
+  const tx = useUiText();
   const [expanded, setExpanded] = useState(false);
   const contentId = useId();
   const { data: tasks, isPending, error } = useQuery({
@@ -41,11 +43,11 @@ export function SidebarProjectTasks({ project, userId, renderRow, className, ren
       </button>
     )}
     {expanded && <div id={contentId} className="design-sidebar-primary ms-2">
-      {isPending ? <p className="px-3 py-2 text-xs text-muted-foreground" role="status">Loading tasks…</p>
-        : error ? <p className="px-3 py-2 text-xs text-muted-foreground" role="alert">Couldn’t load tasks.</p>
+      {isPending ? <p className="px-3 py-2 text-xs text-muted-foreground" role="status">{tx("Loading tasks…")}</p>
+        : error ? <p className="px-3 py-2 text-xs text-muted-foreground" role="alert">{tx("Couldn’t load tasks.")}</p>
           : tasks?.length ? tasks.map(task => <div key={task.id}>{renderTask ? renderTask(task)
             : <RecentTaskNavItem className="design-sidebar-item" task={task} label={task.title} iconNode={<StatusIcon {...taskStatusIconProps(task)} />} />}</div>)
-            : <p className="px-3 py-2 text-xs text-muted-foreground">No tasks yet.</p>}
+            : <p className="px-3 py-2 text-xs text-muted-foreground">{tx("No tasks yet.")}</p>}
     </div>}
   </div>;
 }

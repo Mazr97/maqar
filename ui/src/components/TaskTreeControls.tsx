@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "./ui/dialog";
+import { useUiText } from "../i18n/ui-text";
 
 /** Shared by the task header and its Storybook composition. */
 export function TaskTreeControlMenuItems({
@@ -35,6 +36,7 @@ export function TaskTreeControlMenuItems({
   onCancel: () => void;
   onRestore: () => void;
 }) {
+  const tx = useUiText();
   const itemClass =
     "flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent/50 disabled:opacity-50 disabled:pointer-events-none";
   return (
@@ -42,13 +44,13 @@ export function TaskTreeControlMenuItems({
       {canPause ? (
         <button disabled={pending} className={itemClass} onClick={onPause}>
           <PauseCircle className="h-3 w-3" />
-          {scope === "leaf" ? "Pause work" : "Pause subtree"}
+          {scope === "leaf" ? tx("Pause work") : tx("Pause subtree")}
         </button>
       ) : null}
       {canResume ? (
         <button disabled={pending} className={itemClass} onClick={onResume}>
           <PlayCircle className="h-3 w-3" />
-          {scope === "leaf" ? "Resume work" : "Resume subtree"}
+          {scope === "leaf" ? tx("Resume work") : tx("Resume subtree")}
         </button>
       ) : null}
       {canCancel ? (
@@ -58,13 +60,13 @@ export function TaskTreeControlMenuItems({
           onClick={onCancel}
         >
           <XCircle className="h-3 w-3" />
-          Cancel subtree...
+          {tx("Cancel subtree...")}
         </button>
       ) : null}
       {canRestore ? (
         <button disabled={pending} className={itemClass} onClick={onRestore}>
           <Repeat className="h-3 w-3" />
-          Restore subtree...
+          {tx("Restore subtree...")}
         </button>
       ) : null}
     </>
@@ -104,15 +106,16 @@ export function TaskTreeControlDialog({
   onRetry: () => void;
   onApply: () => void;
 }) {
+  const tx = useUiText();
   const cancel = mode === "cancel";
   const tasks = `${affectedCount} task${affectedCount === 1 ? "" : "s"}`;
   const title = cancel
-    ? "Cancel subtree?"
+    ? tx("Cancel subtree?")
     : mode === "restore"
-      ? "Restore subtree"
+      ? tx("Restore subtree")
       : scope === "leaf"
-        ? "Resume work"
-        : "Resume subtree";
+        ? tx("Resume work")
+        : tx("Resume subtree");
   return (
     <Dialog
       open={open}
@@ -128,12 +131,12 @@ export function TaskTreeControlDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
             {loading
-              ? "Loading…"
+              ? tx("Loading…")
               : cancel
                 ? `${tasks} will be cancelled.`
                 : mode === "restore"
                   ? `${tasks} will be restored.`
-                  : `The pause will be removed from ${tasks}.`}
+                  : tx("The pause will be removed from {{tasks}}.", { tasks })}
           </DialogDescription>
         </DialogHeader>
         {error ? (
@@ -147,7 +150,7 @@ export function TaskTreeControlDialog({
               disabled={pending}
               onClick={onRetry}
             >
-              Retry preview
+              {tx("Retry preview")}
             </Button>
           </div>
         ) : null}
@@ -171,7 +174,7 @@ export function TaskTreeControlDialog({
             disabled={pending}
             onClick={() => onOpenChange(false)}
           >
-            {cancel ? "Keep tasks" : "Close"}
+            {cancel ? tx("Keep tasks") : tx("Close")}
           </Button>
           <Button
             variant={cancel ? "destructive" : "default"}
@@ -179,11 +182,11 @@ export function TaskTreeControlDialog({
             onClick={onApply}
           >
             {pending
-              ? "Applying…"
+              ? tx("Applying…")
               : cancel
-                ? `Cancel ${tasks}`
+                ? tx("Cancel {{tasks}}", { tasks })
                 : mode === "restore"
-                  ? `Restore ${tasks}`
+                  ? tx("Restore {{tasks}}", { tasks })
                   : title}
           </Button>
         </DialogFooter>
@@ -206,6 +209,7 @@ export function TaskPauseNotice({
   className?: string;
   resumeLink?: ReactNode;
 }) {
+  const tx = useUiText();
   return (
     <div
       role="status"
@@ -215,7 +219,7 @@ export function TaskPauseNotice({
       )}
     >
       <span>
-        {scope === "subtree" ? "Subtree is paused." : "Task is paused."}
+        {scope === "subtree" ? tx("Subtree is paused.") : tx("Task is paused.")}
       </span>
       {resumeLink ??
         (onResume ? (
@@ -225,7 +229,7 @@ export function TaskPauseNotice({
             disabled={pending}
             onClick={onResume}
           >
-            {scope === "subtree" ? "Resume subtree" : "Resume work"}
+            {scope === "subtree" ? tx("Resume subtree") : tx("Resume work")}
           </Button>
         ) : null)}
     </div>

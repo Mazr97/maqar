@@ -9,13 +9,14 @@ import type {
   SystemNoticeProps,
   SystemNoticeTone,
 } from "../components/SystemNotice";
+import { uiText } from "../i18n/ui-text";
 
 const TONE_LABEL: Record<SystemNoticeTone, string> = {
-  neutral: "System notice",
-  info: "System notice",
-  success: "System notice",
-  warning: "System warning",
-  danger: "System alert",
+  neutral: uiText("System notice"),
+  info: uiText("System notice"),
+  success: uiText("System notice"),
+  warning: uiText("System warning"),
+  danger: uiText("System alert"),
 };
 
 function metadataRowText(row: { label?: string | null }, fallback: string) {

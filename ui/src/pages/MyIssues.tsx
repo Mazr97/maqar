@@ -14,15 +14,17 @@ import { formatDate } from "../lib/utils";
 import { ListTodo } from "lucide-react";
 import { useStreamlinedUiEnabled } from "../hooks/useStreamlinedUiEnabled";
 import { taskStatusIconProps } from "@/lib/task-status-presentation";
+import { useUiText } from "../i18n/ui-text";
 
 export function MyIssues() {
   const { enabled: streamlinedUiEnabled } = useStreamlinedUiEnabled();
   const { selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
+  const tx = useUiText();
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "My Tasks" }]);
-  }, [setBreadcrumbs]);
+    setBreadcrumbs([{ label: tx("My Tasks") }]);
+  }, [setBreadcrumbs, tx]);
 
   const issuesQuery = useQuery({
     queryKey: queryKeys.issues.list(selectedCompanyId!),
@@ -37,8 +39,8 @@ export function MyIssues() {
       <EmptyState
         icon={ListTodo}
         message={streamlinedUiEnabled
-          ? "Select an organization to view your tasks."
-          : "Select a company to view your tasks."}
+          ? tx("Select an organization to view your tasks.")
+          : tx("Select a company to view your tasks.")}
       />
     );
   }
@@ -68,7 +70,7 @@ export function MyIssues() {
   return (
     <div className="space-y-4">
       {myIssues.length === 0 && (
-        <EmptyState icon={ListTodo} message="No tasks assigned to you." />
+        <EmptyState icon={ListTodo} message={tx("No tasks assigned to you.")} />
       )}
 
       {myIssues.length > 0 && (

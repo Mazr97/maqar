@@ -5,6 +5,7 @@ import { ApiError } from "../api/client";
 import { issuesApi } from "../api/issues";
 import { useToastActions } from "../context/ToastContext";
 import { queryKeys } from "../lib/queryKeys";
+import { uiText } from "../i18n/ui-text";
 
 export type RetryNowError = {
   message: string;
@@ -15,18 +16,18 @@ export type RetryNowError = {
 function readErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     if (typeof error.message === "string" && error.message.trim().length > 0) return error.message;
-    return `Request failed (${error.status})`;
+    return uiText("Request failed ({{status}})", { status: error.status });
   }
   if (error instanceof Error && error.message) return error.message;
   return "The request failed. Try again in a moment.";
 }
 
 export const RETRY_NOW_OUTCOME_HEADLINE: Record<IssueRetryNowOutcome, string> = {
-  promoted: "Retry promoted",
-  already_promoted: "Retry already running",
-  waiting: "Retry waiting",
-  no_scheduled_retry: "No scheduled retry",
-  gate_suppressed: "Couldn't retry now",
+  promoted: uiText("Retry promoted"),
+  already_promoted: uiText("Retry already running"),
+  waiting: uiText("Retry waiting"),
+  no_scheduled_retry: uiText("No scheduled retry"),
+  gate_suppressed: uiText("Couldn't retry now"),
 };
 
 export function useRetryNowMutation(
@@ -59,7 +60,7 @@ export function useRetryNowMutation(
     },
     onError: (error) => {
       pushToast({
-        title: "Couldn't retry now",
+        title: uiText("Couldn't retry now"),
         body: readErrorMessage(error),
         tone: "error",
       });

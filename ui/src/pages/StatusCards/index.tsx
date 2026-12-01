@@ -19,10 +19,12 @@ import { ArchivedStatusCardRow } from "./ArchivedStatusCardRow";
 import { CreateStatusCardDialog } from "./CreateStatusCardDialog";
 import { StatusCardDetailDrawer } from "./StatusCardDetailDrawer";
 import type { StatusCardView } from "./types";
+import { useUiText } from "../../i18n/ui-text";
 
 export function StatusCards() {
   const { selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
+  const tx = useUiText();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { cardId } = useParams<{ cardId?: string }>();
@@ -35,8 +37,8 @@ export function StatusCards() {
   const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Status" }]);
-  }, [setBreadcrumbs]);
+    setBreadcrumbs([{ label: tx("Status") }]);
+  }, [setBreadcrumbs, tx]);
 
   const activeQuery = useQuery({
     queryKey: selectedCompanyId ? queryKeys.statusCards.list(selectedCompanyId, false) : ["status-cards", "none", "active"],
@@ -119,10 +121,10 @@ export function StatusCards() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h1 className="text-xl font-bold">Status</h1>
+          <h1 className="text-xl font-bold">{tx("Status")}</h1>
           <Badge variant="secondary" className="gap-1">
             <FlaskConical className="h-3 w-3" />
-            Experimental
+            {tx("Experimental")}
           </Badge>
         </div>
         <div className="flex items-center gap-4">
@@ -133,12 +135,12 @@ export function StatusCards() {
           ) : null}
           <Button onClick={() => setCreateOpen(true)} disabled={!selectedCompanyId}>
             <Plus className="h-4 w-4" />
-            New card
+            {tx("New card")}
           </Button>
         </div>
       </div>
 
-      {actionError ? <InlineBanner tone="warning" title="Heads up">{actionError}</InlineBanner> : null}
+      {actionError ? <InlineBanner tone="warning" title={tx("Heads up")}>{actionError}</InlineBanner> : null}
 
       {activeView.kind === "loading" || activeView.kind === "reconnecting" ? (
         <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground">
@@ -154,9 +156,9 @@ export function StatusCards() {
       ) : activeCards.length === 0 ? (
         <EmptyState
           icon={FlaskConical}
-          title="No status cards yet"
-          message="Create a card to keep a living summary of the issues you care about."
-          action={selectedCompanyId ? "New card" : undefined}
+          title={tx("No status cards yet")}
+          message={tx("Create a card to keep a living summary of the issues you care about.")}
+          action={selectedCompanyId ? tx("New card") : undefined}
           onAction={() => setCreateOpen(true)}
         />
       ) : (
@@ -186,7 +188,7 @@ export function StatusCards() {
             onClick={() => setShowArchived((prev) => !prev)}
             className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
           >
-            {showArchived ? "Hide archived" : `Show archived (${archivedCards.length})`}
+            {showArchived ? tx("Hide archived") : tx("Show archived ({{n}})", { n: archivedCards.length })}
           </button>
           {showArchived
             ? archivedCards.map((card) => (

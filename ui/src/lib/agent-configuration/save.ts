@@ -7,6 +7,7 @@ import { planToolChanges } from "./tools";
 import { planChannelChanges } from "./channels";
 import { requireItem, unique, type ConfigurationStep, type AddConfigurationStep } from "./steps";
 import { resolveAgentConfiguration } from "./resolve";
+import { uiText } from "../../i18n/ui-text";
 
 export interface ConfigurationReceipt { label: string; id: string; token?: string }
 export class ConfigurationSaveInterrupted extends Error {
@@ -68,7 +69,7 @@ function planSecrets(snapshot: AgentConfigurationSnapshot, document: AgentConfig
   unique(next.update.map(row => row.id), "secrets.update");
   unique(next.proposals.map(row => row.id), "secrets.proposals");
   unique(next.create.map(row => row.secret.key ?? row.secret.name), "secrets.create");
-  for (const operation of [...next.rotate, ...next.update]) requireItem(snapshot.secrets, secret => secret.id === operation.id, `Secret ${operation.id}`);
+  for (const operation of [...next.rotate, ...next.update]) requireItem(snapshot.secrets, secret => secret.id === operation.id, uiText("Secret {{id}}", { id: operation.id }));
   unique(next.create.flatMap(operation => operation.bind.env), "secrets.create.bind.env");
   unique(next.create.flatMap(operation => operation.bind.api), "secrets.create.bind.api");
   const env = (config: Record<string, unknown>) => config.env && typeof config.env === "object" && !Array.isArray(config.env) ? config.env as Record<string, unknown> : {};
@@ -83,10 +84,10 @@ function planSecrets(snapshot: AgentConfigurationSnapshot, document: AgentConfig
       for (const key of operation.bind.env) if (!equal(env(config)[key], env(snapshot.document.spec.adapterConfig)[key])) throw new Error(`env.${key} changed before secret binding. Reload saved before saving.`);
       for (const alias of operation.bind.api) if (!equal(config[`access.${alias}`], snapshot.document.spec.adapterConfig[`access.${alias}`])) throw new Error(`access.${alias} changed before secret binding. Reload saved before saving.`);
     };
-    add(`Create secret: ${operation.secret.name}`, async () => {
+    add(uiText("Create secret: {{name}}", { name: operation.secret.name }), async () => {
       if (operation.bind.env.length || operation.bind.api.length) assertBindingsCurrent((await agentsApi.getConfiguration(id, companyId)).adapterConfig);
       const created = await secretsApi.create(companyId, operation.secret);
-      receipt({ label: `Secret: ${created.name}`, id: created.id });
+      receipt({ label: uiText("Secret: {{name}}", { name: created.name }), id: created.id });
       if (!operation.bind.env.length && !operation.bind.api.length) return;
       const current = await agentsApi.getConfiguration(id, companyId);
       assertBindingsCurrent(current.adapterConfig);
@@ -98,12 +99,12 @@ function planSecrets(snapshot: AgentConfigurationSnapshot, document: AgentConfig
       await agentsApi.update(id, { adapterConfig, replaceAdapterConfig: true, expectedConfigurationRevision: current.configurationRevision }, companyId);
     });
   }
-  for (const operation of next.rotate) add(`Rotate secret: ${operation.id}`, () => secretsApi.rotate(operation.id, operation.input));
-  for (const operation of next.update) add(`Update secret: ${operation.id}`, () => secretsApi.update(operation.id, operation.input));
+  for (const operation of next.rotate) add(uiText("Rotate secret: {{id}}", { id: operation.id }), () => secretsApi.rotate(operation.id, operation.input));
+  for (const operation of next.update) add(uiText("Update secret: {{id}}", { id: operation.id }), () => secretsApi.update(operation.id, operation.input));
   for (const operation of next.proposals) {
-    requireItem(snapshot.proposals, proposal => proposal.id === operation.id && (proposal.target?.id === id || proposal.proposedBy.id === id), `Secret proposal ${operation.id}`);
+    requireItem(snapshot.proposals, proposal => proposal.id === operation.id && (proposal.target?.id === id || proposal.proposedBy.id === id), uiText("Secret proposal {{id}}", { id: operation.id }));
     if (operation.decision === "reject" && !operation.reason?.trim()) throw new Error("A rejected secret proposal requires a reason.");
-    add(`Secret proposal: ${operation.id}`, () => operation.decision === "approve"
+    add(uiText("Secret proposal: {{id}}", { id: operation.id }), () => operation.decision === "approve"
       ? secretsApi.approveProposal(companyId, operation.id)
       : secretsApi.rejectProposal(companyId, operation.id, { reason: operation.reason! }));
   }
@@ -145,17 +146,17 @@ function planResolvedConfiguration(snapshot: AgentConfigurationSnapshot, documen
     unique(keys.revoke, "apiKeys.revoke");
     unique(keys.create.map(key => key.name), "apiKeys.create");
     for (const id of keys.revoke) {
-      const key = requireItem(snapshot.keys, key => key.id === id, `API key ${id}`);
-      if (!key.revokedAt) add(`Revoke API key: ${key.name}`, () => agentsApi.revokeKey(snapshot.agent.id, id, snapshot.agent.companyId));
+      const key = requireItem(snapshot.keys, key => key.id === id, uiText("API key {{id}}", { id }));
+      if (!key.revokedAt) add(uiText("Revoke API key: {{name}}", { name: key.name }), () => agentsApi.revokeKey(snapshot.agent.id, id, snapshot.agent.companyId));
     }
-    for (const input of keys.create) add(`Create API key: ${input.name}`, async () => {
+    for (const input of keys.create) add(uiText("Create API key: {{name}}", { name: input.name }), async () => {
       const key = await agentsApi.createKey(snapshot.agent.id, input.name, snapshot.agent.companyId, input.scope);
-      receipt({ label: `API key: ${key.name}`, id: key.id, token: key.token });
+      receipt({ label: uiText("API key: {{name}}", { name: key.name }), id: key.id, token: key.token });
     });
   }
   if (document.spec.revisions?.restore) {
     const id = document.spec.revisions.restore;
-    requireItem(snapshot.revisions, revision => revision.id === id, `Revision ${id}`);
+    requireItem(snapshot.revisions, revision => revision.id === id, uiText("Revision {{id}}", { id }));
     if (steps.length) throw new Error("Restore a revision in its own save, then edit the restored configuration.");
     add("Restore configuration revision", () => agentsApi.rollbackConfigRevision(snapshot.agent.id, id, snapshot.agent.companyId));
   }

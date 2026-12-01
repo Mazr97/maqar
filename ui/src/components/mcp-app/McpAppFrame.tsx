@@ -10,6 +10,7 @@ import {
   type McpAppHostContext,
 } from "./mcp-app-host";
 import { openSafeUrl } from "@/lib/safe-url";
+import { useUiText } from "../../i18n/ui-text";
 
 const MAX_HEIGHT = 640;
 const INITIAL_HEIGHT = 120;
@@ -68,6 +69,7 @@ export function McpAppFrame({
   title, viewId, toolName, resource, toolInput, toolResult, callTool,
   displayMode = "inline", onRequestDisplayMode, proposeMessage, updateModelContext, className,
 }: McpAppFrameProps) {
+  const tx = useUiText();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(INITIAL_HEIGHT);
   // One mount is one iframe element and one document. A second `load` means the
@@ -104,7 +106,7 @@ export function McpAppFrame({
       locale: navigator.language,
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       platform: "web",
-      userAgent: "Paperclip",
+      userAgent: tx("Paperclip"),
       toolInfo: { id: viewId, tool: { name: toolName, inputSchema: { type: "object" } } },
       styles: { variables: hostStyleVariables() },
     });

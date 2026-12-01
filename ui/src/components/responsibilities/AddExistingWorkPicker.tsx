@@ -14,6 +14,7 @@ import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { queryKeys } from "@/lib/queryKeys";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 export type ResponsibilityWorkKind = "project" | "task" | "routine" | "skill";
 
@@ -34,7 +35,7 @@ interface PickerOption {
  */
 export function describeLinkError(error: unknown, kind: ResponsibilityWorkKind): string {
   if (error instanceof ApiError && error.status === 404) {
-    return `That ${NOUN[kind]} is no longer available to you. It may have been deleted or made private.`;
+    return uiText("That {{kind}} is no longer available to you. It may have been deleted or made private.", { kind: NOUN[kind] });
   }
   return describeError(error).body;
 }
@@ -85,6 +86,7 @@ export function AddExistingWorkPicker({
   /** What the picker opens under, in place of its own button. */
   anchor?: ReactNode;
 }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const [ownOpen, setOwnOpen] = useState(false);
   const open = controlledOpen ?? ownOpen;
@@ -170,8 +172,8 @@ export function AddExistingWorkPicker({
           <CommandInput
             value={query}
             onValueChange={setQuery}
-            placeholder={`Search ${NOUN[kind]}s…`}
-            aria-label={`Search ${NOUN[kind]}s`}
+            placeholder={tx("Search {{kind}}s…", { kind: NOUN[kind] })}
+            aria-label={tx("Search {{kind}}s", { kind: NOUN[kind] })}
           />
           <CommandList>
             {sourceView.kind === "error" ? (
@@ -185,13 +187,13 @@ export function AddExistingWorkPicker({
                 />
               </div>
             ) : !sourceView.data ? (
-              <p className="px-3 py-4 text-sm text-muted-foreground" role="status">Loading…</p>
+              <p className="px-3 py-4 text-sm text-muted-foreground" role="status">{tx("Loading…")}</p>
             ) : (
               <>
                 <CommandEmpty>
                   {options.length > 0 && available.length === 0
-                    ? `Every matching ${NOUN[kind]} is already here.`
-                    : `No ${NOUN[kind]}s found.`}
+                    ? tx("Every matching {{kind}} is already here.", { kind: NOUN[kind] })
+                    : tx("No {{kind}}s found.", { kind: NOUN[kind] })}
                 </CommandEmpty>
                 {available.map((option) => (
                   <CommandItem

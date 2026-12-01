@@ -5,6 +5,7 @@ import { BudgetIncidentCard } from "../components/BudgetIncidentCard";
 import { BudgetPolicyCard } from "../components/BudgetPolicyCard";
 import { PageSkeleton } from "../components/PageSkeleton";
 import { queryKeys } from "../lib/queryKeys";
+import { useUiText } from "../i18n/ui-text";
 
 type BudgetAgent = Pick<AgentDetailRecord, "id" | "name" | "status" | "pauseReason" | "budgetMonthlyCents" | "spentMonthlyCents">;
 
@@ -41,6 +42,7 @@ export function agentBudgetSummary(overview: BudgetOverview | undefined, agent: 
 }
 
 export function AgentBudgetsPanel({ agent, companyId }: { agent: BudgetAgent; companyId: string }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const overview = useQuery({
     queryKey: queryKeys.budgets.overview(companyId),
@@ -78,7 +80,7 @@ export function AgentBudgetsPanel({ agent, companyId }: { agent: BudgetAgent; co
   return (
     <div className="space-y-4">
       {overview.error && !overview.data ? (
-        <p role="alert" className="text-sm text-destructive">Budget data could not be loaded. Showing the agent's saved monthly budget.</p>
+        <p role="alert" className="text-sm text-destructive">{tx("Budget data could not be loaded. Showing the agent's saved monthly budget.")}</p>
       ) : null}
       {policy.error ? (
         <p role="alert" className="text-sm text-destructive">Could not update {agent.name}'s budget. Review the amount and try again.</p>
@@ -93,8 +95,8 @@ export function AgentBudgetsPanel({ agent, companyId }: { agent: BudgetAgent; co
           />
           {incident.error && incident.variables?.incidentId === entry.id ? (
             <p role="alert" className="text-sm text-destructive">
-              {incident.variables.action === "keep_paused" ? "Could not keep this agent paused." : "Could not raise the budget and resume."}{" "}
-              {incident.error instanceof Error && incident.error.message ? incident.error.message : "Try again."}
+              {incident.variables.action === "keep_paused" ? tx("Could not keep this agent paused.") : tx("Could not raise the budget and resume.")}{" "}
+              {incident.error instanceof Error && incident.error.message ? incident.error.message : tx("Try again.")}
             </p>
           ) : null}
         </div>

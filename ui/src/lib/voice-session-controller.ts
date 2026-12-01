@@ -2,6 +2,7 @@ import { VOICE_RESULT_NOTIFICATION, VOICE_REPEAT_NOTIFICATION } from "@paperclip
 export { VOICE_RESULT_NOTIFICATION, VOICE_REPEAT_NOTIFICATION } from "@paperclipai/shared";
 import type { VoiceControlState } from "../components/voice/VoiceControls";
 import { updateVoiceTranscript, type VoiceTranscriptEntry, type VoiceTranscriptUpdate } from "./voice-transcript";
+import { uiText } from "../i18n/ui-text";
 
 export class VoiceSessionStartError extends Error {
   constructor(readonly sessionId: string, readonly reason?: "credits_required") { super("The call needs cleanup before reconnecting"); }
@@ -94,7 +95,7 @@ export function createVoiceSessionController(dependencies: VoiceSessionDependenc
       await startup;
       const closed = await cleanup();
       change({ state: closed ? "ended" : "cleanup_failed", busy: false, playbackBlocked: false, muted: false,
-        error: closed ? undefined : "The call could not be fully closed. Retry ending it before starting another call." });
+        error: closed ? undefined : uiText("The call could not be fully closed. Retry ending it before starting another call.") });
     })();
     stopping = operation.finally(() => { stopping = undefined; });
     return stopping;
@@ -159,7 +160,7 @@ export function createVoiceSessionController(dependencies: VoiceSessionDependenc
     const owned = media, ownedEpoch = epoch, target = !snapshot.muted;
     change({ busy: true });
     try { await owned.setMicMuted(target); if (epoch === ownedEpoch) change({ muted: target, error: undefined }); }
-    catch { if (epoch === ownedEpoch) change({ error: "Microphone state could not be changed. Try again or end the call." }); }
+    catch { if (epoch === ownedEpoch) change({ error: uiText("Microphone state could not be changed. Try again or end the call.") }); }
     finally { if (epoch === ownedEpoch) change({ busy: false }); }
   }
   function flushNotifications() {
@@ -183,9 +184,9 @@ export function createVoiceSessionController(dependencies: VoiceSessionDependenc
       await media.sendChatMessage(VOICE_RESULT_NOTIFICATION);
       if (epoch !== ownedEpoch) return false;
       change({ canRepeat: true });
-      if (!snapshot.transcript.some((entry) => entry.id === `publication:${input.publicationId}`)) change({ transcript: [...snapshot.transcript, { id: `publication:${input.publicationId}`, source: "application", text: "A task update is available.", final: true }] });
+      if (!snapshot.transcript.some((entry) => entry.id === `publication:${input.publicationId}`)) change({ transcript: [...snapshot.transcript, { id: `publication:${input.publicationId}`, source: "application", text: uiText("A task update is available."), final: true }] });
       return true;
-    } catch { if (epoch === ownedEpoch) change({ error: "A task update could not be delivered to voice. Open the task to read it." }); return false; }
+    } catch { if (epoch === ownedEpoch) change({ error: uiText("A task update could not be delivered to voice. Open the task to read it.") }); return false; }
     finally { if (epoch === ownedEpoch) { hintSending = false; scheduleNotifications(); } }
   }
   function clearPendingNotifications() { queuedNotifications.clear(); clearNotificationTimer(); }
@@ -196,14 +197,14 @@ export function createVoiceSessionController(dependencies: VoiceSessionDependenc
     change({ busy: true });
     hintSentAt = Date.now(); hintSending = true;
     try { await media.sendChatMessage(VOICE_REPEAT_NOTIFICATION); }
-    catch { if (epoch === ownedEpoch) change({ error: "The answer could not be repeated. Open the task to read it." }); }
+    catch { if (epoch === ownedEpoch) change({ error: uiText("The answer could not be repeated. Open the task to read it.") }); }
     finally { if (epoch === ownedEpoch) { hintSending = false; change({ busy: false }); scheduleNotifications(); } }
   }
   async function resumeAudio() {
     if (!media || stopping) return;
     const ownedEpoch = epoch;
     try { await media.startAudioPlayback(); if (epoch === ownedEpoch) { change({ playbackBlocked: false }); scheduleNotifications(); } }
-    catch { if (epoch === ownedEpoch) change({ error: "Audio playback is blocked. Check this browser’s sound settings." }); }
+    catch { if (epoch === ownedEpoch) change({ error: uiText("Audio playback is blocked. Check this browser’s sound settings.") }); }
   }
   return { start, stop, mute, notify, repeat, clearPendingNotifications, resumeAudio, getSnapshot: () => snapshot,
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; } };

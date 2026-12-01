@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { queryKeys } from "@/lib/queryKeys";
 import type { GivableItem } from "@/lib/responsibilities";
+import { useUiText } from "../../i18n/ui-text";
 
 /**
  * Hand one project, task or routine to an agent, with the app's existing
@@ -68,6 +69,7 @@ export function GiveToAgentMenu({
   /** `outline` where the hand-off is the row's main action (the "Needs you" queue). */
   variant?: "ghost" | "outline";
 }) {
+  const tx = useUiText();
   const give = useGiveToAgent(companyId);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const choices = useMemo(
@@ -89,19 +91,19 @@ export function GiveToAgentMenu({
             variant={variant}
             className={variant === "ghost" ? "text-muted-foreground" : undefined}
             disabled={give.isPending}
-            aria-label={`Give ${item.label} to an agent`}
-            title={size === "icon-xs" ? "Give to an agent" : undefined}
+            aria-label={tx("Give {{label}} to an agent", { label: item.label })}
+            title={size === "icon-xs" ? tx("Give to an agent") : undefined}
           >
             <Bot aria-hidden="true" />
-            {size === "xs" ? "Give to an agent" : null}
+            {size === "xs" ? tx("Give to an agent") : null}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="max-h-(--sz-50vh) overflow-y-auto">
           <DropdownMenuLabel>
-            {item.kind === "project" ? "Who leads this project" : `Who takes this ${noun}`}
+            {item.kind === "project" ? tx("Who leads this project") : tx("Who takes this {{noun}}", { noun })}
           </DropdownMenuLabel>
           {choices.length === 0 ? (
-            <p className="px-2 py-1.5 text-sm text-muted-foreground">No agents yet. Add an agent first.</p>
+            <p className="px-2 py-1.5 text-sm text-muted-foreground">{tx("No agents yet. Add an agent first.")}</p>
           ) : (
             <DropdownMenuRadioGroup
               value={item.currentAgentId ?? ""}
@@ -111,7 +113,7 @@ export function GiveToAgentMenu({
                 setResult(null);
                 give.mutate({ item, agentId }, {
                   onSuccess: () => setResult({ ok: true, text: item.kind === "project" ? `${name} leads it now.` : `${name} has it now.` }),
-                  onError: (error) => setResult({ ok: false, text: `Couldn’t give it to ${name}. ${describeError(error).body}` }),
+                  onError: (error) => setResult({ ok: false, text: tx("Couldn’t give it to {{name}}. {{body}}", { name, body: describeError(error).body }) }),
                 });
               }}
             >

@@ -9,15 +9,17 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { useReviewCount } from "./useReviewCount";
+import { useUiText } from "../../i18n/ui-text";
 
 export type PluginsAddOption = { id: string; title: string; description: string; href: string };
 
 /** Opens the Review page, and counts the requests waiting for the user's OK when there are any. */
 function ReviewButton() {
+  const tx = useUiText();
   const count = useReviewCount();
   return (
     <Button asChild variant="ghost" className="h-9 shrink-0 gap-2 px-3 text-muted-foreground">
-      <Link to="/apps/review" aria-label={count > 0 ? `${count} to review, open Review` : "Open Review"}>
+      <Link to="/apps/review" aria-label={count > 0 ? `${count} to review, open Review` : tx("Open Review")}>
         {count > 0 ? (
           <span className="inline-flex h-6 items-center rounded-md bg-(--status-task-todo)/15 px-2 text-xs font-normal text-(--status-task-icon-todo) tabular-nums">
             {count} to review
@@ -33,12 +35,13 @@ function ReviewButton() {
 
 /** Page header for the Plugins marketplace: title, the Review shortcut, and the Add menu for bringing your own. */
 export function PluginsHeader({ options, onNavigate }: { options: PluginsAddOption[]; onNavigate: (href: string) => void }) {
+  const tx = useUiText();
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-2xl leading-8 font-semibold tracking-tight text-foreground">Plugins</p>
+        <p className="text-2xl leading-8 font-semibold tracking-tight text-foreground">{tx("Plugins")}</p>
         <p className="text-sm leading-5 text-muted-foreground">
-          Connect the apps your agents work in. Some come with skills you can add along the way.
+          {tx("Connect the apps your agents work in. Some come with skills you can add along the way.")}
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
@@ -47,7 +50,7 @@ export function PluginsHeader({ options, onNavigate }: { options: PluginsAddOpti
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button type="button" className="h-9 shrink-0 px-4">
-                Add
+                {tx("Add")}
                 <ChevronDown className="size-4" aria-hidden />
               </Button>
             </DropdownMenuTrigger>

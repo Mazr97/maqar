@@ -42,15 +42,16 @@ import {
 
 import { LegacyBoardSendNotice } from "./LegacyBoardSendNotice";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 const providerNames: Record<ChatProvider, string> = {
-  speko: "Speko",
-  slack: "Slack",
-  github: "GitHub",
-  discord: "Discord",
-  "microsoft-teams": "Microsoft Teams",
-  telegram: "Telegram",
-  agentmail: "AgentMail",
+  speko: uiText("Speko"),
+  slack: uiText("Slack"),
+  github: uiText("GitHub"),
+  discord: uiText("Discord"),
+  "microsoft-teams": uiText("Microsoft Teams"),
+  telegram: uiText("Telegram"),
+  agentmail: uiText("AgentMail"),
   "imessage-photon": "iMessage Photon",
 };
 
@@ -62,63 +63,63 @@ type PublicationFeedback = {
 
 const publicationFeedback: Record<ChatPublicationState, PublicationFeedback> = {
   awaiting_consent: {
-    title: "Waiting for file consent",
-    body: "The recipient must accept the file card in Microsoft Teams. The file is not delivered yet; this send identity is kept while Paperclip waits.",
+    title: uiText("Waiting for file consent"),
+    body: uiText("The recipient must accept the file card in Microsoft Teams. The file is not delivered yet; this send identity is kept while Paperclip waits."),
     tone: "info",
   },
   published: {
-    title: "Sent to channel",
-    body: "The board update was published to the connected conversation.",
+    title: uiText("Sent to channel"),
+    body: uiText("The board update was published to the connected conversation."),
     tone: "success",
   },
   pending: {
-    title: "Queued for channel",
-    body: "Delivery is still pending. Your draft is kept until Paperclip confirms publication.",
+    title: uiText("Queued for channel"),
+    body: uiText("Delivery is still pending. Your draft is kept until Paperclip confirms publication."),
     tone: "info",
   },
   streaming: {
-    title: "Publishing to channel",
-    body: "Delivery is still in progress. Your draft is kept until Paperclip confirms publication.",
+    title: uiText("Publishing to channel"),
+    body: uiText("Delivery is still in progress. Your draft is kept until Paperclip confirms publication."),
     tone: "info",
   },
   retry: {
-    title: "Delivery retry scheduled",
-    body: "Paperclip will retry this publication. Your draft and retry identity are kept.",
+    title: uiText("Delivery retry scheduled"),
+    body: uiText("Paperclip will retry this publication. Your draft and retry identity are kept."),
     tone: "warn",
   },
   delivery_unknown: {
-    title: "Delivery not confirmed",
-    body: "The provider may have accepted this update. Resolve it in Activity before trying again to avoid a duplicate.",
+    title: uiText("Delivery not confirmed"),
+    body: uiText("The provider may have accepted this update. Resolve it in Activity before trying again to avoid a duplicate."),
     tone: "warn",
   },
   failed: {
-    title: "Channel delivery failed",
-    body: "Your draft is kept. Open Activity to retry this same publication safely.",
+    title: uiText("Channel delivery failed"),
+    body: uiText("Your draft is kept. Open Activity to retry this same publication safely."),
     tone: "error",
   },
   cancelled: {
-    title: "Channel delivery cancelled",
-    body: "Your draft is kept. Some parts may already have been published; check Activity before starting a new send.",
+    title: uiText("Channel delivery cancelled"),
+    body: uiText("Your draft is kept. Some parts may already have been published; check Activity before starting a new send."),
     tone: "info",
   },
 };
 
 const filePhaseLabels: Record<ChatFileTransferPhase, string> = {
-  consent_pending: "Consent card queued",
-  consent_sending: "Sending consent card",
-  consent_unknown: "Consent card delivery not confirmed",
-  awaiting_consent: "Awaiting consent",
-  upload_pending: "Upload queued",
-  uploading: "Uploading file",
-  upload_unknown: "File upload not confirmed",
-  file_info_pending: "File notification queued",
-  file_info_sending: "Sending file notification",
-  file_info_unknown: "File notification not confirmed",
-  delivered: "Delivered",
-  declined: "Declined",
-  expired: "Consent expired",
-  cancelled: "Cancelled; remote bytes may remain",
-  conflict: "File delivery needs review",
+  consent_pending: uiText("Consent card queued"),
+  consent_sending: uiText("Sending consent card"),
+  consent_unknown: uiText("Consent card delivery not confirmed"),
+  awaiting_consent: uiText("Awaiting consent"),
+  upload_pending: uiText("Upload queued"),
+  uploading: uiText("Uploading file"),
+  upload_unknown: uiText("File upload not confirmed"),
+  file_info_pending: uiText("File notification queued"),
+  file_info_sending: uiText("Sending file notification"),
+  file_info_unknown: uiText("File notification not confirmed"),
+  delivered: uiText("Delivered"),
+  declined: uiText("Declined"),
+  expired: uiText("Consent expired"),
+  cancelled: uiText("Cancelled; remote bytes may remain"),
+  conflict: uiText("File delivery needs review"),
 };
 
 export function useIssueChatBinding(companyId: string, issueId: string) {
@@ -167,6 +168,7 @@ function ConnectedTaskComposer({
   binding,
   draftOwner,
 }: ConnectedTaskProps & { binding: ExternalChannelBindingSummary; draftOwner: string }) {
+  const tx = useUiText();
   const readOwner = useDraftOwnerReader();
   const { pushToast } = useToast();
   const queryClient = useQueryClient();
@@ -367,7 +369,7 @@ function ConnectedTaskComposer({
       pushToast({
         ...feedback,
         action: {
-          label: "View activity",
+          label: tx("View activity"),
           href: `/apps/chat/${binding!.endpointId}/activity`,
         },
       });
@@ -390,8 +392,8 @@ function ConnectedTaskComposer({
         setUnconfirmedRequest(false);
         invalidateTask();
         pushToast({
-          title: "Update was not sent",
-          body: "A selected file already belongs to another comment. Edit the rejected send to correct the selection.",
+          title: tx("Update was not sent"),
+          body: tx("A selected file already belongs to another comment. Edit the rejected send to correct the selection."),
           tone: "error",
         });
         return;
@@ -400,7 +402,7 @@ function ConnectedTaskComposer({
       // identity; the inline notice covers them.
       if (classifySendFailure(error) === "pending") return;
       pushToast({
-        title: "Couldn't confirm channel delivery",
+        title: tx("Couldn't confirm channel delivery"),
         body: `${describeError(error).body} Your draft is kept; retrying here reuses the same request identity.`,
         tone: "error",
       });
@@ -532,15 +534,15 @@ function ConnectedTaskComposer({
     canDismissBoardSendBatch(batch) && batch!.published < batch!.total;
   const currentFeedback = mixedTerminal
     ? {
-        title: "Delivery settled with mixed outcomes",
-        body: "Not every part was confirmed delivered. Review the outcomes below; dismissing this receipt does not resend anything.",
+        title: tx("Delivery settled with mixed outcomes"),
+        body: tx("Not every part was confirmed delivered. Review the outcomes below; dismissing this receipt does not resend anything."),
         tone: "info" as const,
       }
     : currentPublication?.state === "cancelled" &&
         (batch?.awaitingConsent ?? 0) > 0
       ? {
-          title: "Waiting for remaining file consent",
-          body: "Some parts have settled. The remaining file cards still need the recipient's response; this send stays locked until the whole batch is resolved.",
+          title: tx("Waiting for remaining file consent"),
+          body: tx("Some parts have settled. The remaining file cards still need the recipient's response; this send stays locked until the whole batch is resolved."),
           tone: "info" as const,
         }
       : currentPublication
@@ -549,7 +551,7 @@ function ConnectedTaskComposer({
   const activityPath = `/apps/chat/${binding.endpointId}/activity`;
   return (
     <section
-      aria-label="External conversation"
+      aria-label={tx("External conversation")}
       className={cn("task-context-notice space-y-3", className)}
     >
       <div className="flex flex-wrap items-center gap-3">
@@ -561,8 +563,8 @@ function ConnectedTaskComposer({
             </p>
             <p className={cn("truncate text-xs text-muted-foreground", ANALYTICS_MASK_CLASS)}>
               {binding.externalLabel} · {binding.provider === "slack"
-                ? "Messages you send here and agent replies are also posted to Slack."
-                : "Agent assignment is fixed for this external task."}
+                ? tx("Messages you send here and agent replies are also posted to Slack.")
+                : tx("Agent assignment is fixed for this external task.")}
             </p>
           </div>
         </div>
@@ -579,11 +581,11 @@ function ConnectedTaskComposer({
             variant="outline"
             onClick={() => setComposing((value) => !value)}
           >
-            Send to channel
+            {tx("Send to channel")}
           </Button>
           <Button asChild size="sm" variant="ghost">
             <Link to={`/apps/chat/${binding.endpointId}/conversations`}>
-              Connection
+              {tx("Connection")}
             </Link>
           </Button>
         </div>
@@ -594,7 +596,7 @@ function ConnectedTaskComposer({
             className="text-xs font-medium"
             htmlFor="external-board-update"
           >
-            Board update
+            {tx("Board update")}
           </label>
           <Textarea
             id="external-board-update"
@@ -612,11 +614,11 @@ function ConnectedTaskComposer({
               idempotencyKey.current = null;
               publish.reset();
             }}
-            placeholder="Write only what should be visible in the provider conversation."
+            placeholder={tx("Write only what should be visible in the provider conversation.")}
           />
           {selectedAttachmentIds.length > 0 && !body.trim() && (
             <p className="text-xs text-muted-foreground">
-              Add a message to send with your files.
+              {tx("Add a message to send with your files.")}
             </p>
           )}
           <div className="flex flex-wrap items-center gap-2">
@@ -624,7 +626,7 @@ function ConnectedTaskComposer({
               ref={fileInput}
               type="file"
               className="hidden"
-              aria-label="Attach file to channel update"
+              aria-label={tx("Attach file to channel update")}
               disabled={uploadDisabled}
               onChange={(event) => {
                 const file = event.target.files?.[0];
@@ -640,10 +642,10 @@ function ConnectedTaskComposer({
               onClick={() => fileInput.current?.click()}
             >
               <Paperclip />
-              {uploading ? "Uploading…" : "Attach file"}
+              {uploading ? tx("Uploading…") : tx("Attach file")}
             </Button>
             <p className="text-xs text-muted-foreground">
-              Files stay on this task until you send them to the channel.
+              {tx("Files stay on this task until you send them to the channel.")}
             </p>
           </div>
           {uploadError && (
@@ -672,8 +674,8 @@ function ConnectedTaskComposer({
             >
               <legend className="px-1 text-xs font-medium">
                 {showingRetainedFiles
-                  ? "Files in this send"
-                  : "Include task files"}
+                  ? tx("Files in this send")
+                  : tx("Include task files")}
               </legend>
               <p className="text-xs text-muted-foreground">
                 {binding.provider === "github"
@@ -682,13 +684,13 @@ function ConnectedTaskComposer({
                       !showingRetainedFiles
                     ? "In personal Teams chats, recipients accept each file before upload. Channels and group chats receive supported images directly; other files stay on the task, with a task link or private-task notice."
                     : showingRetainedFiles
-                      ? "These are the files selected for this send. Selection is locked until delivery is resolved."
-                      : "Only checked files will be published to the external conversation."}
+                      ? tx("These are the files selected for this send. Selection is locked until delivery is resolved.")
+                      : tx("Only checked files will be published to the external conversation.")}
               </p>
               <div className="space-y-2">
                 {visibleAttachments.map((attachment) => {
                   const label =
-                    attachment.originalFilename ?? "Unnamed attachment";
+                    attachment.originalFilename ?? tx("Unnamed attachment");
                   return (
                     <label
                       className="flex items-center gap-2 text-xs"
@@ -718,7 +720,7 @@ function ConnectedTaskComposer({
           {storageError && (
             <p role="alert" className="text-xs text-destructive">
               {storageError}{" "}
-              <Link className="underline underline-offset-4" to={activityPath}>Open Activity</Link>
+              <Link className="underline underline-offset-4" to={activityPath}>{tx("Open Activity")}</Link>
             </p>
           )}
           {unownedRequest && <LegacyBoardSendNotice onDiscard={() => {
@@ -737,7 +739,7 @@ function ConnectedTaskComposer({
               role="alert"
               className="space-y-1 rounded-md border border-border bg-background p-3 text-xs"
             >
-              <p className="font-medium">Update was not sent</p>
+              <p className="font-medium">{tx("Update was not sent")}</p>
               <p className="text-muted-foreground">
                 A selected file already belongs to another comment. This request
                 was rejected before any channel message was queued. Your exact
@@ -776,7 +778,7 @@ function ConnectedTaskComposer({
                   publish.reset();
                 }}
               >
-                Edit rejected send
+                {tx("Edit rejected send")}
               </Button>
             </div>
           )}
@@ -791,23 +793,23 @@ function ConnectedTaskComposer({
               >
                 <p className="font-medium">
                   {resendStalled
-                    ? "Couldn’t send this update yet."
+                    ? tx("Couldn’t send this update yet.")
                     : resendWaiting || autoResend.resending
-                      ? "Sending when reconnected…"
-                      : "Delivery result not confirmed"}
+                      ? tx("Sending when reconnected…")
+                      : tx("Delivery result not confirmed")}
                 </p>
                 <p className="text-muted-foreground">
                   {resendStalled
-                    ? "Your exact draft and request identity are kept. Automatic resends stopped; choose Resend now to try again without creating a duplicate."
+                    ? tx("Your exact draft and request identity are kept. Automatic resends stopped; choose Resend now to try again without creating a duplicate.")
                     : resendWaiting || autoResend.resending
-                      ? "Your exact draft and request identity are kept. It resends on its own without creating a duplicate."
-                      : "Your exact draft and request identity are kept. Retry safely to learn the authoritative publication state without creating a duplicate."}
+                      ? tx("Your exact draft and request identity are kept. It resends on its own without creating a duplicate.")
+                      : tx("Your exact draft and request identity are kept. Retry safely to learn the authoritative publication state without creating a duplicate.")}
                 </p>
                 <Link
                   className="inline-block font-medium underline underline-offset-4"
                   to={activityPath}
                 >
-                  Open Activity
+                  {tx("Open Activity")}
                 </Link>
               </div>
             )}
@@ -848,7 +850,7 @@ function ConnectedTaskComposer({
               {batch?.parts?.some((part) => part.fileTransfer) && (
                 <ul
                   className="space-y-1 text-muted-foreground"
-                  aria-label="File delivery outcomes"
+                  aria-label={tx("File delivery outcomes")}
                 >
                   {batch.parts
                     .filter((part) => part.fileTransfer)
@@ -875,7 +877,7 @@ function ConnectedTaskComposer({
                 className="inline-block font-medium underline underline-offset-4"
                 to={activityPath}
               >
-                Open Activity
+                {tx("Open Activity")}
               </Link>
               {dismissible && (
                 <Button
@@ -905,7 +907,7 @@ function ConnectedTaskComposer({
                     publish.reset();
                   }}
                 >
-                  Dismiss delivery receipt
+                  {tx("Dismiss delivery receipt")}
                 </Button>
               )}
             </div>
@@ -913,8 +915,8 @@ function ConnectedTaskComposer({
           <div className="flex items-center justify-between gap-3">
             <p className="text-xs text-muted-foreground">
               {binding.provider === "slack"
-                ? "Your message is posted to Slack with your name and starts the agent."
-                : "Ordinary board comments remain Paperclip-only."}
+                ? tx("Your message is posted to Slack with your name and starts the agent.")
+                : tx("Ordinary board comments remain Paperclip-only.")}
             </p>
             <Button
               size="sm"
@@ -948,7 +950,7 @@ function ConnectedTaskComposer({
                     id,
                     name:
                       taskAttachments.find((attachment) => attachment.id === id)
-                        ?.originalFilename ?? "Unnamed attachment",
+                        ?.originalFilename ?? tx("Unnamed attachment"),
                   })),
                   body: body.trim(),
                   idempotencyKey: idempotencyKey.current,
@@ -973,12 +975,12 @@ function ConnectedTaskComposer({
               }}
             >
               {publish.isPending
-                ? "Sending…"
+                ? tx("Sending…")
                 : resendWaiting
-                  ? "Resend now"
+                  ? tx("Resend now")
                   : !rejection && (publish.isError || unconfirmedRequest)
-                  ? "Retry safely"
-                  : "Send to channel"}
+                  ? tx("Retry safely")
+                  : tx("Send to channel")}
             </Button>
           </div>
         </div>

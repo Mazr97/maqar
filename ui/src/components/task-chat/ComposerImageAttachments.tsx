@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ImageIcon, Loader2, RotateCw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useUiText } from "../../i18n/ui-text";
 
 export interface ComposerImageAttachment {
   id: string;
@@ -18,6 +19,7 @@ function ImageAttachment({ image, disabled, onRemove, onRetry }: {
   onRemove: (id: string) => void;
   onRetry?: (id: string) => void;
 }) {
+  const tx = useUiText();
   const [preview, setPreview] = useState<string>();
   useEffect(() => {
     if (!image.file || typeof URL.createObjectURL !== "function") return;
@@ -49,7 +51,7 @@ function ImageAttachment({ image, disabled, onRemove, onRetry }: {
         <Button
           type="button" variant="secondary" size="icon-xs"
           className="absolute right-1 top-1 rounded-full"
-          aria-label={`Remove ${image.name}`}
+          aria-label={tx("Remove {{name}}", { name: image.name })}
           disabled={disabled} onClick={() => onRemove(image.id)}
         >
           <X aria-hidden />
@@ -58,7 +60,7 @@ function ImageAttachment({ image, disabled, onRemove, onRetry }: {
           <Button
             type="button" variant="secondary" size="icon-xs"
             className="absolute bottom-1 left-1 rounded-full"
-            aria-label={`Retry ${image.name}`}
+            aria-label={tx("Retry {{name}}", { name: image.name })}
             disabled={disabled} onClick={() => onRetry(image.id)}
           >
             <RotateCw aria-hidden />
@@ -78,11 +80,12 @@ export function ComposerImageAttachments({ images, disabled, onRemove, onRetry }
   onRemove: (id: string) => void;
   onRetry?: (id: string) => void;
 }) {
+  const tx = useUiText();
   if (!images.length) return null;
   return (
     <div
       className="mb-2 flex flex-wrap gap-2 px-1"
-      role="group" aria-label="Image attachments"
+      role="group" aria-label={tx("Image attachments")}
       data-testid="task-chat-composer-images"
     >
       {images.map(image => (

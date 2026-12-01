@@ -13,12 +13,15 @@ import { Button } from "@/components/ui/button";
 import { AsciiArtAnimation } from "@/components/AsciiArtAnimation";
 import { PaperclipLoading } from "@/components/AnimatedPaperclipIcon";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { PaperclipLockup } from "../components/PaperclipLockup";
 import { QueryErrorState, useQueryView } from "../components/QueryView";
+import { useUiText } from "../i18n/ui-text";
 
 type AuthMode = "sign_in" | "sign_up";
 
 export function AuthPage() {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -122,6 +125,7 @@ export function AuthPage() {
     <div className="fixed inset-0 flex bg-background">
       <div className="absolute top-4 right-4 z-10">
         <ThemeToggle />
+        <LanguageToggle />
       </div>
       {/* Left half — form */}
       <div className="w-full md:w-1/2 flex flex-col overflow-y-auto">
@@ -131,12 +135,12 @@ export function AuthPage() {
           </div>
 
           <h1 className="text-xl font-semibold">
-            {mode === "sign_in" ? "Sign in to Paperclip" : "Create your Paperclip account"}
+            {mode === "sign_in" ? tx("Sign in to Paperclip") : tx("Create your Paperclip account")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {mode === "sign_in"
-              ? "Use your email and password to access this instance."
-              : "Create an account for this instance. Email confirmation is not required in v1."}
+              ? tx("Use your email and password to access this instance.")
+              : tx("Create an account for this instance. Email confirmation is not required in v1.")}
           </p>
 
           <form
@@ -155,7 +159,7 @@ export function AuthPage() {
           >
             {mode === "sign_up" && (
               <div>
-                <label htmlFor="name" className="text-xs text-muted-foreground mb-1 block">Name</label>
+                <label htmlFor="name" className="text-xs text-muted-foreground mb-1 block">{tx("Name")}</label>
                 <input
                   id="name"
                   name="name"
@@ -172,7 +176,7 @@ export function AuthPage() {
               </div>
             )}
             <div>
-              <label htmlFor="email" className="text-xs text-muted-foreground mb-1 block">Email</label>
+              <label htmlFor="email" className="text-xs text-muted-foreground mb-1 block">{tx("Email")}</label>
               <input
                 id="email"
                 name="email"
@@ -189,7 +193,7 @@ export function AuthPage() {
               />
             </div>
             <div>
-              <label htmlFor="password" className="text-xs text-muted-foreground mb-1 block">Password</label>
+              <label htmlFor="password" className="text-xs text-muted-foreground mb-1 block">{tx("Password")}</label>
               <input
                 id="password"
                 name="password"
@@ -216,15 +220,15 @@ export function AuthPage() {
               className={`w-full ${!canSubmit && !mutation.isPending ? "opacity-50" : ""}`}
             >
               {mutation.isPending
-                ? "Working…"
+                ? tx("Working…")
                 : mode === "sign_in"
-                  ? "Sign In"
-                  : "Create Account"}
+                  ? tx("Sign In")
+                  : tx("Create Account")}
             </Button>
           </form>
 
           <div className="mt-5 text-sm text-muted-foreground">
-            {mode === "sign_in" ? "Need an account?" : "Already have an account?"}{" "}
+            {mode === "sign_in" ? tx("Need an account?") : tx("Already have an account?")}{" "}
             <button
               type="button"
               className="font-medium text-foreground underline underline-offset-2"
@@ -233,7 +237,7 @@ export function AuthPage() {
                 setMode(mode === "sign_in" ? "sign_up" : "sign_in");
               }}
             >
-              {mode === "sign_in" ? "Create one" : "Sign in"}
+              {mode === "sign_in" ? tx("Create one") : tx("Sign in")}
             </button>
           </div>
         </div>

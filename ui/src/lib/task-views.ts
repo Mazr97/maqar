@@ -1,4 +1,5 @@
 import type { InboxTab } from "./inbox";
+import { uiText } from "../i18n/ui-text";
 
 /**
  * The single view registry behind the merged Tasks surface (PAP-670).
@@ -52,24 +53,24 @@ export interface TaskViewGroup {
 
 export const TASK_VIEW_GROUPS: TaskViewGroup[] = [
   {
-    label: "My work",
+    label: uiText("My work"),
     views: [
-      { key: "mine", label: "Mine", surface: "inbox", inboxTab: "mine", hint: "Assigned to you or waiting on you" },
-      { key: "unread", label: "Unread", surface: "inbox", inboxTab: "unread", hint: "Tasks you touched with new activity" },
-      { key: "blocked", label: "Blocked", surface: "inbox", inboxTab: "blocked", hint: "Blocked tasks, grouped by blocker" },
-      { key: "recent", label: "Recent", surface: "inbox", inboxTab: "recent", hint: "Everything you touched lately" },
-      { key: "everything", label: "Everything", surface: "inbox", inboxTab: "all", hint: "Tasks, approvals, failed runs and join requests" },
-      { key: "archived", label: "Archived", surface: "issues", statuses: [], hint: "Tasks archived for you" },
+      { key: "mine", label: uiText("Mine"), surface: "inbox", inboxTab: "mine", hint: uiText("Assigned to you or waiting on you") },
+      { key: "unread", label: uiText("Unread"), surface: "inbox", inboxTab: "unread", hint: uiText("Tasks you touched with new activity") },
+      { key: "blocked", label: uiText("Blocked"), surface: "inbox", inboxTab: "blocked", hint: uiText("Blocked tasks, grouped by blocker") },
+      { key: "recent", label: uiText("Recent"), surface: "inbox", inboxTab: "recent", hint: uiText("Everything you touched lately") },
+      { key: "everything", label: uiText("Everything"), surface: "inbox", inboxTab: "all", hint: uiText("Tasks, approvals, failed runs and join requests") },
+      { key: "archived", label: uiText("Archived"), surface: "issues", statuses: [], hint: uiText("Tasks archived for you") },
     ],
   },
   {
-    label: "Organization",
+    label: uiText("Organization"),
     views: [
-      { key: "needs_attention", label: "Needs attention", surface: "issues", statuses: [], hint: "Tasks with pending decisions", coordinatorOnly: true },
-      { key: "all", label: "All tasks", surface: "issues", statuses: [], hint: "Every task in the organization" },
-      { key: "active", label: "Active", surface: "issues", statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"], hint: "Open tasks, running or not" },
-      { key: "backlog", label: "Backlog", surface: "issues", statuses: ["backlog"], hint: "Not started yet" },
-      { key: "done", label: "Done", surface: "issues", statuses: ["done", "cancelled"], hint: "Completed and cancelled" },
+      { key: "needs_attention", label: uiText("Needs attention"), surface: "issues", statuses: [], hint: uiText("Tasks with pending decisions"), coordinatorOnly: true },
+      { key: "all", label: uiText("All tasks"), surface: "issues", statuses: [], hint: uiText("Every task in the organization") },
+      { key: "active", label: uiText("Active"), surface: "issues", statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"], hint: uiText("Open tasks, running or not") },
+      { key: "backlog", label: uiText("Backlog"), surface: "issues", statuses: ["backlog"], hint: uiText("Not started yet") },
+      { key: "done", label: uiText("Done"), surface: "issues", statuses: ["done", "cancelled"], hint: uiText("Completed and cancelled") },
     ],
   },
 ];

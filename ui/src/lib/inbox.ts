@@ -13,6 +13,7 @@ import {
   type IssueFilterWorkspaceContext,
 } from "./issue-filters";
 import { formatAssigneeUserLabel } from "./assignees";
+import { uiText } from "../i18n/ui-text";
 
 export const RECENT_ISSUES_LIMIT = 100;
 export const ACTIONABLE_APPROVAL_STATUSES = new Set(["pending", "revision_requested"]);
@@ -645,7 +646,7 @@ export function resolveIssueWorkspaceGroup(
 
   return {
     key: "workspace:none",
-    label: "No workspace",
+    label: uiText("No workspace"),
   };
 }
 
@@ -864,8 +865,8 @@ const inboxWorkItemKindOrder: InboxWorkItem["kind"][] = [
 const inboxWorkItemKindLabels: Record<InboxWorkItem["kind"], string> = {
   issue: "Tasks",
   approval: "Approvals",
-  failed_run: "Failed runs",
-  join_request: "Join requests",
+  failed_run: uiText("Failed runs"),
+  join_request: uiText("Join requests"),
 };
 
 function resolveIssueAssigneeGroup(
@@ -891,14 +892,14 @@ function resolveIssueAssigneeGroup(
     };
   }
 
-  return { key: "assignee:none", label: "Unassigned" };
+  return { key: "assignee:none", label: uiText("Unassigned") };
 }
 
 function resolveIssueProjectGroup(
   issue: Pick<Issue, "projectId">,
   { projectById }: Pick<InboxWorkspaceGroupingOptions, "projectById">,
 ): { key: string; label: string } {
-  if (!issue.projectId) return { key: "project:none", label: "No project" };
+  if (!issue.projectId) return { key: "project:none", label: uiText("No project") };
 
   const projectName = projectById?.get(issue.projectId)?.name?.trim();
   return {

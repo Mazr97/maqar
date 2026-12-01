@@ -6,6 +6,7 @@ import type {
   AiConnectionRequirement,
   AiConnectionSummary,
 } from "./model";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 const requirement: AiConnectionRequirement = {
   companyId: "design-example",
@@ -17,7 +18,7 @@ const account: AiConnectionSummary = {
   method: "subscription",
   id: "example",
   grantId: "example-grant",
-  name: "My Claude subscription",
+  name: uiText("My Claude subscription"),
   ownership: "personal",
   ownerUserId: "example-user",
   ownerName: "You",
@@ -26,6 +27,7 @@ const account: AiConnectionSummary = {
 };
 
 export function AiConnectionDesignExamples() {
+  const tx = useUiText();
   const [binding, setBinding] = useState<AiConnectionBinding>({
     provider: "anthropic",
     method: "subscription",
@@ -39,7 +41,7 @@ export function AiConnectionDesignExamples() {
         Storybook under AI Connections / Review. Example controls below do not
         connect accounts.
       </p>
-      <p className="text-sm text-muted-foreground">Provider lists and account management use Browse and AppDetail from the Connectors interface. The picker below uses ConnectionChoiceList, also used by ConnectionSetupFlow.</p>
+      <p className="text-sm text-muted-foreground">{tx("Provider lists and account management use Browse and AppDetail from the Connectors interface. The picker below uses ConnectionChoiceList, also used by ConnectionSetupFlow.")}</p>
       <AiConnectionPicker
         requirement={requirement}
         connections={[account]}
@@ -57,12 +59,12 @@ export function AiConnectionDesignExamples() {
         disabled
         onChange={() => {}}
         onSubmit={() => {}}
-        placeholder="Enter API key here"
+        placeholder={tx("Enter API key here")}
       />
       <LocalProviderLoginInstructions
         adapterType="claude_local"
         login={{ isolated: true, preparing: false, status: "sign_in_required", error: null,
-          command: "CLAUDE_CONFIG_DIR='/example/connection-login' claude auth login", retry: () => {} }}
+          command: tx("CLAUDE_CONFIG_DIR='/example/connection-login' claude auth login"), retry: () => {} }}
       />
     </div>
   );

@@ -45,6 +45,7 @@ import {
 import { useTaskArchiveAction } from "../hooks/useTaskArchiveAction";
 import { useUpdateIssueMutation } from "../hooks/useUpdateIssueMutation";
 import { usePageContentReady } from "../hooks/usePageContentReady";
+import { useUiText } from "../i18n/ui-text";
 
 const WORKSPACE_FILTER_ISSUE_LIMIT = 1000;
 const ISSUES_PAGE_SIZE = 100;
@@ -112,6 +113,7 @@ export function Issues() {
 }
 
 function StreamlinedTasks() {
+  const tx = useUiText();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { selectedCompanyId } = useCompany();
@@ -159,9 +161,9 @@ function StreamlinedTasks() {
         toolbarContext={(
           <div className="flex min-w-0 items-center gap-2">
             {viewsMenu}
-            <Button size="sm" variant="outline" aria-label="New Task" onClick={() => openNewIssue()}>
+            <Button size="sm" variant="outline" aria-label={tx("New Task")} onClick={() => openNewIssue()}>
               <Plus className="h-4 w-4 sm:mr-1" />
-              <span className="hidden sm:inline">New Task</span>
+              <span className="hidden sm:inline">{tx("New Task")}</span>
             </Button>
           </div>
         )}
@@ -185,6 +187,7 @@ function OrganizationIssues({
   const archiveQueryScope = JSON.stringify([selectedCompanyId, userId, inboxArchive]);
   const getArchiveAction = useTaskArchiveAction(selectedCompanyId, userId);
   const { setBreadcrumbs } = useBreadcrumbs();
+  const tx = useUiText();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const fetchNextPageInFlightRef = useRef(false);
@@ -297,8 +300,8 @@ function OrganizationIssues({
   );
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Tasks" }]);
-  }, [setBreadcrumbs]);
+    setBreadcrumbs([{ label: tx("Tasks") }]);
+  }, [setBreadcrumbs, tx]);
 
   const issuePageSize = workspaceIdFilter ? WORKSPACE_FILTER_ISSUE_LIMIT : ISSUES_PAGE_SIZE;
 
@@ -369,15 +372,15 @@ function OrganizationIssues({
       <EmptyState
         icon={CircleDot}
         message={streamlinedUiEnabled
-          ? "Select an organization to view tasks."
-          : "Select a company to view tasks."}
+          ? tx("Select an organization to view tasks.")
+          : tx("Select a company to view tasks.")}
       />
     );
   }
 
   if (archiveView === "archived" && !userId) return identitySettled
-    ? <EmptyState icon={CircleDot} message="Sign in to view archived tasks." />
-    : <p role="status">Loading archived tasks…</p>;
+    ? <EmptyState icon={CircleDot} message={tx("Sign in to view archived tasks.")} />
+    : <p role="status">{tx("Loading archived tasks…")}</p>;
 
   if (issuesView.kind === "error") return <QueryErrorState size="page" error={issuesView.error} action="load tasks" onRetry={issuesView.retry} retrying={issuesView.isFetching} />;
 

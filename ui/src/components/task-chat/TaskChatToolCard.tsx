@@ -17,6 +17,7 @@ import { ProviderToolIcon, useProviderToolIcons } from "@/components/ProviderToo
 import type { ToolCallProgressSnapshot } from "@paperclipai/shared";
 import { TaskChatToolProgress, useToolCallProgress } from "./tool-call-progress";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { useUiText } from "../../i18n/ui-text";
 
 const STATUS_ICON = {
   pending: { Icon: Loader2, spin: false, tone: "text-muted-foreground" },
@@ -56,6 +57,7 @@ export function TaskChatToolCard({ item, progress: givenProgress }: {
   /** A fixed progress state (stories); otherwise a running call's live progress is shown. */
   progress?: ToolCallProgressSnapshot | null;
 }) {
+  const tx = useUiText();
   const { Icon, spin, tone } = STATUS_ICON[item.status];
   const liveProgress = useToolCallProgress(item);
   // Progress belongs to the running call only; a finished row drops it.
@@ -135,7 +137,7 @@ export function TaskChatToolCard({ item, progress: givenProgress }: {
           />
           {item.status === "interrupted" ? (
             <span className="text-(length:--text-micro) text-muted-foreground">
-              Interrupted
+              {tx("Interrupted")}
             </span>
           ) : null}
         </span>
@@ -165,7 +167,7 @@ export function TaskChatToolCard({ item, progress: givenProgress }: {
             data-testid="task-chat-tool-change-summary"
           >
             <div className="flex min-w-0 items-center gap-2 text-(length:--text-micro) text-muted-foreground">
-              <span className="shrink-0">Changed</span>
+              <span className="shrink-0">{tx("Changed")}</span>
               {item.diff.path ? (
                 <span className="min-w-0 truncate font-mono text-foreground">
                   {item.diff.path}

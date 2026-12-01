@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { McpAppFrame } from "./McpAppFrame";
 import { useMcpAppSendMessage } from "./McpAppIssueContext";
 import { mcpAppNavigationGuardSupported, type McpAppDisplayMode } from "./mcp-app-host";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 const UNSUPPORTED_BROWSER_MESSAGE = "This browser can't show this app's widget safely. The tool result is still in the activity.";
 
@@ -30,6 +31,7 @@ export function McpAppMessageProposalCard({ applicationName, proposal, onSend, o
   onSend: () => void;
   onDismiss: () => void;
 }) {
+  const tx = useUiText();
   const sending = proposal.status === "sending";
   return (
     <div
@@ -46,8 +48,8 @@ export function McpAppMessageProposalCard({ applicationName, proposal, onSend, o
         <p role="alert" className="text-xs text-destructive">{proposal.errorMessage ?? "The message could not be sent."}</p>
       ) : null}
       <div className="flex items-center justify-end gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={onDismiss} disabled={sending}>Dismiss</Button>
-        <Button type="button" size="sm" onClick={onSend} disabled={sending}>{sending ? "Sending…" : "Send"}</Button>
+        <Button type="button" variant="ghost" size="sm" onClick={onDismiss} disabled={sending}>{tx("Dismiss")}</Button>
+        <Button type="button" size="sm" onClick={onSend} disabled={sending}>{sending ? tx("Sending…") : tx("Send")}</Button>
       </div>
     </div>
   );
@@ -75,11 +77,12 @@ export function McpAppViewContent({
   displayMode = "inline", onDisplayModeChange, proposeMessage, updateModelContext,
   proposal, onSendProposal, onDismissProposal,
 }: McpAppViewContentProps) {
+  const tx = useUiText();
   const unsupported = !mcpAppNavigationGuardSupported();
   if (status === "error" || unsupported) {
     return (
       <div role="status" data-testid="mcp-app-view-error" className="ml-1.5 mt-0.5 border-l-2 border-border py-1 pl-2.5 text-(length:--text-micro) text-muted-foreground">
-        {unsupported ? UNSUPPORTED_BROWSER_MESSAGE : errorMessage ?? "This app's view could not be shown."}
+        {unsupported ? UNSUPPORTED_BROWSER_MESSAGE : errorMessage ?? tx("This app's view could not be shown.")}
       </div>
     );
   }
@@ -119,8 +122,8 @@ export function McpAppViewContent({
           <div role="status" aria-label={`Loading ${detail?.applicationName ?? "app"} view`} className="h-24 animate-pulse bg-muted/40" />
         ) : fullscreen ? (
           <div role="status" data-testid="mcp-app-view-fullscreen-placeholder" className="flex items-center justify-between gap-2 py-2 text-xs text-muted-foreground">
-            <span>Showing full screen</span>
-            <Button type="button" variant="ghost" size="sm" onClick={() => onDisplayModeChange?.("inline")}>Back to chat</Button>
+            <span>{tx("Showing full screen")}</span>
+            <Button type="button" variant="ghost" size="sm" onClick={() => onDisplayModeChange?.("inline")}>{tx("Back to chat")}</Button>
           </div>
         ) : frame}
       </div>
@@ -137,7 +140,7 @@ export function McpAppViewContent({
                 <DialogTitle className="truncate text-sm font-medium">{displayName}</DialogTitle>
                 <DialogDescription className="text-xs">Widget from {applicationName}</DialogDescription>
               </div>
-              <Button type="button" variant="ghost" size="sm" onClick={() => onDisplayModeChange?.("inline")}>Exit full screen</Button>
+              <Button type="button" variant="ghost" size="sm" onClick={() => onDisplayModeChange?.("inline")}>{tx("Exit full screen")}</Button>
             </div>
             <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
               {frame}
@@ -151,12 +154,12 @@ export function McpAppViewContent({
 }
 
 function viewErrorMessage(error: unknown, applicationName: string): string {
-  if (error instanceof ApiError && error.status === 404) return `This ${applicationName} view is no longer available.`;
+  if (error instanceof ApiError && error.status === 404) return uiText("This {{applicationName}} view is no longer available.", { applicationName });
   return `${applicationName} could not show this view. The tool result is still in the row above.`;
 }
 
 function sendErrorMessage(error: unknown): string {
-  return error instanceof Error && error.message ? error.message : "The message could not be sent.";
+  return error instanceof Error && error.message ? error.message : uiText("The message could not be sent.");
 }
 
 /**

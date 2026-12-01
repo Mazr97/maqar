@@ -13,6 +13,7 @@ import { isImageLikeOutput, isVideoLikeOutput } from "@/lib/issue-output";
 import type { FileRowSource } from "./adapters";
 import { ArtifactRow } from "./ArtifactRow";
 import type { ArtifactSubject } from "./kinds";
+import { useUiText } from "../../../i18n/ui-text";
 
 /** A small control beside a row, as the shipped rows draw theirs. */
 export const ROW_ACTION_CLASS = "shrink-0 rounded-md px-1.5 py-1.5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
@@ -41,6 +42,7 @@ export function ArtifactFileRow({
   now?: Date;
   testId?: string;
 }) {
+  const tx = useUiText();
   const { id, attachmentId, filename, contentType, contentPath, openPath, downloadPath, byteSize } = source;
   const openGallery = useContext(IssueGalleryContext);
   const openTextAttachment = useContext(TextAttachmentContext);
@@ -64,16 +66,16 @@ export function ArtifactFileRow({
       {statusBadge}
       {localCsv && !tooLarge && !data.data && !(dataView.kind === "error") ? (
         <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" disabled={data.isFetching} onClick={() => setCsvRequested(true)}>
-          {data.isFetching ? "Loading preview…" : "Preview data"}
+          {data.isFetching ? tx("Loading preview…") : tx("Preview data")}
         </Button>
       ) : null}
       {openPath ? (
-        <a href={openPath} target="_blank" rel="noreferrer" aria-label={`Open raw ${filename}`} title="Open raw" className={ROW_ACTION_CLASS}>
+        <a href={openPath} target="_blank" rel="noreferrer" aria-label={`Open raw ${filename}`} title={tx("Open raw")} className={ROW_ACTION_CLASS}>
           <ExternalLink className="h-3 w-3" aria-hidden />
         </a>
       ) : null}
       {downloadPath ? (
-        <a href={downloadPath} download={filename} aria-label={`Download ${filename}`} title="Download" className={ROW_ACTION_CLASS}>
+        <a href={downloadPath} download={filename} aria-label={`Download ${filename}`} title={tx("Download")} className={ROW_ACTION_CLASS}>
           <Download className="h-3 w-3" aria-hidden />
         </a>
       ) : null}
@@ -99,10 +101,10 @@ export function ArtifactFileRow({
       ) : null}
       {csv && (tooLarge || (dataView.kind === "error")) ? (
         <div className="px-2 text-xs text-muted-foreground" role="status">
-          {tooLarge ? "CSV is too large to preview. Download the file to view it." : data.error?.message}
+          {tooLarge ? tx("CSV is too large to preview. Download the file to view it.") : data.error?.message}
           {(dataView.kind === "error") ? (
             <Button variant="ghost" size="sm" onClick={() => void data.refetch()}>
-              Retry preview
+              {tx("Retry preview")}
             </Button>
           ) : null}
         </div>

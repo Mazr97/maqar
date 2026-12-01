@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { NativeSelect } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { queryKeys } from "@/lib/queryKeys";
+import { useUiText } from "../../i18n/ui-text";
 
 const NO_AREA = "";
 
@@ -37,6 +38,7 @@ export function QuickAddResponsibilityDialog({
   defaultAreaId?: string | null;
   onCreated?: (created: ResponsibilityWithRollup) => void;
 }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
   const [areaChoice, setAreaChoice] = useState<string>(NO_AREA);
@@ -79,10 +81,10 @@ export function QuickAddResponsibilityDialog({
       <DialogContent className="sm:max-w-lg" aria-describedby={undefined}>
         <form className="flex flex-col gap-5" onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>New responsibility</DialogTitle>
+            <DialogTitle>{tx("New responsibility")}</DialogTitle>
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">What must be true?</span>
+            <span className="font-medium text-foreground">{tx("What must be true?")}</span>
             <Textarea
               autoFocus
               rows={2}
@@ -95,9 +97,9 @@ export function QuickAddResponsibilityDialog({
           </label>
           {areas.length > 0 ? (
             <label className="flex flex-col gap-1.5 text-sm">
-              <span className="font-medium text-foreground">Area</span>
+              <span className="font-medium text-foreground">{tx("Area")}</span>
               <NativeSelect value={areaId} onChange={(event) => setAreaChoice(event.target.value)}>
-                <option value={NO_AREA}>No area</option>
+                <option value={NO_AREA}>{tx("No area")}</option>
                 {areas.map((area) => (
                   <option key={area.id} value={area.id}>{area.title}</option>
                 ))}
@@ -111,10 +113,10 @@ export function QuickAddResponsibilityDialog({
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              {tx("Cancel")}
             </Button>
             <Button type="submit" disabled={!sentence || create.isPending}>
-              {create.isPending ? "Adding…" : "Add responsibility"}
+              {create.isPending ? tx("Adding…") : tx("Add responsibility")}
             </Button>
           </DialogFooter>
         </form>

@@ -1,4 +1,5 @@
 import { auditSectionHref, type AuditSection } from "./audit/audit-navigation";
+import { uiText } from "../i18n/ui-text";
 
 export type AgentAuditView = Extract<AuditSection, "activity" | "runs" | "costs" | "budgets">;
 
@@ -24,23 +25,23 @@ export const AGENT_DETAIL_NAVIGATION: ReadonlyArray<{
   items: ReadonlyArray<{ value: AgentLocalDetailView; label: string }>;
 }> = [
   {
-    label: "Agent",
+    label: uiText("Agent"),
     items: [
-      { value: "overview", label: "Overview" },
-      { value: "instructions", label: "Identity" },
-      { value: "runtime", label: "Harness / Runtime" },
-      { value: "secrets", label: "Secrets & variables" },
-      { value: "permissions", label: "Permissions / Trust" },
-      { value: "advanced", label: "Advanced" },
+      { value: "overview", label: uiText("Overview") },
+      { value: "instructions", label: uiText("Identity") },
+      { value: "runtime", label: uiText("Harness / Runtime") },
+      { value: "secrets", label: uiText("Secrets & variables") },
+      { value: "permissions", label: uiText("Permissions / Trust") },
+      { value: "advanced", label: uiText("Advanced") },
     ],
   },
   {
-    label: "Audit",
+    label: uiText("Audit"),
     items: [
-      { value: "activity", label: "Activity" },
-      { value: "runs", label: "Runs" },
-      { value: "costs", label: "Costs" },
-      { value: "budgets", label: "Budgets" },
+      { value: "activity", label: uiText("Activity") },
+      { value: "runs", label: uiText("Runs") },
+      { value: "costs", label: uiText("Costs") },
+      { value: "budgets", label: uiText("Budgets") },
     ],
   },
 ] as const;
@@ -49,8 +50,8 @@ const HIDDEN_VIEW_LABELS: Partial<Record<AgentLocalDetailView, string>> = {
   skills: "Skills",
   tools: "Tools",
   channels: "Channels",
-  "api-keys": "API Keys",
-  revisions: "Agent history",
+  "api-keys": uiText("API Keys"),
+  revisions: uiText("Agent history"),
 };
 
 export const AGENT_AUDIT_VIEWS: ReadonlySet<AgentLocalDetailView> = new Set(["activity", "runs", "costs", "budgets"]);

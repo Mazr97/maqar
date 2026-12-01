@@ -8,12 +8,14 @@ import {
 } from "./model";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { useUiText } from "../../i18n/ui-text";
 
 export function AiConnectionIdentity({
   connection,
 }: {
   connection: AiConnectionSummary;
 }) {
+  const tx = useUiText();
   const provider = AI_PROVIDERS[connection.provider];
   const Icon = connection.ownership === "shared" ? Building2 : UserRound;
   return (
@@ -31,8 +33,8 @@ export function AiConnectionIdentity({
         <span className="flex items-center gap-1 text-xs text-muted-foreground">
           <Icon aria-hidden className="size-3" />
           {connection.ownership === "shared"
-            ? "Company shared"
-            : `Personal · ${connection.ownerName ?? "Account owner"}`}
+            ? tx("Company shared")
+            : tx("Personal · {{ownerName}}", { ownerName: connection.ownerName ?? "Account owner" })}
         </span>
       </div>
     </div>

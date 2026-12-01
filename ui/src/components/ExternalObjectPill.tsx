@@ -19,6 +19,7 @@ import {
 } from "../lib/external-objects";
 import { cn } from "../lib/utils";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { uiText } from "../i18n/ui-text";
 
 export interface ExternalObjectPillData {
   providerKey: string | null;
@@ -40,8 +41,8 @@ function githubObjectLabel(url: string | null | undefined): string | null {
     if (parsed.hostname !== "github.com") return null;
     const [, owner, repo, kind, number] = parsed.pathname.split("/");
     if (!owner || !repo || !number) return null;
-    if (kind === "pull") return `PR ${number}`;
-    if (kind === "issues") return `Issue ${number}`;
+    if (kind === "pull") return uiText("PR {{number}}", { number });
+    if (kind === "issues") return uiText("Issue {{number}}", { number });
     return null;
   } catch {
     return null;

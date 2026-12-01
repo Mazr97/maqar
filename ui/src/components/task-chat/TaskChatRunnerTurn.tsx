@@ -31,6 +31,7 @@ import {
   paperclipRunnerFinalResponse,
   paperclipRunnerTimelineItems,
 } from "./transcript-adapter";
+import { useUiText } from "../../i18n/ui-text";
 
 function currentActivityStatusItems(
   items: readonly TaskChatItem[],
@@ -84,6 +85,7 @@ function RunnerTurnStatus({
   continuedAfterSteering?: boolean;
   waitingLabel?: string | null;
 }) {
+  const tx = useUiText();
   const terminal = isTerminalRunStatus(status);
   useSecondTick(!terminal && startedAtMs != null);
   const elapsedMs =
@@ -96,7 +98,7 @@ function RunnerTurnStatus({
   const elapsed = formatCompactDuration(elapsedMs);
 
   const failed = terminalStatusFailed(status);
-  const label = terminal ? (failed ? "Stopped" : "Worked") : waitingLabel ?? "Working";
+  const label = terminal ? (failed ? tx("Stopped") : tx("Worked")) : waitingLabel ?? tx("Working");
   const suffix = terminal
     ? elapsed ? ` ${failed ? "after" : "for"} ${elapsed}` : ""
     : elapsed ? `${waitingLabel ? " · " : " for "}${elapsed}` : "";
@@ -109,7 +111,7 @@ function RunnerTurnStatus({
       aria-live="polite"
       aria-atomic="true"
     >
-      {continuedAfterSteering ? <span data-conversation-meta="">Continued after steering · </span> : null}
+      {continuedAfterSteering ? <span data-conversation-meta="">{tx("Continued after steering ·")}{" "}</span> : null}
       {label}<span data-conversation-meta="">{suffix}</span>
     </span>
   );
@@ -213,6 +215,7 @@ export function TaskChatRunnerTurn({
     decision: TaskChatRuntimeRequestDecision,
   ) => void | Promise<void>;
 }) {
+  const tx = useUiText();
   const { failures: mcpStartupFailures, rest: turnItems } = partitionRunHealthItems(items);
   const terminal = isTerminalRunStatus(status);
   const waitingToStart = useRunnerWaitingToStart({ runId, status, execution, startedAtMs });
@@ -283,7 +286,7 @@ export function TaskChatRunnerTurn({
           role="status"
           data-testid="task-chat-activity-unavailable"
         >
-          Live runner activity is temporarily unavailable. Retrying…
+          {tx("Live runner activity is temporarily unavailable. Retrying…")}
         </div>
       ) : null}
       {timelineRows.length > 0 ? (

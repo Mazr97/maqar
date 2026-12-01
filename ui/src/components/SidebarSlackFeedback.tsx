@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
+import { useUiText } from "../i18n/ui-text";
 
 const label = "Slack the Paperclip team";
 
@@ -10,6 +11,7 @@ export function SidebarSlackFeedback({ feedback, className }: {
   feedback: NonNullable<CloudStackPortfolio["slackFeedback"]>;
   className: string;
 }) {
+  const tx = useUiText();
   const triggerClass = cn("group flex size-8 shrink-0 items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className);
   const logo = <img src="/brands/apps/slack.svg" alt="" className="size-4 grayscale group-hover:grayscale-0 group-focus-visible:grayscale-0" />;
   return (
@@ -24,16 +26,16 @@ export function SidebarSlackFeedback({ feedback, className }: {
       </Tooltip>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Your private Slack channel</DialogTitle>
+          <DialogTitle>{tx("Your private Slack channel")}</DialogTitle>
           <DialogDescription>
-            {"message" in feedback ? feedback.message : "Open your shared channel to talk with the Paperclip team. If you still need to join, check your organization owner’s inbox for the Slack invitation."}
+            {"message" in feedback ? feedback.message : tx("Open your shared channel to talk with the Paperclip team. If you still need to join, check your organization owner’s inbox for the Slack invitation.")}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           {"href" in feedback ? (
-            <Button asChild><a href={feedback.href} target="_blank" rel="noreferrer">Open Slack channel</a></Button>
+            <Button asChild><a href={feedback.href} target="_blank" rel="noreferrer">{tx("Open Slack channel")}</a></Button>
           ) : (
-            <DialogClose asChild><Button>Got it</Button></DialogClose>
+            <DialogClose asChild><Button>{tx("Got it")}</Button></DialogClose>
           )}
         </DialogFooter>
       </DialogContent>

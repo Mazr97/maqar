@@ -1,5 +1,6 @@
 import { Blocks } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useUiText } from "../../i18n/ui-text";
 
 export function ConnectionProvenanceChip({
   connection,
@@ -12,6 +13,7 @@ export function ConnectionProvenanceChip({
   } | null | undefined;
   className?: string;
 }) {
+  const tx = useUiText();
   const chipClass = cn(
     "inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground",
     className,
@@ -21,7 +23,7 @@ export function ConnectionProvenanceChip({
     return (
       <span
         className={chipClass}
-        title={connectorUid ? `Credentials managed by Vercel Connect (${connectorUid})` : "Credentials managed by Vercel Connect"}
+        title={connectorUid ? tx("Credentials managed by Vercel Connect ({{connectorUid}})", { connectorUid }) : tx("Credentials managed by Vercel Connect")}
       >
         <Blocks className="h-3 w-3" />
         via Vercel Connect

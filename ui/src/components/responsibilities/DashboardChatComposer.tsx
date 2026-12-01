@@ -11,6 +11,7 @@ import { agentIdFromChatValue, chatAgentOptions, defaultChatAgent } from "@/lib/
 import { queryKeys } from "@/lib/queryKeys";
 import { getRecentAssigneeIds, trackRecentAssignee } from "@/lib/recent-assignees";
 import { Link } from "@/lib/router";
+import { useUiText } from "../../i18n/ui-text";
 
 /** Below the app's mobile breakpoint the composer uses its mobile sizing (16px text, so iOS does not zoom). */
 const MOBILE_QUERY = "(max-width: 767px)";
@@ -49,6 +50,7 @@ export function DashboardChatComposer({
   /** False until the company's agents have loaded: nothing shows before then. */
   loaded: boolean;
 }) {
+  const tx = useUiText();
   const session = useQuery({ queryKey: queryKeys.auth.session, queryFn: () => authApi.getSession() });
   const userId = session.data?.user?.id ?? session.data?.session?.userId ?? null;
   const startChat = useStartAgentChat(companyId, userId);
@@ -83,7 +85,7 @@ export function DashboardChatComposer({
         setBody("");
         setFiles([]);
       } catch (failure) {
-        setError(`Couldn’t start the chat with ${agent.name}. ${describeError(failure).body}`);
+        setError(tx("Couldn’t start the chat with {{name}}. {{body}}", { name: agent.name, body: describeError(failure).body }));
       }
     },
     [agents, files, startChat, value],
@@ -93,7 +95,7 @@ export function DashboardChatComposer({
   if (options.length === 0) {
     return (
       <p className="mx-auto w-full max-w-(--tc-shell-max-w) text-sm text-muted-foreground" data-dashboard-chat="no-agents">
-        <Link to="/agents/new" className="underline underline-offset-4 hover:text-foreground">Add an agent</Link> to start a chat from here.
+        <Link to="/agents/new" className="underline underline-offset-4 hover:text-foreground">{tx("Add an agent")}</Link> to start a chat from here.
       </p>
     );
   }
@@ -128,7 +130,7 @@ export function DashboardChatComposer({
             if (error) setError(null);
           },
           onSubmit: submit,
-          submitLabel: "Send",
+          submitLabel: tx("Send"),
           onSelectFiles: (picked) => setFiles((current) => [...current, ...picked.map((file) => ({ id: crypto.randomUUID(), file }))]),
           images: images.map((staged) => ({ id: staged.id, name: staged.file.name, file: staged.file })),
           onRemoveImage: removeFile,
@@ -145,7 +147,7 @@ export function DashboardChatComposer({
                   <button
                     type="button"
                     className="rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    aria-label={`Remove ${staged.file.name}`}
+                    aria-label={tx("Remove {{name}}", { name: staged.file.name })}
                     onClick={() => removeFile(staged.id)}
                   >
                     <X aria-hidden="true" className="size-3" />

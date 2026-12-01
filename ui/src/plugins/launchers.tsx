@@ -44,6 +44,7 @@ import {
   resolveRegisteredPluginComponent,
   type RegisteredPluginComponent,
 } from "./slots";
+import { useUiText } from "../i18n/ui-text";
 
 export type PluginLauncherContext = {
   companyId?: string | null;
@@ -502,6 +503,7 @@ function LauncherModalShell({
   requestBounds: (key: string, request: PluginModalBoundsRequest) => Promise<void>;
   closeLauncher: (key: string, event: PluginRenderCloseEvent) => Promise<void>;
 }) {
+  const tx = useUiText();
   const contentRef = useRef<HTMLDivElement | null>(null);
   const titleId = useId();
 
@@ -602,7 +604,7 @@ function LauncherModalShell({
             className="ml-auto"
             onClick={() => void closeLauncher(instance.key, { reason: "programmatic" })}
           >
-            Close
+            {tx("Close")}
           </Button>
         </div>
         <div

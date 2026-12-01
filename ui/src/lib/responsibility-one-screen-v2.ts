@@ -5,6 +5,7 @@ import type {
   ResponsibilityTaskSummary,
 } from "@paperclipai/shared";
 import { isTerminalTaskStatus, localDateKey } from "./responsibilities";
+import { uiText } from "../i18n/ui-text";
 
 /**
  * The one fact each row of the "One screen v2" responsibility tables shows
@@ -34,9 +35,9 @@ export function routineStat(routine: Pick<ResponsibilityRoutineSummary, "status"
   const run = routine.lastRun;
   if (!run) return "Not run yet";
   const when = ago(run.at, now);
-  if (run.outcome === "succeeded") return `Last successful run ${when}`;
-  if (run.outcome === "failed") return `Failed ${when}`;
-  return `Running, started ${when}`;
+  if (run.outcome === "succeeded") return uiText("Last successful run {{when}}", { when });
+  if (run.outcome === "failed") return uiText("Failed {{when}}", { when });
+  return uiText("Running, started {{when}}", { when });
 }
 
 /** Whole calendar days from today (local) to a `YYYY-MM-DD` date; negative once it has passed. */
@@ -54,7 +55,7 @@ export function projectDueStat(project: Pick<ResponsibilityProjectSummary, "targ
   if (days === null) return null;
   if (days === 0) return "Due today";
   if (days === 1) return "Due tomorrow";
-  if (days > 1) return `Due in ${days} days`;
+  if (days > 1) return uiText("Due in {{days}} days", { days });
   return days === -1 ? "1 day late" : `${-days} days late`;
 }
 
@@ -78,13 +79,13 @@ const RUN_ENDED: Record<string, string> = {
   succeeded: "Succeeded",
   failed: "Failed",
   cancelled: "Cancelled",
-  timed_out: "Timed out",
+  timed_out: uiText("Timed out"),
 };
 
 /** "Succeeded 1d ago", "Failed 2d ago", "Running, started 3m ago", "Queued 3m ago". */
 export function runStat(run: Pick<ResponsibilityRecentRun, "status" | "createdAt" | "startedAt" | "finishedAt">, now: Date): string {
-  if (run.status === "running") return `Running, started ${ago(run.startedAt ?? run.createdAt, now)}`;
-  if (run.status === "queued") return `Queued ${ago(run.createdAt, now)}`;
+  if (run.status === "running") return uiText("Running, started {{startedAt}}", { startedAt: ago(run.startedAt ?? run.createdAt, now) });
+  if (run.status === "queued") return uiText("Queued {{now}}", { now: ago(run.createdAt, now) });
   const word = RUN_ENDED[run.status] ?? `${run.status.charAt(0).toUpperCase()}${run.status.slice(1).replace(/_/g, " ")}`;
   return `${word} ${ago(run.finishedAt ?? run.startedAt ?? run.createdAt, now)}`;
 }

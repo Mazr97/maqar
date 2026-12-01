@@ -3,6 +3,7 @@ import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useTheme } from "../context/ThemeContext";
+import { useUiText } from "../i18n/ui-text";
 
 type ThemeToggleVariant = "icon" | "menu-action" | "compact-menu-action";
 
@@ -36,8 +37,9 @@ const MENU_ACTION_DESCRIPTION = "Toggle the app appearance.";
  */
 export function ThemeToggle({ className, variant = "icon", onAfterToggle }: ThemeToggleProps) {
   const { theme, toggleTheme } = useTheme();
+  const tx = useUiText();
   const isDark = theme === "dark";
-  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+  const label = isDark ? tx("Switch to light mode") : tx("Switch to dark mode");
   const Icon = isDark ? Sun : Moon;
 
   function handleClick() {
@@ -50,7 +52,7 @@ export function ThemeToggle({ className, variant = "icon", onAfterToggle }: Them
       <button
         type="button"
         className={cn(
-          "flex h-(--profile-popover-row-height) w-full items-center gap-(--profile-popover-row-gap) rounded-lg px-2.5 text-left text-(length:--text-compact) font-medium leading-(--profile-popover-label-line-height) text-foreground transition-colors hover:bg-accent",
+          "flex h-(--profile-popover-row-height) w-full items-center gap-(--profile-popover-row-gap) rounded-lg px-2.5 text-start text-(length:--text-compact) font-medium leading-(--profile-popover-label-line-height) text-foreground transition-colors hover:bg-accent",
           className,
         )}
         onClick={handleClick}
@@ -69,7 +71,7 @@ export function ThemeToggle({ className, variant = "icon", onAfterToggle }: Them
       <button
         type="button"
         className={cn(
-          "flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-accent/60",
+          "flex w-full items-start gap-3 rounded-xl px-3 py-3 text-start transition-colors hover:bg-accent/60",
           className,
         )}
         onClick={handleClick}
@@ -80,7 +82,7 @@ export function ThemeToggle({ className, variant = "icon", onAfterToggle }: Them
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-medium text-foreground">{label}</span>
-          <span className="block text-xs text-muted-foreground">{MENU_ACTION_DESCRIPTION}</span>
+          <span className="block text-xs text-muted-foreground">{tx(MENU_ACTION_DESCRIPTION)}</span>
         </span>
       </button>
     );

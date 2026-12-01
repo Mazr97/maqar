@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
 import { useCompany } from "@/context/CompanyContext";
 import { ReviewQueueCard } from "./ReviewQueueCard";
+import { useUiText } from "../../i18n/ui-text";
 
 /**
  * Review — the "decisions waiting on you" inbox (PAP-12371, Finding B).
@@ -17,34 +18,35 @@ import { ReviewQueueCard } from "./ReviewQueueCard";
  * "Needs attention"; decisions live here.
  */
 export function AppsReview() {
+  const tx = useUiText();
   const { selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Plugins", href: "/apps" },
-      { label: "Review" },
+      { label: tx("Plugins"), href: "/apps" },
+      { label: tx("Review") },
     ]);
     return () => setBreadcrumbs([]);
   }, [setBreadcrumbs]);
 
   if (!selectedCompanyId) {
-    return <div className="p-6 text-sm text-muted-foreground">Select an organization to review approvals.</div>;
+    return <div className="p-6 text-sm text-muted-foreground">{tx("Select an organization to review approvals.")}</div>;
   }
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6 pb-12">
       <Button asChild variant="ghost" size="sm" className="-ml-3 h-8 text-muted-foreground">
-        <Link to="/apps"><ArrowLeft className="size-4" aria-hidden />Plugins</Link>
+        <Link to="/apps"><ArrowLeft className="size-4" aria-hidden />{tx("Plugins")}</Link>
       </Button>
       <header>
-        <h1 className="text-2xl font-bold tracking-tight">Review</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{tx("Review")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Actions your agents want to run that need your OK first. Approve, always-allow, or decline.
+          {tx("Actions your agents want to run that need your OK first. Approve, always-allow, or decline.")}
         </p>
       </header>
 
-      <ReviewQueueCard emptyState="reassure" heading="Waiting for your OK" />
+      <ReviewQueueCard emptyState="reassure" heading={tx("Waiting for your OK")} />
     </div>
   );
 }

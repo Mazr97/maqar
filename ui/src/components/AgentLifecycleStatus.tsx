@@ -5,6 +5,7 @@ import type { Agent, AgentLifecycleState } from "@paperclipai/shared";
 import { Loader2 } from "lucide-react";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 const phases = {
   preparing: ["Preparing agent", "Required resources are being prepared. Work stays queued."],
@@ -16,9 +17,9 @@ const phases = {
 } satisfies Partial<Record<AgentLifecycleState, [string, string]>>;
 
 const failedPhases = {
-  preparing: "Agent preparation failed", verifying: "Agent verification failed",
-  pausing: "Agent pause failed", resuming: "Agent resume failed",
-  terminating: "Agent termination failed", cleaning_up: "Agent cleanup failed",
+  preparing: uiText("Agent preparation failed"), verifying: uiText("Agent verification failed"),
+  pausing: uiText("Agent pause failed"), resuming: uiText("Agent resume failed"),
+  terminating: uiText("Agent termination failed"), cleaning_up: uiText("Agent cleanup failed"),
 };
 
 function pendingPhase(state?: AgentLifecycleState) {
@@ -47,10 +48,11 @@ export function AgentLifecycleStatus({ agent, onRetry, retryPending, refreshErro
   retryPending: boolean;
   refreshError?: boolean;
 }) {
+  const tx = useUiText();
   const phase = pendingPhase(agent.lifecycleState);
   if (!phase && !refreshError) return null;
   return <div role="status" aria-live="polite" className="space-y-2 text-sm">
-    {refreshError && <p className="text-destructive">Could not refresh agent lifecycle status.</p>}
+    {refreshError && <p className="text-destructive">{tx("Could not refresh agent lifecycle status.")}</p>}
     {phase && <div className="flex flex-wrap items-center gap-2">
       <Badge variant={agent.lifecycleError ? "destructive" : "secondary"}>
         {!agent.lifecycleError && <Loader2 aria-hidden="true" className="mr-1 size-3 animate-spin motion-reduce:animate-none" />}
@@ -61,11 +63,11 @@ export function AgentLifecycleStatus({ agent, onRetry, retryPending, refreshErro
     {phase && agent.lifecycleError && <div className="flex flex-wrap items-center gap-2 text-destructive">
       <span>{agent.lifecycleError}</span>
       <Button variant="outline" size="sm" disabled={retryPending} onClick={onRetry}>
-        {retryPending ? "Retrying…" : "Retry now"}
+        {retryPending ? tx("Retrying…") : tx("Retry now")}
       </Button>
     </div>}
     {phase && agent.lifecycleError && <p className="text-muted-foreground">{agent.lifecycleState === "verifying" || agent.lifecycleState === "resuming"
-      ? "Retry now checks the saved configuration again immediately."
-      : "Paperclip retries automatically; Retry now checks again immediately."}</p>}
+      ? tx("Retry now checks the saved configuration again immediately.")
+      : tx("Paperclip retries automatically; Retry now checks again immediately.")}</p>}
   </div>;
 }

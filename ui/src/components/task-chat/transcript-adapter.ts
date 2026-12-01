@@ -36,6 +36,7 @@ import {
   toolTaxonomy,
 } from "./tool-taxonomy";
 import { safeExternalHttpUrl } from "@/lib/safe-url";
+import { uiText } from "../../i18n/ui-text";
 
 const TERMINAL_STATUSES = new Set([
   "failed",
@@ -154,7 +155,7 @@ export function contextCompactedMarker(
     id,
     kind: "marker",
     variant: "context_compacted",
-    label: "Context compacted",
+    label: uiText("Context compacted"),
     ...(detail ? { detail } : {}),
     createdAtIso: entry.ts,
   };
@@ -287,8 +288,8 @@ function thoughtDurationLabel(
   const secs = Math.round((end - start) / 1000);
   if (secs < 1) return undefined;
   return secs < 60
-    ? `Thought for ${secs}s`
-    : `Thought for ${Math.floor(secs / 60)}m ${secs % 60}s`;
+    ? uiText("Thought for {{secs}}s", { secs })
+    : uiText("Thought for {{value}}m {{value2}}s", { value: Math.floor(secs / 60), value2: secs % 60 });
 }
 
 /** Append token deltas onto the open logical line while preserving real newlines. */
@@ -1231,7 +1232,7 @@ export function transcriptToTaskChatItems(
           kind: "usage",
           ...(entry.subtype === "paperclip_runner_session_usage"
             ? {
-                label: "Provider session total",
+                label: uiText("Provider session total"),
                 detail:
                   entry.text ||
                   "This cumulative usage can include earlier runs in the resumed provider session.",
@@ -1866,13 +1867,13 @@ function phaseSummary(
     if (count)
       phrases.push({ text: count === 1 ? singular : plural(count), count });
   };
-  add("read", "Read a file", (count) => `Read ${count} files`);
-  add("edit", "Edited a file", (count) => `Edited ${count} files`);
-  add("terminal", "Ran a command", (count) => `Ran ${count} commands`);
+  add("read", "Read a file", (count) => uiText("Read {{n}} files", { n: count }));
+  add("edit", "Edited a file", (count) => uiText("Edited {{n}} files", { n: count }));
+  add("terminal", "Ran a command", (count) => uiText("Ran {{n}} commands", { n: count }));
   const searched = (counts.get("grep") ?? 0) + (counts.get("search") ?? 0);
   if (searched)
     phrases.push({
-      text: searched === 1 ? "Searched once" : `Searched ${searched} times`,
+      text: searched === 1 ? "Searched once" : uiText("Searched {{searched}} times", { searched }),
       count: searched,
     });
   const known = new Set(["read", "edit", "terminal", "grep", "search"]);
@@ -1883,7 +1884,7 @@ function phaseSummary(
     ) + generic;
   if (other)
     phrases.push({
-      text: other === 1 ? "Used a tool" : `Used ${other} tools`,
+      text: other === 1 ? "Used a tool" : uiText("Used {{other}} tools", { other }),
       count: other,
     });
   const providerCount = (family: TaskChatProviderActivityItem["family"]) =>
@@ -1897,58 +1898,58 @@ function phaseSummary(
     if (count)
       phrases.push({ text: count === 1 ? singular : plural(count), count });
   };
-  addProvider("plan", "Updated the plan", (count) => `Updated ${count} plans`);
+  addProvider("plan", "Updated the plan", (count) => uiText("Updated {{n}} plans", { n: count }));
   addProvider(
     "research",
     "Searched once",
-    (count) => `Searched ${count} times`,
+    (count) => uiText("Searched {{n}} times", { n: count }),
   );
   addProvider(
     "delegation",
     "Used a subagent",
-    (count) => `Used ${count} subagents`,
+    (count) => uiText("Used {{n}} subagents", { n: count }),
   );
   addProvider(
     "model_identity",
     "Updated the model",
-    (count) => `Updated the model ${count} times`,
+    (count) => uiText("Updated the model {{n}} times", { n: count }),
   );
   addProvider(
     "context",
     "Compacted context",
-    (count) => `Compacted context ${count} times`,
+    (count) => uiText("Compacted context {{n}} times", { n: count }),
   );
   addProvider(
     "artifact",
     "Handled an artifact",
-    (count) => `Handled ${count} artifacts`,
+    (count) => uiText("Handled {{n}} artifacts", { n: count }),
   );
   addProvider(
     "review",
     "Changed review mode",
-    (count) => `Changed review mode ${count} times`,
+    (count) => uiText("Changed review mode {{n}} times", { n: count }),
   );
-  addProvider("hook", "Ran a hook", (count) => `Ran ${count} hooks`);
+  addProvider("hook", "Ran a hook", (count) => uiText("Ran {{n}} hooks", { n: count }));
   addProvider(
     "memory",
     "Referenced memory",
-    (count) => `Referenced memory ${count} times`,
+    (count) => uiText("Referenced memory {{n}} times", { n: count }),
   );
   addProvider(
     "safety",
     "Ran a safety review",
-    (count) => `Ran ${count} safety reviews`,
+    (count) => uiText("Ran {{n}} safety reviews", { n: count }),
   );
   addProvider(
     "terminal",
     "Sent terminal input",
-    (count) => `Sent terminal input ${count} times`,
+    (count) => uiText("Sent terminal input {{n}} times", { n: count }),
   );
-  addProvider("wait", "Waited", (count) => `Waited ${count} times`);
+  addProvider("wait", "Waited", (count) => uiText("Waited {{n}} times", { n: count }));
   addProvider(
     "provider_notice",
     "Received a provider notice",
-    (count) => `Received ${count} provider notices`,
+    (count) => uiText("Received {{n}} provider notices", { n: count }),
   );
   // A canonical tool-execution row can be the only tool representation for a
   // provider. Avoid double-counting when the adapter also produced native
@@ -1962,41 +1963,41 @@ function phaseSummary(
       let text: string;
       switch (key) {
         case "command":
-          text = count === 1 ? "Ran a command" : `Ran ${count} commands`;
+          text = count === 1 ? "Ran a command" : uiText("Ran {{n}} commands", { n: count });
           break;
         case "read":
-          text = count === 1 ? "Read a file" : `Read ${count} files`;
+          text = count === 1 ? "Read a file" : uiText("Read {{n}} files", { n: count });
           break;
         case "search":
-          text = count === 1 ? "Searched once" : `Searched ${count} times`;
+          text = count === 1 ? "Searched once" : uiText("Searched {{n}} times", { n: count });
           break;
         case "file_change":
-          text = count === 1 ? "Edited a file" : `Edited ${count} files`;
+          text = count === 1 ? "Edited a file" : uiText("Edited {{n}} files", { n: count });
           break;
         case "delegation":
-          text = count === 1 ? "Used a subagent" : `Used ${count} subagents`;
+          text = count === 1 ? "Used a subagent" : uiText("Used {{n}} subagents", { n: count });
           break;
         case "wait":
-          text = count === 1 ? "Waited" : `Waited ${count} times`;
+          text = count === 1 ? "Waited" : uiText("Waited {{n}} times", { n: count });
           break;
         case "tool_search":
           text =
             count === 1
               ? "Searched available tools"
-              : `Searched available tools ${count} times`;
+              : uiText("Searched available tools {{n}} times", { n: count });
           break;
         case "paperclip_read":
           text =
             count === 1
               ? "Read from Paperclip"
-              : `Read from Paperclip ${count} times`;
+              : uiText("Read from Paperclip {{n}} times", { n: count });
           break;
         case "task_operation":
           text =
-            count === 1 ? "Used Paperclip" : `Used Paperclip ${count} times`;
+            count === 1 ? "Used Paperclip" : uiText("Used Paperclip {{n}} times", { n: count });
           break;
         default:
-          text = count === 1 ? "Used a tool" : `Used ${count} tools`;
+          text = count === 1 ? "Used a tool" : uiText("Used {{n}} tools", { n: count });
       }
       phrases.push({
         text,
@@ -2009,7 +2010,7 @@ function phaseSummary(
       text:
         workspaceFiles === 1
           ? "Changed a file"
-          : `Changed ${workspaceFiles} files`,
+          : uiText("Changed {{workspaceFiles}} files", { workspaceFiles }),
       count: workspaceFiles,
     });
   if (phrases.length > 0) {
@@ -2695,11 +2696,11 @@ export function deriveRunStatusLabel(entries: readonly TranscriptEntry[]): {
         }
       }
       const selfTalk = flattenSelfTalk(parts.join(""));
-      return { label: "Responding", selfTalk: selfTalk || undefined };
+      return { label: uiText("Responding"), selfTalk: selfTalk || undefined };
     }
-    if (entry.kind === "thinking") return { label: "Thinking" };
+    if (entry.kind === "thinking") return { label: uiText("Thinking") };
     if (entry.kind === "system" && entry.text === "Reasoning started")
-      return { label: "Thinking" };
+      return { label: uiText("Thinking") };
   }
-  return { label: "Running" };
+  return { label: uiText("Running") };
 }

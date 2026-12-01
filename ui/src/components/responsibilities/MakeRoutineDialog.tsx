@@ -30,6 +30,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/select";
 import { queryKeys } from "@/lib/queryKeys";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 /** The task a routine would repeat, and what the form starts on. */
 export interface RoutineTaskTarget {
@@ -43,10 +44,10 @@ export interface RoutineTaskTarget {
 }
 
 const FREQUENCY_LABEL: Record<RoutineSuggestionFrequency, string> = {
-  daily: "Every day",
-  weekdays: "Every weekday",
-  weekly: "Every week",
-  monthly: "Every month",
+  daily: uiText("Every day"),
+  weekdays: uiText("Every weekday"),
+  weekly: uiText("Every week"),
+  monthly: uiText("Every month"),
 };
 
 const WEEKDAY_ORDER: readonly RoutineSuggestionWeekday[] = [...ROUTINE_SUGGESTION_WEEKDAYS.slice(1), ROUTINE_SUGGESTION_WEEKDAYS[0]];
@@ -145,6 +146,7 @@ export function MakeRoutineDialog({
   filedUnder: readonly string[];
   onCreated?: (result: RoutineFromTaskResult, task: RoutineTaskTarget) => void;
 }) {
+  const tx = useUiText();
   const fresh = !task && !!newFor;
   const queryClient = useQueryClient();
   const titleInput = useRef<HTMLInputElement>(null);
@@ -179,7 +181,7 @@ export function MakeRoutineDialog({
     setDayOfMonth(start.dayOfMonth ?? 1);
     setTime(start.time);
     setAgentId("");
-    setHint(source === "offer" ? "The agent suggested this." : source === "title" ? "Suggested from the title." : null);
+    setHint(source === "offer" ? tx("The agent suggested this.") : source === "title" ? tx("Suggested from the title.") : null);
   }, [open, task]);
 
   const effectiveAgentId = agentId || defaultRoutineAgentId(available, task?.assigneeAgentId ?? newFor?.assigneeAgentId ?? null);
@@ -243,30 +245,30 @@ export function MakeRoutineDialog({
       >
         <form className="flex flex-col gap-5" onSubmit={submit} data-make-routine-dialog="">
           <DialogHeader>
-            <DialogTitle>{fresh ? "New routine" : "Make it a routine"}</DialogTitle>
+            <DialogTitle>{fresh ? tx("New routine") : tx("Make it a routine")}</DialogTitle>
             <DialogDescription>
-              {fresh ? "An agent does this on a schedule." : "An agent repeats this on a schedule, so it no longer needs you to start it."}
+              {fresh ? tx("An agent does this on a schedule.") : tx("An agent repeats this on a schedule, so it no longer needs you to start it.")}
             </DialogDescription>
           </DialogHeader>
 
           <label className="flex flex-col gap-2 text-sm">
-            <span className="font-medium text-foreground">What repeats</span>
+            <span className="font-medium text-foreground">{tx("What repeats")}</span>
             <Input
               ref={titleInput}
               value={title}
               maxLength={200}
               onChange={(event) => setTitle(event.target.value)}
               required
-              aria-label="What repeats"
+              aria-label={tx("What repeats")}
               placeholder={fresh ? "e.g. Review the investor pipeline" : undefined}
             />
           </label>
 
           <fieldset className="flex flex-col gap-2 text-sm">
-            <legend className="mb-2 font-medium text-foreground">How often</legend>
+            <legend className="mb-2 font-medium text-foreground">{tx("How often")}</legend>
             <div className="flex flex-wrap items-center gap-2">
               <NativeSelect
-                aria-label="How often"
+                aria-label={tx("How often")}
                 className="w-auto"
                 value={frequency}
                 onChange={(event) => setFrequency(event.target.value as RoutineSuggestionFrequency)}
@@ -279,7 +281,7 @@ export function MakeRoutineDialog({
                 <>
                   <span className="text-muted-foreground">on</span>
                   <NativeSelect
-                    aria-label="Day of the week"
+                    aria-label={tx("Day of the week")}
                     className="w-auto"
                     value={dayOfWeek}
                     onChange={(event) => setDayOfWeek(event.target.value as RoutineSuggestionWeekday)}
@@ -294,7 +296,7 @@ export function MakeRoutineDialog({
                 <>
                   <span className="text-muted-foreground">on day</span>
                   <NativeSelect
-                    aria-label="Day of the month"
+                    aria-label={tx("Day of the month")}
                     className="w-auto"
                     value={String(dayOfMonth)}
                     onChange={(event) => setDayOfMonth(Number(event.target.value))}
@@ -308,7 +310,7 @@ export function MakeRoutineDialog({
               <span className="text-muted-foreground">at</span>
               <Input
                 type="time"
-                aria-label="Time"
+                aria-label={tx("Time")}
                 className="w-auto"
                 value={time}
                 step={300}
@@ -321,30 +323,30 @@ export function MakeRoutineDialog({
           </fieldset>
 
           <label className="flex flex-col gap-2 text-sm">
-            <span className="font-medium text-foreground">Who runs it</span>
+            <span className="font-medium text-foreground">{tx("Who runs it")}</span>
             <NativeSelect
-              aria-label="Who runs it"
+              aria-label={tx("Who runs it")}
               value={effectiveAgentId}
               onChange={(event) => setAgentId(event.target.value)}
               disabled={available.length === 0}
             >
-              {available.length === 0 ? <option value="">No agents yet</option> : null}
+              {available.length === 0 ? <option value="">{tx("No agents yet")}</option> : null}
               {available.map((agent) => (
                 <option key={agent.id} value={agent.id}>{agent.name}</option>
               ))}
             </NativeSelect>
             {available.length === 0 ? (
-              <span className="text-xs text-muted-foreground">Add an agent first: a routine needs one to run it.</span>
+              <span className="text-xs text-muted-foreground">{tx("Add an agent first: a routine needs one to run it.")}</span>
             ) : null}
           </label>
 
           <p className="text-xs text-muted-foreground" data-routine-filing-note="">
-            {fresh ? `Filed under ${newFor!.responsibilityTitle}.` : (
+            {fresh ? tx("Filed under {{responsibilityTitle}}.", { responsibilityTitle: newFor!.responsibilityTitle }) : (
               <>
                 The task itself stays as it is.{" "}
                 {filedUnder.length > 0
-                  ? `The routine is filed under ${joinTitles(filedUnder)}, like the task.`
-                  : "The routine is filed wherever the task is."}
+                  ? tx("The routine is filed under {{filedUnder}}, like the task.", { filedUnder: joinTitles(filedUnder) })
+                  : tx("The routine is filed wherever the task is.")}
               </>
             )}
           </p>
@@ -357,10 +359,10 @@ export function MakeRoutineDialog({
 
           <DialogFooter className="sm:justify-between">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              {tx("Cancel")}
             </Button>
             <Button type="submit" disabled={!canSubmit}>
-              {create.isPending ? "Making the routine…" : fresh ? "Make the routine" : "Make it a routine"}
+              {create.isPending ? tx("Making the routine…") : fresh ? tx("Make the routine") : tx("Make it a routine")}
             </Button>
           </DialogFooter>
         </form>

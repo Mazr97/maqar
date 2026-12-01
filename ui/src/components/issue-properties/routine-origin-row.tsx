@@ -6,8 +6,10 @@ import { routinesApi } from "../../api/routines";
 import { queryKeys } from "../../lib/queryKeys";
 import { cn } from "../../lib/utils";
 import { PropertyRow } from "./primitives";
+import { useUiText } from "../../i18n/ui-text";
 
 export function RoutineOriginRow({ routineId }: { routineId: string }) {
+  const tx = useUiText();
   const { data: routine } = useQuery({
     queryKey: queryKeys.routines.detail(routineId),
     queryFn: () => routinesApi.get(routineId),
@@ -17,7 +19,7 @@ export function RoutineOriginRow({ routineId }: { routineId: string }) {
   if (!title) return null;
 
   return (
-    <PropertyRow label="Routine">
+    <PropertyRow label={tx("Routine")}>
       <Link
         to={`/routines/${routineId}`}
         className={cn(

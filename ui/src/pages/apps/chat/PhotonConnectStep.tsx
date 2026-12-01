@@ -8,6 +8,7 @@ import {
   type ChatEndpointSetupAction,
 } from "@/api/chatEndpoints";
 import { sanitizedSetupErrorMessage } from "./chat-setup-error";
+import { useUiText } from "../../../i18n/ui-text";
 
 export function PhotonConnectStep({
   endpoint,
@@ -25,6 +26,7 @@ export function PhotonConnectStep({
     values?: Record<string, string>,
   ): void;
 }) {
+  const tx = useUiText();
   const [projectId, setProjectId] = useState(endpoint.providerAccountId ?? "");
   const [projectSecret, setProjectSecret] = useState("");
   const [lineId, setLineId] = useState("");
@@ -46,7 +48,7 @@ export function PhotonConnectStep({
   return (
     <div className="space-y-5">
       <div className="space-y-2">
-        <h1 className="text-xl font-bold">Connect iMessage Photon</h1>
+        <h1 className="text-xl font-bold">{tx("Connect iMessage Photon")}</h1>
         <p className="text-sm text-muted-foreground">
           Connect {agentName} to Photon Cloud. Pro supports direct messages through
           a shared line. Dedicated numbers also support individually enabled groups.
@@ -58,7 +60,7 @@ export function PhotonConnectStep({
             target="_blank"
             rel="noreferrer"
           >
-            Photon dashboard
+            {tx("Photon dashboard")}
           </a>
           {" · "}
           <a
@@ -67,7 +69,7 @@ export function PhotonConnectStep({
             target="_blank"
             rel="noreferrer"
           >
-            Photon line setup
+            {tx("Photon line setup")}
           </a>
         </p>
       </div>
@@ -79,7 +81,7 @@ export function PhotonConnectStep({
         </p>
       )}
       <label className="grid gap-2 text-sm font-medium">
-        Project ID
+        {tx("Project ID")}
         <Input
           value={projectId}
           autoComplete="off"
@@ -91,7 +93,7 @@ export function PhotonConnectStep({
         />
       </label>
       <label className="grid gap-2 text-sm font-medium">
-        Project secret
+        {tx("Project secret")}
         <Input
           type="password"
           value={projectSecret}
@@ -110,7 +112,7 @@ export function PhotonConnectStep({
         }
         onClick={() => inspection.mutate()}
       >
-        {inspection.isPending ? "Inspecting Photon…" : "Inspect Photon project"}
+        {inspection.isPending ? tx("Inspecting Photon…") : tx("Inspect Photon project")}
       </Button>
       {inspection.error ? (
         <p role="alert" className="text-sm text-destructive">
@@ -120,13 +122,13 @@ export function PhotonConnectStep({
       {inspection.data && (
         <fieldset className="space-y-3">
           <legend className="text-sm font-medium">
-            {inspection.data.allocation === "shared" ? "Shared DMs" : "Dedicated numbers"} in {inspection.data.projectName}
+            {inspection.data.allocation === "shared" ? tx("Shared DMs") : tx("Dedicated numbers")} in {inspection.data.projectName}
           </legend>
           {!inspection.data.eligible && (
             <p role="alert" className="text-sm text-destructive">
               {inspection.data.allocation === "shared"
-                ? "This shared project already belongs to another channel. Use a separate Photon project for each agent."
-                : "No eligible dedicated number is available. Check the line allocation in Photon and existing Paperclip channels."}
+                ? tx("This shared project already belongs to another channel. Use a separate Photon project for each agent.")
+                : tx("No eligible dedicated number is available. Check the line allocation in Photon and existing Paperclip channels.")}
             </p>
           )}
           {inspection.data.allocation === "shared" && inspection.data.eligible && (
@@ -181,10 +183,10 @@ export function PhotonConnectStep({
           }
         >
           {pending
-            ? "Connecting…"
+            ? tx("Connecting…")
             : repairing
-              ? "Reconnect Photon"
-              : inspection.data?.allocation === "shared" ? "Connect shared DMs" : "Connect selected number"}
+              ? tx("Reconnect Photon")
+              : inspection.data?.allocation === "shared" ? tx("Connect shared DMs") : tx("Connect selected number")}
         </Button>
       </div>
     </div>

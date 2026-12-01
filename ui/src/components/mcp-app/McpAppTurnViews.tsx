@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useMcpAppIssueId, useMcpAppViewsForRun, type McpAppViewsFreshness } from "./McpAppIssueContext";
 import { McpAppView } from "./McpAppView";
 import type { McpAppDisplayMode } from "./mcp-app-host";
+import { useUiText } from "../../i18n/ui-text";
 
 /** "DisplayMeetings" → "Display meetings". */
 export function mcpAppToolDisplayName(toolName: string): string {
@@ -13,6 +14,7 @@ export function mcpAppToolDisplayName(toolName: string): string {
 }
 
 function McpAppRunView({ issueId, view }: { issueId: string; view: McpAppViewSummary }) {
+  const tx = useUiText();
   const displayName = mcpAppToolDisplayName(view.upstreamToolName);
   const [displayMode, setDisplayMode] = useState<McpAppDisplayMode>("inline");
   const [near, setNear] = useState(() => typeof IntersectionObserver === "undefined");
@@ -29,10 +31,10 @@ function McpAppRunView({ issueId, view }: { issueId: string; view: McpAppViewSum
           className="ml-auto shrink-0 text-xs text-muted-foreground"
           onClick={() => { setNear(true); setDisplayMode("fullscreen"); }}
           disabled={displayMode === "fullscreen"}
-          aria-label={`Open ${view.applicationName} ${displayName} full screen`}
+          aria-label={tx("Open {{applicationName}} {{displayName}} full screen", { applicationName: view.applicationName, displayName })}
         >
           <Maximize2 aria-hidden="true" />
-          Open full screen
+          {tx("Open full screen")}
         </Button>
       </div>
       <NearViewport placeholderLabel={`${view.applicationName}: ${displayName}`} near={near} onNear={markNear}>

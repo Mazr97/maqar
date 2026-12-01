@@ -12,6 +12,7 @@ import { ROW_ICON, ROW_PLAY } from "./geometry";
 import { glyphOf, isAudio, labelOf, previewSourceOf, treatmentOf, type ArtifactSubject } from "./kinds";
 import { panelDateLabel } from "./when";
 import { safeNavigableUrl } from "@/lib/safe-url";
+import { useUiText } from "../../../i18n/ui-text";
 
 /**
  * One row, from the panel mock (node 2096:87691) and reused in the thread:
@@ -126,6 +127,7 @@ export interface ArtifactRowProps {
  * it, so nothing interactive nests.
  */
 export function ArtifactRow({ subject, to, href, external = false, onClick, expanded, trailing, className, style, now, testId = "artifact-v1-row" }: ArtifactRowProps) {
+  const tx = useUiText();
   const name = subject.filename ?? subject.title;
   const [stem, ext] = splitName(name);
   const facts = [subject.sizeLabel, subject.updatedAt ? panelDateLabel(subject.updatedAt, now) : null].filter((fact): fact is string => Boolean(fact));
@@ -148,7 +150,7 @@ export function ArtifactRow({ subject, to, href, external = false, onClick, expa
       </span>
     </>
   );
-  const label = `Open ${name}`;
+  const label = tx("Open {{name}}", { name });
   const safeHref = safeNavigableUrl(href);
   const control = to ? (
     <Link to={to} aria-label={label} data-testid={`${testId}-open`} className={CONTROL_CLASS}>

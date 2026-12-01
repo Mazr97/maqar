@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import { McpIcon } from "./McpIcon";
+import { uiText } from "../../i18n/ui-text";
 
 /** Lucide icons and hand-rolled SVGs (the MCP logo) share this shape. */
 export type ToolIcon = ComponentType<SVGProps<SVGSVGElement>>;
@@ -185,76 +186,76 @@ const EXACT_ACTIONS: Record<string, ExactAction> = {
   run: { action: "run" },
   execute: { action: "run" },
   exec_command: { action: "run" },
-  apply_patch: { action: "update", running: "Applying a patch", completed: "Applied a patch" },
-  read: { action: "read", running: "Reading a file", completed: "Read a file" },
-  write: { action: "update", running: "Writing a file", completed: "Wrote a file" },
-  edit: { action: "update", running: "Editing a file", completed: "Edited a file" },
-  notebook_read: { action: "read", running: "Reading a notebook", completed: "Read a notebook" },
-  notebook_edit: { action: "update", running: "Editing a notebook", completed: "Edited a notebook" },
-  glob: { action: "search", running: "Searching files", completed: "Searched files" },
-  grep: { action: "search", running: "Searching file contents", completed: "Searched file contents", family: "grep" },
-  tool_search: { action: "search", running: "Searching available tools", completed: "Searched available tools", group: group("tool_search", "tool search", "tool searches") },
-  web_search: { action: "search", running: "Searching the web", completed: "Searched the web", family: "web" },
-  web_fetch: { action: "fetch", running: "Fetching a web page", completed: "Fetched a web page", family: "web" },
-  todo_write: { action: "update", running: "Updating the task list", completed: "Updated the task list", family: "plan", group: group("task_operation", "task operation", "task operations") },
-  task_create: { action: "create", running: "Creating a task", completed: "Created a task", family: "plan", group: group("task_operation", "task operation", "task operations") },
-  task_update: { action: "update", running: "Updating a task", completed: "Updated a task", family: "plan", group: group("task_operation", "task operation", "task operations") },
-  task_list: { action: "list", running: "Listing tasks", completed: "Listed tasks", family: "plan", group: group("task_operation", "task operation", "task operations") },
-  task_get: { action: "read", running: "Reading a task", completed: "Read a task", family: "plan", group: group("task_operation", "task operation", "task operations") },
-  enter_plan_mode: { action: "switch", running: "Entering plan mode", completed: "Entered plan mode", family: "plan" },
-  exit_plan_mode: { action: "switch", running: "Leaving plan mode", completed: "Left plan mode", family: "plan" },
-  skill: { action: "read", running: "Loading a skill", completed: "Loaded a skill" },
-  ask_user_question: { action: "request", running: "Requesting input", completed: "Requested input", family: "question" },
-  request_human_input: { action: "request", running: "Requesting input", completed: "Requested input", family: "question", group: group("task_operation", "task operation", "task operations") },
-  agent: { action: "start", running: "Starting a subagent", completed: "Started a subagent", family: "agent" },
-  task: { action: "start", running: "Starting a subagent", completed: "Started a subagent", family: "agent" },
-  task_output: { action: "read", running: "Checking subagent progress", completed: "Checked subagent progress", family: "agent" },
-  task_stop: { action: "stop", running: "Stopping a subagent", completed: "Stopped a subagent", family: "agent" },
-  send_message: { action: "post", running: "Messaging a subagent", completed: "Messaged a subagent", family: "agent" },
-  spawn_agent: { action: "start", running: "Starting a subagent", completed: "Started a subagent", family: "agent" },
-  wait_agent: { action: "wait", running: "Checking subagent progress", completed: "Checked subagent progress", family: "agent" },
-  wait_threads: { action: "wait", running: "Checking task progress", completed: "Checked task progress", family: "agent" },
-  interrupt_agent: { action: "stop", running: "Interrupting a subagent", completed: "Interrupted a subagent", family: "agent" },
-  report_findings: { action: "post", running: "Reporting findings", completed: "Reported findings", family: "safety" },
-  guardian_review: { action: "think", running: "Reviewing safety", completed: "Reviewed safety", family: "safety" },
-  lsp: { action: "read", running: "Inspecting code intelligence", completed: "Inspected code intelligence" },
-  compact_conversation: { action: "think", running: "Compacting context", completed: "Compacted context" },
-  image_generation: { action: "create", running: "Generating an image", completed: "Generated an image", family: "image" },
-  view_image: { action: "read", running: "Viewing an image", completed: "Viewed an image", family: "image" },
-  multi_tool_use_parallel: { action: "run", running: "Running tools in parallel", completed: "Ran tools in parallel" },
-  get_task_context: { action: "read", running: "Reading task context", completed: "Read task context" },
-  get_task_history: { action: "read", running: "Reading task history", completed: "Read task history" },
-  list_documents: { action: "list", running: "Listing documents", completed: "Listed documents" },
-  read_document: { action: "read", running: "Reading a document", completed: "Read a document" },
-  list_document_revisions: { action: "list", running: "Listing document revisions", completed: "Listed document revisions" },
-  report_progress: { action: "post", running: "Reporting progress", completed: "Reported progress" },
-  answer_status_question: { action: "post", running: "Answering a status question", completed: "Answered a status question" },
-  write_document: { action: "update", running: "Writing a document", completed: "Wrote a document" },
+  apply_patch: { action: "update", running: uiText("Applying a patch"), completed: uiText("Applied a patch") },
+  read: { action: "read", running: uiText("Reading a file"), completed: uiText("Read a file") },
+  write: { action: "update", running: uiText("Writing a file"), completed: uiText("Wrote a file") },
+  edit: { action: "update", running: uiText("Editing a file"), completed: uiText("Edited a file") },
+  notebook_read: { action: "read", running: uiText("Reading a notebook"), completed: uiText("Read a notebook") },
+  notebook_edit: { action: "update", running: uiText("Editing a notebook"), completed: uiText("Edited a notebook") },
+  glob: { action: "search", running: uiText("Searching files"), completed: uiText("Searched files") },
+  grep: { action: "search", running: uiText("Searching file contents"), completed: uiText("Searched file contents"), family: "grep" },
+  tool_search: { action: "search", running: uiText("Searching available tools"), completed: uiText("Searched available tools"), group: group("tool_search", "tool search", "tool searches") },
+  web_search: { action: "search", running: uiText("Searching the web"), completed: uiText("Searched the web"), family: "web" },
+  web_fetch: { action: "fetch", running: uiText("Fetching a web page"), completed: uiText("Fetched a web page"), family: "web" },
+  todo_write: { action: "update", running: uiText("Updating the task list"), completed: uiText("Updated the task list"), family: "plan", group: group("task_operation", "task operation", "task operations") },
+  task_create: { action: "create", running: uiText("Creating a task"), completed: uiText("Created a task"), family: "plan", group: group("task_operation", "task operation", "task operations") },
+  task_update: { action: "update", running: uiText("Updating a task"), completed: uiText("Updated a task"), family: "plan", group: group("task_operation", "task operation", "task operations") },
+  task_list: { action: "list", running: uiText("Listing tasks"), completed: uiText("Listed tasks"), family: "plan", group: group("task_operation", "task operation", "task operations") },
+  task_get: { action: "read", running: uiText("Reading a task"), completed: uiText("Read a task"), family: "plan", group: group("task_operation", "task operation", "task operations") },
+  enter_plan_mode: { action: "switch", running: uiText("Entering plan mode"), completed: uiText("Entered plan mode"), family: "plan" },
+  exit_plan_mode: { action: "switch", running: uiText("Leaving plan mode"), completed: uiText("Left plan mode"), family: "plan" },
+  skill: { action: "read", running: uiText("Loading a skill"), completed: uiText("Loaded a skill") },
+  ask_user_question: { action: "request", running: uiText("Requesting input"), completed: uiText("Requested input"), family: "question" },
+  request_human_input: { action: "request", running: uiText("Requesting input"), completed: uiText("Requested input"), family: "question", group: group("task_operation", "task operation", "task operations") },
+  agent: { action: "start", running: uiText("Starting a subagent"), completed: uiText("Started a subagent"), family: "agent" },
+  task: { action: "start", running: uiText("Starting a subagent"), completed: uiText("Started a subagent"), family: "agent" },
+  task_output: { action: "read", running: uiText("Checking subagent progress"), completed: uiText("Checked subagent progress"), family: "agent" },
+  task_stop: { action: "stop", running: uiText("Stopping a subagent"), completed: uiText("Stopped a subagent"), family: "agent" },
+  send_message: { action: "post", running: uiText("Messaging a subagent"), completed: uiText("Messaged a subagent"), family: "agent" },
+  spawn_agent: { action: "start", running: uiText("Starting a subagent"), completed: uiText("Started a subagent"), family: "agent" },
+  wait_agent: { action: "wait", running: uiText("Checking subagent progress"), completed: uiText("Checked subagent progress"), family: "agent" },
+  wait_threads: { action: "wait", running: uiText("Checking task progress"), completed: uiText("Checked task progress"), family: "agent" },
+  interrupt_agent: { action: "stop", running: uiText("Interrupting a subagent"), completed: uiText("Interrupted a subagent"), family: "agent" },
+  report_findings: { action: "post", running: uiText("Reporting findings"), completed: uiText("Reported findings"), family: "safety" },
+  guardian_review: { action: "think", running: uiText("Reviewing safety"), completed: uiText("Reviewed safety"), family: "safety" },
+  lsp: { action: "read", running: uiText("Inspecting code intelligence"), completed: uiText("Inspected code intelligence") },
+  compact_conversation: { action: "think", running: uiText("Compacting context"), completed: uiText("Compacted context") },
+  image_generation: { action: "create", running: uiText("Generating an image"), completed: uiText("Generated an image"), family: "image" },
+  view_image: { action: "read", running: uiText("Viewing an image"), completed: uiText("Viewed an image"), family: "image" },
+  multi_tool_use_parallel: { action: "run", running: uiText("Running tools in parallel"), completed: uiText("Ran tools in parallel") },
+  get_task_context: { action: "read", running: uiText("Reading task context"), completed: uiText("Read task context") },
+  get_task_history: { action: "read", running: uiText("Reading task history"), completed: uiText("Read task history") },
+  list_documents: { action: "list", running: uiText("Listing documents"), completed: uiText("Listed documents") },
+  read_document: { action: "read", running: uiText("Reading a document"), completed: uiText("Read a document") },
+  list_document_revisions: { action: "list", running: uiText("Listing document revisions"), completed: uiText("Listed document revisions") },
+  report_progress: { action: "post", running: uiText("Reporting progress"), completed: uiText("Reported progress") },
+  answer_status_question: { action: "post", running: uiText("Answering a status question"), completed: uiText("Answered a status question") },
+  write_document: { action: "update", running: uiText("Writing a document"), completed: uiText("Wrote a document") },
   // With the file as its subject the row reads "Attached u1.txt".
-  register_deliverable: { action: "create", running: "Attaching a file", completed: "Attached a file" },
+  register_deliverable: { action: "create", running: uiText("Attaching a file"), completed: uiText("Attached a file") },
   // Antigravity's swarm progress lines; the subject is the whole plain sentence.
   swarm_update: { action: "other", running: "Swarm", completed: "Swarm", family: "agent", sentence: true, group: group("swarm_update", "swarm update", "swarm updates") },
-  finish_task: { action: "finish", running: "Reporting completion", completed: "Reported completion" },
-  paperclip_finish: { action: "finish", running: "Reporting completion", completed: "Reported completion" },
-  block_task: { action: "block", running: "Reporting a blocker", completed: "Reported a blocker" },
-  paperclip_block: { action: "block", running: "Reporting a blocker", completed: "Reported a blocker" },
-  request_review: { action: "request", running: "Requesting review", completed: "Requested review" },
-  list_agents: { action: "list", running: "Listing agents", completed: "Listed agents" },
-  get_agent: { action: "read", running: "Reading agent details", completed: "Read agent details" },
-  search_tasks: { action: "search", running: "Searching tasks", completed: "Searched tasks" },
-  list_approvals: { action: "list", running: "Listing approvals", completed: "Listed approvals" },
-  get_approval: { action: "read", running: "Reading an approval", completed: "Read an approval" },
-  get_approval_context: { action: "read", running: "Reading approval context", completed: "Read approval context" },
-  get_workspace_runtime: { action: "read", running: "Reading workspace status", completed: "Read workspace status" },
-  control_workspace_service: { action: "run", running: "Controlling a workspace service", completed: "Controlled a workspace service" },
-  set_dependencies: { action: "update", running: "Updating task dependencies", completed: "Updated task dependencies" },
-  set_task_title: { action: "update", running: "Naming the task", completed: "Named the task" },
-  create_task: { action: "create", running: "Creating a task", completed: "Created a task" },
-  request_approval: { action: "request", running: "Requesting approval", completed: "Requested approval" },
-  decide_approval: { action: "update", running: "Deciding an approval", completed: "Decided an approval" },
-  comment_on_approval: { action: "post", running: "Commenting on an approval", completed: "Commented on an approval" },
-  schedule_wake: { action: "create", running: "Scheduling a wake-up", completed: "Scheduled a wake-up", family: "wait" },
-  generic_api_request: { action: "request", running: "Calling the Paperclip API", completed: "Called the Paperclip API" },
+  finish_task: { action: "finish", running: uiText("Reporting completion"), completed: uiText("Reported completion") },
+  paperclip_finish: { action: "finish", running: uiText("Reporting completion"), completed: uiText("Reported completion") },
+  block_task: { action: "block", running: uiText("Reporting a blocker"), completed: uiText("Reported a blocker") },
+  paperclip_block: { action: "block", running: uiText("Reporting a blocker"), completed: uiText("Reported a blocker") },
+  request_review: { action: "request", running: uiText("Requesting review"), completed: uiText("Requested review") },
+  list_agents: { action: "list", running: uiText("Listing agents"), completed: uiText("Listed agents") },
+  get_agent: { action: "read", running: uiText("Reading agent details"), completed: uiText("Read agent details") },
+  search_tasks: { action: "search", running: uiText("Searching tasks"), completed: uiText("Searched tasks") },
+  list_approvals: { action: "list", running: uiText("Listing approvals"), completed: uiText("Listed approvals") },
+  get_approval: { action: "read", running: uiText("Reading an approval"), completed: uiText("Read an approval") },
+  get_approval_context: { action: "read", running: uiText("Reading approval context"), completed: uiText("Read approval context") },
+  get_workspace_runtime: { action: "read", running: uiText("Reading workspace status"), completed: uiText("Read workspace status") },
+  control_workspace_service: { action: "run", running: uiText("Controlling a workspace service"), completed: uiText("Controlled a workspace service") },
+  set_dependencies: { action: "update", running: uiText("Updating task dependencies"), completed: uiText("Updated task dependencies") },
+  set_task_title: { action: "update", running: uiText("Naming the task"), completed: uiText("Named the task") },
+  create_task: { action: "create", running: uiText("Creating a task"), completed: uiText("Created a task") },
+  request_approval: { action: "request", running: uiText("Requesting approval"), completed: uiText("Requested approval") },
+  decide_approval: { action: "update", running: uiText("Deciding an approval"), completed: uiText("Decided an approval") },
+  comment_on_approval: { action: "post", running: uiText("Commenting on an approval"), completed: uiText("Commented on an approval") },
+  schedule_wake: { action: "create", running: uiText("Scheduling a wake-up"), completed: uiText("Scheduled a wake-up"), family: "wait" },
+  generic_api_request: { action: "request", running: uiText("Calling the Paperclip API"), completed: uiText("Called the Paperclip API") },
 };
 
 const ACTION_PREFIXES: Record<Action, readonly string[]> = {
@@ -347,15 +348,15 @@ function actionCopy(action: Action, object: string | undefined): { running: stri
     case "create": return { running: `Creating${suffix || " an item"}`, completed: `Created${suffix || " an item"}` };
     case "delete": return { running: `Deleting${suffix || " an item"}`, completed: `Deleted${suffix || " an item"}` };
     case "move": return { running: `Moving${suffix || " an item"}`, completed: `Moved${suffix || " an item"}` };
-    case "run": return { running: "Running a command", completed: "Ran a command" };
+    case "run": return { running: uiText("Running a command"), completed: uiText("Ran a command") };
     case "request": return { running: `Requesting${suffix || " input"}`, completed: `Requested${suffix || " input"}` };
     case "post": return { running: `Posting${suffix || " an update"}`, completed: `Posted${suffix || " an update"}` };
     case "start": return { running: `Starting${suffix || " an operation"}`, completed: `Started${suffix || " an operation"}` };
     case "stop": return { running: `Stopping${suffix || " an operation"}`, completed: `Stopped${suffix || " an operation"}` };
-    case "wait": return { running: "Waiting", completed: "Finished waiting" };
-    case "finish": return { running: "Reporting completion", completed: "Reported completion" };
-    case "block": return { running: "Reporting a blocker", completed: "Reported a blocker" };
-    case "think": return { running: "Thinking", completed: "Finished thinking" };
+    case "wait": return { running: "Waiting", completed: uiText("Finished waiting") };
+    case "finish": return { running: uiText("Reporting completion"), completed: uiText("Reported completion") };
+    case "block": return { running: uiText("Reporting a blocker"), completed: uiText("Reported a blocker") };
+    case "think": return { running: "Thinking", completed: uiText("Finished thinking") };
     case "switch": return { running: `Switching${suffix || " mode"}`, completed: `Switched${suffix || " mode"}` };
     case "other": return { running: "Running", completed: "Ran" };
   }
@@ -419,8 +420,8 @@ export function toolActivityPresentation(input: ToolActivityPresentationInput): 
     ? { running: exact.running, completed: exact.completed }
     : action === "other"
       ? isGenericToolName(semanticName)
-        ? { running: "Running an unnamed tool", completed: "Ran an unnamed tool" }
-        : { running: `Running ${displayName}`, completed: `Ran ${displayName}` }
+        ? { running: uiText("Running an unnamed tool"), completed: uiText("Ran an unnamed tool") }
+        : { running: uiText("Running {{displayName}}", { displayName }), completed: uiText("Ran {{displayName}}", { displayName }) }
       : actionCopy(action, exact ? undefined : object);
   const semanticFamily = exact?.family ?? actionFamily(action);
   const family = transport === "mcp" ? "mcp" : semanticFamily;

@@ -9,6 +9,7 @@ import {
   type ResponsibilityWithRollup,
 } from "@paperclipai/shared";
 import { describeMetricReading, groupByArea, RESPONSIBILITY_HEALTH_LABEL } from "./responsibilities";
+import { uiText } from "../i18n/ui-text";
 
 /**
  * Derivations for the Dashboard's "Agent status" view (experimental,
@@ -28,8 +29,8 @@ export type AgentStatusSource = "agent" | "person" | "number";
 export const AGENT_STATUS_TILE_ORDER: readonly AgentStatusKind[] = ["on_track", "at_risk", "behind", "unclear"];
 
 export const AGENT_STATUS_TILE_LABEL: Record<AgentStatusKind, string> = {
-  on_track: "On track",
-  at_risk: "At risk",
+  on_track: uiText("On track"),
+  at_risk: uiText("At risk"),
   behind: "Behind",
   unclear: "Unclear",
 };
@@ -49,7 +50,7 @@ export interface AgentStatusRow {
   responsibility: ResponsibilityWithRollup;
   areaId: string | null;
   kind: AgentStatusKind;
-  /** The chip's word: "At risk", "Can't tell yet", "Not measured". */
+  /** The chip's word: uiText("At risk"), "Can't tell yet", "Not measured". */
   label: string;
   source: AgentStatusSource;
   /** The written line, or the sentence from the number. */
@@ -193,14 +194,14 @@ export function agentStatusTiles(rows: readonly AgentStatusRow[]): AgentStatusTi
   const tiles = AGENT_STATUS_TILE_ORDER.map((kind): AgentStatusTile => {
     const list = of(kind);
     let line: string;
-    if (kind === "on_track") line = `Of ${count(total, "responsibility", "responsibilities")}`;
+    if (kind === "on_track") line = uiText("Of {{value}}", { value: count(total, "responsibility", "responsibilities") });
     else if (kind === "unclear") {
       const cantTell = list.filter((row) => row.source !== "number").length;
       const notMeasured = list.length - cantTell;
       line = list.length === 0
         ? "Every one has a status"
         : [cantTell > 0 ? `${cantTell} can't tell yet` : null, notMeasured > 0 ? `${notMeasured} not measured` : null].filter(Boolean).join(" · ");
-    } else line = list.length === 0 ? "None right now" : `In ${count(areasOf(list), "area", "areas")}`;
+    } else line = list.length === 0 ? "None right now" : uiText("In {{value}}", { value: count(areasOf(list), "area", "areas") });
     return { kind, label: AGENT_STATUS_TILE_LABEL[kind], value: list.length, line };
   });
   const byAgent = rows.filter((row) => row.source === "agent").length;
@@ -231,7 +232,7 @@ export interface AgentStatusSummary {
   lead: string;
   /** The most concerning written messages, attributed. At most `limit`. */
   lines: AgentStatusSummaryLine[];
-  /** Whose update was asked for: "CTO and UXDesigner, for 3 updates", or null. */
+  /** Whose update was asked for: uiText("CTO and UXDesigner, for 3 updates"), or null. */
   waiting: string | null;
 }
 
@@ -256,7 +257,7 @@ export function composeAgentStatusSummary(
     const atRisk = written.filter((row) => row.kind === "at_risk").length;
     const stale = written.filter((row) => row.outOfDate).length;
     const intro = written.length === total
-      ? total === 1 ? "Your one status is written." : `All ${total} of your statuses are written.`
+      ? total === 1 ? "Your one status is written." : uiText("All {{total}} of your statuses are written.", { total })
       : `${written.length} of your ${total} statuses are written; the rest come from the numbers.`;
     const verdict = behind + atRisk === 0
       ? "None of the written ones is behind or at risk."

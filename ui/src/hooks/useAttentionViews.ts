@@ -11,6 +11,7 @@ import { EMPTY_ATTENTION_VIEW_COUNTS, attentionEveryoneViewAllowed } from "@/lib
 import { invalidateAttentionRecordViews } from "@/lib/attention-record-views";
 import { coordinatorAttentionQueryKey } from "@/lib/coordinator-attention";
 import { queryKeys } from "@/lib/queryKeys";
+import { uiText } from "../i18n/ui-text";
 
 interface AttentionViewFeedOptions {
   enabled?: boolean;
@@ -83,14 +84,14 @@ export function useClaimAttentionItem(companyId: string | null | undefined) {
     mutationFn: (item: AttentionItem) => attentionApi.claim(companyId!, item.sourceKind, item.subject.id),
     onSuccess: (_result, item) => {
       toasts?.pushToast({
-        title: "Claimed",
+        title: uiText("Claimed"),
         body: item.subject.title ? `${item.subject.title} is now in For you.` : "The card is now in For you.",
         tone: "success",
       });
     },
     onError: (error) => {
       toasts?.pushToast({
-        title: "Could not claim this card",
+        title: uiText("Could not claim this card"),
         body: error instanceof Error ? error.message : undefined,
         tone: "error",
       });
@@ -112,7 +113,7 @@ export function useDismissAttentionReceipt(companyId: string | null | undefined)
     mutationFn: (receipt: AttentionReceipt) => inboxDismissalsApi.dismiss(companyId!, receipt.dismissalKey),
     onError: (error) => {
       toasts?.pushToast({
-        title: "Could not dismiss this receipt",
+        title: uiText("Could not dismiss this receipt"),
         body: error instanceof Error ? error.message : undefined,
         tone: "error",
       });
@@ -141,9 +142,9 @@ export interface AttentionWithdrawAllResult {
 }
 
 const CLOSE_TOAST_TITLE: Record<AttentionCloseMode, string> = {
-  withdraw: "Request withdrawn",
-  archive: "Archived for you",
-  snooze: "Snoozed for you",
+  withdraw: uiText("Request withdrawn"),
+  archive: uiText("Archived for you"),
+  snooze: uiText("Snoozed for you"),
 };
 
 /**
@@ -196,13 +197,13 @@ export function useAttentionCloseActions(
       onRestored?.(item);
       toasts?.pushToast({
         id: `attention-restore-${item.id}`,
-        title: "Restored",
+        title: uiText("Restored"),
         body: item.subject.title ?? undefined,
         tone: "info",
       });
     } catch (error) {
       restored = false;
-      toasts?.pushToast({ title: "Could not restore this card", body: errorBody(error), tone: "error" });
+      toasts?.pushToast({ title: uiText("Could not restore this card"), body: errorBody(error), tone: "error" });
     }
     invalidate();
     return restored;
@@ -224,16 +225,16 @@ export function useAttentionCloseActions(
         dedupeKey: `attention-close-${item.dismissalKey}`,
         title: CLOSE_TOAST_TITLE[mode],
         body: mode === "snooze" && result.until
-          ? `Back ${new Date(result.until).toLocaleString()}.`
+          ? uiText("Back {{value}}.", { value: new Date(result.until).toLocaleString() })
           : item.subject.title ?? undefined,
         tone: mode === "withdraw" ? "success" : "info",
-        ...(mode === "withdraw" ? {} : { ttlMs: 8000, action: { label: "Undo", onClick: () => void restore(item) } }),
+        ...(mode === "withdraw" ? {} : { ttlMs: 8000, action: { label: uiText("Undo"), onClick: () => void restore(item) } }),
       });
     },
     onError: (error, { item, mode }) => {
       onCloseFailed?.(item, mode);
       toasts?.pushToast({
-        title: mode === "withdraw" ? "Could not withdraw this request" : "Could not hide this card",
+        title: mode === "withdraw" ? "Could not withdraw this request" : uiText("Could not hide this card"),
         body: errorBody(error),
         tone: "error",
       });
@@ -246,13 +247,13 @@ export function useAttentionCloseActions(
       attentionApi.transfer(companyId!, item.sourceKind, item.subject.id, { userId, reason: reason?.trim() || undefined }),
     onSuccess: (_result, { item, userId }) => {
       toasts?.pushToast({
-        title: `Transferred to @${attentionUserLabel(userId, userLabelMap)}`,
+        title: uiText("Transferred to @{{userLabelMap}}", { userLabelMap: attentionUserLabel(userId, userLabelMap) }),
         body: item.subject.title ?? undefined,
         tone: "success",
       });
     },
     onError: (error) => {
-      toasts?.pushToast({ title: "Could not transfer this card", body: errorBody(error), tone: "error" });
+      toasts?.pushToast({ title: uiText("Could not transfer this card"), body: errorBody(error), tone: "error" });
     },
     onSettled: (_result, _error, { item }) => {
       invalidate();
@@ -289,7 +290,7 @@ export function useAttentionCloseActions(
       result.failed.length ? `${result.failed.length} could not be withdrawn.` : null,
     ].filter(Boolean).join(" ");
     toasts?.pushToast({
-      title: result.withdrawn.length === 1 ? "Withdrew 1 stale request" : `Withdrew ${result.withdrawn.length} stale requests`,
+      title: result.withdrawn.length === 1 ? "Withdrew 1 stale request" : uiText("Withdrew {{n}} stale requests", { n: result.withdrawn.length }),
       body: notes || undefined,
       tone: result.failed.length ? "error" : "success",
     });

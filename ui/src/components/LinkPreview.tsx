@@ -8,9 +8,10 @@ import { timeAgo } from "@/lib/timeAgo";
 import { linkPreviewQueryOptions } from "@/lib/link-preview-query";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 export const linkPreviewStateLabel: Record<LinkPreviewState, string> = {
-  unknown: "Status unknown", open: "Open", merged: "Merged", conflicts: "Merge conflicts", draft: "Draft", closed: "Closed",
+  unknown: uiText("Status unknown"), open: uiText("Open"), merged: uiText("Merged"), conflicts: uiText("Merge conflicts"), draft: uiText("Draft"), closed: uiText("Closed"),
 };
 export const linkPreviewStateIcon = {
   unknown: GitPullRequest, open: GitPullRequest, merged: GitMerge,
@@ -18,6 +19,7 @@ export const linkPreviewStateIcon = {
 };
 
 function PreviewCardContents({ target, preview, loading }: { target: LinkPreviewTarget; preview?: Preview | null; loading: boolean }) {
+  const tx = useUiText();
   const state = preview?.state ?? "unknown";
   const Icon = linkPreviewStateIcon[state] ?? linkPreviewStateIcon.unknown;
   const updated = preview?.updatedAt && Number.isFinite(Date.parse(preview.updatedAt)) ? preview.updatedAt : null;
@@ -31,9 +33,9 @@ function PreviewCardContents({ target, preview, loading }: { target: LinkPreview
       <p className="m-0 text-sm font-medium leading-snug">{preview.title}</p>
       {(preview.author || updated) ? <p className="m-0 flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted-foreground">
         {preview.author ? <span>{preview.author}</span> : null}
-        {updated ? <span>Updated <time className="font-mono" dateTime={updated} title={new Date(updated).toLocaleString()}>{timeAgo(updated)}</time></span> : null}
+        {updated ? <span>{tx("Updated")}{" "}<time className="font-mono" dateTime={updated} title={new Date(updated).toLocaleString()}>{timeAgo(updated)}</time></span> : null}
       </p> : null}
-    </> : loading ? <p className="m-0 text-sm text-muted-foreground" role="status">Loading pull request…</p> : null}
+    </> : loading ? <p className="m-0 text-sm text-muted-foreground" role="status">{tx("Loading pull request…")}</p> : null}
     <span className="break-all font-mono text-xs text-muted-foreground">{target.canonicalUrl}</span>
   </div>;
 }

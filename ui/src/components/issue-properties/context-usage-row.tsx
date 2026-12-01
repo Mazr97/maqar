@@ -7,6 +7,7 @@ import { useOptionalToastActions } from "../../context/ToastContext";
 import { QueryErrorState, useQueryView } from "../QueryView";
 import { ContextUsageMeter, type ContextCompactState, type ContextUsage } from "../ContextUsageMeter";
 import { PropertyRow } from "./primitives";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 /** Refresh cadence while an agent run is reporting usage. */
 const ACTIVE_RUN_REFRESH_MS = 8_000;
@@ -37,7 +38,7 @@ export function contextCompactState(
   if (!compaction) return null;
   if (requesting || compaction.status === "pending") return { status: "pending" };
   if (compaction.status === "unavailable") {
-    return { status: "unavailable", reason: compaction.reason ?? "Compaction is unavailable right now." };
+    return { status: "unavailable", reason: compaction.reason ?? uiText("Compaction is unavailable right now.") };
   }
   return { status: "available", onCompact };
 }
@@ -61,6 +62,7 @@ export function IssueContextUsageRow({
   issueStatus?: string;
   hasActiveRun: boolean;
 }) {
+  const tx = useUiText();
   const query = useQuery({
     queryKey: queryKeys.issues.contextUsage(issueId, assigneeAgentId),
     queryFn: () => issuesApi.getContextUsage(issueId),
@@ -83,8 +85,8 @@ export function IssueContextUsageRow({
     },
     onError: (error) => {
       toast?.pushToast({
-        title: "Could not compact the context",
-        body: error instanceof Error ? error.message : "Try again in a moment.",
+        title: tx("Could not compact the context"),
+        body: error instanceof Error ? error.message : tx("Try again in a moment."),
         tone: "error",
       });
     },
@@ -104,7 +106,7 @@ export function IssueContextUsageRow({
 
   if (view.data) {
     return (
-      <PropertyRow label="Context">
+      <PropertyRow label={tx("Context")}>
         <ContextUsageMeter
           usage={contextUsageFromIssue(view.data)}
           compact={contextCompactState(view.data.compaction, compact.isPending, () => compact.mutate())}
@@ -114,7 +116,7 @@ export function IssueContextUsageRow({
   }
   if (view.kind !== "error") return null;
   return (
-    <PropertyRow label="Context">
+    <PropertyRow label={tx("Context")}>
       <QueryErrorState
         error={view.error}
         size="inline"

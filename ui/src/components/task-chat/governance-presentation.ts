@@ -1,6 +1,7 @@
 import { Shield, ShieldAlert, ShieldCheck, ShieldX, Webhook } from "lucide-react";
 import type { TaskChatProviderActivityItem } from "./task-chat-model";
 import type { ToolIcon } from "./tool-taxonomy";
+import { uiText } from "../../i18n/ui-text";
 
 /**
  * Governance rows: automatic approval reviews and harness hooks. They render
@@ -66,7 +67,7 @@ function hookPresentation(item: TaskChatProviderActivityItem): GovernancePresent
     return { icon: ShieldAlert, label: `${subject} stopped without a result`, detail: joined(tool, source), tone: "neutral" };
   }
   if (item.status === "running" || outcome === "running") {
-    return { icon: Webhook, label: eventName ? `Running ${eventName} hook` : "Running a hook", detail: joined(tool, source), tone: "neutral" };
+    return { icon: Webhook, label: eventName ? uiText("Running {{eventName}} hook", { eventName }) : "Running a hook", detail: joined(tool, source), tone: "neutral" };
   }
   if (outcome === "blocked") {
     return {
@@ -99,27 +100,27 @@ function safetyPresentation(item: TaskChatProviderActivityItem): GovernancePrese
   const rationale = item.summary?.trim() || detail(item, "Rationale");
   // The run ended before the reviewer reported a decision.
   if (item.status === "interrupted") {
-    return { icon: ShieldAlert, label: "Auto-review stopped without a decision", detail: action, tone: "neutral" };
+    return { icon: ShieldAlert, label: uiText("Auto-review stopped without a decision"), detail: action, tone: "neutral" };
   }
   if (item.status === "running" || decision === "pending") {
-    return { icon: Shield, label: "Auto-reviewing", detail: action, tone: "neutral" };
+    return { icon: Shield, label: uiText("Auto-reviewing"), detail: action, tone: "neutral" };
   }
   if (decision === "allowed") {
-    return { icon: ShieldCheck, label: "Auto-review approved", detail: joined(action, risk), tone: "neutral" };
+    return { icon: ShieldCheck, label: uiText("Auto-review approved"), detail: joined(action, risk), tone: "neutral" };
   }
   if (decision === "denied") {
-    return { icon: ShieldX, label: "Auto-review denied", detail: joined(action, risk), tone: "blocked", note: rationale };
+    return { icon: ShieldX, label: uiText("Auto-review denied"), detail: joined(action, risk), tone: "blocked", note: rationale };
   }
   if (decision === "timed_out") {
-    return { icon: ShieldAlert, label: "Auto-review timed out", detail: action, tone: "blocked", note: rationale ?? "The action did not run." };
+    return { icon: ShieldAlert, label: uiText("Auto-review timed out"), detail: action, tone: "blocked", note: rationale ?? "The action did not run." };
   }
   if (decision === "aborted") {
-    return { icon: ShieldAlert, label: "Auto-review stopped", detail: action, tone: "neutral" };
+    return { icon: ShieldAlert, label: uiText("Auto-review stopped"), detail: action, tone: "neutral" };
   }
   if (decision === "user_required") {
-    return { icon: ShieldAlert, label: "Auto-review asked for approval", detail: joined(action, risk), tone: "neutral", note: rationale };
+    return { icon: ShieldAlert, label: uiText("Auto-review asked for approval"), detail: joined(action, risk), tone: "neutral", note: rationale };
   }
-  return { icon: ShieldCheck, label: "Auto-review finished", detail: action, tone: "neutral" };
+  return { icon: ShieldCheck, label: uiText("Auto-review finished"), detail: action, tone: "neutral" };
 }
 
 export function governancePresentation(item: TaskChatProviderActivityItem): GovernancePresentation | null {

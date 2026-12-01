@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { uiText } from "../i18n/ui-text";
 
 export function projectPinKey(project: { companyId: string; id: string }) {
   return `project:${project.companyId}:${project.id}`;
@@ -42,7 +43,7 @@ export function usePinnedNavigation(userId: string | null | undefined) {
       setFailure(null);
       window.dispatchEvent(new CustomEvent(UPDATED, { detail: key }));
     } catch {
-      setFailure({ key, message: "Couldn’t save pinned items. Allow browser storage and try again." });
+      setFailure({ key, message: uiText("Couldn’t save pinned items. Allow browser storage and try again.") });
     }
   }
 

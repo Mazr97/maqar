@@ -21,6 +21,7 @@ import { useTaskListColumnPreferences } from "../hooks/useTaskListColumnPreferen
 import { usePreloadTaskChats } from "../hooks/usePreloadTaskChats";
 import { CHAT_BOOTSTRAP_PRELOAD_LIMIT } from "../lib/issue-chat-bootstrap";
 import type { TaskCollectionPreferenceLocation } from "../lib/task-collection-preferences";
+import { useUiText } from "../i18n/ui-text";
 
 export type TaskListItem = {
   issue: Issue;
@@ -88,6 +89,7 @@ export function TaskList({ items, allItems = items, initialColumns = defaultTask
   preloadCompanyId?: string | null;
   getArchiveAction?: (issue: Issue) => IssueRowArchiveAction | undefined;
 }) {
+  const tx = useUiText();
   const localKey = useId();
   const { columns, order: columnOrder, setColumns, setOrder: setColumnOrder } = useTaskListColumnPreferences(preferenceLocation, initialColumns);
   const [localSort, setLocalSort] = useState<TaskListSort>();
@@ -126,7 +128,7 @@ export function TaskList({ items, allItems = items, initialColumns = defaultTask
     const expanded = !collapsed.has(issue.id);
     const parent = issue.parentId ? byId.get(issue.parentId)?.issue : null;
     const branch = issue.currentExecutionWorkspace?.branchName;
-    const assigneeName = item.assignee ?? (issue.assigneeAgentId ? "Unknown agent" : issue.assigneeUserId ? "User" : "Unassigned");
+    const assigneeName = item.assignee ?? (issue.assigneeAgentId ? tx("Unknown agent") : issue.assigneeUserId ? tx("User") : tx("Unassigned"));
     const assigneeUserAvatarUrl = paperclipHumanAvatarUrl(item.assigneeUserAvatarUrl);
     return (
       <Fragment key={issue.id}>
@@ -166,7 +168,7 @@ export function TaskList({ items, allItems = items, initialColumns = defaultTask
   };
   const groups = new Map<string, Issue[]>();
   for (const root of roots) {
-    const label = groupBy === "status" ? issueFilterLabel(root.status) : groupBy === "project" ? root.project?.name ?? "No project" : "";
+    const label = groupBy === "status" ? issueFilterLabel(root.status) : groupBy === "project" ? root.project?.name ?? tx("No project") : "";
     groups.set(label, [...(groups.get(label) ?? []), root]);
   }
   // The top rendered rows, in display order. The walk is lazy: it stops after
@@ -195,7 +197,7 @@ export function TaskList({ items, allItems = items, initialColumns = defaultTask
       )}
       {hasMore ? <div ref={sentinel} className="flex items-center gap-3 py-2 text-sm text-muted-foreground">
         <span>Rendering {Math.min(limit, rowIds.length)} of {rowIds.length} tasks</span>
-        <Button variant="outline" size="sm" onClick={loadMore}>Show more tasks</Button>
+        <Button variant="outline" size="sm" onClick={loadMore}>{tx("Show more tasks")}</Button>
       </div> : null}
       {preloadCompanyId && preloadRefs.length ? <TaskChatPreload companyId={preloadCompanyId} refs={preloadRefs} /> : null}
     </TaskListViewport>

@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { uiText } from "../../i18n/ui-text";
 
 export type MatchSourceChipKind = "title" | "identifier" | "comment" | "document";
 
@@ -14,9 +15,9 @@ const chipStyles: Record<MatchSourceChipKind, string> = {
 };
 
 const chipLabels: Record<MatchSourceChipKind, string> = {
-  title: "Title",
-  identifier: "Identifier",
-  comment: "Comment",
+  title: uiText("Title"),
+  identifier: uiText("Identifier"),
+  comment: uiText("Comment"),
   document: "Doc",
 };
 

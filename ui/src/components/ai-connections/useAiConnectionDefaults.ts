@@ -7,6 +7,7 @@ import { describeError } from "@/api/errors";
 import { useOptionalToastActions } from "@/context/ToastContext";
 import { retryTransientOnly } from "@/lib/query-client";
 import { AI_PROVIDERS } from "./model";
+import { uiText } from "../../i18n/ui-text";
 
 export function isOwnAiAccount(account: Pick<AiManagedConnectionSummary, "ownership" | "ownerUserId" | "routing">, userId: string) {
   return account.ownership === "personal" && account.ownerUserId === userId && !account.routing;
@@ -73,12 +74,12 @@ export function useAiConnectionDefaults(companyId: string | null, identity: { us
       const saved = client.getQueryData<AiConnectionList>(listKey)?.connections.find(account => account.grantId === target.account.grantId);
       toast?.pushToast(saved?.isDefault
         ? { tone: "success", title: `${target.account.name} is now your ${AI_PROVIDERS[target.account.provider].name} default` }
-        : { tone: "info", title: `Your ${AI_PROVIDERS[target.account.provider].name} default was updated`, body: "The latest saved selection is shown in Connectors." });
+        : { tone: "info", title: uiText("Your {{name}} default was updated", { name: AI_PROVIDERS[target.account.provider].name }), body: uiText("The latest saved selection is shown in Connectors.") });
     },
     onError: (error, target) => {
       if (activeScope.current !== target.scope) return;
-      toast?.pushToast({ tone: "error", title: `Couldn’t change your ${AI_PROVIDERS[target.account.provider].name} default`,
-        body: describeError(error).body, action: { label: "Retry", onClick: () => choose(target.account, true, target.scope) } });
+      toast?.pushToast({ tone: "error", title: uiText("Couldn’t change your {{name}} default", { name: AI_PROVIDERS[target.account.provider].name }),
+        body: describeError(error).body, action: { label: uiText("Retry"), onClick: () => choose(target.account, true, target.scope) } });
     },
   });
   function choose(account: AiManagedConnectionSummary, retry = false, targetScope = scope) {

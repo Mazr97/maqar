@@ -28,6 +28,7 @@ import { Hexagon } from "lucide-react";
 import { Lock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { companyProjectsQuery } from "@/lib/company-projects-query";
+import { useUiText } from "../i18n/ui-text";
 
 function compareProjectNames(left: Project, right: Project) {
   const nameDiff = left.name.localeCompare(right.name, undefined, { sensitivity: "base" });
@@ -76,13 +77,14 @@ export function Projects() {
   const pins = usePinnedNavigation(workspace.enabled && workspace.loaded ? workspace.userId : null);
   const { openNewProject } = useDialogActions();
   const { setBreadcrumbs } = useBreadcrumbs();
+  const tx = useUiText();
   const [query, setQuery] = useState("");
   const [sortField, setSortField] = useState<ProjectSortField>("name");
   const [sortDir, setSortDir] = useState<ProjectSortDir>("asc");
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Projects" }]);
-  }, [setBreadcrumbs]);
+    setBreadcrumbs([{ label: tx("Projects") }]);
+  }, [setBreadcrumbs, tx]);
 
   const projectsQuery = useQuery({
     ...companyProjectsQuery(selectedCompanyId!),
@@ -123,7 +125,7 @@ export function Projects() {
   }, [membershipsQuery.data, sortedProjects]);
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={Hexagon} message="Select an organization to view projects." />;
+    return <EmptyState icon={Hexagon} message={tx("Select an organization to view projects.")} />;
   }
 
   // Keep a loaded list on screen through a failed refetch; only a real
@@ -154,14 +156,14 @@ export function Projects() {
         <EmptyState
           icon={Hexagon}
           graphic={<ArtifactEmptyGraphic stack />}
-          message="No projects yet."
-          action="Create project"
+          message={tx("No projects yet.")}
+          action={tx("Create project")}
           hideActionIcon
           onAction={openNewProject}
         />
       )}
 
-      {projects.length > 0 && sortedProjects.length === 0 && <p className="text-sm text-muted-foreground">No projects match your search.</p>}
+      {projects.length > 0 && sortedProjects.length === 0 && <p className="text-sm text-muted-foreground">{tx("No projects match your search.")}</p>}
 
       {sortedProjects.length > 0 && (
         <div className="space-y-6">
@@ -198,7 +200,7 @@ export function Projects() {
                         className={state === "left" ? "group min-h-14 text-foreground/55" : "group min-h-14"}
                         trailing={
                           <div className="flex items-center gap-3">
-                            {project.visibility === "private" ? <Lock className="size-4 shrink-0 text-muted-foreground" aria-label="Private project" /> : null}
+                            {project.visibility === "private" ? <Lock className="size-4 shrink-0 text-muted-foreground" aria-label={tx("Private project")} /> : null}
                             <span
                               className="hidden text-xs text-muted-foreground tabular-nums sm:inline"
                               title={`${formatNumber(project.taskCount ?? 0)} task${(project.taskCount ?? 0) === 1 ? "" : "s"}`}

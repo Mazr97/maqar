@@ -1,4 +1,5 @@
 import { DollarSign } from "lucide-react";
+import { uiText } from "../i18n/ui-text";
 
 export type BudgetSidebarMarkerLevel = "healthy" | "warning" | "critical";
 
@@ -9,9 +10,9 @@ const levelClasses: Record<BudgetSidebarMarkerLevel, string> = {
 };
 
 const defaultTitles: Record<BudgetSidebarMarkerLevel, string> = {
-  healthy: "Budget healthy",
-  warning: "Budget warning",
-  critical: "Paused by budget",
+  healthy: uiText("Budget healthy"),
+  warning: uiText("Budget warning"),
+  critical: uiText("Paused by budget"),
 };
 
 export function BudgetSidebarMarker({

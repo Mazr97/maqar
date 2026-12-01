@@ -7,13 +7,14 @@ import { Button } from "@/components/ui/button";
 import { describeError } from "@/api/errors";
 import { QueryErrorState } from "@/components/QueryView";
 import { queryKeys } from "@/lib/queryKeys";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 /** Skills Paperclip applies on its own while an agent is assigned the connector (server/src/services/connector-runtime.ts). */
 const BUILT_IN_SKILLS: Record<string, { name: string; description: string }> = {
-  slack: { name: "slack", description: "How to read and post in Slack through the governed Slack tools." },
-  agentmail: { name: "agentmail", description: "How to send, read and reply to email from an assigned inbox." },
-  "browser-use-cloud": { name: "browser-use-cloud", description: "How to drive a cloud browser session for web tasks." },
-  speko: { name: "speko", description: "How to place and handle phone calls with Speko." },
+  slack: { name: "slack", description: uiText("How to read and post in Slack through the governed Slack tools.") },
+  agentmail: { name: "agentmail", description: uiText("How to send, read and reply to email from an assigned inbox.") },
+  "browser-use-cloud": { name: "browser-use-cloud", description: uiText("How to drive a cloud browser session for web tasks.") },
+  speko: { name: "speko", description: uiText("How to place and handle phone calls with Speko.") },
 };
 
 /** Catalog skills that pair with a connector. The pairing lives here until the catalog can declare it. */
@@ -54,6 +55,7 @@ export function PluginSkills({
   connectionIds: readonly string[];
   onNavigate: (href: string) => void;
 }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const builtIn = BUILT_IN_SKILLS[slug];
   const catalogIds = CATALOG_SKILL_IDS[slug] ?? [];
@@ -115,11 +117,11 @@ export function PluginSkills({
             {skill.status === "approved" ? (
               <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
                 <Check className="size-3.5" aria-hidden />
-                Approved
+                {tx("Approved")}
               </span>
             ) : (
               <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={() => onNavigate("/skills")}>
-                {skill.status === "pending_review" ? "Review" : "Open in Skills"}
+                {skill.status === "pending_review" ? tx("Review") : tx("Open in Skills")}
               </Button>
             )}
           </SkillRow>
@@ -132,7 +134,7 @@ export function PluginSkills({
               {!installedKnown ? null : installed ? (
                 <Button type="button" variant="ghost" size="sm" className="shrink-0" onClick={() => onNavigate("/skills")}>
                   <Check aria-hidden />
-                  Added · choose agents
+                  {tx("Added · choose agents")}
                 </Button>
               ) : (
                 <Button type="button" variant="outline" size="sm" className="shrink-0" disabled={pending} aria-label={`Add ${skill.name}`} onClick={() => install.mutate(skill.id)}>
@@ -149,7 +151,7 @@ export function PluginSkills({
           {describeError(install.error).body}
         </p>
       ) : null}
-      <p className="px-4 text-xs text-muted-foreground">Skills stay editable in Skills, where you choose which agents use them.</p>
+      <p className="px-4 text-xs text-muted-foreground">{tx("Skills stay editable in Skills, where you choose which agents use them.")}</p>
     </section>
   );
 }

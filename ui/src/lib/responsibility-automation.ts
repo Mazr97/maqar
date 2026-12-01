@@ -15,6 +15,7 @@ import {
 } from "@paperclipai/shared";
 import { describeReadingAge } from "./responsibilities";
 import { outlineAreaGroups, type OutlineAreaGroup } from "./responsibility-views";
+import { uiText } from "../i18n/ui-text";
 
 /**
  * Derivations for the Dashboard's Automation view and the automation line on
@@ -126,10 +127,10 @@ export function automationSentence(input: { total: number; manual: number; candi
     ? `${count(candidates, "manual task", "manual tasks")} could be automated.`
     : null;
   if (manual === 0) {
-    return tail ? `Every responsibility you own has something automated; ${tail}` : "Everything you own is automated.";
+    return tail ? uiText("Every responsibility you own has something automated; {{tail}}", { tail }) : "Everything you own is automated.";
   }
   const lead = manual === total
-    ? total === 1 ? "Your responsibility has nothing automated yet" : `None of your ${total} responsibilities has anything automated yet`
+    ? total === 1 ? "Your responsibility has nothing automated yet" : uiText("None of your {{total}} responsibilities has anything automated yet", { total })
     : `${manual} of your ${total} responsibilities ${manual === 1 ? "has" : "have"} nothing automated yet`;
   return tail ? `${lead}; ${tail}` : `${lead}.`;
 }
@@ -177,7 +178,7 @@ export function automationStartWords(item: Pick<ResponsibilityAutomationItem, "s
         kind: start.kind,
         label: AUTOMATION_TRIGGER_LABEL.webhook,
         detail: "when another system calls it",
-        status: start.lastDeliveryAt ? `Last called ${describeCheckAge(start.lastDeliveryAt, now)}` : "Not called yet",
+        status: start.lastDeliveryAt ? uiText("Last called {{now}}", { now: describeCheckAge(start.lastDeliveryAt, now) }) : "Not called yet",
       };
     case "standing_check": {
       const last = start.lastResult;
@@ -191,7 +192,7 @@ export function automationStartWords(item: Pick<ResponsibilityAutomationItem, "s
       };
     }
     case "on_request":
-      return { kind: start.kind, label: "On request", detail: "when someone runs it", status: null };
+      return { kind: start.kind, label: uiText("On request"), detail: "when someone runs it", status: null };
   }
 }
 
@@ -203,13 +204,13 @@ export function stalledWords(stalled: Pick<ResponsibilityAutomationStalled, "rea
     case "no_agent":
       return "No agent to run it";
     case "no_wakeups":
-      return `Not running: ${agentLabel(stalled.assigneeAgentId, agentName, "its agent")} doesn’t wake up on its own (heartbeat off)`;
+      return uiText("Not running: {{value}} doesn’t wake up on its own (heartbeat off)", { value: agentLabel(stalled.assigneeAgentId, agentName, "its agent") });
   }
 }
 
 /**
  * Why a task is listed when the hint has nothing to say, in a few words, or
- * null: "Analyst offered: Every Monday at 9 AM", "Done by Analyst 3 days ago",
+ * null: uiText("Analyst offered: Every Monday at 9 AM"), "Done by Analyst 3 days ago",
  * "Done by hand yesterday", "With Analyst now".
  */
 export function candidateReasonWords(candidate: AutomationCandidate, agentName: AgentName, now: Date): string | null {
@@ -222,11 +223,11 @@ export function candidateReasonWords(candidate: AutomationCandidate, agentName: 
     case "hint":
       return candidate.hint?.why ?? null;
     case "done_by_agent":
-      return `Done by ${agentLabel(candidate.assigneeAgentId, agentName)} ${describeReadingAge(candidate.completedAt ?? candidate.updatedAt, now)}`;
+      return uiText("Done by {{agentName}} {{completedAt}}", { agentName: agentLabel(candidate.assigneeAgentId, agentName), completedAt: describeReadingAge(candidate.completedAt ?? candidate.updatedAt, now) });
     case "done":
-      return `Done by hand ${describeReadingAge(candidate.completedAt ?? candidate.updatedAt, now)}`;
+      return uiText("Done by hand {{completedAt}}", { completedAt: describeReadingAge(candidate.completedAt ?? candidate.updatedAt, now) });
     case "with_agent":
-      return `With ${agentLabel(candidate.assigneeAgentId, agentName)} now`;
+      return uiText("With {{agentName}} now", { agentName: agentLabel(candidate.assigneeAgentId, agentName) });
     case "open":
       return null;
   }
@@ -235,9 +236,9 @@ export function candidateReasonWords(candidate: AutomationCandidate, agentName: 
 /** The primary action's label: start, continue, or review the agent's proposal. */
 export function conversationButtonLabel(candidate: Pick<AutomationCandidate, "conversation" | "responsibleAgentId">, agentName: AgentName): string {
   const who = agentLabel(candidate.responsibleAgentId, agentName, "your agent");
-  if (candidate.conversation?.state === "proposal_waiting") return `Review ${who}’s proposal`;
-  if (candidate.conversation?.state === "discussing") return `Continue with ${who}`;
-  return `Automate with ${who}`;
+  if (candidate.conversation?.state === "proposal_waiting") return uiText("Review {{who}}’s proposal", { who });
+  if (candidate.conversation?.state === "discussing") return uiText("Continue with {{who}}", { who });
+  return uiText("Automate with {{who}}", { who });
 }
 
 /**

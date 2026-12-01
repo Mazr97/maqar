@@ -39,6 +39,7 @@ import { taskStatusIconProps } from "@/lib/task-status-presentation";
 import { cn } from "@/lib/utils";
 import { healthStatusStyle } from "./ResponsibilityHealthBadge";
 import type { ResponsibilityPageActions } from "./ResponsibilityPageLayout";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 /** One glyph per status, so status never rests on colour alone. */
 export const HEALTH_ICON: Record<ResponsibilityHealth, LucideIcon> = {
@@ -88,10 +89,11 @@ export function ProposalsNotice({
   subject?: "list" | "this";
   className?: string;
 }) {
+  const tx = useUiText();
   if (count <= 0) return null;
   const message =
     subject === "this"
-      ? "This responsibility was proposed for you and is waiting for your review."
+      ? tx("This responsibility was proposed for you and is waiting for your review.")
       : count === 1
         ? "1 proposed responsibility is waiting for your review."
         : `${count} proposed responsibilities are waiting for your review.`;
@@ -106,7 +108,7 @@ export function ProposalsNotice({
         {message}
       </p>
       <Button size="xs" variant="outline" onClick={onReview}>
-        {subject === "this" || count === 1 ? "Review it" : "Review them"}
+        {subject === "this" || count === 1 ? tx("Review it") : tx("Review them")}
       </Button>
     </div>
   );
@@ -124,6 +126,7 @@ export function ResponsibilityViewHeader({
   /** Notices from the page, below the name. */
   children?: ReactNode;
 }) {
+  const tx = useUiText();
   return (
     <header className="flex flex-col gap-1">
       {responsibility.area ? (
@@ -134,9 +137,9 @@ export function ResponsibilityViewHeader({
         {actions}
       </div>
       {responsibility.status === "let_go" ? (
-        <p className="text-sm text-muted-foreground">You let go of this.</p>
+        <p className="text-sm text-muted-foreground">{tx("You let go of this.")}</p>
       ) : responsibility.status === "dismissed" ? (
-        <p className="text-sm text-muted-foreground">You dismissed this when it was proposed.</p>
+        <p className="text-sm text-muted-foreground">{tx("You dismissed this when it was proposed.")}</p>
       ) : null}
       {children}
     </header>
@@ -155,30 +158,31 @@ export function ResponsibilityHeaderActions({
   status: ResponsibilityDetail["status"];
   actions: Pick<ResponsibilityPageActions, "newTask" | "setStatus" | "requestDelete">;
 }) {
+  const tx = useUiText();
   const isActive = status === "active";
   return (
     <div className="flex shrink-0 items-center gap-2" data-responsibility-header-actions="">
       {isActive ? (
         <Button variant="outline" onClick={() => actions.newTask({ defaultTitle: "" })}>
           <SquarePen aria-hidden="true" />
-          New task for an agent
+          {tx("New task for an agent")}
         </Button>
       ) : null}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button size="icon" variant="ghost" aria-label="More actions for this responsibility">
+          <Button size="icon" variant="ghost" aria-label={tx("More actions for this responsibility")}>
             <MoreHorizontal aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           {isActive ? (
-            <DropdownMenuItem onSelect={() => actions.setStatus("let_go")}>Let go</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => actions.setStatus("let_go")}>{tx("Let go")}</DropdownMenuItem>
           ) : status === "let_go" || status === "dismissed" ? (
-            <DropdownMenuItem onSelect={() => actions.setStatus("active")}>Take it back on</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => actions.setStatus("active")}>{tx("Take it back on")}</DropdownMenuItem>
           ) : null}
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onSelect={actions.requestDelete}>
-            Delete…
+            {tx("Delete…")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -316,7 +320,7 @@ function skillCards(skills: readonly ResponsibilitySkillSummary[], agentsById: R
         to={skillRoute(skill)}
         icon={<SkillCardIcon card={skill} size={24} />}
         title={skill.name}
-        kind={holder ? `${holder}${skill.agentIds.length > 1 ? ` and ${skill.agentIds.length - 1} more` : ""}` : "Skill"}
+        kind={holder ? `${holder}${skill.agentIds.length > 1 ? ` and ${skill.agentIds.length - 1} more` : ""}` : uiText("Skill")}
       />
     );
   });
@@ -330,7 +334,7 @@ function artifactCards(artifacts: readonly CompanyArtifact[]) {
       to={artifact.href}
       icon={<FileText aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />}
       title={artifact.title}
-      kind={artifact.issue.identifier ? `From ${artifact.issue.identifier}` : "Artifact"}
+      kind={artifact.issue.identifier ? uiText("From {{identifier}}", { identifier: artifact.issue.identifier }) : uiText("Artifact")}
     />
   ));
 }
@@ -366,11 +370,12 @@ export function SkillCards({
   agentsById: ReadonlyMap<string, Agent>;
   cap?: number;
 }) {
+  const tx = useUiText();
   const shown = skills.slice(0, cap);
   return (
     <CardsSection
       kind="skill"
-      title="Skills"
+      title={tx("Skills")}
       count={skills.length}
       empty="No skills yet. They come from the agents doing the work."
       more={moreOf(skills.length - shown.length, "skill", "skills")}
@@ -390,11 +395,12 @@ export function ArtifactCards({
   total: number;
   cap?: number;
 }) {
+  const tx = useUiText();
   const shown = artifacts.slice(0, cap);
   return (
     <CardsSection
       kind="artifact"
-      title="Artifacts"
+      title={tx("Artifacts")}
       count={total}
       empty="Nothing produced yet."
       more={moreOf(Math.max(0, total - shown.length), "artifact", "artifacts", total >= RESPONSIBILITY_ARTIFACT_COUNT_LIMIT)}
@@ -422,6 +428,7 @@ export function SkillArtifactStrip({
   agentsById: ReadonlyMap<string, Agent>;
   slots?: number;
 }) {
+  const tx = useUiText();
   const counts = stripSlots(skills.length, artifacts.length, slots);
   const shownSkills = skills.slice(0, counts.skills);
   const shownArtifacts = artifacts.slice(0, counts.artifacts);
@@ -433,10 +440,10 @@ export function SkillArtifactStrip({
   return (
     <section aria-labelledby="responsibility-strip-heading" className="flex flex-col gap-2">
       <h2 id="responsibility-strip-heading" className="text-sm font-semibold text-foreground">
-        Skills and artifacts
+        {tx("Skills and artifacts")}
       </h2>
       {shownSkills.length + shownArtifacts.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No skills or artifacts yet.</p>
+        <p className="text-sm text-muted-foreground">{tx("No skills or artifacts yet.")}</p>
       ) : (
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4" data-testid="responsibility-strip">
           {shownSkills.map((skill) => {
@@ -447,7 +454,7 @@ export function SkillArtifactStrip({
                 to={skillRoute(skill)}
                 icon={<SkillCardIcon card={skill} size={24} />}
                 title={skill.name}
-                kind={holder ? `Skill · ${holder}${skill.agentIds.length > 1 ? ` and ${skill.agentIds.length - 1} more` : ""}` : "Skill"}
+                kind={holder ? `Skill · ${holder}${skill.agentIds.length > 1 ? ` and ${skill.agentIds.length - 1} more` : ""}` : tx("Skill")}
               />
             );
           })}
@@ -457,7 +464,7 @@ export function SkillArtifactStrip({
               to={artifact.href}
               icon={<FileText aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />}
               title={artifact.title}
-              kind={artifact.issue.identifier ? `Artifact · ${artifact.issue.identifier}` : "Artifact"}
+              kind={artifact.issue.identifier ? tx("Artifact · {{identifier}}", { identifier: artifact.issue.identifier }) : tx("Artifact")}
             />
           ))}
         </ul>

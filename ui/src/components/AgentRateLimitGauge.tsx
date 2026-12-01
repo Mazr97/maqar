@@ -10,6 +10,7 @@ import { Link } from "@/lib/router";
 import { cn, formatDateTime } from "@/lib/utils";
 import { formatProviderLimitTime } from "@/lib/provider-limit-message";
 import { useProviderLimitClock } from "@/hooks/useProviderLimitMessage";
+import { useUiText } from "../i18n/ui-text";
 
 type Tone = ProviderRateLimitSummary["tone"];
 
@@ -45,6 +46,7 @@ export function AgentRateLimitPanel({ snapshot, summary, now }: {
   summary: ProviderRateLimitSummary;
   now: number;
 }) {
+  const tx = useUiText();
   const reachedId = summary.limited ? snapshot.limitReached?.windowId ?? null : null;
   const creditTone = summary.usingCredits ? "warn" : null;
   const credits = snapshot.credits;
@@ -67,11 +69,11 @@ export function AgentRateLimitPanel({ snapshot, summary, now }: {
         );
       })}
       {summary.usingCredits && (
-        <div className="text-xs text-(--status-task-icon-todo)">Limit reached; work continues on account credits.</div>
+        <div className="text-xs text-(--status-task-icon-todo)">{tx("Limit reached; work continues on account credits.")}</div>
       )}
       {credits && (credits.unlimited || credits.balance !== null || credits.hasCredits === false) && (
         <div className="text-xs text-muted-foreground">
-          {credits.unlimited ? "Unlimited credits" : credits.hasCredits === false ? "No credits remaining" : `${credits.balance} credits`}
+          {credits.unlimited ? tx("Unlimited credits") : credits.hasCredits === false ? tx("No credits remaining") : `${credits.balance} credits`}
         </div>
       )}
     </div>
@@ -86,6 +88,7 @@ export function AgentRateLimitPropertyValue({ snapshot, now: fixedNow, defaultOp
   detailsHref?: string;
   className?: string;
 }) {
+  const tx = useUiText();
   const resetAt = useMemo(() => {
     let latest: number | null = null;
     for (const iso of [...(snapshot?.windows.map(window => window.resetsAt) ?? []), snapshot?.limitReached?.resetsAt]) {
@@ -113,7 +116,7 @@ export function AgentRateLimitPropertyValue({ snapshot, now: fixedNow, defaultOp
             textClass[tone],
             className,
           )}
-          aria-label={`Provider usage limit: ${label}`}
+          aria-label={tx("Provider usage limit: {{label}}", { label })}
           title={label}
         >
           {summary.limited
@@ -128,7 +131,7 @@ export function AgentRateLimitPropertyValue({ snapshot, now: fixedNow, defaultOp
         <AgentRateLimitPanel snapshot={snapshot} summary={summary} now={now} />
         <div className="flex flex-wrap items-center justify-between gap-3 text-(length:--text-micro) text-muted-foreground">
           <span>Reported {formatDateTime(snapshot.observedAt, { includeTimeZone: true })}</span>
-          {detailsHref && <Link to={detailsHref} className="shrink-0 hover:text-foreground hover:underline">View agent</Link>}
+          {detailsHref && <Link to={detailsHref} className="shrink-0 hover:text-foreground hover:underline">{tx("View agent")}</Link>}
         </div>
       </PopoverContent>
     </Popover>

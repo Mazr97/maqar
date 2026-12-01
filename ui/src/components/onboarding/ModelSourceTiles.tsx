@@ -9,6 +9,7 @@ import {
   TAG_SWAP_EXIT,
   TAG_SWAP_TRAVEL,
 } from "./onboarding-motion";
+import { uiText } from "../../i18n/ui-text";
 
 /**
  * The connect step's row of model sources, and the tag under each one saying
@@ -33,9 +34,9 @@ export type ModelSource = {
 };
 
 const CREDENTIAL_TAG_LABEL: Record<ModelConnectionMode, string> = {
-  subscription: "Subscription",
-  api: "API key",
-  advanced: "Custom Gateway",
+  subscription: uiText("Subscription"),
+  api: uiText("API key"),
+  advanced: uiText("Custom Gateway"),
 };
 
 /**

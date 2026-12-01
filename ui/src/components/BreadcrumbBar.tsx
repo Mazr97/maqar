@@ -18,6 +18,7 @@ import { PluginSlotOutlet, usePluginSlots } from "@/plugins/slots";
 import { PluginLauncherOutlet, usePluginLaunchers } from "@/plugins/launchers";
 import { cn } from "../lib/utils";
 import { useCoordinatorPresentation } from "./coordinator/CoordinatorPresentation";
+import { useUiText } from "../i18n/ui-text";
 
 type GlobalToolbarContext = { companyId: string | null; companyPrefix: string | null };
 
@@ -66,6 +67,7 @@ export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle =
   showPropertiesToggle?: boolean;
   toolbarAction?: ReactNode;
 }) {
+  const tx = useUiText();
   const coordinatorEnabled = useCoordinatorPresentation();
   const {
     breadcrumbs,
@@ -84,8 +86,8 @@ export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle =
       size="icon-sm"
       className="ml-5 size-9 shrink-0 text-muted-foreground"
       onClick={toggleTaskPanel}
-      aria-label={taskPanelOpen ? "Hide properties" : "Show properties"}
-      title={taskPanelOpen ? "Hide properties" : "Show properties"}
+      aria-label={taskPanelOpen ? tx("Hide properties") : tx("Show properties")}
+      title={taskPanelOpen ? tx("Hide properties") : tx("Show properties")}
     >
       {taskPanelOpen ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
     </Button>
@@ -128,7 +130,7 @@ export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle =
       size="icon-sm"
       className="mr-2 shrink-0"
       onClick={toggleSidebar}
-      aria-label="Open sidebar"
+      aria-label={tx("Open sidebar")}
     >
       <Menu className="h-5 w-5" />
     </Button>

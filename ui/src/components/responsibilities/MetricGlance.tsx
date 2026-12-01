@@ -2,6 +2,7 @@ import type { ResponsibilityHealth, ResponsibilityMetricSummary } from "@papercl
 import { describeMetricReading, describeStale, type MetricReading } from "@/lib/responsibilities";
 import { cn } from "@/lib/utils";
 import { healthStatusStyle, StaleFlag } from "./ResponsibilityHealthBadge";
+import { useUiText } from "../../i18n/ui-text";
 
 /** How far the reading is toward its target, in the status hue. Width is the measured share (data). */
 export function MetricProgress({
@@ -93,8 +94,9 @@ export function MetricGlance({
   size?: "row" | "hero";
   className?: string;
 }) {
+  const tx = useUiText();
   if (!metric) {
-    return <p className={cn("text-sm text-muted-foreground", className)}>No number to track yet</p>;
+    return <p className={cn("text-sm text-muted-foreground", className)}>{tx("No number to track yet")}</p>;
   }
   const reading = describeMetricReading(metric);
   const hero = size === "hero";
@@ -102,7 +104,7 @@ export function MetricGlance({
     <div className={cn("flex min-w-0 flex-col", hero ? "gap-2" : "gap-1", className)}>
       <p className="flex flex-wrap items-baseline gap-x-1.5 tabular-nums" aria-label={reading.summary}>
         <span className={cn("font-semibold text-foreground", hero ? "text-2xl" : "text-sm")}>
-          {reading.current ?? "No reading yet"}
+          {reading.current ?? tx("No reading yet")}
         </span>
         <span className={cn("text-muted-foreground", hero ? "text-sm" : "text-xs")}>{reading.targetLabel}</span>
       </p>

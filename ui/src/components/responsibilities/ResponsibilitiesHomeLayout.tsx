@@ -16,6 +16,7 @@ import { ProposedResponsibilitiesReview } from "./ProposedResponsibilitiesReview
 import { ResponsibilitiesEmpty } from "./ResponsibilitiesEmpty";
 import { AgentPoweredSummary, ResponsibilityStandingSummary } from "./ResponsibilityMeasures";
 import { ResponsibilityRow } from "./ResponsibilityRow";
+import { useUiText } from "../../i18n/ui-text";
 
 /**
  * Everything the home layout needs: the loaded overview and agents, and the
@@ -57,6 +58,7 @@ export function ResponsibilitiesHomeLayout({
   onNewTask,
   areaActions,
 }: ResponsibilitiesHomeLayoutProps) {
+  const tx = useUiText();
   const [healthFilter, setHealthFilter] = useState<ResponsibilityHealth | null>(null);
 
   const owned = overview.responsibilities;
@@ -114,12 +116,12 @@ export function ResponsibilitiesHomeLayout({
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div className="flex flex-col gap-1">
                 <h2 id="responsibilities-owned-heading" className="text-base font-semibold text-foreground">
-                  What you own
+                  {tx("What you own")}
                 </h2>
-                <p className="text-sm text-muted-foreground">Is each one meeting its bar?</p>
+                <p className="text-sm text-muted-foreground">{tx("Is each one meeting its bar?")}</p>
               </div>
               <Button size="sm" variant="ghost" onClick={onToggleLetGo} aria-pressed={includeLetGo}>
-                {includeLetGo ? "Hide let-go responsibilities" : "Show let-go responsibilities"}
+                {includeLetGo ? tx("Hide let-go responsibilities") : tx("Show let-go responsibilities")}
               </Button>
             </div>
             <ResponsibilityStandingSummary counts={overview.totals.byHealth} selected={healthFilter} onSelect={setHealthFilter} />
@@ -127,14 +129,14 @@ export function ResponsibilitiesHomeLayout({
             {healthFilter ? (
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                 <span>Showing only {RESPONSIBILITY_HEALTH_LABEL[healthFilter].toLowerCase()}.</span>
-                <Button size="xs" variant="ghost" onClick={() => setHealthFilter(null)}>Show all</Button>
+                <Button size="xs" variant="ghost" onClick={() => setHealthFilter(null)}>{tx("Show all")}</Button>
               </div>
             ) : null}
             {groups.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 {healthFilter
-                  ? `None of your responsibilities are ${RESPONSIBILITY_HEALTH_LABEL[healthFilter].toLowerCase()}.`
-                  : "Nothing to show."}
+                  ? tx("None of your responsibilities are {{value}}.", { value: RESPONSIBILITY_HEALTH_LABEL[healthFilter].toLowerCase() })
+                  : tx("Nothing to show.")}
               </p>
             ) : (
               groups.map((group) => (
@@ -149,11 +151,11 @@ export function ResponsibilitiesHomeLayout({
                       </ul>
                     ) : (
                       <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4">
-                        <p className="text-sm text-muted-foreground">Nothing you own is filed here yet.</p>
+                        <p className="text-sm text-muted-foreground">{tx("Nothing you own is filed here yet.")}</p>
                         {group.area ? (
                           <Button size="sm" variant="ghost" onClick={() => onAddResponsibility(group.area!.id)}>
                             <Plus aria-hidden="true" />
-                            Add a responsibility here
+                            {tx("Add a responsibility here")}
                           </Button>
                         ) : null}
                       </div>
@@ -163,7 +165,7 @@ export function ResponsibilitiesHomeLayout({
               ))
             )}
             {includeLetGo && !hasLetGo ? (
-              <p className="text-xs text-muted-foreground">You have not let go of any responsibilities.</p>
+              <p className="text-xs text-muted-foreground">{tx("You have not let go of any responsibilities.")}</p>
             ) : null}
             {healthFilter ? null : <OtherAreas areas={otherAreas} actions={areaActions} />}
           </section>

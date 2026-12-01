@@ -10,6 +10,7 @@ import { useTaskChatShimmer } from "./TaskChatShimmer";
 import { AgentQueueWait } from "@/components/AgentQueueWait";
 import { agentQueueWaitOf } from "@/lib/agent-queue-wait";
 import { WAITING_TO_START_LABEL, useWaitingToStart } from "./useWaitingToStart";
+import { useUiText } from "../../i18n/ui-text";
 
 /**
  * "ran N commands, called M tools" for the live tail's status pill, counted off
@@ -62,6 +63,7 @@ export function TaskChatLiveRunPill({
   finishedAtMs?: number | null;
   toolSummary: string | null;
 }) {
+  const tx = useUiText();
   const active = !isTerminalRunStatus(status);
   const shimmer = useTaskChatShimmer("working");
   const agentQueue = status === "queued" ? agentQueueWaitOf(execution) : null;
@@ -79,7 +81,7 @@ export function TaskChatLiveRunPill({
     ? formatDurationWords(elapsedMs)
     : null;
   const failed = ["failed", "timed_out", "cancelled", "interrupted"].includes(status);
-  const verb = active ? holdLabel ?? (waitingToStart ? WAITING_TO_START_LABEL : "Working") : failed ? "Stopped" : "Worked";
+  const verb = active ? holdLabel ?? (waitingToStart ? WAITING_TO_START_LABEL : tx("Working")) : failed ? tx("Stopped") : tx("Worked");
   const suffix = elapsed ? `for ${elapsed}` : null;
 
   if (agentQueue) {

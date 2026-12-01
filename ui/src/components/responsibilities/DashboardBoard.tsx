@@ -25,6 +25,7 @@ import { ResponsibilityStandingSummary } from "./ResponsibilityMeasures";
 import { NarrativeParagraph, useDashboardNarrative } from "./ResponsibilityNarrative";
 import { HEALTH_ICON, ProposalsNotice } from "./ResponsibilityViewParts";
 import type { DashboardViewProps } from "./view-props";
+import { useUiText } from "../../i18n/ui-text";
 
 const LINE_TEXT: Record<ExplanationLine["role"], string> = {
   holding: "text-foreground",
@@ -47,13 +48,14 @@ function LineMark({ role }: { role: ExplanationLine["role"] }) {
  * readers and keeps the status tint.
  */
 const BoardCard = memo(function BoardCard({ responsibility }: { responsibility: ResponsibilityWithRollup }) {
+  const tx = useUiText();
   const { health, metric } = responsibility.rollup;
   const value = metric ? describeReadingValue(metric) : null;
   const why = useMemo(() => explainResponsibilityStatus(responsibility), [responsibility]);
   const standard = responsibility.standard?.trim();
   const gapLine = why.gap ?? why.missing;
   const target = metric ? describeTargetPhrase(metric) : null;
-  const metricLine = metric ? (target ? `${target} · ${metric.name}` : metric.name) : "Nothing measured";
+  const metricLine = metric ? (target ? `${target} · ${metric.name}` : metric.name) : tx("Nothing measured");
   return (
     <li className="min-w-0" data-responsibility-id={responsibility.id} data-health={health}>
       <Link
@@ -66,15 +68,15 @@ const BoardCard = memo(function BoardCard({ responsibility }: { responsibility: 
           {responsibility.title}
         </span>
         <span className="mt-0.5 line-clamp-2 text-xs text-muted-foreground" title={standard || undefined}>
-          {standard || "No bar yet."}
+          {standard || tx("No bar yet.")}
         </span>
 
         <span className="mt-2.5 flex min-w-0 items-center gap-1.5 tabular-nums" data-board-reading="">
           <span className={cn("whitespace-nowrap text-lg font-semibold", value ? "text-foreground" : "text-muted-foreground")}>
-            {value ?? (metric ? "No reading" : "No number")}
+            {value ?? (metric ? tx("No reading") : tx("No number"))}
           </span>
           {metric?.stale ? (
-            <span className="text-(--status-task-icon-todo)" title="Not updated recently">
+            <span className="text-(--status-task-icon-todo)" title={tx("Not updated recently")}>
               <Clock aria-hidden="true" className="size-3.5" />
               <span className="sr-only">, not updated recently</span>
             </span>
@@ -122,6 +124,7 @@ function StatusLabel({ health, count, className }: { health: ResponsibilityHealt
 
 /** One area: its name, how many you own in it and the share on track, then its cards in the status columns. */
 function AreaRow({ row }: { row: BoardAreaRow }) {
+  const tx = useUiText();
   const headingId = `board-area-${row.area?.id ?? "none"}`;
   return (
     <BoardAreaSection
@@ -130,7 +133,7 @@ function AreaRow({ row }: { row: BoardAreaRow }) {
       header={
         <BoardAreaHeader
           headingId={headingId}
-          title={row.area?.title ?? "Not in an area"}
+          title={row.area?.title ?? tx("Not in an area")}
           archived={row.area?.status === "archived"}
           ownedLabel={row.ownedLabel}
           shareLabel={row.share?.label ?? null}

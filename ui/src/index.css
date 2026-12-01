@@ -5229,6 +5229,12 @@ html:has(.design-proposal-theme) .design-navigation-group-label {
   background-clip: padding-box;
 }
 .coordinator-workspace .sidebar-shell-panel .coordinator-sidebar { border-inline-end: 0; }
+/* Paperclip AR: code and keyboard samples stay left-to-right inside the Arabic (rtl) document. */
+[dir="rtl"] :is(pre, kbd, samp) {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}
 html:not(.dark) .coordinator-workspace [data-sidebar-account] { background: var(--primary-sidebar-background); }
 html.dark .coordinator-workspace [data-sidebar-account] { background: var(--primary-sidebar-background); }
 .coordinator-sidebar, .coordinator-task-list {
@@ -5670,6 +5676,16 @@ html:has(.design-proposal-theme) .agent-markdown-name-field [data-slot="input"],
   }
 }
 .agent-contact-pin-row[data-has-unread="true"] .agent-pin-text { mask-image: none; }
+/* Paperclip AR: in rtl the row handles sit on the left, so the label fades towards the left instead. */
+[dir="rtl"] .agent-pin-row:is(:hover, :focus-within) .agent-pin-text {
+  mask-image: linear-gradient(to left, var(--foreground) calc(100% - var(--spacing) * 10), transparent calc(100% - var(--spacing) * 2));
+}
+@media (pointer: coarse) {
+  [dir="rtl"] .agent-pin-row .agent-pin-text {
+    mask-image: linear-gradient(to left, var(--foreground) calc(100% - var(--spacing) * 10), transparent calc(100% - var(--spacing) * 2));
+  }
+}
+[dir="rtl"] .agent-contact-pin-row[data-has-unread="true"] .agent-pin-text { mask-image: none; }
 
 /* Only the active row reserves space for its contextual Archive action. */
 .task-row-refreshed [data-task-archive] {

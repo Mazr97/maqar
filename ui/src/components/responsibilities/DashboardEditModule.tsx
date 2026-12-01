@@ -23,6 +23,7 @@ import {
 import { Link, useNavigate } from "@/lib/router";
 import { formatDateTime } from "@/lib/utils";
 import { DashboardChangesCard } from "./DashboardChangesCard";
+import { useUiText } from "../../i18n/ui-text";
 
 /**
  * The Dashboard's edit module, in the Outline v2 view (experimental
@@ -81,6 +82,7 @@ function LatestChange({
   busy: boolean;
   onUndo: () => void;
 }) {
+  const tx = useUiText();
   const [dismissed, setDismissed] = useState(() => readDismissedUndo());
   if (dismissed === change.id) return null;
   return (
@@ -95,7 +97,7 @@ function LatestChange({
         size="icon-xs"
         variant="ghost"
         className="text-muted-foreground"
-        aria-label="Dismiss"
+        aria-label={tx("Dismiss")}
         onClick={() => {
           writeDismissedUndo(change.id);
           setDismissed(change.id);
@@ -119,7 +121,8 @@ export function DashboardVersionList({
   restoringId: string | null;
   onRestore: (versionId: string) => void;
 }) {
-  if (list.versions.length === 0) return <p className="text-sm text-muted-foreground">No versions yet.</p>;
+  const tx = useUiText();
+  if (list.versions.length === 0) return <p className="text-sm text-muted-foreground">{tx("No versions yet.")}</p>;
   const agentName = (id: string) => agentsById.get(id)?.name;
   return (
     <ul className="flex flex-col divide-y divide-border" data-dashboard-versions="">
@@ -132,7 +135,7 @@ export function DashboardVersionList({
             </p>
           </div>
           {position === 0 ? (
-            <span className="shrink-0 text-xs text-muted-foreground">Now</span>
+            <span className="shrink-0 text-xs text-muted-foreground">{tx("Now")}</span>
           ) : (
             <Button
               type="button"
@@ -166,6 +169,7 @@ function VersionsDialog({
   agentsById: ReadonlyMap<string, Agent>;
   restore: ReturnType<typeof useDashboardConversation>["restore"];
 }) {
+  const tx = useUiText();
   const query = useQuery({
     queryKey: queryKeys.responsibilities.dashboardVersions(companyId, ownerUserId),
     queryFn: () => responsibilityDashboardApi.versions(companyId, ownerUserId),
@@ -178,8 +182,8 @@ function VersionsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Previous versions</DialogTitle>
-          <DialogDescription className="sr-only">Saved versions of your dashboard, newest first.</DialogDescription>
+          <DialogTitle>{tx("Previous versions")}</DialogTitle>
+          <DialogDescription className="sr-only">{tx("Saved versions of your dashboard, newest first.")}</DialogDescription>
         </DialogHeader>
         {versions.kind === "error" ? (
           <QueryErrorState error={versions.error} size="inline" action="load the versions" onRetry={versions.retry} retrying={versions.isFetching} />
@@ -191,7 +195,7 @@ function VersionsDialog({
             onRestore={(versionId) => restore.mutate(versionId)}
           />
         ) : (
-          <Loader2 aria-label="Loading" className="size-4 animate-spin text-muted-foreground" />
+          <Loader2 aria-label={tx("Loading")} className="size-4 animate-spin text-muted-foreground" />
         )}
         {restore.error ? (
           <p role="alert" className="text-sm text-destructive">Couldn’t restore it. {describeError(restore.error).body}</p>
@@ -227,6 +231,7 @@ export function DashboardEditModuleView({
   onAddArea: () => void;
   onOpenVersions: () => void;
 }) {
+  const tx = useUiText();
   const nameOf = (agentId: string | null | undefined) => (agentId ? agentsById.get(agentId)?.name : undefined);
   const proposal = state?.proposal ?? null;
   const talking = !proposal && state?.state === "discussing" && state.conversation ? state.conversation : null;
@@ -237,7 +242,7 @@ export function DashboardEditModuleView({
   const latest = state?.latestChange ?? null;
   const conversationLink = talking ? (
     <Link to={`/issues/${talking.identifier ?? talking.issueId}`} className="font-medium text-foreground underline-offset-4 hover:underline">
-      Open the conversation
+      {tx("Open the conversation")}
     </Link>
   ) : null;
   const error = startError ? (
@@ -256,9 +261,9 @@ export function DashboardEditModuleView({
     return (
       <Card elevation="low" className="gap-4 px-5 py-5" data-dashboard-module="create">
         <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold text-foreground">Create your custom dashboard</h2>
+          <h2 className="text-lg font-semibold text-foreground">{tx("Create your custom dashboard")}</h2>
           <p className="text-sm text-muted-foreground">
-            Have an agent research and interview you to generate a custom dashboard of areas and responsibilities that matter to you.
+            {tx("Have an agent research and interview you to generate a custom dashboard of areas and responsibilities that matter to you.")}
           </p>
         </div>
         {card}
@@ -269,7 +274,7 @@ export function DashboardEditModuleView({
         ) : null}
         {!card && !talking ? (
           noAgent ? (
-            <p className="text-sm text-muted-foreground">No agent is free to do this. Add your areas yourself.</p>
+            <p className="text-sm text-muted-foreground">{tx("No agent is free to do this. Add your areas yourself.")}</p>
           ) : (
             <div>
               <Button disabled={!loaded || starting} onClick={onStart} data-dashboard-start="">
@@ -289,7 +294,7 @@ export function DashboardEditModuleView({
             onClick={onAddArea}
             data-dashboard-add-area=""
           >
-            Add an area yourself
+            {tx("Add an area yourself")}
           </Button>
         </div>
       </Card>
@@ -307,7 +312,7 @@ export function DashboardEditModuleView({
             Editing it with {talkingWith}. {conversationLink}
           </p>
         ) : noAgent ? (
-          <p className="min-w-0 flex-1 px-3 text-sm text-muted-foreground">No agent is free to edit your dashboard.</p>
+          <p className="min-w-0 flex-1 px-3 text-sm text-muted-foreground">{tx("No agent is free to edit your dashboard.")}</p>
         ) : (
           <Button
             variant="ghost"
@@ -321,7 +326,7 @@ export function DashboardEditModuleView({
           </Button>
         )}
         <Button size="xs" variant="ghost" className="shrink-0 text-muted-foreground" onClick={onOpenVersions} data-dashboard-versions-open="">
-          Versions
+          {tx("Versions")}
         </Button>
       </div>
     </div>

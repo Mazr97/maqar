@@ -15,6 +15,7 @@ import { Identity } from "./Identity";
 import type { CompanyUserProfile } from "@/lib/company-members";
 import { routineColumnGrid, type RoutineColumn } from "./RoutineTable";
 import { ToggleSwitch } from "@/components/ui/toggle-switch";
+import { uiText } from "../i18n/ui-text";
 
 export type RoutineListProjectSummary = {
   name: string;
@@ -121,7 +122,7 @@ function routineRowParts<TRoutine extends RoutineListRowItem>({
   const user = routine.responsibleUserId ? userById?.get(routine.responsibleUserId) : null;
   const projectCell = <span className="flex min-w-0 items-center gap-2"><span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: project?.color ?? "var(--project-none)" }} /><span className="truncate">{routine.projectId ? project?.name ?? "Unknown project" : "No project"}</span></span>;
   const agentCell = <span className="flex min-w-0 items-center gap-2">{routine.assigneeAgentId ? <AgentAvatar agent={{ ...agent, id: routine.assigneeAgentId }} size={16} className="h-3.5 w-3.5 shrink-0" /> : null}<span className="truncate">{routine.assigneeAgentId ? agent?.name ?? "Unknown agent" : "No default agent"}</span></span>;
-  const userCell = user ? <Identity name={user.label} avatarUrl={user.image} size="sm" /> : <span>{routine.responsibleUserId ? "Unavailable user" : "No responsible user"}</span>;
+  const userCell = user ? <Identity name={user.label} avatarUrl={user.image} size="sm" /> : <span>{routine.responsibleUserId ? uiText("Unavailable user") : uiText("No responsible user")}</span>;
   const lastRunCell = <span>{formatLastRunTimestamp(routine.lastRun?.triggeredAt)}{routine.lastRun ? ` · ${formatRoutineRunStatus(routine.lastRun.status)}` : ""}</span>;
   const enabledCell = <div className="flex items-center gap-2" onClick={event => { event.preventDefault(); event.stopPropagation(); }}><ToggleSwitch size="lg" checked={enabled} onCheckedChange={() => onToggleEnabled(routine, enabled)} disabled={isStatusPending || isArchived || disableToggle} aria-label={enabled ? `Disable ${routine.title}` : `Enable ${routine.title}`} /><span className="text-xs text-muted-foreground">{isArchived ? "Archived" : isDraft ? "Draft" : enabled ? "On" : "Off"}</span></div>;
   const cellByColumn = { project: projectCell, assignee: agentCell, responsibleUser: userCell, lastRun: lastRunCell, enabled: enabledCell };
@@ -154,7 +155,7 @@ function routineRowParts<TRoutine extends RoutineListRowItem>({
             type="checkbox"
             className="h-4 w-4 rounded border-border"
             checked={selected}
-            aria-label={`Select ${routine.title}`}
+            aria-label={uiText("Select {{title}}", { title: routine.title })}
             onChange={(event) => onSelectChange?.(routine, event.target.checked)}
           />
         </div>
@@ -165,8 +166,8 @@ function routineRowParts<TRoutine extends RoutineListRowItem>({
           <Button
             variant="outline"
             size="icon-sm"
-            aria-label={runningRoutineId === routine.id ? `Running ${routine.title}` : `Run now: ${routine.title}`}
-            title={runningRoutineId === routine.id ? "Running…" : "Run now"}
+            aria-label={runningRoutineId === routine.id ? uiText("Running {{title}}", { title: routine.title }) : uiText("Run now: {{title}}", { title: routine.title })}
+            title={runningRoutineId === routine.id ? uiText("Running…") : uiText("Run now")}
             disabled={runDisabled}
             onClick={() => onRunNow(routine)}
           >
@@ -178,7 +179,7 @@ function routineRowParts<TRoutine extends RoutineListRowItem>({
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label={`More actions for ${routine.title}`}>
+            <Button variant="ghost" size="icon-sm" aria-label={uiText("More actions for {{title}}", { title: routine.title })}>
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
@@ -190,7 +191,7 @@ function routineRowParts<TRoutine extends RoutineListRowItem>({
               disabled={runDisabled}
               onClick={() => onRunNow(routine)}
             >
-              {runningRoutineId === routine.id ? "Running..." : "Run now"}
+              {runningRoutineId === routine.id ? "Running..." : uiText("Run now")}
             </DropdownMenuItem>
             {extraMenuItems ? (
               <>
@@ -203,14 +204,14 @@ function routineRowParts<TRoutine extends RoutineListRowItem>({
               onClick={() => onToggleEnabled(routine, enabled)}
               disabled={isStatusPending || isArchived || disableToggle}
             >
-              {enabled ? "Pause" : "Enable"}
+              {enabled ? uiText("Pause") : uiText("Enable")}
             </DropdownMenuItem>
             {!hideArchiveAction && onToggleArchived ? (
               <DropdownMenuItem
                 onClick={() => onToggleArchived(routine)}
                 disabled={isStatusPending}
               >
-                {routine.status === "archived" ? "Restore" : "Archive"}
+                {routine.status === "archived" ? uiText("Restore") : uiText("Archive")}
               </DropdownMenuItem>
             ) : null}
           </DropdownMenuContent>

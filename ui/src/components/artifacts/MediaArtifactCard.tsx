@@ -3,6 +3,7 @@ import { IssueGalleryContext } from "@/context/IssueGalleryContext";
 import { ImageGalleryModal } from "@/components/ImageGalleryModal";
 import { isVideoLikeOutput } from "@/lib/issue-output";
 import { ArtifactPreview } from "./ArtifactCard";
+import { useUiText } from "../../i18n/ui-text";
 
 /** A media tile shared by uploaded files and attachment-backed work products. */
 export function MediaArtifactCard({ id, title, contentPath, contentType, originalFilename, downloadPath, detail, badge }: {
@@ -15,6 +16,7 @@ export function MediaArtifactCard({ id, title, contentPath, contentType, origina
   detail?: string;
   badge?: ReactNode;
 }) {
+  const tx = useUiText();
   const openIssueGallery = useContext(IssueGalleryContext);
   const [open, setOpen] = useState(false);
   const mediaKind = isVideoLikeOutput(contentType, originalFilename) ? "video" : "image";
@@ -22,7 +24,7 @@ export function MediaArtifactCard({ id, title, contentPath, contentType, origina
     <>
       <button
         type="button"
-        aria-label={`Open gallery: ${title}`}
+        aria-label={tx("Open gallery: {{title}}", { title })}
         onClick={() => { if (!openIssueGallery?.(contentPath)) setOpen(true); }}
         className="group flex h-full w-full min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card text-left hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >

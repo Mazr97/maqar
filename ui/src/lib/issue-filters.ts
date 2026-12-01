@@ -1,4 +1,5 @@
 import { isAgentCreatedIssue, type ExternalObjectSummary, type Issue } from "@paperclipai/shared";
+import { uiText } from "../i18n/ui-text";
 
 export type IssueFilterWorkspaceLookup = {
   mode?: string | null;
@@ -77,12 +78,12 @@ const ISSUE_UPDATED_WINDOW_MS: Record<Exclude<IssueUpdatedWithin, "custom">, num
 
 /** Same words as the Search page's "Updated within" filter, plus 3 days. */
 export const issueUpdatedWithinOptions: ReadonlyArray<{ value: IssueUpdatedWithin | null; label: string }> = [
-  { value: null, label: "Any time" },
-  { value: "24h", label: "Last 24 hours" },
-  { value: "3d", label: "Last 3 days" },
-  { value: "7d", label: "Last 7 days" },
-  { value: "30d", label: "Last 30 days" },
-  { value: "custom", label: "Custom range" },
+  { value: null, label: uiText("Any time") },
+  { value: "24h", label: uiText("Last 24 hours") },
+  { value: "3d", label: uiText("Last 3 days") },
+  { value: "7d", label: uiText("Last 7 days") },
+  { value: "30d", label: uiText("Last 30 days") },
+  { value: "custom", label: uiText("Custom range") },
 ];
 
 const ISSUE_UPDATED_WITHIN_VALUES = new Set<string>(["24h", "3d", "7d", "30d", "custom"]);
@@ -212,14 +213,14 @@ export const externalObjectFilterOrder = [
 ];
 
 const EXTERNAL_OBJECT_FILTER_LABELS: Record<string, string> = {
-  failed: "Any failed",
-  waiting: "Any waiting",
-  running: "Any running",
-  auth_required: "Auth required",
-  rate_limited: "Rate limited",
+  failed: uiText("Any failed"),
+  waiting: uiText("Any waiting"),
+  running: uiText("Any running"),
+  auth_required: uiText("Auth required"),
+  rate_limited: uiText("Rate limited"),
   unreachable: "Unreachable",
   stale: "Stale",
-  none: "No external objects",
+  none: uiText("No external objects"),
 };
 
 export function externalObjectFilterLabel(value: string): string {
@@ -230,10 +231,10 @@ export const issueStatusOrder = ["in_progress", "monitoring", "todo", "backlog",
 export const issuePriorityOrder = ["critical", "high", "medium", "low"];
 
 export const issueQuickFilterPresets = [
-  { label: "All", statuses: [] as string[] },
-  { label: "Active", statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"] },
-  { label: "Backlog", statuses: ["backlog"] },
-  { label: "Done", statuses: ["done", "cancelled"] },
+  { label: uiText("All"), statuses: [] as string[] },
+  { label: uiText("Active"), statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"] },
+  { label: uiText("Backlog"), statuses: ["backlog"] },
+  { label: uiText("Done"), statuses: ["done", "cancelled"] },
 ];
 
 export function issueFilterLabel(value: string): string {

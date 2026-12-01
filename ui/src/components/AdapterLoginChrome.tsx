@@ -15,6 +15,7 @@ import {
 import { ANALYTICS_MASK_CLASS, ANALYTICS_NO_CAPTURE_CLASS } from "@/lib/analytics/privacy";
 import { describeError } from "@/api/errors";
 import { cn } from "@/lib/utils";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 /**
  * Which shell a login panel draws itself in.
@@ -50,10 +51,10 @@ export type AdapterLoginChrome = "panel" | "onboarding";
  * otherwise, this is the one to delete.
  */
 export const CONNECT_SOURCE_NAMES: Record<string, string> = {
-  claude_local: "Claude",
-  codex_local: "OpenAI",
-  grok_local: "Grok",
-  antigravity_runtime: "Google",
+  claude_local: uiText("Claude"),
+  codex_local: uiText("OpenAI"),
+  grok_local: uiText("Grok"),
+  antigravity_runtime: uiText("Google"),
 };
 
 /** The provider name for a source, falling back to the type when unlisted. */
@@ -93,12 +94,13 @@ export function OnboardingLoginCard({
   loading?: boolean;
   children: ReactNode;
 }) {
+  const tx = useUiText();
   if (loading) {
     return (
       <div
         className="flex min-h-(--sz-108px) items-center justify-center rounded-xl bg-muted/40"
         role="status"
-        aria-label="Preparing the sign-in"
+        aria-label={tx("Preparing the sign-in")}
       >
         <Loader2 className="size-4 animate-spin text-muted-foreground" />
       </div>
@@ -228,6 +230,7 @@ export function OnboardingLoginCodeRow({
   code: string;
   autoCopy?: boolean;
 }) {
+  const tx = useUiText();
   const [copied, setCopied] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoCopiedRef = useRef(false);
@@ -308,13 +311,13 @@ export function OnboardingLoginCodeRow({
             animate={{ opacity: 1, y: 0, transition: COPIED_REVEAL }}
             exit={{ opacity: 0, transition: COPIED_REVEAL }}
           >
-            Copied!
+            {tx("Copied!")}
           </motion.span>
         )}
       </AnimatePresence>
       <LoginCardCopyButton
         value={code}
-        label="Copy the code"
+        label={tx("Copy the code")}
         onCopied={() => {
           // No wait here. A press is a direct action, and delaying its
           // acknowledgement would read as the button having missed.
@@ -364,8 +367,8 @@ export function OnboardingCardField({
   onSubmit,
   onPaste,
   disabled,
-  label = "Authorization code",
-  placeholder = "Paste authorization code here",
+  label = uiText("Authorization code"),
+  placeholder = uiText("Paste authorization code here"),
   masked = false,
   autoFocus = false,
   className,
@@ -441,10 +444,11 @@ export function ProviderSubscriptionCard({
   loading?: boolean;
   children: ReactNode;
 }) {
+  const tx = useUiText();
   return (
     <OnboardingLoginCard
       loading={loading}
-      instruction={failure ? (failure === "expired" ? "This sign-in expired" : "Sign-in didn’t finish") : (
+      instruction={failure ? (failure === "expired" ? tx("This sign-in expired") : tx("Sign-in didn’t finish")) : (
         <>
           <a
             href={authorizationUrl}
@@ -470,7 +474,7 @@ export function ProviderSubscriptionCard({
       {failure && (
         <div className="flex flex-col items-start gap-3 px-2">
           <p role="alert" className="text-sm text-muted-foreground">{failureMessage ?? "Retry sign-in to get a fresh code. Your setup is saved."}</p>
-          {onRetry && <Button type="button" variant="outline" onClick={onRetry}>Retry sign-in</Button>}
+          {onRetry && <Button type="button" variant="outline" onClick={onRetry}>{tx("Retry sign-in")}</Button>}
         </div>
       )}
       {children}
@@ -484,11 +488,12 @@ export function ProviderApiKeyCard({
 }: Omit<Parameters<typeof OnboardingCardField>[0], "masked" | "label"> & {
   providerName: string;
 }) {
+  const tx = useUiText();
   return (
     <OnboardingLoginCard
-      instruction={`Provide your ${providerName} API key to connect`}
+      instruction={tx("Provide your {{providerName}} API key to connect", { providerName })}
     >
-      <OnboardingCardField {...field} label="API key" masked />
+      <OnboardingCardField {...field} label={tx("API key")} masked />
     </OnboardingLoginCard>
   );
 }
@@ -499,6 +504,7 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
   hostedRedirect?: boolean | "optional";
   login?: { isolated?: boolean; command?: string; authorizationUrl?: string | null; code?: string | null; accountLabel?: string | null; submitCode?: (code: string) => Promise<void>; preparing: boolean; status?: "ready" | "sign_in_required" | "expired" | null; error: string | null; retry: () => void };
 }) {
+  const tx = useUiText();
   const [showCommand, setShowCommand] = useState(false);
   const [browserCode, setBrowserCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -512,7 +518,7 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
     setCodeSubmitted(false);
     setSubmitError(null);
   }, [login?.authorizationUrl, login?.preparing]);
-  const provider = adapterType === "antigravity_runtime" ? "Google Antigravity" : adapterType === "claude_local" ? "Claude Code" : adapterType === "grok_local" ? "Grok CLI" : "Codex CLI";
+  const provider = adapterType === "antigravity_runtime" ? tx("Google Antigravity") : adapterType === "claude_local" ? tx("Claude Code") : adapterType === "grok_local" ? tx("Grok CLI") : tx("Codex CLI");
   const isolated = login?.isolated ?? (adapterType === "codex_local" || adapterType === "grok_local");
   const command = login?.command;
   const browserLogin = adapterType === "claude_local" || adapterType === "codex_local" || adapterType === "antigravity_runtime";
@@ -552,16 +558,16 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
     setBrowserCode(value);
     void submitBrowserCode(value);
   }
-  if (login?.preparing) return <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Preparing sign-in…</p>;
+  if (login?.preparing) return <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{tx("Preparing sign-in…")}</p>;
   const ready = login?.status === "ready";
   const awaitingBrowserSignIn = browserLogin && !ready && !login?.authorizationUrl && !login?.error;
   return <div className="min-w-0 max-w-full space-y-3 text-sm text-muted-foreground">
     {ready ? <>
       <p role="status" className={cn("flex items-center gap-2 text-foreground", ANALYTICS_MASK_CLASS)}><Check className="size-4 shrink-0 text-(--status-task-icon-done)" />{login?.accountLabel ?? provider} is signed in. Click Connect to use this account.</p>
-      {!showCommand && <button type="button" className="underline underline-offset-4" onClick={() => browserLogin ? login?.retry() : setShowCommand(true)}>Use a different account</button>}
-    </> : !browserLogin && <p>{isolated ? `Sign in to ${provider} for this connection on the machine running Paperclip. Your existing terminal login stays separate.` : `Connect uses your local ${provider} account on the machine running Paperclip.`}</p>}
-    {awaitingBrowserSignIn && <p role="status">Preparing browser sign-in…</p>}
-    {(submitting || codeSubmitted) && !ready && !login?.error && <p role="status">Finishing sign-in…</p>}
+      {!showCommand && <button type="button" className="underline underline-offset-4" onClick={() => browserLogin ? login?.retry() : setShowCommand(true)}>{tx("Use a different account")}</button>}
+    </> : !browserLogin && <p>{isolated ? tx("Sign in to {{provider}} for this connection on the machine running Paperclip. Your existing terminal login stays separate.", { provider }) : tx("Connect uses your local {{provider}} account on the machine running Paperclip.", { provider })}</p>}
+    {awaitingBrowserSignIn && <p role="status">{tx("Preparing browser sign-in…")}</p>}
+    {(submitting || codeSubmitted) && !ready && !login?.error && <p role="status">{tx("Finishing sign-in…")}</p>}
     {browserLogin && !ready && !submitting && !codeSubmitted && !login?.error && login?.authorizationUrl && <ProviderSubscriptionCard
       providerName={connectSourceName(adapterType)}
       authorizationUrl={login.authorizationUrl}
@@ -575,16 +581,16 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
           onSubmit={() => void submitBrowserCode()}
           disabled={submitting}
         />
-        <Button type="button" disabled={!browserCode.trim() || submitting} onClick={() => void submitBrowserCode()}>Submit code</Button>
+        <Button type="button" disabled={!browserCode.trim() || submitting} onClick={() => void submitBrowserCode()}>{tx("Submit code")}</Button>
       </div> : hostedGoogleRedirect ? <div className="flex flex-col gap-2">
         <p className="px-2 text-xs text-muted-foreground">
           {optionalHostedGoogleRedirect
-            ? <>Finish signing in in the Google browser window, then return here. If your browser is on another machine and the <code className="font-mono">127.0.0.1</code> redirect page won’t load, copy the full URL from your address bar and paste it below.</>
-            : <>After signing in with Google, your browser will redirect to a <code className="font-mono">127.0.0.1</code> page that won’t load. Copy the full URL from your browser’s address bar and paste it below.</>}
+            ? <>{tx("Finish signing in in the Google browser window, then return here. If your browser is on another machine and the")}{" "}<code className="font-mono">127.0.0.1</code> redirect page won’t load, copy the full URL from your address bar and paste it below.</>
+            : <>{tx("After signing in with Google, your browser will redirect to a")}{" "}<code className="font-mono">127.0.0.1</code> page that won’t load. Copy the full URL from your browser’s address bar and paste it below.</>}
         </p>
         <OnboardingCardField
-          label="Google redirect URL"
-          placeholder="Paste http://127.0.0.1:... URL here"
+          label={tx("Google redirect URL")}
+          placeholder={tx("Paste http://127.0.0.1:... URL here")}
           className={cn(ANALYTICS_MASK_CLASS, ANALYTICS_NO_CAPTURE_CLASS)}
           value={browserCode}
           onChange={(value) => {
@@ -595,15 +601,15 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
           onSubmit={() => void submitBrowserCode()}
           disabled={submitting}
         />
-        <Button type="button" disabled={!browserCode.trim() || submitting} onClick={() => void submitBrowserCode()}>Submit redirect URL</Button>
+        <Button type="button" disabled={!browserCode.trim() || submitting} onClick={() => void submitBrowserCode()}>{tx("Submit redirect URL")}</Button>
         {submitError && <p role="alert" className="px-2 text-xs text-destructive">{submitError}</p>}
-      </div> : adapterType === "antigravity_runtime" ? <p>Finish signing in in the Google browser window, then return here.</p> : <OnboardingLoginCodeRow code={login.code ?? ""} />}
+      </div> : adapterType === "antigravity_runtime" ? <p>{tx("Finish signing in in the Google browser window, then return here.")}</p> : <OnboardingLoginCodeRow code={login.code ?? ""} />}
     </ProviderSubscriptionCard>}
     {!browserLogin && (!ready || showCommand) && !login?.error && <>
-      <p>Run this in a terminal on that machine and finish signing in in your browser. We’ll check automatically when you return.</p>
+      <p>{tx("Run this in a terminal on that machine and finish signing in in your browser. We’ll check automatically when you return.")}</p>
       {command && <div className="flex min-w-0 max-w-full items-start gap-2 rounded-md border bg-muted p-3 text-foreground">
         <pre className={cn("min-w-0 flex-1 whitespace-pre-wrap break-all font-mono text-xs", ANALYTICS_NO_CAPTURE_CLASS)}><code>{command}</code></pre>
-        <LoginCardCopyButton value={command} label="Copy sign-in command" />
+        <LoginCardCopyButton value={command} label={tx("Copy sign-in command")} />
       </div>}
     </>}
     {login?.error && <p role="alert">{login.error}</p>}

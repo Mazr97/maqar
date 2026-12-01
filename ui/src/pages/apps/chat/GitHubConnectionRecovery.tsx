@@ -12,20 +12,22 @@ import { Link } from "@/lib/router";
 import { gitHubAppSettingsUrl } from "./GitHubAppIdentity";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { useUiText } from "../../../i18n/ui-text";
 
 export function GitHubConnectionRecoveryNotice({ endpoint }: { endpoint: ChatEndpoint }) {
+  const tx = useUiText();
   if (!["attention", "revoked"].includes(endpoint.status)) return null;
   return (
-    <section aria-label="GitHub connection needs repair" className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-4">
+    <section aria-label={tx("GitHub connection needs repair")} className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-4">
       <AlertTriangle className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />
       <div className="min-w-0 space-y-3">
         <div className="space-y-1">
           <h2 className="text-base font-semibold">{endpoint.status === "revoked" ? "GitHub bot is disconnected" : "GitHub connection needs repair"}</h2>
-          <p className="text-sm">Reconnect this bot to restore GitHub reviews and @mentions. Start with the App already saved in Paperclip.</p>
+          <p className="text-sm">{tx("Reconnect this bot to restore GitHub reviews and @mentions. Start with the App already saved in Paperclip.")}</p>
         </div>
-        <Button asChild><Link to={`/apps/chat/connect?provider=github&resume=${endpoint.id}&reconnect=1`}>Reconnect GitHub</Link></Button>
+        <Button asChild><Link to={`/apps/chat/connect?provider=github&resume=${endpoint.id}&reconnect=1`}>{tx("Reconnect GitHub")}</Link></Button>
         {(endpoint.lastError || endpoint.healthMessage) && <details className="text-sm">
-          <summary className="cursor-pointer text-muted-foreground">Connection details</summary>
+          <summary className="cursor-pointer text-muted-foreground">{tx("Connection details")}</summary>
           <p className="mt-2 break-words">{endpoint.lastError ?? endpoint.healthMessage}</p>
         </details>}
       </div>
@@ -56,6 +58,7 @@ export function GitHubAppRecovery({ endpoint, reconnect, credentialFields, requi
   onConnect: (credentials?: GitHubAppCredentials) => Promise<void>;
   onExit: () => void;
 }) {
+  const tx = useUiText();
   const [replace, setReplace] = useState(!!credentialFields || !reconnect);
   const [credentials, setCredentials] = useState<GitHubAppCredentials>({ appId: endpoint.botExternalId ?? "", privateKey: "", webhookSecret: "" });
   const [privateKeyDraft, setPrivateKeyDraft] = useState("");
@@ -76,12 +79,12 @@ export function GitHubAppRecovery({ endpoint, reconnect, credentialFields, requi
       ? credentialFields.some(field => !credentials[field]?.trim())
       : credentialFields.every(field => !credentials[field]?.trim()))
     : replace && (!credentials.appId.trim() || !credentials.privateKey.trim() || appIdInvalid || keyInvalid || (needsWebhookSecret && !credentials.webhookSecret.trim()));
-  const actionLabel = pending ? "Checking GitHub…" : replace ? (reconnect ? "Verify and reconnect" : "Connect existing App") : "Reconnect saved App";
+  const actionLabel = pending ? tx("Checking GitHub…") : replace ? (reconnect ? tx("Verify and reconnect") : tx("Connect existing App")) : tx("Reconnect saved App");
   async function connect() {
     setPending(true);
     setError("");
     try { await onConnect(replace ? credentials : undefined); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not reconnect GitHub. Try again."); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : tx("Could not reconnect GitHub. Try again.")); }
     finally { setPending(false); }
   }
   async function checkSavedRotation(expected: string | null | undefined) {
@@ -110,7 +113,7 @@ export function GitHubAppRecovery({ endpoint, reconnect, credentialFields, requi
       setRotationGeneration(result.credentialRotationId ?? null);
       setRotationUncertain(false);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not generate the webhook secret. Try again.");
+      setError(cause instanceof Error ? cause.message : tx("Could not generate the webhook secret. Try again."));
       setRotationUncertain(true);
       await checkSavedRotation(previousGeneration);
     }
@@ -118,55 +121,55 @@ export function GitHubAppRecovery({ endpoint, reconnect, credentialFields, requi
   }
   return <div className="space-y-6">
     {reconnect && <div className="space-y-3">
-      <p className="text-sm">Restore <strong>{appName}</strong> using its saved credentials. Paperclip will check the App and its installation, then repair event delivery.</p>
-      <p className="text-sm text-muted-foreground">Your agent, repository choices, review settings, and task history stay attached to this connection. You don’t need to create another GitHub App.</p>
+      <p className="text-sm">{tx("Restore")}{" "}<strong>{appName}</strong> using its saved credentials. Paperclip will check the App and its installation, then repair event delivery.</p>
+      <p className="text-sm text-muted-foreground">{tx("Your agent, repository choices, review settings, and task history stay attached to this connection. You don’t need to create another GitHub App.")}</p>
     </div>}
-    {rotateWebhookSecret && <section aria-label="Rotate webhook secret" className="space-y-3">
-      <h2 className="text-base font-semibold">Rotate the webhook secret</h2>
-      <p className="text-sm">{rotationAlreadyCommitted ? "The rotated secret is saved. Reconnect using that value; Paperclip will check GitHub’s signed delivery." : <>Generate a new secret, then replace the webhook secret in <a href={gitHubAppSettingsUrl(endpoint)} target="_blank" rel="noreferrer" className="underline">GitHub App settings</a>. GitHub must verify the new secret before you reconnect.</>}</p>
-      <p className="text-sm text-muted-foreground">Generating immediately invalidates the previous secret. This value is shown only here; keep this page open until you have copied it.</p>
-      <Button type="button" variant="outline" disabled={pending} onClick={() => void generateSecret()}>{rotationSecret || rotationAlreadyCommitted ? "Generate another secret" : "Generate webhook secret"}</Button>
-      {rotationUncertain && <p role="status" className="text-sm">The active secret is not confirmed. Check its saved status before using an earlier value.</p>}
+    {rotateWebhookSecret && <section aria-label={tx("Rotate webhook secret")} className="space-y-3">
+      <h2 className="text-base font-semibold">{tx("Rotate the webhook secret")}</h2>
+      <p className="text-sm">{rotationAlreadyCommitted ? "The rotated secret is saved. Reconnect using that value; Paperclip will check GitHub’s signed delivery." : <>{tx("Generate a new secret, then replace the webhook secret in")}{" "}<a href={gitHubAppSettingsUrl(endpoint)} target="_blank" rel="noreferrer" className="underline">{tx("GitHub App settings")}</a>. GitHub must verify the new secret before you reconnect.</>}</p>
+      <p className="text-sm text-muted-foreground">{tx("Generating immediately invalidates the previous secret. This value is shown only here; keep this page open until you have copied it.")}</p>
+      <Button type="button" variant="outline" disabled={pending} onClick={() => void generateSecret()}>{rotationSecret || rotationAlreadyCommitted ? tx("Generate another secret") : tx("Generate webhook secret")}</Button>
+      {rotationUncertain && <p role="status" className="text-sm">{tx("The active secret is not confirmed. Check its saved status before using an earlier value.")}</p>}
       {rotationUncertain && rotationSecret && <Button type="button" variant="outline" disabled={pending} onClick={async () => {
         setPending(true);
         try { if (await checkSavedRotation(rotationGeneration ?? undefined)) setError(""); }
         finally { setPending(false); }
-      }}>Check saved secret status</Button>}
+      }}>{tx("Check saved secret status")}</Button>}
       {rotationSecret && !rotationUncertain && <div className="space-y-2">
-        <Label htmlFor="github-rotation-secret">New webhook secret</Label>
+        <Label htmlFor="github-rotation-secret">{tx("New webhook secret")}</Label>
         <Input id="github-rotation-secret" type="password" autoComplete="off" disabled={pending} readOnly value={rotationSecret} />
-        {!pending && <CopyText text={rotationSecret} ariaLabel="Copy webhook secret" className="text-sm underline">Copy webhook secret</CopyText>}
+        {!pending && <CopyText text={rotationSecret} ariaLabel="Copy webhook secret" className="text-sm underline">{tx("Copy webhook secret")}</CopyText>}
       </div>}
     </section>}
     {error && <div role="alert" className="space-y-2 rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm">
       <p className="font-medium">{rotateWebhookSecret ? "Could not finish secret rotation" : replace ? "Could not reconnect this App" : "Could not reconnect the saved App"}</p>
       <p className="break-words">{error}</p>
-      <p>{rotateWebhookSecret ? "Use the newest secret in GitHub App settings, then retry reconnecting after GitHub verifies delivery." : "Try again if the service is temporarily unavailable. If GitHub rejected the saved key, replace the credentials for this same App below."}</p>
+      <p>{rotateWebhookSecret ? tx("Use the newest secret in GitHub App settings, then retry reconnecting after GitHub verifies delivery.") : tx("Try again if the service is temporarily unavailable. If GitHub rejected the saved key, replace the credentials for this same App below.")}</p>
     </div>}
     {reconnect && !rotateWebhookSecret && !credentialFields && <Button variant="link" className="h-auto p-0" disabled={pending} onClick={() => { setReplace(!replace); setError(""); }}>
-      {replace ? "Use saved credentials instead" : "Replace App credentials…"}
+      {replace ? tx("Use saved credentials instead") : tx("Replace App credentials…")}
     </Button>}
     {replace && <div className="space-y-6">
       <div className="space-y-2 text-sm">
         <h2 className="text-base font-semibold">{reconnect ? "Replace credentials for the same App" : "Connect your existing GitHub App"}</h2>
-        <p><a href={gitHubAppSettingsUrl(endpoint)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline">Open GitHub App settings<ExternalLink className="size-3.5" /></a> and choose <strong>{appName}</strong>.</p>
-        <p className="text-muted-foreground">If it’s owned by an organization, open that organization’s Settings → Developer settings → GitHub Apps → Edit. You’ll need permission to manage the App.</p>
-        {credentialFields && <p className="text-muted-foreground">Enter the requested credentials below. Other saved credentials stay in place.</p>}
+        <p><a href={gitHubAppSettingsUrl(endpoint)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline">{tx("Open GitHub App settings")}<ExternalLink className="size-3.5" /></a> and choose <strong>{appName}</strong>.</p>
+        <p className="text-muted-foreground">{tx("If it’s owned by an organization, open that organization’s Settings → Developer settings → GitHub Apps → Edit. You’ll need permission to manage the App.")}</p>
+        {credentialFields && <p className="text-muted-foreground">{tx("Enter the requested credentials below. Other saved credentials stay in place.")}</p>}
       </div>
       {needsPrivateKey && <div className="space-y-2">
-        <CredentialLabel id="github-app-id" label="App ID" help="The numeric App ID on the GitHub App’s settings page. This is different from its Client ID or installation ID." />
-        <p id="github-app-id-help" className="text-sm text-muted-foreground">Copy <strong>App ID</strong> from the App’s settings page. {reconnect && "The saved ID is filled in when available."}</p>
+        <CredentialLabel id="github-app-id" label={tx("App ID")} help="The numeric App ID on the GitHub App’s settings page. This is different from its Client ID or installation ID." />
+        <p id="github-app-id-help" className="text-sm text-muted-foreground">{tx("Copy")}{" "}<strong>{tx("App ID")}</strong> from the App’s settings page. {reconnect && "The saved ID is filled in when available."}</p>
         <Input id="github-app-id" aria-describedby="github-app-id-help" inputMode="numeric" value={credentials.appId} disabled={pending} aria-invalid={appIdInvalid} onChange={event => setCredentials({ ...credentials, appId: event.target.value })} />
-        {appIdInvalid && <p role="alert" className="text-sm text-destructive">Use the numeric App ID, not the Client ID.</p>}
+        {appIdInvalid && <p role="alert" className="text-sm text-destructive">{tx("Use the numeric App ID, not the Client ID.")}</p>}
       </div>}
       {needsPrivateKey && <div className="space-y-2">
-        <CredentialLabel id="github-private-key" label="Private key" help="Upload the .pem file downloaded from this GitHub App, or paste its entire contents, including the BEGIN and END lines." />
+        <CredentialLabel id="github-private-key" label={tx("Private key")} help="Upload the .pem file downloaded from this GitHub App, or paste its entire contents, including the BEGIN and END lines." />
         <ol id="github-private-key-help" className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
-          <li>In the same App’s settings, open <strong>Credentials → Key pairs → New key</strong>. On the older settings page, use <strong>Private keys → Generate a private key</strong>.</li>
-          <li>Upload the downloaded <strong>.pem</strong> file below, or paste its entire contents.</li>
+          <li>{tx("In the same App’s settings, open")}{" "}<strong>{tx("Credentials → Key pairs → New key")}</strong>. On the older settings page, use <strong>{tx("Private keys → Generate a private key")}</strong>.</li>
+          <li>{tx("Upload the downloaded")}{" "}<strong>.pem</strong> file below, or paste its entire contents.</li>
         </ol>
-        <p className="text-sm text-muted-foreground">You can reuse a .pem file you already saved. GitHub cannot show an old private key again. Creating a new key for the same App keeps its installation.</p>
-        <Input type="file" accept=".pem" aria-label="Upload private key PEM file" disabled={pending} onChange={async event => {
+        <p className="text-sm text-muted-foreground">{tx("You can reuse a .pem file you already saved. GitHub cannot show an old private key again. Creating a new key for the same App keeps its installation.")}</p>
+        <Input type="file" accept=".pem" aria-label={tx("Upload private key PEM file")} disabled={pending} onChange={async event => {
           const file = event.target.files?.[0];
           if (!file) return;
           setFileError("");
@@ -176,21 +179,21 @@ export function GitHubAppRecovery({ endpoint, reconnect, credentialFields, requi
             setPrivateKeyDraft("");
           } catch { setFileError("Could not read this file. Try again or paste the key below."); }
         }} />
-        <Input id="github-private-key" type="password" autoComplete="off" placeholder={keyLoaded ? "Paste a replacement PEM key" : "Or paste the complete PEM key"} aria-describedby="github-private-key-help" disabled={pending} value={privateKeyDraft} aria-invalid={keyInvalid}
+        <Input id="github-private-key" type="password" autoComplete="off" placeholder={keyLoaded ? tx("Paste a replacement PEM key") : tx("Or paste the complete PEM key")} aria-describedby="github-private-key-help" disabled={pending} value={privateKeyDraft} aria-invalid={keyInvalid}
           onPaste={event => { event.preventDefault(); setCredentials({ ...credentials, privateKey: event.clipboardData.getData("text") }); setPrivateKeyDraft(""); setFileError(""); }}
           onChange={event => { setPrivateKeyDraft(event.target.value); setCredentials({ ...credentials, privateKey: event.target.value }); }} />
-        {keyLoaded && <p role="status" className="text-sm">Private key loaded. Paste or upload another key to replace it.</p>}
-        {keyInvalid && <p role="alert" className="text-sm text-destructive">Use a PEM private key, including its BEGIN and END lines. A token or client secret won’t work here.</p>}
+        {keyLoaded && <p role="status" className="text-sm">{tx("Private key loaded. Paste or upload another key to replace it.")}</p>}
+        {keyInvalid && <p role="alert" className="text-sm text-destructive">{tx("Use a PEM private key, including its BEGIN and END lines. A token or client secret won’t work here.")}</p>}
         {fileError && <p role="alert" className="text-sm text-destructive">{fileError}</p>}
-        <a className="inline-flex items-center gap-1 text-sm underline" href="https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/managing-private-keys-for-github-apps" target="_blank" rel="noreferrer">GitHub’s private key instructions<ExternalLink className="size-3.5" /></a>
+        <a className="inline-flex items-center gap-1 text-sm underline" href="https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/managing-private-keys-for-github-apps" target="_blank" rel="noreferrer">{tx("GitHub’s private key instructions")}<ExternalLink className="size-3.5" /></a>
       </div>}
       {needsWebhookSecret && <div className="space-y-2">
-        <CredentialLabel id="github-webhook-secret" label="Webhook secret" help="The secret configured for this App’s webhook. It must match GitHub exactly." />
-        <p className="text-sm text-muted-foreground">Use the secret saved when you configured this App’s webhook. If you no longer have it, change the webhook secret in GitHub App settings and enter the same value here.</p>
+        <CredentialLabel id="github-webhook-secret" label={tx("Webhook secret")} help="The secret configured for this App’s webhook. It must match GitHub exactly." />
+        <p className="text-sm text-muted-foreground">{tx("Use the secret saved when you configured this App’s webhook. If you no longer have it, change the webhook secret in GitHub App settings and enter the same value here.")}</p>
         <Input id="github-webhook-secret" type="password" autoComplete="off" disabled={pending} value={credentials.webhookSecret} onChange={event => setCredentials({ ...credentials, webhookSecret: event.target.value })} />
       </div>}
       {credentialFields?.includes("clientSecret") && <div className="space-y-2">
-        <CredentialLabel id="github-client-secret" label="Client secret" help="The client secret for this GitHub App’s user authentication. Leave the saved private key in place." />
+        <CredentialLabel id="github-client-secret" label={tx("Client secret")} help="The client secret for this GitHub App’s user authentication. Leave the saved private key in place." />
         <Input id="github-client-secret" type="password" autoComplete="off" disabled={pending} value={credentials.clientSecret ?? ""} onChange={event => setCredentials({ ...credentials, clientSecret: event.target.value })} />
       </div>}
     </div>}

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { IssueAttachment } from "@paperclipai/shared";
+import { uiText } from "../../i18n/ui-text";
 
 export interface FileKind {
   icon: LucideIcon;
@@ -37,48 +38,48 @@ const IMAGE_EXTENSIONS = new Set([
 ]);
 
 const KIND_BY_EXTENSION: Record<string, FileKind> = {
-  pdf: { icon: FileText, label: "PDF" },
-  doc: { icon: FileText, label: "Doc" },
-  docx: { icon: FileText, label: "Doc" },
-  txt: { icon: FileText, label: "Text" },
-  md: { icon: FileText, label: "Markdown" },
-  rtf: { icon: FileText, label: "Text" },
-  csv: { icon: FileSpreadsheet, label: "CSV" },
-  tsv: { icon: FileSpreadsheet, label: "TSV" },
-  xls: { icon: FileSpreadsheet, label: "Sheet" },
-  xlsx: { icon: FileSpreadsheet, label: "Sheet" },
-  zip: { icon: FileArchive, label: "ZIP" },
-  gz: { icon: FileArchive, label: "Archive" },
-  tar: { icon: FileArchive, label: "Archive" },
-  tgz: { icon: FileArchive, label: "Archive" },
-  rar: { icon: FileArchive, label: "Archive" },
-  "7z": { icon: FileArchive, label: "Archive" },
-  mp3: { icon: FileAudio, label: "Audio" },
-  wav: { icon: FileAudio, label: "Audio" },
-  m4a: { icon: FileAudio, label: "Audio" },
-  ogg: { icon: FileAudio, label: "Audio" },
-  mp4: { icon: FileVideo, label: "Video" },
-  mov: { icon: FileVideo, label: "Video" },
-  webm: { icon: FileVideo, label: "Video" },
-  json: { icon: FileCode, label: "JSON" },
-  yaml: { icon: FileCode, label: "YAML" },
-  yml: { icon: FileCode, label: "YAML" },
-  xml: { icon: FileCode, label: "XML" },
-  html: { icon: FileCode, label: "HTML" },
-  css: { icon: FileCode, label: "CSS" },
-  js: { icon: FileCode, label: "Code" },
-  jsx: { icon: FileCode, label: "Code" },
-  ts: { icon: FileCode, label: "Code" },
-  tsx: { icon: FileCode, label: "Code" },
-  py: { icon: FileCode, label: "Code" },
-  rb: { icon: FileCode, label: "Code" },
-  go: { icon: FileCode, label: "Code" },
-  rs: { icon: FileCode, label: "Code" },
-  sh: { icon: FileCode, label: "Code" },
-  sql: { icon: FileCode, label: "SQL" },
-  log: { icon: FileText, label: "Log" },
-  patch: { icon: FileCode, label: "Patch" },
-  diff: { icon: FileCode, label: "Patch" },
+  pdf: { icon: FileText, label: uiText("PDF") },
+  doc: { icon: FileText, label: uiText("Doc") },
+  docx: { icon: FileText, label: uiText("Doc") },
+  txt: { icon: FileText, label: uiText("Text") },
+  md: { icon: FileText, label: uiText("Markdown") },
+  rtf: { icon: FileText, label: uiText("Text") },
+  csv: { icon: FileSpreadsheet, label: uiText("CSV") },
+  tsv: { icon: FileSpreadsheet, label: uiText("TSV") },
+  xls: { icon: FileSpreadsheet, label: uiText("Sheet") },
+  xlsx: { icon: FileSpreadsheet, label: uiText("Sheet") },
+  zip: { icon: FileArchive, label: uiText("ZIP") },
+  gz: { icon: FileArchive, label: uiText("Archive") },
+  tar: { icon: FileArchive, label: uiText("Archive") },
+  tgz: { icon: FileArchive, label: uiText("Archive") },
+  rar: { icon: FileArchive, label: uiText("Archive") },
+  "7z": { icon: FileArchive, label: uiText("Archive") },
+  mp3: { icon: FileAudio, label: uiText("Audio") },
+  wav: { icon: FileAudio, label: uiText("Audio") },
+  m4a: { icon: FileAudio, label: uiText("Audio") },
+  ogg: { icon: FileAudio, label: uiText("Audio") },
+  mp4: { icon: FileVideo, label: uiText("Video") },
+  mov: { icon: FileVideo, label: uiText("Video") },
+  webm: { icon: FileVideo, label: uiText("Video") },
+  json: { icon: FileCode, label: uiText("JSON") },
+  yaml: { icon: FileCode, label: uiText("YAML") },
+  yml: { icon: FileCode, label: uiText("YAML") },
+  xml: { icon: FileCode, label: uiText("XML") },
+  html: { icon: FileCode, label: uiText("HTML") },
+  css: { icon: FileCode, label: uiText("CSS") },
+  js: { icon: FileCode, label: uiText("Code") },
+  jsx: { icon: FileCode, label: uiText("Code") },
+  ts: { icon: FileCode, label: uiText("Code") },
+  tsx: { icon: FileCode, label: uiText("Code") },
+  py: { icon: FileCode, label: uiText("Code") },
+  rb: { icon: FileCode, label: uiText("Code") },
+  go: { icon: FileCode, label: uiText("Code") },
+  rs: { icon: FileCode, label: uiText("Code") },
+  sh: { icon: FileCode, label: uiText("Code") },
+  sql: { icon: FileCode, label: uiText("SQL") },
+  log: { icon: FileText, label: uiText("Log") },
+  patch: { icon: FileCode, label: uiText("Patch") },
+  diff: { icon: FileCode, label: uiText("Patch") },
 };
 
 function extensionOf(name: string): string {
@@ -115,7 +116,7 @@ export function isImageAttachment(ref: AttachmentRef): boolean {
 
 /** Kind icon + short label for a filename; unknown extensions get File/"File". */
 export function fileKindForName(name: string): FileKind {
-  return KIND_BY_EXTENSION[extensionOf(name)] ?? { icon: FileIcon, label: "File" };
+  return KIND_BY_EXTENSION[extensionOf(name)] ?? { icon: FileIcon, label: uiText("File") };
 }
 
 export function fileKindForAttachment(ref: AttachmentRef): FileKind {
@@ -123,18 +124,18 @@ export function fileKindForAttachment(ref: AttachmentRef): FileKind {
   if (byName.label !== "File") return byName;
 
   const contentType = normalizedContentType(ref.contentType);
-  if (contentType === "application/pdf") return { icon: FileText, label: "PDF" };
+  if (contentType === "application/pdf") return { icon: FileText, label: uiText("PDF") };
   if (contentType === "application/json" || contentType.endsWith("+json")) {
-    return { icon: FileCode, label: "JSON" };
+    return { icon: FileCode, label: uiText("JSON") };
   }
   if (contentType === "text/csv" || contentType === "application/csv") {
-    return { icon: FileSpreadsheet, label: "CSV" };
+    return { icon: FileSpreadsheet, label: uiText("CSV") };
   }
-  if (contentType.startsWith("text/")) return { icon: FileText, label: "Text" };
-  if (contentType.startsWith("audio/")) return { icon: FileAudio, label: "Audio" };
-  if (contentType.startsWith("video/")) return { icon: FileVideo, label: "Video" };
+  if (contentType.startsWith("text/")) return { icon: FileText, label: uiText("Text") };
+  if (contentType.startsWith("audio/")) return { icon: FileAudio, label: uiText("Audio") };
+  if (contentType.startsWith("video/")) return { icon: FileVideo, label: uiText("Video") };
   if (contentType.includes("zip") || contentType.includes("archive")) {
-    return { icon: FileArchive, label: "Archive" };
+    return { icon: FileArchive, label: uiText("Archive") };
   }
   return byName;
 }

@@ -9,6 +9,7 @@ import {
   type AttentionViewCounts,
 } from "@paperclipai/shared";
 import type { CurrentBoardAccess } from "@/api/access";
+import { uiText } from "../i18n/ui-text";
 
 /**
  * The view switch on the classic Decisions page and Coordinator Needs You
@@ -18,7 +19,7 @@ import type { CurrentBoardAccess } from "@/api/access";
  * holds every person's cards, for board members only (PAP-768).
  */
 export const ATTENTION_VIEW_LABELS: Record<AttentionPersonalView, string> = {
-  mine: "For you",
+  mine: uiText("For you"),
   unassigned: "Unassigned",
   company: "Company",
   archived: "Archived",
@@ -121,7 +122,7 @@ export function describeAttentionAudience(
     if (audience.userId !== currentUserId) return { kind: "other", userId: audience.userId };
     // "Transferred by @x" replaces "Sent to you" (PAP-749 plan §6, Rule 12).
     if (audience.transferredByUserId) {
-      return { kind: "mine", text: "Transferred by", transferredByUserId: audience.transferredByUserId };
+      return { kind: "mine", text: uiText("Transferred by"), transferredByUserId: audience.transferredByUserId };
     }
     const text = attentionAudienceReasonText(audience.reason);
     return text ? { kind: "mine", text } : null;
@@ -151,12 +152,12 @@ export function attentionResponderText(
   const too = mine ? " too" : "";
   if (facts.addresseeUserId) {
     if (mine) return "Only you can answer it.";
-    return `Only @${userLabelMap?.get(facts.addresseeUserId) ?? "the addressed person"} can answer it.`;
+    return uiText("Only @{{addresseeUserId}} can answer it.", { addresseeUserId: userLabelMap?.get(facts.addresseeUserId) ?? "the addressed person" });
   }
-  if (facts.effectiveResolverPolicy === "human_only") return `Any board member can answer it${too}.`;
+  if (facts.effectiveResolverPolicy === "human_only") return uiText("Any board member can answer it{{too}}.", { too });
   if (facts.addresseeAgentId) return `${facts.addresseeName?.trim() || "The addressed agent"} or any board member can answer it${too}.`;
   if (facts.effectiveResolverPolicy === "not_creator") {
-    return `Anyone except ${facts.createdByAgentName?.trim() || "the agent that asked"} can answer it${too}.`;
+    return uiText("Anyone except {{value}} can answer it{{too}}.", { value: facts.createdByAgentName?.trim() || "the agent that asked", too });
   }
   return mine ? "Anyone else can answer it too." : "Anyone can answer it.";
 }
@@ -172,7 +173,7 @@ export function attentionUnownedAudienceText(
 ) {
   const responders = attentionResponderText(item, description, userLabelMap);
   if (!responders) return description.text;
-  return description.kind === "pool" ? `No owner yet. ${responders}` : `${description.text}. ${responders}`;
+  return description.kind === "pool" ? uiText("No owner yet. {{responders}}", { responders }) : `${description.text}. ${responders}`;
 }
 
 /**

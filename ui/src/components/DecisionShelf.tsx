@@ -9,6 +9,7 @@ import { attentionIdleDays } from "../lib/attention";
 import { AttentionQueueRow } from "./AttentionQueueRow";
 import { IssueGroupHeader } from "./IssueGroupHeader";
 import { Button } from "./ui/button";
+import { useUiText } from "../i18n/ui-text";
 
 /**
  * A collapsible shelf header + body (snoozed / dismissed / aging / decided /
@@ -73,6 +74,7 @@ export function AgingItemRow({
   /** The rest of this card's obligation (PAP-749 Rule 11). */
   evidence?: readonly AttentionItem[];
 }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const { pushToast } = useToastActions();
   const idleDays = attentionIdleDays(item, now);
@@ -80,12 +82,12 @@ export function AgingItemRow({
     mutationFn: () => decisionQueuesApi.setKeep(companyId, item.sourceKind, item.subject.id, true),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.attention(companyId) });
-      pushToast({ title: "Kept on desk", body: item.subject.title ?? undefined, tone: "success" });
+      pushToast({ title: tx("Kept on desk"), body: item.subject.title ?? undefined, tone: "success" });
     },
     onError: (error) =>
       pushToast({
-        title: "Could not keep this decision",
-        body: error instanceof Error ? error.message : "Please try again.",
+        title: tx("Could not keep this decision"),
+        body: error instanceof Error ? error.message : tx("Please try again."),
         tone: "error",
       }),
   });
@@ -106,7 +108,7 @@ export function AgingItemRow({
         >
           {keep.isPending && <Loader2 className="h-3 w-3 animate-spin" />}
           <Sun className="h-3.5 w-3.5" />
-          {item.keep ? "Kept" : "Keep on desk"}
+          {item.keep ? tx("Kept") : tx("Keep on desk")}
         </Button>
       </div>
       <AttentionQueueRow

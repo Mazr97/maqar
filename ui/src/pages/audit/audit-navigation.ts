@@ -1,3 +1,4 @@
+import { uiText } from "../../i18n/ui-text";
 export type AuditSection = "activity" | "runs" | "costs" | "budgets" | "timeline" | "commentary";
 
 export const AUDIT_SECTIONS: ReadonlyArray<{
@@ -5,12 +6,12 @@ export const AUDIT_SECTIONS: ReadonlyArray<{
   label: string;
   href: string;
 }> = [
-  { value: "activity", label: "Activity", href: "/activity" },
-  { value: "runs", label: "Runs", href: "/activity/runs" },
-  { value: "commentary", label: "Commentary", href: "/activity/commentary" },
-  { value: "costs", label: "Costs", href: "/activity/costs" },
-  { value: "budgets", label: "Budgets", href: "/activity/budgets" },
-  { value: "timeline", label: "Timeline", href: "/activity/timeline" },
+  { value: "activity", label: uiText("Activity"), href: "/activity" },
+  { value: "runs", label: uiText("Runs"), href: "/activity/runs" },
+  { value: "commentary", label: uiText("Commentary"), href: "/activity/commentary" },
+  { value: "costs", label: uiText("Costs"), href: "/activity/costs" },
+  { value: "budgets", label: uiText("Budgets"), href: "/activity/budgets" },
+  { value: "timeline", label: uiText("Timeline"), href: "/activity/timeline" },
 ];
 
 export interface AuditLinkScope {

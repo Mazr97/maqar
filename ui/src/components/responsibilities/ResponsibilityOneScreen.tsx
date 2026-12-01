@@ -27,19 +27,20 @@ import {
   WorkKind,
 } from "./ResponsibilityViewParts";
 import type { ResponsibilityViewProps } from "./view-props";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 const CAP: Record<WorkItemKind, number> = { project: 3, task: 4, routine: 3 };
-const TITLE: Record<WorkItemKind, string> = { project: "Projects", task: "Tasks", routine: "Routines" };
+const TITLE: Record<WorkItemKind, string> = { project: uiText("Projects"), task: uiText("Tasks"), routine: uiText("Routines") };
 const EMPTY: Record<WorkItemKind, string> = {
-  project: "No open projects.",
-  task: "No open tasks.",
-  routine: "No routines.",
+  project: uiText("No open projects."),
+  task: uiText("No open tasks."),
+  routine: uiText("No routines."),
 };
 
 /** Words for screen readers before the reason; the icon and the reason say it on screen. */
 const BEARING_PREFIX: Record<WorkBearing, string> = {
-  holding: "Holding the number back: ",
-  moving: "Moving the number: ",
+  holding: `${uiText("Holding the number back:")} `,
+  moving: `${uiText("Moving the number:")} `,
   neutral: "",
 };
 const BEARING_TEXT: Record<WorkBearing, string> = {
@@ -69,6 +70,7 @@ interface AutomateActions {
  * (`automate`): automate it with the agent, or set it up by hand.
  */
 function BearingRow({ entry, automate }: { entry: BearingItem; automate?: AutomateActions }) {
+  const tx = useUiText();
   const { item, bearing, reason } = entry;
   const onMakeRoutine = automate?.onByHand;
   return (
@@ -127,8 +129,8 @@ function BearingRow({ entry, automate }: { entry: BearingItem; automate?: Automa
             size="icon-xs"
             variant="ghost"
             className="text-muted-foreground"
-            aria-label={`Set up “${item.title}” by hand`}
-            title="Set it up by hand"
+            aria-label={tx("Set up “{{title}}” by hand", { title: item.title })}
+            title={tx("Set it up by hand")}
             onClick={automate.onByHand}
             data-make-routine=""
           >
@@ -179,15 +181,16 @@ function CappedList({
 
 /** The key to the marks on the rows, in words. */
 function BearingKey() {
+  const tx = useUiText();
   return (
     <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground" data-bearing-key="">
       <span className={cn("flex items-center gap-1", BEARING_TEXT.holding)}>
         <BearingIcon bearing="holding" />
-        Holding the number back
+        {tx("Holding the number back")}
       </span>
       <span className={cn("flex items-center gap-1", BEARING_TEXT.moving)}>
         <BearingIcon bearing="moving" />
-        Moving it
+        {tx("Moving it")}
       </span>
     </p>
   );
@@ -215,6 +218,7 @@ export function ResponsibilityOneScreen({
   onReviewProposal,
   onEditBar,
 }: ResponsibilityViewProps) {
+  const tx = useUiText();
   const { rollup } = responsibility;
   // How automated it is, from the owner's automation read (active responsibilities only).
   const automationQuery = useQuery({
@@ -278,16 +282,16 @@ export function ResponsibilityOneScreen({
         <Card id="responsibility-bar-summary" elevation="low" className="h-fit gap-5 px-5 py-5 lg:col-span-2" aria-labelledby="one-screen-bar-heading">
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between gap-2">
-              <h2 id="one-screen-bar-heading" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">The bar</h2>
+              <h2 id="one-screen-bar-heading" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tx("The bar")}</h2>
               {canEditBar ? (
                 <Button size="xs" variant="ghost" onClick={onEditBar}>
                   <Pencil aria-hidden="true" />
-                  Edit the bar
+                  {tx("Edit the bar")}
                 </Button>
               ) : null}
             </div>
             <p className="text-sm text-foreground">
-              {standard || <span className="text-muted-foreground">No bar yet.</span>}
+              {standard || <span className="text-muted-foreground">{tx("No bar yet.")}</span>}
             </p>
           </div>
           <div className="flex flex-col gap-1.5">
@@ -314,7 +318,7 @@ export function ResponsibilityOneScreen({
           {narrative.summary?.text.trim() ? (
             <section aria-labelledby="one-screen-affecting-heading" className="flex flex-col gap-1.5 border-t border-border pt-4" data-affecting-summary="">
               <h3 id="one-screen-affecting-heading" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                What is affecting the number
+                {tx("What is affecting the number")}
               </h3>
               <NarrativeParagraph summary={narrative.summary} stillWaiting={narrative.stillWaiting} />
             </section>

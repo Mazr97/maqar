@@ -4,6 +4,7 @@ import {
   type ResponsibilityDashboardChange,
   type ResponsibilityDashboardVersionSummary,
 } from "@paperclipai/shared";
+import { uiText } from "../i18n/ui-text";
 
 /**
  * Derivations for the Dashboard's edit module and the proposed-changes card
@@ -83,9 +84,9 @@ export function dashboardChangeWords(change: ResponsibilityDashboardChange): Das
     case "reword_responsibility":
       return { before: change.fromSentence, after: change.sentence, note: null };
     case "move_responsibility":
-      return { before: null, after: change.fromSentence, note: change.fromAreaName ? `Moved from ${change.fromAreaName}` : "Moved here" };
+      return { before: null, after: change.fromSentence, note: change.fromAreaName ? uiText("Moved from {{fromAreaName}}", { fromAreaName: change.fromAreaName }) : "Moved here" };
     case "remove_responsibility":
-      return { before: change.fromSentence, after: null, note: "Let go" };
+      return { before: change.fromSentence, after: null, note: uiText("Let go") };
   }
 }
 

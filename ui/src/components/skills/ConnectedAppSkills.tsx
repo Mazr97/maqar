@@ -11,12 +11,13 @@ import { queryKeys } from "../../lib/queryKeys";
 import { describeError } from "@/api/errors";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 const STATUS_LABEL: Record<CompanyMcpSkill["status"], string> = {
-  pending_review: "Needs review",
-  approved: "Approved",
-  declined: "Declined",
-  unavailable: "Not available",
+  pending_review: uiText("Needs review"),
+  approved: uiText("Approved"),
+  declined: uiText("Declined"),
+  unavailable: uiText("Not available"),
 };
 
 /** Plain-language reason for a skill's state, or null when the status says enough. */
@@ -51,13 +52,14 @@ export interface ConnectedAppSkillsListProps {
 
 /** The connected-app skills section: review state and actions for each skill. */
 export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPreview, onApprove, onDecline }: ConnectedAppSkillsListProps) {
+  const tx = useUiText();
   const [allowTools, setAllowTools] = useState<Record<string, boolean>>({});
   if (!skills.length) return null;
   const waiting = skills.filter((skill) => skill.status === "pending_review").length;
   return (
     <section aria-labelledby="connected-app-skills-heading" className="mx-4 mt-4 rounded-lg border border-border">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border px-4 py-3">
-        <h2 id="connected-app-skills-heading" className="text-sm font-semibold">Skills from connected apps</h2>
+        <h2 id="connected-app-skills-heading" className="text-sm font-semibold">{tx("Skills from connected apps")}</h2>
         <p className="text-xs text-muted-foreground">
           {waiting ? `${waiting} waiting for review. ` : ""}Agents that use an app get its skills only after you approve them.
         </p>
@@ -101,7 +103,7 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
                   </label>
                 ) : (
                   <p className="text-xs text-muted-foreground">
-                    {skill.allowedToolsApproved ? "Can use" : "Asked to use, not allowed"}: {skill.requestedTools.join(", ")}
+                    {skill.allowedToolsApproved ? tx("Can use") : tx("Asked to use, not allowed")}: {skill.requestedTools.join(", ")}
                   </p>
                 )
               ) : null}
@@ -109,15 +111,15 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
                 <div className="flex flex-wrap items-center gap-2">
                   {onPreview ? (
                     <Button size="xs" variant="ghost" onClick={() => onPreview(skill)} aria-expanded={showing}>
-                      {showing ? "Hide instructions" : "Read instructions"}
+                      {showing ? tx("Hide instructions") : tx("Read instructions")}
                     </Button>
                   ) : null}
                   {reviewable && onApprove ? (
-                    <Button size="xs" disabled={busy || !previewCurrent} onClick={() => onApprove(skill, allowTools[skill.id] === true)}>Approve</Button>
+                    <Button size="xs" disabled={busy || !previewCurrent} onClick={() => onApprove(skill, allowTools[skill.id] === true)}>{tx("Approve")}</Button>
                   ) : null}
                   {skill.status !== "declined" && onDecline ? (
                     <Button size="xs" variant="outline" disabled={busy} onClick={() => onDecline(skill)}>
-                      {skill.status === "approved" ? "Turn off" : "Decline"}
+                      {skill.status === "approved" ? tx("Turn off") : tx("Decline")}
                     </Button>
                   ) : null}
                 </div>
@@ -129,7 +131,7 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
               ) : null}
               {showing ? (
                 preview?.error ? <p className="text-sm text-destructive">{preview.error}</p>
-                  : preview?.loading || !previewCurrent ? <p className="text-sm text-muted-foreground">Loading instructions…</p>
+                  : preview?.loading || !previewCurrent ? <p className="text-sm text-muted-foreground">{tx("Loading instructions…")}</p>
                     // Shown as text: the content comes from the app and is never rendered as a page.
                     : <pre className={cn("max-h-96 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-3 font-mono text-xs", ANALYTICS_MASK_CLASS)}>{preview?.markdown}</pre>
               ) : null}

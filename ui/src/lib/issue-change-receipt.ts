@@ -1,5 +1,6 @@
 import type { IssueChangeReceiptEntry } from "@paperclipai/shared";
 import { formatReviewPolicyValue } from "./review-policy";
+import { uiText } from "../i18n/ui-text";
 
 /**
  * Read + format the field-level change receipts carried on an `issue.updated`
@@ -18,27 +19,27 @@ import { formatReviewPolicyValue } from "./review-policy";
 /** Field names whose raw ids carry no meaning in a scannable summary. */
 const FIELD_LABELS: Record<string, string> = {
   assigneeAgentId: "Assignee",
-  assigneeUserId: "Assignee (user)",
-  responsibleUserId: "Responsible user",
+  assigneeUserId: uiText("Assignee (user)"),
+  responsibleUserId: uiText("Responsible user"),
   blockedByIssueIds: "Blockers",
   labelIds: "Labels",
   parentId: "Parent",
   projectId: "Project",
   goalId: "Goal",
-  workMode: "Work mode",
-  reviewPolicy: "Who can approve",
-  billingCode: "Billing code",
-  checkoutRunId: "Checkout run",
-  executionRunId: "Execution run",
+  workMode: uiText("Work mode"),
+  reviewPolicy: uiText("Who can approve"),
+  billingCode: uiText("Billing code"),
+  checkoutRunId: uiText("Checkout run"),
+  executionRunId: uiText("Execution run"),
   hiddenAt: "Hidden",
   startedAt: "Started",
   completedAt: "Completed",
   cancelledAt: "Cancelled",
-  requestDepth: "Request depth",
-  sourceTrust: "Source trust",
-  executionPolicy: "Execution policy",
-  executionWorkspaceId: "Execution workspace",
-  projectWorkspaceId: "Project workspace",
+  requestDepth: uiText("Request depth"),
+  sourceTrust: uiText("Source trust"),
+  executionPolicy: uiText("Execution policy"),
+  executionWorkspaceId: uiText("Execution workspace"),
+  projectWorkspaceId: uiText("Project workspace"),
 };
 
 /** Human label for a changed field, e.g. `assigneeAgentId` → "Assignee". */

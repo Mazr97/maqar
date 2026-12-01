@@ -23,6 +23,7 @@ import { findUIAdapter } from "../adapters/registry";
 import {
   summarizeNotice,
 } from "./transcriptPresentation";
+import { uiText } from "../i18n/ui-text";
 
 type JsonValue = null | string | number | boolean | JsonValue[] | { [key: string]: JsonValue };
 type JsonObject = { [key: string]: JsonValue };
@@ -655,15 +656,15 @@ function createTimelineEventMessage(args: {
   const actorName = event.actorType === "agent"
     ? (agentMap?.get(event.actorId)?.name ?? event.actorId.slice(0, 8))
     : event.actorType === "system"
-      ? "System"
-      : (formatAssigneeUserLabel(event.actorId, currentUserId, userLabelMap) ?? "Board");
+      ? uiText("System")
+      : (formatAssigneeUserLabel(event.actorId, currentUserId, userLabelMap) ?? uiText("Board"));
 
   const lines: string[] = [
     event.followUpRequested ? `${actorName} requested follow-up` : `${actorName} updated this issue`,
   ];
   if (event.statusChange) {
     lines.push(
-      `Status: ${event.statusChange.from ?? "none"} -> ${event.statusChange.to ?? "none"}`,
+      uiText("Status: {{from}} -> {{to}}", { from: event.statusChange.from ?? "none", to: event.statusChange.to ?? "none" }),
     );
   }
   if (event.assigneeChange) {
@@ -673,11 +674,11 @@ function createTimelineEventMessage(args: {
     const to = event.assigneeChange.to.agentId
       ? (agentMap?.get(event.assigneeChange.to.agentId)?.name ?? event.assigneeChange.to.agentId.slice(0, 8))
       : (formatAssigneeUserLabel(event.assigneeChange.to.userId, currentUserId, userLabelMap) ?? "Unassigned");
-    lines.push(`Assignee: ${from} -> ${to}`);
+    lines.push(uiText("Assignee: {{from}} -> {{to}}", { from, to }));
   }
   if (event.workspaceChange) {
     lines.push(
-      `Workspace: ${event.workspaceChange.from.label ?? "none"} -> ${event.workspaceChange.to.label ?? "none"}`,
+      uiText("Workspace: {{label}} -> {{label2}}", { label: event.workspaceChange.from.label ?? "none", label2: event.workspaceChange.to.label ?? "none" }),
     );
   }
 
@@ -811,20 +812,20 @@ function runDurationLabel(run: {
   const stopReason = typeof run.resultJson?.stopReason === "string" ? run.resultJson.stopReason : null;
   switch (run.status) {
     case "succeeded":
-      return durationText ? `Worked for ${durationText}` : "Finished work";
+      return durationText ? uiText("Worked for {{durationText}}", { durationText }) : "Finished work";
     case "failed":
     case "error":
-      return durationText ? `Failed after ${durationText}` : "Run failed";
+      return durationText ? uiText("Failed after {{durationText}}", { durationText }) : "Run failed";
     case "timed_out":
-      return durationText ? `Timed out after ${durationText}` : "Run timed out";
+      return durationText ? uiText("Timed out after {{durationText}}", { durationText }) : "Run timed out";
     case "cancelled":
       if (isOperatorInterruptedRun(run.resultJson, run.errorCode)) {
-        return durationText ? `Interrupted by board after ${durationText}` : "Interrupted by board";
+        return durationText ? uiText("Interrupted by board after {{durationText}}", { durationText }) : "Interrupted by board";
       }
       if (stopReason === "paused") {
-        return durationText ? `Paused by board after ${durationText}` : "Paused by board";
+        return durationText ? uiText("Paused by board after {{durationText}}", { durationText }) : "Paused by board";
       }
-      return durationText ? `Cancelled after ${durationText}` : "Run cancelled";
+      return durationText ? uiText("Cancelled after {{durationText}}", { durationText }) : "Run cancelled";
     case "queued":
       return "Queued";
     case "running":
@@ -1014,13 +1015,13 @@ export function buildAssistantPartsFromTranscript(entries: readonly IssueChatTra
     if (entry.kind === "result") {
       if (entry.isError && entry.errors?.length) { // query-error-ok: chat-message entry flag, not a query read
         for (const error of entry.errors) {
-          orderedParts.push({ type: "reasoning", text: `Run error: ${summarizeNotice(error)}` });
+          orderedParts.push({ type: "reasoning", text: uiText("Run error: {{error}}", { error: summarizeNotice(error) }) });
         }
       } else if (entry.text) {
         orderedParts.push({
           type: "reasoning",
           text: entry.isError
-            ? `Run error: ${summarizeNotice(entry.text)}`
+            ? uiText("Run error: {{text}}", { text: summarizeNotice(entry.text) })
             : summarizeNotice(entry.text),
         });
       }

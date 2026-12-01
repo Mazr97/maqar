@@ -24,6 +24,7 @@ import {
 import { useResolvedViewerId } from "@/hooks/useResolvedViewerId";
 import { Input } from "@/components/ui/input";
 import { queryKeys } from "@/lib/queryKeys";
+import { useUiText } from "../../i18n/ui-text";
 
 type AreaRef = Pick<ResponsibilityArea, "id" | "title" | "status">;
 
@@ -54,6 +55,7 @@ export function AddAreaDialog({
   companyId: string;
   onCreated?: (area: ResponsibilityArea) => void;
 }) {
+  const tx = useUiText();
   const refresh = useAreaMutationRefresh();
   const [title, setTitle] = useState("");
   const create = useMutation({
@@ -82,14 +84,14 @@ export function AddAreaDialog({
       <DialogContent>
         <form className="flex flex-col gap-5" onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>Add an area</DialogTitle>
+            <DialogTitle>{tx("Add an area")}</DialogTitle>
             <DialogDescription>
               What do you care about? An area is broad, like Fundraising or Hiring. Nobody owns it and it has no
               deadline; the responsibilities you own sit under it.
             </DialogDescription>
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">Name</span>
+            <span className="font-medium text-foreground">{tx("Name")}</span>
             <Input
               autoFocus
               value={title}
@@ -105,10 +107,10 @@ export function AddAreaDialog({
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              {tx("Cancel")}
             </Button>
             <Button type="submit" disabled={!title.trim() || create.isPending}>
-              {create.isPending ? "Adding…" : "Add area"}
+              {create.isPending ? tx("Adding…") : tx("Add area")}
             </Button>
           </DialogFooter>
         </form>
@@ -126,6 +128,7 @@ export function RenameAreaDialog({
   area: AreaRef | null;
   onOpenChange: (open: boolean) => void;
 }) {
+  const tx = useUiText();
   const refresh = useAreaMutationRefresh();
   const [title, setTitle] = useState("");
   const rename = useMutation({
@@ -154,11 +157,11 @@ export function RenameAreaDialog({
       <DialogContent>
         <form className="flex flex-col gap-5" onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>Rename area</DialogTitle>
-            <DialogDescription>Everyone in the company sees the new name.</DialogDescription>
+            <DialogTitle>{tx("Rename area")}</DialogTitle>
+            <DialogDescription>{tx("Everyone in the company sees the new name.")}</DialogDescription>
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">Name</span>
+            <span className="font-medium text-foreground">{tx("Name")}</span>
             <Input autoFocus value={title} maxLength={200} onChange={(event) => setTitle(event.target.value)} />
           </label>
           {rename.error ? (
@@ -168,10 +171,10 @@ export function RenameAreaDialog({
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              {tx("Cancel")}
             </Button>
             <Button type="submit" disabled={!title.trim() || unchanged || rename.isPending}>
-              {rename.isPending ? "Saving…" : "Save name"}
+              {rename.isPending ? tx("Saving…") : tx("Save name")}
             </Button>
           </DialogFooter>
         </form>
@@ -194,6 +197,7 @@ export function ArchiveAreaDialog({
   ownedHere: number;
   onOpenChange: (open: boolean) => void;
 }) {
+  const tx = useUiText();
   const refresh = useAreaMutationRefresh();
   const archive = useMutation({
     mutationFn: () => responsibilityAreasApi.update(area!.id, { status: "archived" }),
@@ -226,9 +230,9 @@ export function ArchiveAreaDialog({
           </p>
         ) : null}
         <AlertDialogFooter className="items-center sm:justify-between">
-          <AlertDialogCancel>Keep it</AlertDialogCancel>
+          <AlertDialogCancel>{tx("Keep it")}</AlertDialogCancel>
           <Button disabled={archive.isPending} onClick={() => archive.mutate()}>
-            {archive.isPending ? "Archiving…" : "Archive area"}
+            {archive.isPending ? tx("Archiving…") : tx("Archive area")}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

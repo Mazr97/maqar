@@ -11,11 +11,12 @@ import { useLocation } from "@/lib/router";
 import { queryKeys } from "@/lib/queryKeys";
 import { MODAL_SELECTOR, useModalOpen, useOnboardingInProgress } from "./AnnouncementWell";
 import { PaperclipMark } from "./PaperclipLockup";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 export const STAR_PROMPT_COMPLETED_TASKS = 5;
 export const STAR_PROMPT_SEEN_KEY = "paperclip.github-star-prompt.seen";
 export const PAPERCLIP_GITHUB_URL = "https://github.com/paperclipai/paperclip";
-export const TASK_ATTENTION_SELECTOR = '[data-testid="task-execution-retry"], [role="status"][aria-label="Task status"]';
+export const TASK_ATTENTION_SELECTOR = `[data-testid="task-execution-retry"], [role="status"][aria-label="${uiText("Task status").replace(/["\\]/g, "\\$&")}"]`;
 const TASK_LIST_VIEWS = new Set(["all", "active", "backlog", "done", "recent"]);
 
 export function isTaskFocusPath(pathname: string) {
@@ -53,6 +54,7 @@ function readOrRecordEligibility(companyId: string, completedTasks: number) {
  * hidden.
  */
 export function GitHubStarPrompt() {
+  const tx = useUiText();
   const { selectedCompanyId, loading } = useCompany();
   const { onboardingOpen } = useDialogState();
   const [seen, setSeen] = useState(readSeen);
@@ -112,17 +114,17 @@ export function GitHubStarPrompt() {
           </div>
           <DialogTitle>You completed {STAR_PROMPT_COMPLETED_TASKS} tasks!</DialogTitle>
           <DialogDescription className="max-w-xs">
-            If you're enjoying Paperclip, consider giving us a star on GitHub!
+            {tx("If you're enjoying Paperclip, consider giving us a star on GitHub!")}
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2">
           <Button asChild className="w-full">
             <a href={PAPERCLIP_GITHUB_URL} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
               <Star className="size-4 fill-current" aria-hidden />
-              Star on GitHub
+              {tx("Star on GitHub")}
             </a>
           </Button>
-          <Button variant="ghost" className="w-full text-muted-foreground" onClick={() => setOpen(false)}>Not now</Button>
+          <Button variant="ghost" className="w-full text-muted-foreground" onClick={() => setOpen(false)}>{tx("Not now")}</Button>
         </div>
       </DialogContent>
     </Dialog>

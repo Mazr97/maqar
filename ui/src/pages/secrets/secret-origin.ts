@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { Activity, Bot, MessageSquare, Plug, Repeat } from "lucide-react";
+import { uiText } from "../../i18n/ui-text";
 
 /**
  * Where a secret came from, inferred from the naming conventions of the
@@ -20,11 +21,11 @@ export interface SecretOriginGroup {
 }
 
 export const SECRET_ORIGIN_GROUPS: SecretOriginGroup[] = [
-  { id: "models", label: "Model sign-ins", detail: "Accounts and keys for the models your agents run on", icon: Bot },
-  { id: "connections", label: "Connections", detail: "Tokens for the apps you connected", icon: Plug },
-  { id: "chat", label: "Chat channels", detail: "Credentials for chat apps your agents answer in", icon: MessageSquare },
-  { id: "routines", label: "Routine webhooks", detail: "Signing secrets for routine triggers", icon: Repeat },
-  { id: "observability", label: "Agent observability", detail: "Headers for your trace exporter", icon: Activity },
+  { id: "models", label: uiText("Model sign-ins"), detail: uiText("Accounts and keys for the models your agents run on"), icon: Bot },
+  { id: "connections", label: uiText("Connections"), detail: uiText("Tokens for the apps you connected"), icon: Plug },
+  { id: "chat", label: uiText("Chat channels"), detail: uiText("Credentials for chat apps your agents answer in"), icon: MessageSquare },
+  { id: "routines", label: uiText("Routine webhooks"), detail: uiText("Signing secrets for routine triggers"), icon: Repeat },
+  { id: "observability", label: uiText("Agent observability"), detail: uiText("Headers for your trace exporter"), icon: Activity },
 ];
 
 const UUID = "[0-9a-f]{8}[-_][0-9a-f]{4}[-_][0-9a-f]{4}[-_][0-9a-f]{4}[-_][0-9a-f]{12}";

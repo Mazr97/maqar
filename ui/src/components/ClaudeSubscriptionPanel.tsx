@@ -1,6 +1,7 @@
 import { quotaUnavailableMessage } from "@/lib/quota-refresh";
 import type { QuotaWindow } from "@paperclipai/shared";
 import { cn, quotaSourceDisplayName } from "@/lib/utils";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 interface ClaudeSubscriptionPanelProps {
   windows: QuotaWindow[];
@@ -32,7 +33,7 @@ function detailText(window: QuotaWindow): string | null {
       minute: "2-digit",
       timeZoneName: "short",
     });
-    return `Resets ${formatted}`;
+    return uiText("Resets {{formatted}}", { formatted });
   }
   return null;
 }
@@ -57,6 +58,7 @@ export function ClaudeSubscriptionPanel({
   source = null,
   error = null,
 }: ClaudeSubscriptionPanelProps) {
+  const tx = useUiText();
   const ordered = orderedWindows(windows);
 
   return (
@@ -64,10 +66,10 @@ export function ClaudeSubscriptionPanel({
       <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
         <div className="min-w-0">
           <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">
-            Anthropic subscription
+            {tx("Anthropic subscription")}
           </div>
           <div className="mt-1 text-sm text-muted-foreground">
-            Quota from the Claude subscription connected to this server.
+            {tx("Quota from the Claude subscription connected to this server.")}
           </div>
         </div>
         {source ? (

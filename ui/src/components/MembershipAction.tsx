@@ -3,6 +3,7 @@ import { Loader2, LogIn, LogOut } from "lucide-react";
 import type { ResourceMembershipState } from "@paperclipai/shared";
 import { Button } from "@/components/ui/button";
 import { cn } from "../lib/utils";
+import { useUiText } from "../i18n/ui-text";
 
 interface MembershipActionProps {
   state: ResourceMembershipState;
@@ -23,11 +24,12 @@ export function MembershipAction({
   onJoin,
   onLeave,
 }: MembershipActionProps) {
+  const tx = useUiText();
   const isLeft = state === "left";
   const label = pending
     ? pendingState === "left" ? "Leaving..." : "Joining..."
-    : isLeft ? "Join" : "Leave";
-  const ariaLabel = `${isLeft ? "Join" : "Leave"} ${resourceName}`;
+    : isLeft ? tx("Join") : tx("Leave");
+  const ariaLabel = `${isLeft ? tx("Join") : tx("Leave")} ${resourceName}`;
   const Icon = pending ? Loader2 : isLeft ? LogIn : LogOut;
 
   function handleClick(event: MouseEvent<HTMLButtonElement>) {

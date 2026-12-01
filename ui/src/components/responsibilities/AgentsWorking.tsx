@@ -6,6 +6,7 @@ import { AgentAvatar } from "@/components/AgentAvatar";
 import { queryKeys } from "@/lib/queryKeys";
 import { describeAgentWork, type AgentAtWork } from "@/lib/responsibilities";
 import { cn } from "@/lib/utils";
+import { useUiText } from "../../i18n/ui-text";
 
 const EMPTY: readonly Agent[] = [];
 
@@ -35,10 +36,11 @@ export function AgentsWorkingLabel({
   agentsById: ReadonlyMap<string, Agent>;
   className?: string;
 }) {
+  const tx = useUiText();
   if (agentIds.length === 0) {
-    return <span className={cn("text-xs text-muted-foreground", className)}>No agents on this yet</span>;
+    return <span className={cn("text-xs text-muted-foreground", className)}>{tx("No agents on this yet")}</span>;
   }
-  const names = agentIds.map((id) => agentsById.get(id)?.name ?? "An agent");
+  const names = agentIds.map((id) => agentsById.get(id)?.name ?? tx("An agent"));
   return (
     <span className={cn("inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground", className)} aria-label={`Agents on this: ${names.join(", ")}`}>
       <span className="flex shrink-0 -space-x-1" aria-hidden="true">
@@ -59,8 +61,9 @@ export function AgentsAtWorkList({
   agents: readonly AgentAtWork[];
   agentsById: ReadonlyMap<string, Agent>;
 }) {
+  const tx = useUiText();
   if (agents.length === 0) {
-    return <span className="text-sm text-muted-foreground">No agent is working on this yet. Give one a task, a routine or a project below.</span>;
+    return <span className="text-sm text-muted-foreground">{tx("No agent is working on this yet. Give one a task, a routine or a project below.")}</span>;
   }
   return (
     <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">

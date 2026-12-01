@@ -18,6 +18,7 @@ import type { AiConnectionPickerProps } from "./AiConnectionPicker";
 import type { AiConnectionSummary } from "./model";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { useUiText } from "../../i18n/ui-text";
 
 function ConnectionLabel({ connection, label, wrap = false }: { connection: AiConnectionSummary; label?: string; wrap?: boolean }) {
   return (
@@ -45,6 +46,7 @@ export function AiConnectionSelect({
   model,
   onUseHarnessAuth,
 }: AiConnectionPickerProps & { adapterType: string; model?: string; onUseHarnessAuth?: () => void }) {
+  const tx = useUiText();
   const selectId = useId();
   const personal = personalAiDefault(connections, requirement, currentUserId);
   const selected =
@@ -109,7 +111,7 @@ export function AiConnectionSelect({
   return (
     <div className="space-y-2">
       <label className="text-xs text-muted-foreground" htmlFor={selectId}>
-        Connection
+        {tx("Connection")}
       </label>
       <Select
         value={
@@ -120,21 +122,21 @@ export function AiConnectionSelect({
         onValueChange={change}
         disabled={readOnly || loading || Boolean(error)}
       >
-        <SelectTrigger id={selectId} aria-label="Connection" title={selected ? aiConnectionDisplayLabel(selected) : undefined} className={cn("w-full", ANALYTICS_MASK_CLASS)}>
+        <SelectTrigger id={selectId} aria-label={tx("Connection")} title={selected ? aiConnectionDisplayLabel(selected) : undefined} className={cn("w-full", ANALYTICS_MASK_CLASS)}>
           <SelectValue
             placeholder={
-              loading ? "Loading connections…" : "Choose a connection"
+              loading ? tx("Loading connections…") : tx("Choose a connection")
             }
           >
             {selected
-              ? <ConnectionLabel connection={selected} label={value?.mode === "responsible_user" ? "Responsible user’s default" : undefined} />
+              ? <ConnectionLabel connection={selected} label={value?.mode === "responsible_user" ? tx("Responsible user’s default") : undefined} />
               : value?.mode === "responsible_user"
-                ? "Responsible user’s default"
-                : value ? "Unavailable connection" : onUseHarnessAuth ? "Use harness sign-in" : undefined}
+                ? tx("Responsible user’s default")
+                : value ? tx("Unavailable connection") : onUseHarnessAuth ? tx("Use harness sign-in") : undefined}
           </SelectValue>
         </SelectTrigger>
         <SelectContent className={ANALYTICS_MASK_CLASS}>
-          {onUseHarnessAuth && <SelectItem value="harness_auth">Use harness sign-in</SelectItem>}
+          {onUseHarnessAuth && <SelectItem value="harness_auth">{tx("Use harness sign-in")}</SelectItem>}
           {incompatible && selected && (
             <SelectItem value={selected.id} disabled>
               <ConnectionLabel connection={selected} label={`${aiConnectionDisplayLabel(selected)} · Incompatible with this harness and model`} wrap />
@@ -158,12 +160,12 @@ export function AiConnectionSelect({
           )}
           <SelectItem value="connect">
             <span className="flex size-5 shrink-0 items-center justify-center"><Plus className="size-4" /></span>
-            Connect an account…
+            {tx("Connect an account…")}
           </SelectItem>
         </SelectContent>
       </Select>
       {!readOnly && onReconnect && !loading && !error && (
-        <Button type="button" variant="outline" onClick={onReconnect}>Reconnect account</Button>
+        <Button type="button" variant="outline" onClick={onReconnect}>{tx("Reconnect account")}</Button>
       )}
       {error && (
         <div className="space-y-2">
@@ -171,19 +173,19 @@ export function AiConnectionSelect({
             {error}
           </p>
           <Button type="button" variant="outline" onClick={onRetry}>
-            Retry connections
+            {tx("Retry connections")}
           </Button>
         </div>
       )}
       {value?.mode === "responsible_user" && !personal && !loading && !error ? (
         <p role="alert" className="text-sm text-destructive">
           You have no default account for this provider.{" "}
-          {!readOnly && <Button type="button" variant="link" className="h-auto p-0 text-sm" onClick={onConnect}>Connect an account</Button>}
+          {!readOnly && <Button type="button" variant="link" className="h-auto p-0 text-sm" onClick={onConnect}>{tx("Connect an account")}</Button>}
           {readOnly ? " Connect an account or choose another connection." : " or choose another connection."}
         </p>
       ) : unavailable ? (
         <p role="alert" className="text-sm text-destructive">
-          This connection is unavailable. Choose another connection.
+          {tx("This connection is unavailable. Choose another connection.")}
         </p>
       ) : incompatible ? (
         <p role="alert" className="text-sm text-destructive">

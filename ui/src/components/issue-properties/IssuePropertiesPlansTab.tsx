@@ -8,6 +8,7 @@ import { MarkdownBody } from "@/components/MarkdownBody";
 import { DocumentAnnotationsCountChip, IssueDocumentAnnotations } from "@/components/IssueDocumentAnnotations";
 import { useIssuePlanDocument } from "@/hooks/useIssuePlanDocument";
 import { useLocation } from "@/lib/router";
+import { useUiText } from "../../i18n/ui-text";
 
 interface IssuePropertiesPlansTabProps {
   issue: Issue;
@@ -36,6 +37,7 @@ function hasPendingPlanConfirmation(interactions: IssueThreadInteraction[] | und
  * the /dev/task-chat-lab harness).
  */
 export function IssuePropertiesPlansTab({ issue }: IssuePropertiesPlansTabProps) {
+  const tx = useUiText();
   const { data: planDocument, isLoading: planDocumentLoading } = useIssuePlanDocument(issue.id);
   const location = useLocation();
   const [annotationPanelOpen, setAnnotationPanelOpen] = useState(false);
@@ -57,10 +59,10 @@ export function IssuePropertiesPlansTab({ issue }: IssuePropertiesPlansTabProps)
           "Loading plan…"
         ) : issue.workMode === "planning" ? (
           <div className="space-y-2">
-            <p>This task is in plan mode but no plan document has been written yet.</p>
+            <p>{tx("This task is in plan mode but no plan document has been written yet.")}</p>
             {pendingPlanConfirmation ? (
               <p className="text-amber-foreground">
-                A plan confirmation is pending, but the plan document it should confirm is missing.
+                {tx("A plan confirmation is pending, but the plan document it should confirm is missing.")}
               </p>
             ) : null}
           </div>

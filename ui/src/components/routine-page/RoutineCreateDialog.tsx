@@ -10,6 +10,7 @@ import { EMPTY_ROUTINE_FORM_DRAFT, RoutineEditDialog, type RoutineFormDraft } fr
 import { routineFieldsPayload, syncRoutineResponsibility } from "./routine-form";
 import { routinePath } from "./routine-routes";
 import { useRoutineFormOptions } from "./useRoutineFormOptions";
+import { useUiText } from "../../i18n/ui-text";
 
 /**
  * The routines list's "Create routine": the routine edit form in create mode.
@@ -28,6 +29,7 @@ export function RoutineCreateDialog({
   onOpenChange: (open: boolean) => void;
   folderId?: string | null;
 }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { pushToast } = useToastActions();
@@ -61,8 +63,8 @@ export function RoutineCreateDialog({
       onOpenChange(false);
       pushToast(
         missing.length > 0
-          ? { title: "Routine created", body: `Couldn’t save ${missing.join(" and ")}. Open Edit to try again.`, tone: "warn" }
-          : { title: "Routine created", tone: "success" },
+          ? { title: tx("Routine created"), body: `Couldn’t save ${missing.join(" and ")}. Open Edit to try again.`, tone: "warn" }
+          : { title: tx("Routine created"), tone: "success" },
       );
       await queryClient.invalidateQueries({ queryKey: queryKeys.routines.list(companyId) });
       navigate(routinePath(routine.id));
@@ -86,7 +88,7 @@ export function RoutineCreateDialog({
       responsibilities={options.responsibilities}
       mentions={options.mentions}
       saving={create.isPending}
-      error={error ?? (options.loadErrors.length > 0 ? "Some choices couldn’t be loaded. Close this and try again." : null)}
+      error={error ?? (options.loadErrors.length > 0 ? tx("Some choices couldn’t be loaded. Close this and try again.") : null)}
       onSave={(draft) => create.mutate(draft)}
       onCreateSecret={options.createSecret}
     />

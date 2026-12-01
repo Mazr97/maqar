@@ -4,6 +4,7 @@ import { resolveAgentAppearance, type AgentAppearance, type AgentAvatarSize, typ
 import { cn } from "@/lib/utils";
 import { deriveInitials } from "./Identity";
 import { useAvatarInitials } from "./ui/avatar-initials";
+import { useUiText } from "../i18n/ui-text";
 
 export type AvatarAgent = { id?: string; name?: string; appearance?: AgentAppearance | null; avatarUrl?: string | null };
 export const avatarSizeClasses: Record<AgentAvatarSize, string> = {
@@ -22,10 +23,11 @@ export interface AgentAvatarProps {
   className?: string;
 }
 export function AgentAvatar({ agent, appearance, size = 24, name, label, pose = "rest", view = "front", muted = false, className }: AgentAvatarProps) {
+  const tx = useUiText();
   const identity = resolveAgentAppearance(appearance ?? agent?.appearance, agent?.id);
   const src = agentAvatarUrl(identity, size, 1, pose, muted, "transparent", view);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const initials = useAvatarInitials(deriveInitials(name ?? agent?.name ?? "Agent"));
+  const initials = useAvatarInitials(deriveInitials(name ?? agent?.name ?? tx("Agent")));
   return (
     <span data-slot="agent-avatar" className={cn("relative inline-flex shrink-0 items-center justify-center align-middle", avatarSizeClasses[size], className)}
       role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>

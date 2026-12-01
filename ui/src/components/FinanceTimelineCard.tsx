@@ -8,6 +8,7 @@ import {
   formatDateTime,
   providerDisplayName,
 } from "@/lib/utils";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 interface FinanceTimelineCardProps {
   rows: FinanceEvent[];
@@ -16,13 +17,14 @@ interface FinanceTimelineCardProps {
 
 export function FinanceTimelineCard({
   rows,
-  emptyMessage = "No financial events recorded in this period. Events appear when reported through the API, CLI, or a supported integration.",
+  emptyMessage = uiText("No financial events recorded in this period. Events appear when reported through the API, CLI, or a supported integration."),
 }: FinanceTimelineCardProps) {
+  const tx = useUiText();
   return (
     <Card>
       <CardHeader className="px-4 pt-4 pb-1">
-        <CardTitle className="text-base">Recent financial events</CardTitle>
-        <CardDescription>Provider charges, subscriptions, fees, and credits. Reported separately from run-cost estimates.</CardDescription>
+        <CardTitle className="text-base">{tx("Recent financial events")}</CardTitle>
+        <CardDescription>{tx("Provider charges, subscriptions, fees, and credits. Reported separately from run-cost estimates.")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 px-4 pb-4 pt-3">
         {rows.length === 0 ? (
@@ -36,7 +38,7 @@ export function FinanceTimelineCard({
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="secondary">{row.metadataJson?.source === "provider_cost_report" ? "Provider cost report" : financeEventKindDisplayName(row.eventKind)}</Badge>
+                    <Badge variant="secondary">{row.metadataJson?.source === "provider_cost_report" ? tx("Provider cost report") : financeEventKindDisplayName(row.eventKind)}</Badge>
                     <Badge variant={row.direction === "credit" ? "outline" : "secondary"}>
                       {financeDirectionDisplayName(row.direction)}
                     </Badge>

@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { MetricBarChart, MetricLineChart, MetricRing } from "./MetricCharts";
 import { MetricMeter } from "./MetricGlance";
 import { StaleFlag } from "./ResponsibilityHealthBadge";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 /** The label over a set nobody chose yet. */
 export const STARTER_METRICS_LABEL = "Starter metrics from your work so far";
@@ -46,18 +47,19 @@ export function describeMetricReadLine(metric: Pick<ResponsibilityMetricView, "s
   if (metric.starter === "tasks_finished") return "Counted from the work, week by week";
   if (metric.starter && metric.starter !== "bar_metric") return "Counted from the work just now";
   if (!metric.latest) return "No readings yet";
-  return `Read ${describeReadingAge(metric.latest.recordedAt, now)}`;
+  return uiText("Read {{now}}", { now: describeReadingAge(metric.latest.recordedAt, now) });
 }
 
 /** The big value and what it aims for. The primary reads through the bar's own words ("9 of 20"). */
 function Headline({ metric, primary }: { metric: ResponsibilityMetricView; primary: ResponsibilityMetricSummary | null }) {
+  const tx = useUiText();
   const reading = metric.role === "primary" && primary ? describeMetricReading(primary) : null;
   const value = reading ? reading.current : metric.latest ? formatMetricViewValue(metric, metric.latest.value) : null;
   const target = reading ? reading.targetLabel : describeMetricTarget(metric);
   return (
     <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 tabular-nums" data-metric-value="">
       <span className={cn("font-semibold text-foreground", value ? "text-2xl" : "text-sm text-muted-foreground")}>
-        {value ?? "No reading yet"}
+        {value ?? tx("No reading yet")}
       </span>
       {target ? <span className="text-sm text-muted-foreground">{target}</span> : null}
       {metric.note ? <span className="text-xs text-muted-foreground">· {metric.note}</span> : null}
@@ -134,6 +136,7 @@ export function MetricTile({
   menu?: ReactNode;
   className?: string;
 }) {
+  const tx = useUiText();
   const titleId = useId();
   const descriptionId = useId();
   const [explained, setExplained] = useState(false);
@@ -188,8 +191,8 @@ export function MetricTile({
               className="text-muted-foreground"
               aria-expanded={explained}
               aria-controls={descriptionId}
-              aria-label={`How “${metric.title}” is measured`}
-              title="How it is measured"
+              aria-label={tx("How “{{title}}” is measured", { title: metric.title })}
+              title={tx("How it is measured")}
               onClick={() => setExplained((value) => !value)}
             >
               <Info aria-hidden="true" />
@@ -201,8 +204,8 @@ export function MetricTile({
               size="icon-xs"
               variant="ghost"
               className="text-muted-foreground"
-              aria-label={`Remove “${metric.title}”`}
-              title="Remove this metric"
+              aria-label={tx("Remove “{{title}}”", { title: metric.title })}
+              title={tx("Remove this metric")}
               onClick={onRemove}
             >
               <X aria-hidden="true" />
@@ -227,7 +230,7 @@ export function MetricTile({
 /** "Chosen with Ada" or "Set by hand": who picked a chosen set. */
 function chosenByLine(set: MetricSet, agentsById: ReadonlyMap<string, Agent>): string | null {
   if (set.source !== "chosen" || !set.chosenBy) return null;
-  if (set.chosenBy.agentId) return `Chosen with ${agentsById.get(set.chosenBy.agentId)?.name ?? "an agent"}`;
+  if (set.chosenBy.agentId) return uiText("Chosen with {{name}}", { name: agentsById.get(set.chosenBy.agentId)?.name ?? "an agent" });
   if (set.chosenBy.userId) return "Set by hand";
   return null;
 }
@@ -257,12 +260,13 @@ export function ResponsibilityMetricSetView({
   onRemove?: (metric: ResponsibilityMetricView) => void;
   footer?: ReactNode;
 }) {
+  const tx = useUiText();
   const label = set.source === "starter" ? STARTER_METRICS_LABEL : chosenByLine(set, agentsById);
   return (
-    <section aria-label="Metrics" className="flex flex-col gap-3" data-metric-set={set.source}>
+    <section aria-label={tx("Metrics")} className="flex flex-col gap-3" data-metric-set={set.source}>
       {label ? <p className="text-xs text-muted-foreground" data-metric-set-label="">{label}</p> : null}
       {set.metrics.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No metrics yet.</p>
+        <p className="text-sm text-muted-foreground">{tx("No metrics yet.")}</p>
       ) : (
         <div
           className={cn(
@@ -312,6 +316,7 @@ export function ResponsibilityMetrics({
   editable: boolean;
   fallback: ReactNode;
 }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const query = useResponsibilityMetrics(responsibilityId);
   const [removing, setRemoving] = useState<ResponsibilityMetricView | null>(null);
@@ -350,9 +355,9 @@ export function ResponsibilityMetrics({
             <p role="alert" className="text-sm text-destructive">Couldn’t remove it. {describeError(remove.error).body}</p>
           ) : null}
           <AlertDialogFooter className="items-center sm:justify-between">
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogCancel>{tx("Keep it")}</AlertDialogCancel>
             <Button variant="destructive" disabled={remove.isPending || !removing} onClick={() => removing && remove.mutate(removing)}>
-              {remove.isPending ? "Removing…" : "Remove metric"}
+              {remove.isPending ? tx("Removing…") : tx("Remove metric")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

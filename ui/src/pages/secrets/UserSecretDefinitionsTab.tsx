@@ -33,6 +33,7 @@ import {
   UserSecretChip,
 } from "./user-secret-presentation";
 import { describeError } from "@/api/errors";
+import { useUiText } from "../../i18n/ui-text";
 
 function keyFromName(name: string): string {
   return name
@@ -65,6 +66,7 @@ const emptyForm: DefinitionForm = {
  * only — never values — per the UX terminology decisions.
  */
 export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const { pushToast } = useToastActions();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -125,7 +127,7 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
     onSuccess: (definition) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.secrets.userDefinitions(companyId) });
       pushToast({
-        title: editing ? "Definition updated" : "Definition created",
+        title: editing ? tx("Definition updated") : tx("Definition created"),
         body: definition.name,
         tone: "success",
       });
@@ -140,12 +142,12 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
       secretsApi.removeUserSecretDefinition(companyId, definition.id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.secrets.userDefinitions(companyId) });
-      pushToast({ title: "Definition removed", tone: "info" });
+      pushToast({ title: tx("Definition removed"), tone: "info" });
       setDeleteTarget(null);
     },
     onError: (err) =>
       pushToast({
-        title: "Could not remove definition",
+        title: tx("Could not remove definition"),
         body: describeError(err).body,
         tone: "error",
       }),
@@ -183,8 +185,8 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
         ) : definitions.length === 0 && !definitionsQuery.isPending && definitionsView.kind !== "reconnecting" ? (
           <EmptyState placement="upper"
             icon={UserRound}
-            message="No user secret definitions yet. Create one to require each member to supply their own credential."
-            action="New user secret"
+            message={tx("No user secret definitions yet. Create one to require each member to supply their own credential.")}
+            action={tx("New user secret")}
             onAction={openCreate}
           />
         ) : (
@@ -237,17 +239,17 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              {editing ? "Edit user secret" : "New user secret"}
+              {editing ? tx("Edit user secret") : tx("New user secret")}
               <UserSecretChip />
             </DialogTitle>
             <DialogDescription>
-              Members supply their own value for this credential. No value is entered here.
+              {tx("Members supply their own value for this credential. No value is entered here.")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-3">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-foreground">Name</label>
+              <label className="text-xs font-medium text-foreground">{tx("Name")}</label>
               <Input
                 value={form.name}
                 onChange={(event) => {
@@ -258,12 +260,12 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
                     key: keyDirty ? current.key : keyFromName(name),
                   }));
                 }}
-                placeholder="Personal GitHub token"
+                placeholder={tx("Personal GitHub token")}
                 autoFocus
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-foreground">Key</label>
+              <label className="text-xs font-medium text-foreground">{tx("Key")}</label>
               <Input
                 value={form.key}
                 onChange={(event) => {
@@ -275,17 +277,17 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
                 disabled={Boolean(editing)}
               />
               <p className="text-(length:--text-micro) text-muted-foreground">
-                Stable identifier referenced by env bindings. {editing ? "Cannot be changed." : ""}
+                Stable identifier referenced by env bindings. {editing ? tx("Cannot be changed.") : ""}
               </p>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-foreground">Description</label>
+              <label className="text-xs font-medium text-foreground">{tx("Description")}</label>
               <Input
                 value={form.description}
                 onChange={(event) =>
                   setForm((current) => ({ ...current, description: event.target.value }))
                 }
-                placeholder="What this credential is for"
+                placeholder={tx("What this credential is for")}
               />
             </div>
             <div className="space-y-1">
@@ -297,13 +299,13 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
                 onChange={(event) =>
                   setForm((current) => ({ ...current, usageGuidance: event.target.value }))
                 }
-                placeholder="Tell members how to create their token, required scopes, etc."
+                placeholder={tx("Tell members how to create their token, required scopes, etc.")}
                 className="min-h-(--sz-70px) text-sm"
               />
             </div>
             {editing ? (
               <div className="space-y-1">
-                <label className="text-xs font-medium text-foreground">Status</label>
+                <label className="text-xs font-medium text-foreground">{tx("Status")}</label>
                 <Select
                   value={form.status}
                   onValueChange={(status) =>
@@ -314,9 +316,9 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="disabled">Disabled</SelectItem>
-                    <SelectItem value="archived">Archived</SelectItem>
+                    <SelectItem value="active">{tx("Active")}</SelectItem>
+                    <SelectItem value="disabled">{tx("Disabled")}</SelectItem>
+                    <SelectItem value="archived">{tx("Archived")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -326,10 +328,10 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
 
           <DialogFooter>
             <Button variant="ghost" onClick={() => setDialogOpen(false)} disabled={save.isPending}>
-              Cancel
+              {tx("Cancel")}
             </Button>
             <Button onClick={() => save.mutate()} disabled={!canSave || save.isPending}>
-              {save.isPending ? "Saving…" : editing ? "Save changes" : "Create"}
+              {save.isPending ? tx("Saving…") : editing ? tx("Save changes") : tx("Create")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -339,7 +341,7 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
       <Dialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Remove user secret?</DialogTitle>
+            <DialogTitle>{tx("Remove user secret?")}</DialogTitle>
             <DialogDescription>
               This removes the definition <span className="font-mono">{deleteTarget?.key}</span> for
               the whole company. Existing member values become unreferenced. This cannot be undone.
@@ -347,14 +349,14 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
           </DialogHeader>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setDeleteTarget(null)} disabled={remove.isPending}>
-              Cancel
+              {tx("Cancel")}
             </Button>
             <Button
               variant="destructive"
               onClick={() => deleteTarget && remove.mutate(deleteTarget)}
               disabled={remove.isPending}
             >
-              {remove.isPending ? "Removing…" : "Remove"}
+              {remove.isPending ? tx("Removing…") : tx("Remove")}
             </Button>
           </DialogFooter>
         </DialogContent>

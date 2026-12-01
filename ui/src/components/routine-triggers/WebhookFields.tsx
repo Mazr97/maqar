@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { copyTextToClipboard } from "@/lib/clipboard";
 import { AgentSetupPrompt } from "@/components/AgentSetupPrompt";
 import { ANALYTICS_NO_CAPTURE_CLASS } from "@/lib/analytics/privacy";
+import { useUiText } from "../../i18n/ui-text";
 
 export function CopyField({
   label,
@@ -15,6 +16,7 @@ export function CopyField({
   value: string;
   help?: string;
 }) {
+  const tx = useUiText();
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState(false);
   return (
@@ -27,7 +29,7 @@ export function CopyField({
         <Button
           variant="ghost"
           size="sm"
-          aria-label={`Copy ${label}`}
+          aria-label={tx("Copy {{label}}", { label })}
           onClick={async () => {
             try {
               await copyTextToClipboard(value);
@@ -43,14 +45,14 @@ export function CopyField({
           ) : (
             <Copy className="h-3.5 w-3.5" />
           )}
-          {copied ? "Copied" : "Copy"}
+          {copied ? tx("Copied") : tx("Copy")}
         </Button>
       </div>
       {help && <p className="text-xs text-muted-foreground">{help}</p>}
       {error && (
         <div className="space-y-2">
           <p role="alert" className="text-xs text-destructive">
-            Copy failed. Select and copy the text below.
+            {tx("Copy failed. Select and copy the text below.")}
           </p>
           <textarea
             readOnly
@@ -66,13 +68,14 @@ export function CopyField({
 }
 
 export function AgentInstructions({ value }: { value: string }) {
+  const tx = useUiText();
   return (
     <section
-      aria-label="Agent instructions"
+      aria-label={tx("Agent instructions")}
       className="space-y-3 rounded-md bg-muted/40 p-4"
     >
       <div className="space-y-1">
-        <h2 className="text-sm font-medium">Agent instructions</h2>
+        <h2 className="text-sm font-medium">{tx("Agent instructions")}</h2>
         <p className="text-sm text-muted-foreground">
           Give your agent everything it needs to connect this webhook: the URL,
           authentication key, and step-by-step instructions.
@@ -80,9 +83,9 @@ export function AgentInstructions({ value }: { value: string }) {
       </div>
       <AgentSetupPrompt
         prompt={value}
-        label="Copy for your agent"
-        title="Webhook setup"
-        description="Paste this into your agent to connect this webhook to your routine."
+        label={tx("Copy for your agent")}
+        title={tx("Webhook setup")}
+        description={tx("Paste this into your agent to connect this webhook to your routine.")}
       />
     </section>
   );

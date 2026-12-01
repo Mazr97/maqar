@@ -8,6 +8,7 @@ import {
   readPendingCloudHandoff,
 } from "@/lib/oauthHandoff";
 import { describeError } from "@/api/errors";
+import { useUiText } from "../../i18n/ui-text";
 
 export type ManagedOAuthHandoffPhase = "loading" | "reauthenticating" | "error";
 
@@ -22,6 +23,7 @@ export function ManagedOAuthHandoffState({
   onRetry: () => void;
   onCancel: () => void;
 }) {
+  const tx = useUiText();
   const failed = phase === "error";
   return (
     <main className="flex min-h-screen items-center justify-center bg-background p-6">
@@ -35,19 +37,19 @@ export function ManagedOAuthHandoffState({
         </span>
         <div className="min-w-0">
           <h1 className="text-xl font-bold tracking-tight">
-            {failed ? "Sign-in couldn’t continue" : "Preparing secure sign-in"}
+            {failed ? tx("Sign-in couldn’t continue") : tx("Preparing secure sign-in")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {failed
-              ? error ?? "Paperclip couldn’t prepare the provider sign-in. Try again."
+              ? error ?? tx("Paperclip couldn’t prepare the provider sign-in. Try again.")
               : phase === "reauthenticating"
-                ? "Your Paperclip sign-in is being refreshed."
-                : "Paperclip is opening the provider securely."}
+                ? tx("Your Paperclip sign-in is being refreshed.")
+                : tx("Paperclip is opening the provider securely.")}
           </p>
           {failed ? (
             <div className="mt-6 flex items-center gap-2">
-              <Button type="button" onClick={onRetry}>Try again</Button>
-              <Button type="button" variant="ghost" onClick={onCancel}>Return to Paperclip</Button>
+              <Button type="button" onClick={onRetry}>{tx("Try again")}</Button>
+              <Button type="button" variant="ghost" onClick={onCancel}>{tx("Return to Paperclip")}</Button>
             </div>
           ) : null}
         </div>

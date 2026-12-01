@@ -10,6 +10,7 @@ import { useArtifactsV1Enabled } from "@/hooks/useArtifactsV1Enabled";
 import { skillRoute } from "@/lib/company-skill-routes";
 import { Link } from "@/lib/router";
 import { issueUrl } from "@/lib/utils";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 function SectionHeading({ id, title, count, question, action }: { id: string; title: string; count: number; question: string; action?: ReactNode }) {
   return (
@@ -27,8 +28,9 @@ function SectionHeading({ id, title, count, question, action }: { id: string; ti
 
 /** The agents that hold a skill, by avatar and name. */
 function Holders({ agentIds, agentsById }: { agentIds: readonly string[]; agentsById: ReadonlyMap<string, Agent> }) {
+  const tx = useUiText();
   if (agentIds.length === 0) return null;
-  const names = agentIds.map((id) => agentsById.get(id)?.name ?? "An agent");
+  const names = agentIds.map((id) => agentsById.get(id)?.name ?? tx("An agent"));
   return (
     <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground" aria-label={`Held by ${names.join(", ")}`}>
       <span className="flex shrink-0 -space-x-1" aria-hidden="true">
@@ -59,11 +61,12 @@ export function ResponsibilitySkills({
   /** Removes a filed skill; null for one that is only held by an agent. */
   removeControl?: (skill: ResponsibilitySkillSummary) => ReactNode;
 }) {
+  const tx = useUiText();
   return (
     <section aria-labelledby="responsibility-skills-heading" className="flex flex-col gap-2">
       <SectionHeading
         id="responsibility-skills-heading"
-        title="Skills"
+        title={tx("Skills")}
         count={skills.length}
         question="What does this need, and what can the agents working on it do?"
         action={addControl}
@@ -89,7 +92,7 @@ export function ResponsibilitySkills({
                   {skill.agentIds.length > 0 ? (
                     <Holders agentIds={skill.agentIds} agentsById={agentsById} />
                   ) : (
-                    <span className="text-xs text-muted-foreground">Filed here</span>
+                    <span className="text-xs text-muted-foreground">{tx("Filed here")}</span>
                   )}
                   {skill.linkId ? removeControl?.(skill) : null}
                 </div>
@@ -112,7 +115,7 @@ export function artifactsTruncationNote(shown: number, total: number): string {
   const of = total >= RESPONSIBILITY_ARTIFACT_COUNT_LIMIT
     ? `${RESPONSIBILITY_ARTIFACT_COUNT_LIMIT.toLocaleString("en-US")} or more`
     : total.toLocaleString("en-US");
-  return `Showing the newest ${shown} of ${of}.`;
+  return uiText("Showing the newest {{shown}} of {{of}}.", { shown, of });
 }
 
 /**
@@ -128,18 +131,19 @@ export function ResponsibilityArtifacts({
   total: number;
   truncated: boolean;
 }) {
+  const tx = useUiText();
   const { enabled: v1 } = useArtifactsV1Enabled();
   return (
     <section aria-labelledby="responsibility-artifacts-heading" className="flex flex-col gap-3">
       <SectionHeading
         id="responsibility-artifacts-heading"
-        title="Artifacts"
+        title={tx("Artifacts")}
         count={total}
         question="What has the work produced? Newest first; each opens in the task that made it."
       />
       {artifacts.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Nothing produced yet. Documents, files and other output from the tasks under this responsibility collect here.
+          {tx("Nothing produced yet. Documents, files and other output from the tasks under this responsibility collect here.")}
         </p>
       ) : v1 ? (
         <ArtifactTileGrid testId="responsibility-artifacts">

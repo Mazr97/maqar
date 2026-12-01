@@ -8,6 +8,7 @@ import { Globe, LoaderCircle } from "lucide-react";
 import { useBrowserViewport } from "@/hooks/useBrowserViewport";
 import { useResilientFetch } from "@/hooks/useResilientFetch";
 import { TaskBrowserFooter } from "./TaskBrowserFooter";
+import { useUiText } from "../../i18n/ui-text";
 
 /** Revalidate the viewer credential this often, even while the panel is hidden. */
 const VIEWER_REVALIDATION_MS = 15_000;
@@ -25,6 +26,7 @@ export function TaskBrowserPanel({
   active?: boolean;
   onOpenActiveBrowser?: () => void;
 }) {
+  const tx = useUiText();
   const cache = useQueryClient();
   const [actionError, setActionError] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
@@ -159,21 +161,21 @@ export function TaskBrowserPanel({
     onError: () => setActionError("The browser action failed. Try again."),
   });
   const message = accessError
-    ? "You no longer have access to this browser."
+    ? tx("You no longer have access to this browser.")
     : (browser?.error ?? actionError);
   const heading = accessError
-    ? "Browser access unavailable"
+    ? tx("Browser access unavailable")
     : browser?.status === "starting"
-      ? "Starting browser…"
+      ? tx("Starting browser…")
       : browser?.status === "stopping"
-        ? "Closing browser…"
+        ? tx("Closing browser…")
         : browser?.status === "closed"
-          ? "Browser closed"
+          ? tx("Browser closed")
           : browser?.status === "failed"
-            ? "Browser could not start"
+            ? tx("Browser could not start")
             : viewable
-              ? "Connecting to browser…"
-              : "No browser open";
+              ? tx("Connecting to browser…")
+              : tx("No browser open");
   const waiting =
     !message &&
     (browser?.status === "starting" ||
@@ -198,7 +200,7 @@ export function TaskBrowserPanel({
           <iframe
             ref={frameRef}
             key={refresh}
-            title="Live Browser Use browser"
+            title={tx("Live Browser Use browser")}
             src={url}
             onLoad={() => setViewerLoad("loaded")}
             referrerPolicy="no-referrer"
@@ -216,12 +218,12 @@ export function TaskBrowserPanel({
                     className="size-5 animate-spin text-muted-foreground motion-reduce:animate-none"
                     aria-hidden="true"
                   />
-                  <p className="text-sm">Connecting to browser…</p>
+                  <p className="text-sm">{tx("Connecting to browser…")}</p>
                 </>
               ) : (
                 <>
                   <p className="text-sm font-medium">
-                    The live view did not load
+                    {tx("The live view did not load")}
                   </p>
                   <p className="max-w-sm text-sm text-muted-foreground">
                     Reconnect the view or open this task in another browser. The
@@ -232,7 +234,7 @@ export function TaskBrowserPanel({
                     size="sm"
                     onClick={reconnect}
                   >
-                    Reconnect view
+                    {tx("Reconnect view")}
                   </Button>
                 </>
               )}
@@ -261,20 +263,20 @@ export function TaskBrowserPanel({
               {message ??
                 (browser?.status === "closed"
                   ? onOpenActiveBrowser
-                    ? "Another browser is still open on this task."
-                    : "Send a task message to ask the agent to open another browser."
+                    ? tx("Another browser is still open on this task.")
+                    : tx("Send a task message to ask the agent to open another browser.")
                   : browser?.status === "starting"
-                    ? "The live view will appear here when it is ready."
+                    ? tx("The live view will appear here when it is ready.")
                     : browser?.status === "stopping"
-                      ? "Waiting for Browser Use to confirm shutdown."
+                      ? tx("Waiting for Browser Use to confirm shutdown.")
                       : !viewable
-                        ? "Ask the agent to browse a website in a task message."
+                        ? tx("Ask the agent to browse a website in a task message.")
                         : null)}
             </p>
           </div>
           {browser?.status === "closed" && !accessError && onOpenActiveBrowser && (
             <Button variant="outline" size="sm" onClick={onOpenActiveBrowser}>
-              Open active browser
+              {tx("Open active browser")}
             </Button>
           )}
         </div>

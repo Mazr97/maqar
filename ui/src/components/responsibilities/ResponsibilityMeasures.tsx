@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { agentPoweredShare, RESPONSIBILITY_HEALTH_LABEL, RESPONSIBILITY_HEALTH_ORDER } from "@/lib/responsibilities";
 import { cn } from "@/lib/utils";
 import { healthStatusStyle } from "./ResponsibilityHealthBadge";
+import { useUiText } from "../../i18n/ui-text";
 
 /** One proportional bar; each status takes its share of the responsibilities. */
 function HealthBar({ counts }: { counts: Record<ResponsibilityHealth, number> }) {
@@ -44,12 +45,13 @@ export function ResponsibilityStandingSummary({
   onSelect?: (health: ResponsibilityHealth | null) => void;
   children?: ReactNode;
 }) {
+  const tx = useUiText();
   const total = RESPONSIBILITY_HEALTH_ORDER.reduce((sum, health) => sum + counts[health], 0);
   return (
     <Card elevation="low" className="gap-4 px-5 py-4" aria-labelledby="responsibility-standing-heading">
       <div className="flex items-baseline justify-between gap-3">
         <h3 id="responsibility-standing-heading" className="text-sm font-semibold text-foreground">
-          Where things stand
+          {tx("Where things stand")}
         </h3>
         <p className="text-xs text-muted-foreground tabular-nums">
           {total === 1 ? "1 responsibility" : `${total} responsibilities`}
@@ -105,19 +107,20 @@ export function AgentPoweredSummary({
   userTasks: number;
   openTasks: number;
 }) {
+  const tx = useUiText();
   const share = agentPoweredShare(agentTasks, openTasks);
   return (
     <Card elevation="low" className="gap-4 px-5 py-4" aria-labelledby="responsibility-agent-powered-heading">
       <div className="flex items-baseline justify-between gap-3">
         <h3 id="responsibility-agent-powered-heading" className="text-sm font-semibold text-foreground">
-          Agent-powered
+          {tx("Agent-powered")}
         </h3>
         <Bot className="size-4 text-muted-foreground" aria-hidden="true" />
       </div>
       <div
         className="flex h-2 w-full overflow-hidden rounded-full bg-muted"
         role="meter"
-        aria-label="Open tasks run by an agent"
+        aria-label={tx("Open tasks run by an agent")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={share.percent}
@@ -128,11 +131,11 @@ export function AgentPoweredSummary({
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-xs text-muted-foreground">Run by an agent</span>
+          <span className="text-xs text-muted-foreground">{tx("Run by an agent")}</span>
           <span className="text-2xl font-semibold tabular-nums text-foreground">{agentTasks}</span>
         </div>
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-xs text-muted-foreground">On you alone</span>
+          <span className="text-xs text-muted-foreground">{tx("On you alone")}</span>
           <span className="text-2xl font-semibold tabular-nums text-foreground">{userTasks}</span>
         </div>
       </div>

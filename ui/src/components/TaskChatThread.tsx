@@ -164,6 +164,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { TaskChatPresentationProvider } from "@/components/task-chat/presentation-mode";
 import { isRunStopConfirmed } from "@/lib/wait-for-stopped-runs";
 import { safeNavigableUrl } from "@/lib/safe-url";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 const EMPTY_BROWSERS: TaskBrowser[] = [];
 const COMPACT_RUN_LOG_READ_LIMIT_BYTES = 32_000;
@@ -447,34 +448,34 @@ function durableInputLabel(
   interaction: TaskChatInteractionItem["interaction"],
 ): string {
   if (interaction.kind === "ask_user_questions")
-    return interaction.title ?? "Questions";
+    return interaction.title ?? uiText("Questions");
   if (interaction.kind === "suggest_tasks")
-    return interaction.title ?? "Suggested tasks";
+    return interaction.title ?? uiText("Suggested tasks");
   if (interaction.kind === "request_checkbox_confirmation")
-    return interaction.title ?? "Choose options";
+    return interaction.title ?? uiText("Choose options");
   if (interaction.kind === "request_item_verdicts")
-    return interaction.title ?? "Review items";
+    return interaction.title ?? uiText("Review items");
   if (interaction.kind === "connection_intent")
-    return interaction.title ?? "Connect service";
+    return interaction.title ?? uiText("Connect service");
   if (interaction.kind === "suggest_routine")
-    return interaction.title ?? "Routine offer";
+    return interaction.title ?? uiText("Routine offer");
   if (interaction.kind === "propose_responsibility_bar")
-    return interaction.title ?? "Proposed bar";
+    return interaction.title ?? uiText("Proposed bar");
   if (interaction.kind === "propose_automation")
-    return interaction.title ?? "Proposed automation";
+    return interaction.title ?? uiText("Proposed automation");
   if (interaction.kind === "propose_dashboard_changes")
-    return interaction.title ?? "Proposed dashboard changes";
+    return interaction.title ?? uiText("Proposed dashboard changes");
   if (
     interaction.payload.target?.type === "issue_document" &&
     interaction.payload.target.key === "plan"
   ) {
-    return interaction.title ?? "Review plan";
+    return interaction.title ?? uiText("Review plan");
   }
   if (interaction.payload.toolAction)
-    return interaction.title ?? "Approve tool action";
+    return interaction.title ?? uiText("Approve tool action");
   if (interaction.payload.secretProposal)
-    return interaction.title ?? "Review secret proposal";
-  return interaction.title ?? "Confirmation";
+    return interaction.title ?? uiText("Review secret proposal");
+  return interaction.title ?? uiText("Confirmation");
 }
 
 /**
@@ -500,6 +501,7 @@ function durableInputLabel(
  * folded row. flag-OFF remains byte-for-byte IssueChatThread.
  */
 export function TaskChatThread(props: TaskChatThreadProps) {
+  const tx = useUiText();
   const coordinatorEnabled = useCoordinatorPresentation();
   const { status: connectionStatus } = useConnectivity();
   const { enabled: streamlinedPreference } = useStreamlinedUiEnabled();
@@ -530,7 +532,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
     showComposer = true,
     composerPause,
     composerDisabledReason,
-    emptyMessage = "No messages yet.",
+    emptyMessage = uiText("No messages yet."),
     companyId,
     linkedRuns,
     liveRuns,
@@ -1410,7 +1412,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
           surface: "resource",
           resourceKind: "document",
           title: documentDisplayTitle(document),
-          subtitle: `Document · rev ${document.latestRevisionNumber}`,
+          subtitle: tx("Document · rev {{latestRevisionNumber}}", { latestRevisionNumber: document.latestRevisionNumber }),
           href: buildDocumentAnnotationHash({
             documentKey: document.key,
             threadId: null,
@@ -1461,7 +1463,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
           kind: "protocol",
           surface: "resource",
           resourceKind: "attachment",
-          title: attachment.originalFilename ?? "Agent attachment",
+          title: attachment.originalFilename ?? tx("Agent attachment"),
           subtitle: `${attachment.contentType} · ${formatResourceBytes(attachment.byteSize)}`,
           href: safeNavigableUrl(attachment.openPath ?? attachment.contentPath),
           timestamp: new Date(attachment.createdAt).toISOString(),
@@ -1507,7 +1509,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
           id,
           kind: "browser",
           browser,
-          label: browsers.length > 1 ? `Browser ${index + 1}` : "Browser",
+          label: browsers.length > 1 ? tx("Browser {{value}}", { value: index + 1 }) : tx("Browser"),
           timestamp: browser.createdAt,
         },
       });
@@ -1710,8 +1712,8 @@ export function TaskChatThread(props: TaskChatThreadProps) {
             id,
             item: {
               id, kind: "marker", variant: "interrupted", tone: "neutral",
-              label: "Waiting to resume",
-              detail: "The previous execution needs to be checked before work can continue. See the task’s execution hold for the next action. Individual checks remain in the run history.",
+              label: tx("Waiting to resume"),
+              detail: tx("The previous execution needs to be checked before work can continue. See the task’s execution hold for the next action. Individual checks remain in the run history."),
             },
           });
         }
@@ -1819,53 +1821,53 @@ export function TaskChatThread(props: TaskChatThreadProps) {
             : "native_runner_process_exited");
         const label =
           code === "native_provider_runtime_missing" && source.status === "failed"
-            ? "Runtime missing"
+            ? tx("Runtime missing")
             : code === "native_provider_model_rejected" && source.status === "failed"
-            ? "Model unavailable"
+            ? tx("Model unavailable")
             : code === "antigravity_swarm_unavailable" && source.status === "failed"
-            ? swarmFailureNeedsAction(meta?.resultJson) ? "Swarm did not start" : "Swarm did not finish"
+            ? swarmFailureNeedsAction(meta?.resultJson) ? tx("Swarm did not start") : tx("Swarm did not finish")
             : code === "native_provider_approval_required" && source.status === "failed"
-            ? "Approval required"
+            ? tx("Approval required")
             : code === "native_provider_usage_limit" && source.status === "failed"
-            ? "Usage limit reached"
+            ? tx("Usage limit reached")
             : code === "sandbox_disk_full" && source.status === "failed"
-            ? "Disk full"
+            ? tx("Disk full")
             : source.status === "cancelled"
-              ? "Run cancelled"
+              ? tx("Run cancelled")
               : source.status === "interrupted"
-                ? "Run interrupted"
+                ? tx("Run interrupted")
                 : source.status === "timed_out"
-                  ? "Run timed out"
-                  : "Run failed";
+                  ? tx("Run timed out")
+                  : tx("Run failed");
         const responseBoundary = sourceHasNativeResponse
           ? " after returning a final response"
           : "";
         const detail =
           source.status === "cancelled"
-            ? `The run was cancelled${responseBoundary}.`
+            ? tx("The run was cancelled{{responseBoundary}}.", { responseBoundary })
             : source.status === "interrupted"
-              ? `The run was interrupted${responseBoundary}.`
+              ? tx("The run was interrupted{{responseBoundary}}.", { responseBoundary })
               : code === "native_provider_runtime_missing"
                 ? "The selected provider runtime is missing a required package. Reinstall or rebuild Paperclip with its bundled provider dependencies, restart the server, then test the agent's runtime before retrying."
               : code === "native_provider_approval_required"
                 ? "This operation requires approval, but this runner has no interactive approval handler. Review the operation and update the agent's permission setting before retrying."
                 : code === "native_provider_model_rejected"
                 ? `${props.interruption?.observedRunId === source.id && props.interruption.rejectedModel
-                    ? `The provider rejected the model "${props.interruption.rejectedModel}".`
-                    : meta?.error || "The provider rejected the selected model."} Choose a supported model or clear the task's model override, then retry.`
+                    ? tx("The provider rejected the model \"{{rejectedModel}}\".", { rejectedModel: props.interruption.rejectedModel })
+                    : meta?.error || tx("The provider rejected the selected model.")} Choose a supported model or clear the task's model override, then retry.`
                 : code === "antigravity_swarm_unavailable" && source.status === "failed"
                   // The swarm route's own plain sentence; never the code.
-                  ? meta?.error?.trim() || "Swarm did not start, and nothing was changed. Send /swarm again to try once more."
+                  ? meta?.error?.trim() || tx("Swarm did not start, and nothing was changed. Send /swarm again to try once more.")
                 : code === "native_provider_usage_limit" &&
                     source.status === "failed"
-                  ? "The model provider has reached its current usage limit. Try again after the limit resets."
+                  ? tx("The model provider has reached its current usage limit. Try again after the limit resets.")
                   : code === "sandbox_disk_full" && source.status === "failed"
-                  ? "The agent filled the disk of its computer, so the run stopped. Ask the agent to use less disk space, then retry."
+                  ? tx("The agent filled the disk of its computer, so the run stopped. Ask the agent to use less disk space, then retry.")
                   : code === "provider_frame_too_large"
-                    ? "Provider output exceeded the safe limit."
+                    ? tx("Provider output exceeded the safe limit.")
                     : source.status === "timed_out"
-                      ? `The runner timed out${responseBoundary} (${code}).`
-                      : `The runner stopped${responseBoundary} (${code}).`;
+                      ? tx("The runner timed out{{responseBoundary}} ({{code}}).", { responseBoundary, code })
+                      : tx("The runner stopped{{responseBoundary}} ({{code}}).", { responseBoundary, code });
         const id = `${source.id}:failure`;
         const runAgent = meta?.agentId
           ? agentMap?.get(meta.agentId)
@@ -1915,10 +1917,10 @@ export function TaskChatThread(props: TaskChatThreadProps) {
         settledRunIds.add(source.id);
         const code = meta?.errorCode ?? "native_runner_process_exited";
         const retryDetail = meta?.scheduledRetryAt
-          ? "Retry scheduled automatically."
+          ? tx("Retry scheduled automatically.")
           : canRetryFailedRun
-            ? "You can retry this message now."
-            : "Your message is preserved.";
+            ? tx("You can retry this message now.")
+            : tx("Your message is preserved.");
         const restoreFailed = hasWorkspaceRestoreFailure(meta?.resultJson);
         const branchUnavailable = (meta?.resultJson?.configurationIncomplete as Record<string, unknown> | undefined)?.reason === "workspace_base_ref_unresolved";
         const savedPlan = Boolean(planDocument && (meta?.resultJson?.savedPlanRevisionId === planDocument.latestRevisionId || interactions?.some((interaction) =>
@@ -1926,22 +1928,22 @@ export function TaskChatThread(props: TaskChatThreadProps) {
         )));
         const aiRequest = interactions?.find((interaction) => interaction.kind === "connection_intent" && interaction.payload.purpose === "ai" && interaction.sourceRunId === source.id);
         const detail = branchUnavailable
-          ? "Repair the starting branch below before retrying."
+          ? tx("Repair the starting branch below before retrying.")
           : restoreFailed
           ? workspaceRestoreMarkerDetail({ result: meta?.resultJson, savedPlan, hasResponse: sourceHasPresentationComment || Boolean(acceptedSummary) })
           : aiRequest
           ? aiRequest.status === "pending"
-            ? "Use the connection card below to continue."
-            : "This run stopped because its AI account was unavailable."
+            ? tx("Use the connection card below to continue.")
+            : tx("This run stopped because its AI account was unavailable.")
           : source.status === "cancelled"
             ? code === "execution_reconciliation_required"
-              ? "The previous execution must be checked before this task can continue. Your message is preserved. View the stopped run for details."
-              : "Execution was stopped."
+              ? tx("The previous execution must be checked before this task can continue. Your message is preserved. View the stopped run for details.")
+              : tx("Execution was stopped.")
             : code === "provider_frame_too_large"
-            ? `Provider output exceeded the safe limit. ${retryDetail}`
+            ? tx("Provider output exceeded the safe limit. {{retryDetail}}", { retryDetail })
             : code.startsWith("workspace_git_scan_")
-            ? `Workspace setup failed before the agent started. ${retryDetail}`
-            : `The run failed (${code}). ${retryDetail}`;
+            ? tx("Workspace setup failed before the agent started. {{retryDetail}}", { retryDetail })
+            : tx("The run failed ({{code}}). {{retryDetail}}", { code, retryDetail });
         const id = `${source.id}:failure`;
         if (!historical && (!props.interruption || credentialAccess)) entriesWithFailures.push({
           ms: toMs(meta?.finishedAt ?? meta?.startedAt ?? meta?.createdAt),
@@ -1951,7 +1953,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
             id,
             kind: "marker",
             variant: "interrupted",
-            label: branchUnavailable ? "Starting branch unavailable" : restoreFailed ? "Workspace restore failed" : aiRequest?.status === "pending" ? "AI connection needed" : source.status === "cancelled" ? (meta?.startedAt ? "Stopped" : "Couldn't start") : "Run failed",
+            label: branchUnavailable ? tx("Starting branch unavailable") : restoreFailed ? tx("Workspace restore failed") : aiRequest?.status === "pending" ? tx("AI connection needed") : source.status === "cancelled" ? (meta?.startedAt ? tx("Stopped") : tx("Couldn't start")) : tx("Run failed"),
             runId: source.status === "cancelled" ? undefined : source.id,
             ...(branchUnavailable || aiRequest?.status === "pending" ? { retryable: false } : {}),
             ...(restoreFailed ? {
@@ -2036,8 +2038,8 @@ export function TaskChatThread(props: TaskChatThreadProps) {
               id,
               kind: "marker",
               variant: "turn_boundary",
-              label: source.status === "cancelled" ? "Stopped" : "Run completed",
-              detail: source.status === "cancelled" ? "This turn was cancelled before it returned a response." : "The runner returned no user-facing response.",
+              label: source.status === "cancelled" ? tx("Stopped") : tx("Run completed"),
+              detail: source.status === "cancelled" ? tx("This turn was cancelled before it returned a response.") : tx("The runner returned no user-facing response."),
             },
           });
         }
@@ -2069,8 +2071,8 @@ export function TaskChatThread(props: TaskChatThreadProps) {
             id,
             kind: "marker",
             variant: "turn_boundary",
-            label: "Run completed",
-            detail: "The runner returned no user-facing response.",
+            label: tx("Run completed"),
+            detail: tx("The runner returned no user-facing response."),
           },
         });
       }
@@ -2765,8 +2767,8 @@ export function TaskChatThread(props: TaskChatThreadProps) {
         label:
           pendingRuntimeRequest.questionSet?.title ??
           (pendingRuntimeRequest.requestType === "permission"
-            ? "Runtime permission"
-            : "Runtime input"),
+            ? tx("Runtime permission")
+            : tx("Runtime input")),
       });
     }
     const durable = (interactions ?? [])
@@ -3003,7 +3005,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
           disabled={isInterrupting}
           onClick={() => void onInterruptQueued(runId)}
         >
-          {isInterrupting ? "Interrupting…" : "Interrupt"}
+          {isInterrupting ? tx("Interrupting…") : tx("Interrupt")}
         </Button>
       );
     },
@@ -3071,7 +3073,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
   const historyControl = props.historyControl ?? (
     props.compactHistory && props.onExpandHistory
     && (deferredTranscriptRunIds.size > 0 || logRuns.some((run) => truncatedRunIds?.has(run.id)))
-      ? <Button type="button" variant="ghost" size="sm" onClick={props.onExpandHistory}>More run output</Button>
+      ? <Button type="button" variant="ghost" size="sm" onClick={props.onExpandHistory}>{tx("More run output")}</Button>
       : null
   );
   const renderBrief = useCallback(
@@ -3146,7 +3148,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                   setTakeoverMode("normal");
                 }
               } catch (error) {
-                setDismissError(error instanceof Error ? error.message : "Unable to dismiss this request. Try again.");
+                setDismissError(error instanceof Error ? error.message : tx("Unable to dismiss this request. Try again."));
               }
             })();
           },
@@ -3400,10 +3402,10 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                   role="status"
                   className="absolute inset-x-0 top-0 z-20 mx-auto flex w-full max-w-(--tc-shell-max-w) items-center gap-2 border border-border bg-background px-4 py-2 text-sm text-muted-foreground"
                 >
-                  {historyError ? "Some task history could not be loaded." : "Some task history is still loading."}
+                  {historyError ? tx("Some task history could not be loaded.") : tx("Some task history is still loading.")}
                   {historyError ? (
                     <Button variant="ghost" size="sm" onClick={retryHistory}>
-                      Retry
+                      {tx("Retry")}
                     </Button>
                   ) : null}
                 </div>
@@ -3437,7 +3439,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                           </div>
                         ) : null}
                         <div role={historyPending ? "status" : undefined} className="px-3 py-10 text-center text-sm text-muted-foreground">
-                          {historyPending ? "Loading task history…" : emptyMessage}
+                          {historyPending ? tx("Loading task history…") : emptyMessage}
                         </div>
                         {bottomBlockerLinks ? (
                           <div
@@ -3494,7 +3496,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                                     agent={tailAgent ?? (tailAgentId ? { id: tailAgentId } : undefined)}
                                     status={optimisticRunnerStartup ? "queued" : tailStatus}
                                     execution={liveRun?.id === tailRunId ? liveRun.execution : null}
-                                    preparationLabel={optimisticRunnerStartup && submissionTakingLonger ? "Taking longer than usual…" : undefined}
+                                    preparationLabel={optimisticRunnerStartup && submissionTakingLonger ? tx("Taking longer than usual…") : undefined}
                                     startedAtMs={tailStartedAtMs}
                                     finishedAtMs={tailFinishedAtMs}
                                     continuedAfterSteering={paperclipRunnerTail && tailTimelineAnchors.length > 0}
@@ -3517,7 +3519,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                                       agentIcon={visibleTailAgentIcon}
                                       agent={tailAgent ?? (tailAgentId ? { id: tailAgentId } : undefined)}
                                       items={tailItems}
-                                      preparationLabel={optimisticRunnerStartup && submissionTakingLonger ? "Taking longer than usual…" : undefined}
+                                      preparationLabel={optimisticRunnerStartup && submissionTakingLonger ? tx("Taking longer than usual…") : undefined}
                                       allowSummaryFallback={!paperclipRunnerTail ||
                                         terminalHydratedRunIds.has(tailRunId ?? "") ||
                                         tailEntries.some((entry) => entry.kind === "run_terminal")}
@@ -3556,9 +3558,9 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                                                 : null) ||
                                               (tailStatus === "failed"
                                                 ? linkedRunMetaById.get(tailRunId ?? "")?.errorCode?.startsWith("workspace_git_scan_")
-                                                  ? "Workspace setup failed before the agent started."
-                                                  : "This run stopped before a response was available. Review the task’s connection or recovery action below."
-                                                : "Waiting for transcript...")
+                                                  ? tx("Workspace setup failed before the agent started.")
+                                                  : tx("This run stopped before a response was available. Review the task’s connection or recovery action below.")
+                                                : tx("Waiting for transcript..."))
                                         }
                                       />
                                     </TaskChatShimmerScope>

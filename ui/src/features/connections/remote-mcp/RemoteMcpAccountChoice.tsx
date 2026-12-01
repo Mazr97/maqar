@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { InlineBanner } from "@/components/InlineBanner";
 import { ConnectionChoiceList } from "../ConnectionChoiceList";
+import { useUiText } from "../../../i18n/ui-text";
 
 /** Shared presentation for account reuse, including the requested external app. */
 export function RemoteMcpAccountChoice({
@@ -22,13 +23,14 @@ export function RemoteMcpAccountChoice({
   onCancel?: () => void;
   onConnectNew: () => void;
 }) {
+  const tx = useUiText();
   return (
     <div className="space-y-5">
       <div>
         <h1 className="text-xl font-bold">
           {upstreamServiceName
-            ? `Connect ${upstreamServiceName} through ${providerName}`
-            : `Connect ${providerName}`}
+            ? tx("Connect {{upstreamServiceName}} through {{providerName}}", { upstreamServiceName, providerName })
+            : tx("Connect {{providerName}}", { providerName })}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Use an existing connection or connect a new account. Existing access
@@ -46,7 +48,7 @@ export function RemoteMcpAccountChoice({
       <ConnectionChoiceList
         choices={connections.map((connection) => ({
           ...connection,
-          description: "Provider account available",
+          description: tx("Provider account available"),
         }))}
         pendingId={pendingId}
         onSelect={onSelect}
@@ -62,10 +64,10 @@ export function RemoteMcpAccountChoice({
           disabled={Boolean(pendingId)}
           onClick={onCancel}
         >
-          Cancel
+          {tx("Cancel")}
         </Button>
         <Button disabled={Boolean(pendingId)} onClick={onConnectNew}>
-          Connect new
+          {tx("Connect new")}
         </Button>
       </div>
     </div>

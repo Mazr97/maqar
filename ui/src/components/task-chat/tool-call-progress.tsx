@@ -12,6 +12,7 @@ import { useCompanyLiveEvent } from "@/context/LiveUpdatesProvider";
 import { queryKeys } from "@/lib/queryKeys";
 import { cn, formatDurationMs } from "@/lib/utils";
 import type { TaskChatToolItem } from "./task-chat-model";
+import { useUiText } from "../../i18n/ui-text";
 
 /**
  * Live progress for a running connected-app tool call. The provider streams
@@ -179,6 +180,7 @@ export function useToolCallProgress(item: TaskChatToolItem): ToolCallProgressSna
  * elapsed time.
  */
 export function TaskChatToolProgress({ progress, nowMs }: { progress: ToolCallProgressSnapshot; nowMs?: number }) {
+  const tx = useUiText();
   // The shared one-second ticker, only while no fixed time is given.
   useSecondTick(nowMs === undefined);
   const now = nowMs ?? Date.now();
@@ -194,7 +196,7 @@ export function TaskChatToolProgress({ progress, nowMs }: { progress: ToolCallPr
     >
       <div
         role="progressbar"
-        aria-label={message ?? "Working"}
+        aria-label={message ?? tx("Working")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent ?? undefined}

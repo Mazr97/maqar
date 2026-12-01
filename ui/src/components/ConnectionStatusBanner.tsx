@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useConnectivity, type ConnectivityStatus } from "@/lib/connectivity";
+import { useUiText } from "../i18n/ui-text";
 
 /** Trouble must last this long before the banner appears, so one blip never flickers. */
 export const BANNER_SHOW_DELAY_MS = 2_000;
@@ -110,12 +111,13 @@ export function ConnectionStatusMessage({
   view: Exclude<ConnectionBannerView, "hidden">;
   pendingWrites?: number;
 }) {
+  const tx = useUiText();
   const pending = view === "back_online" ? null : pendingWritesCopy(pendingWrites);
   const message = view === "back_online"
-    ? "Back online."
+    ? tx("Back online.")
     : view === "offline"
-      ? "You’re offline. Reconnecting when your network is back…"
-      : "Connection interrupted. Reconnecting automatically…";
+      ? tx("You’re offline. Reconnecting when your network is back…")
+      : tx("Connection interrupted. Reconnecting automatically…");
 
   // Fixed, not in flow: the desktop shell is exactly `h-dvh` with clipped
   // overflow, so an in-flow banner would push the board's bottom off screen.

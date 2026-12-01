@@ -58,6 +58,7 @@ import { parseUnifiedDiffLines } from "./diff-lines";
 import { useArtifactsV1Enabled } from "@/hooks/useArtifactsV1Enabled";
 import { ArtifactFileRow, ArtifactRow, fileRowSourceFromAttachment, fileRowSourceFromWorkProduct, subjectFromAttachment, subjectFromDocumentSummary, subjectFromWorkProduct, workProductStateBadge } from "@/components/artifacts/v1";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { useUiText } from "../../i18n/ui-text";
 
 export interface TaskChatProtocolCardProps {
   item: TaskChatProtocolItem;
@@ -244,9 +245,10 @@ function CardShell({
 }
 
 function PlanSteps({ steps }: { steps: TaskChatProtocolStep[] }) {
+  const tx = useUiText();
   if (steps.length === 0) return null;
   return (
-    <ol className="flex flex-col gap-1.5" aria-label="Plan steps">
+    <ol className="flex flex-col gap-1.5" aria-label={tx("Plan steps")}>
       {steps.map((step) => (
         <li key={step.id} className="flex items-start gap-2 text-sm">
           <StatusIcon status={step.status} className="mt-0.5 shrink-0" />
@@ -271,17 +273,18 @@ function PlanSteps({ steps }: { steps: TaskChatProtocolStep[] }) {
  * the turn keeps only a one-line record.
  */
 function PlanProposalCard({ item }: { item: TaskChatProviderActivityItem }) {
+  const tx = useUiText();
   if (item.status === "running") {
     return <TaskChatPlanPreviewCard source={{ kind: "live", activity: item }} testId="task-chat-plan-proposal" />;
   }
-  const title = item.output ? planPreviewContent(item.output).title : "Plan";
+  const title = item.output ? planPreviewContent(item.output).title : tx("Plan");
   // The saved Plan document normally carries the proposal, but a conflicting
   // edit can keep it out. The proposal itself stays readable here.
   return (
     <details className="group" data-testid="task-chat-plan-proposal">
       <summary className="flex cursor-pointer list-none items-center gap-2 rounded-sm px-1 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <FileText aria-hidden className="h-3.5 w-3.5 shrink-0" />
-        <span className="min-w-0 truncate">Proposed a plan · <span className="text-foreground">{title}</span></span>
+        <span className="min-w-0 truncate">{tx("Proposed a plan ·")}{" "}<span className="text-foreground">{title}</span></span>
       </summary>
       {item.output ? (
         <div className="mt-1 rounded-md border border-border bg-muted/25 px-4 py-3 text-sm" data-testid="task-chat-plan-proposal-body">
@@ -297,6 +300,7 @@ function ProviderActivityCard({
 }: {
   item: TaskChatProviderActivityItem;
 }) {
+  const tx = useUiText();
   if (item.family === "plan_proposal") return <PlanProposalCard item={item} />;
   const Icon = FAMILY_ICON[item.family];
   const hasDetails =
@@ -314,7 +318,7 @@ function ProviderActivityCard({
     >
       {item.steps.length > 0 ? <PlanSteps steps={item.steps} /> : null}
       {item.children.length > 0 ? (
-        <ul className="flex flex-col gap-2" aria-label="Delegated agents">
+        <ul className="flex flex-col gap-2" aria-label={tx("Delegated agents")}>
           {item.children.map((child) => (
             <li
               key={child.id}
@@ -347,7 +351,7 @@ function ProviderActivityCard({
         </ul>
       ) : null}
       {item.links.length > 0 ? (
-        <ul className="flex flex-col gap-2" aria-label="Research sources">
+        <ul className="flex flex-col gap-2" aria-label={tx("Research sources")}>
           {item.links.map((link) => (
             <li key={link.href}>
               <a
@@ -407,7 +411,7 @@ function ProviderActivityCard({
           ) : null}
           {item.outputTruncated ? (
             <p className="mt-1 text-xs text-muted-foreground">
-              Output truncated to 8 KiB.
+              {tx("Output truncated to 8 KiB.")}
             </p>
           ) : null}
         </details>
@@ -425,6 +429,7 @@ function WorkspaceChangeFileRow({
   open: boolean;
   onToggle: () => void;
 }) {
+  const tx = useUiText();
   const parsed = useMemo(
     () => (file.diff ? parseUnifiedDiffLines(file.diff) : null),
     [file.diff],
@@ -465,7 +470,7 @@ function WorkspaceChangeFileRow({
       </button>
       {open ? (
         file.binary ? (
-          <p className="ml-7 mt-1 text-xs text-muted-foreground">Binary file; text diff is unavailable.</p>
+          <p className="ml-7 mt-1 text-xs text-muted-foreground">{tx("Binary file; text diff is unavailable.")}</p>
         ) : parsed?.lines.length ? (
           <TaskChatDiffView
             className="ml-7 mt-1"
@@ -473,7 +478,7 @@ function WorkspaceChangeFileRow({
             truncated={parsed.truncated || file.diffTruncated === true}
           />
         ) : (
-          <p className="ml-7 mt-1 text-xs text-muted-foreground">This patch is too large to show here.</p>
+          <p className="ml-7 mt-1 text-xs text-muted-foreground">{tx("This patch is too large to show here.")}</p>
         )
       ) : null}
     </div>
@@ -488,6 +493,7 @@ const OPERATION_LABEL: Record<string, string> = {
 };
 
 function WorkspaceChangeCard({ item }: { item: TaskChatWorkspaceChangeItem }) {
+  const tx = useUiText();
   const [openPaths, setOpenPaths] = useState<ReadonlySet<string>>(() => new Set());
   const [expanded, setExpanded] = useState(false);
   const visibleFiles = expanded ? item.files : item.files.slice(0, 5);
@@ -504,7 +510,7 @@ function WorkspaceChangeCard({ item }: { item: TaskChatWorkspaceChangeItem }) {
   return (
     <CardShell
       icon={GitBranch}
-      title={item.complete ? "Changed in this turn" : "Changing files"}
+      title={item.complete ? tx("Changed in this turn") : tx("Changing files")}
       status={item.complete ? null : "running"}
       testId="task-chat-workspace-change"
     >
@@ -521,7 +527,7 @@ function WorkspaceChangeCard({ item }: { item: TaskChatWorkspaceChangeItem }) {
               )
             }
           >
-            {openPaths.size > 0 ? "Collapse all" : "Expand all"}
+            {openPaths.size > 0 ? tx("Collapse all") : tx("Expand all")}
           </button>
         ) : null}
       </div>
@@ -543,7 +549,7 @@ function WorkspaceChangeCard({ item }: { item: TaskChatWorkspaceChangeItem }) {
           className="mt-1"
           onClick={() => setExpanded((value) => !value)}
         >
-          {expanded ? "Show fewer files" : `Show ${item.files.length - 5} more files`}
+          {expanded ? tx("Show fewer files") : tx("Show {{value}} more files", { value: item.files.length - 5 })}
         </Button>
       ) : null}
       {fileCount > item.files.length ? (
@@ -557,12 +563,13 @@ function WorkspaceChangeCard({ item }: { item: TaskChatWorkspaceChangeItem }) {
 }
 
 function WorkspaceFileCard({ item }: { item: TaskChatWorkspaceFileItem }) {
+  const tx = useUiText();
   const [open, setOpen] = useState(false);
   const extension = item.displayName.includes(".")
     ? item.displayName.split(".").at(-1)?.toUpperCase()
-    : "FILE";
+    : tx("FILE");
   const label =
-    item.presentation === "generic" ? "File" : titleCaseKey(item.presentation);
+    item.presentation === "generic" ? tx("File") : titleCaseKey(item.presentation);
   const workspaceFileRef = useMemo(
     () => ({
       path: item.path,
@@ -596,7 +603,7 @@ function WorkspaceFileCard({ item }: { item: TaskChatWorkspaceFileItem }) {
             variant="outline"
             onClick={() => setOpen(true)}
           >
-            Preview
+            {tx("Preview")}
           </Button>
         </div>
       </CardShell>
@@ -630,7 +637,7 @@ function WorkspaceFileCard({ item }: { item: TaskChatWorkspaceFileItem }) {
           )}
           {item.previewTruncated ? (
             <p className="text-xs text-muted-foreground">
-              Preview truncated by the runner.
+              {tx("Preview truncated by the runner.")}
             </p>
           ) : null}
         </DialogContent>
@@ -650,6 +657,7 @@ function RuntimeQuestionHistory({
 }: {
   item: TaskChatRuntimeRequestItem;
 }) {
+  const tx = useUiText();
   const questionSet = item.questionSet;
   if (!questionSet) return null;
   return (
@@ -676,8 +684,8 @@ function RuntimeQuestionHistory({
           ))}
           <p className="text-xs text-muted-foreground">
             {item.status === "resolved"
-              ? "Answer details were not recorded by this older runtime."
-              : `No answers were submitted; this request was ${item.status}.`}
+              ? tx("Answer details were not recorded by this older runtime.")
+              : tx("No answers were submitted; this request was {{status}}.", { status: item.status })}
           </p>
         </div>
       )}
@@ -690,14 +698,15 @@ function RuntimeQuestionReceipt({
 }: {
   item: TaskChatRuntimeRequestItem;
 }) {
+  const tx = useUiText();
   const label =
     item.status === "resolved"
-      ? "Questions answered"
+      ? tx("Questions answered")
       : item.status === "cancelled"
-        ? "Questions cancelled"
+        ? tx("Questions cancelled")
         : item.status === "expired"
-          ? "Questions expired"
-          : "Questions resolved";
+          ? tx("Questions expired")
+          : tx("Questions resolved");
   return (
     <details className="group" data-testid="task-chat-runtime-request">
       <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-sm px-1 py-1.5 text-sm leading-5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -721,7 +730,7 @@ function RuntimeQuestionReceipt({
       <div className="pb-3 pl-7 pr-1">
         <div className="mb-3">
           <p className="text-sm font-medium text-foreground">
-            {item.questionSet?.title ?? "Runtime input"}
+            {item.questionSet?.title ?? tx("Runtime input")}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">{item.prompt}</p>
         </div>
@@ -746,6 +755,7 @@ function RuntimeRequestCard({
   imageUploadHandler?: (file: File) => Promise<string>;
   mentions?: MentionOption[];
 }) {
+  const tx = useUiText();
   const historyIssueId = useContext(TaskChatRequestHistoryContext);
   const draftKey = requestedDraftKey ?? (historyIssueId
     ? `paperclip:task-input:${historyIssueId}:runtime:${item.runId}:${item.requestId}`
@@ -753,12 +763,12 @@ function RuntimeRequestCard({
   const title =
     item.questionSet?.title ??
     (item.requestType === "permission"
-      ? "Runtime permission"
-      : "Runtime input");
+      ? tx("Runtime permission")
+      : tx("Runtime input"));
   const fields =
     item.fields.length > 0
       ? item.fields
-      : [{ name: "answer", label: "Response", placeholder: null }];
+      : [{ name: "answer", label: tx("Response"), placeholder: null }];
   const [values, setValues] = useState<Record<string, string>>(() =>
     draftKey ? loadStructuredDraft(draftKey, {}) : {},
   );
@@ -795,7 +805,7 @@ function RuntimeRequestCard({
       setError(
         cause instanceof Error
           ? cause.message
-          : "The runtime request could not be resolved.",
+          : tx("The runtime request could not be resolved."),
       );
     }
   };
@@ -894,7 +904,7 @@ function RuntimeRequestCard({
               size="sm"
               disabled={!onDecision || submitting || !canSubmitInput}
             >
-              {submitting ? "Submitting…" : "Submit response"}
+              {submitting ? tx("Submitting…") : tx("Submit response")}
             </Button>
             {item.choices.some((choice) => choice.key === "decline") ? (
               <Button
@@ -904,7 +914,7 @@ function RuntimeRequestCard({
                 disabled={!onDecision || submitting}
                 onClick={() => void submit({ action: "decline" })}
               >
-                Deny
+                {tx("Deny")}
               </Button>
             ) : null}
             {presentation === "timeline" ? (
@@ -915,7 +925,7 @@ function RuntimeRequestCard({
                 disabled={!onDecision || submitting}
                 onClick={() => void submit({ action: "cancel" })}
               >
-                Cancel
+                {tx("Cancel")}
               </Button>
             ) : null}
           </div>
@@ -947,14 +957,14 @@ function RuntimeRequestCard({
                   }
                 }}
               >
-                {submitting ? "Submitting…" : choice.label}
+                {submitting ? tx("Submitting…") : choice.label}
               </Button>
             ))}
         </div>
       ) : null}
       {item.status === "pending" && !onDecision ? (
         <p className="mt-2 text-xs text-muted-foreground">
-          Resolve this request in the active runtime session.
+          {tx("Resolve this request in the active runtime session.")}
         </p>
       ) : null}
       {error ? (
@@ -988,6 +998,7 @@ function ResultCard({
 }: {
   item: Extract<TaskChatProtocolItem, { surface: "run_result" }>;
 }) {
+  const tx = useUiText();
   const hasDetails =
     item.verification.length > 0 ||
     item.remainingWork.length > 0 ||
@@ -996,7 +1007,7 @@ function ResultCard({
   return (
     <CardShell
       icon={PackageCheck}
-      title="Run result"
+      title={tx("Run result")}
       status={item.disposition}
       summary={item.summary}
       testId="task-chat-run-result"
@@ -1014,7 +1025,7 @@ function ResultCard({
           {item.verification.length > 0 ? (
             <ul
               className="flex flex-col gap-1"
-              aria-label="Verification results"
+              aria-label={tx("Verification results")}
             >
               {item.verification.map((check, index) => (
                 <li
@@ -1072,10 +1083,11 @@ function TerminalCard({
 }: {
   item: Extract<TaskChatProtocolItem, { surface: "run_terminal" }>;
 }) {
+  const tx = useUiText();
   return (
     <CardShell
       icon={TerminalSquare}
-      title="Run ended"
+      title={tx("Run ended")}
       status={item.runState}
       summary={[item.disposition.replaceAll("_", " "), item.stopReason]
         .filter(Boolean)

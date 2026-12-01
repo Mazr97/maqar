@@ -52,6 +52,7 @@ import { StalledReviewActions } from "./StalledReviewActions";
 import { readIssueReviewPolicyMetadata } from "../lib/review-policy";
 import { attentionOtherAudienceUserId } from "../lib/attention-close";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 // Decision-action buttons: a comfortable tap target when the row is narrow
 // (h-9 / text-sm), shrinking back to the dense pill (h-6 / text-xs) once the
@@ -128,6 +129,7 @@ export const AttentionQueueRow = memo(function AttentionQueueRow({
   selected = false,
   evidence,
 }: AttentionQueueRowProps) {
+  const tx = useUiText();
   const meta = sourceMeta(item.sourceKind);
   // Colour + glyph are borrowed wholesale from the task status system, so a
   // blocking decision reads exactly like a blocked task (DESIGN.md principle 5).
@@ -186,12 +188,12 @@ export const AttentionQueueRow = memo(function AttentionQueueRow({
     <button
       type="button"
       className="inline-flex shrink-0 items-center gap-1 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-ring focus-visible:ring-(length:--rad-3) focus-visible:outline-none"
-      aria-label={expanded ? "Collapse decision" : "Expand decision"}
+      aria-label={expanded ? tx("Collapse decision") : tx("Expand decision")}
       aria-expanded={expanded}
       onClick={activate}
     >
       {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-      {expanded ? "See less" : "See more"}
+      {expanded ? tx("See less") : tx("See more")}
     </button>
   ) : null;
 
@@ -222,7 +224,7 @@ export const AttentionQueueRow = memo(function AttentionQueueRow({
           {showOpen && (
             <Button asChild variant="default" size="xs" className={ACTION_BTN}>
               <Link to={href!}>
-                Open
+                {tx("Open")}
                 <ExternalLink className="h-3 w-3" />
               </Link>
             </Button>
@@ -277,7 +279,7 @@ export const AttentionQueueRow = memo(function AttentionQueueRow({
               <span
                 className="inline-flex items-center gap-1 text-(length:--text-nano) text-muted-foreground"
                 data-attention-decide-by={item.decideBy}
-                title={decideByProvenance(item) ? `Set by ${decideByProvenance(item)}` : undefined}
+                title={decideByProvenance(item) ? tx("Set by {{item}}", { item: decideByProvenance(item) }) : undefined}
               >
                 <CalendarClock className="h-3 w-3" />
                 {decideByLabel(item.decideBy)}
@@ -329,7 +331,7 @@ export const AttentionQueueRow = memo(function AttentionQueueRow({
               role: "button",
               tabIndex: 0,
               "aria-expanded": expanded,
-              "aria-label": expanded ? "Collapse decision" : "Expand decision",
+              "aria-label": expanded ? tx("Collapse decision") : tx("Expand decision"),
               onClick: activate,
               onKeyDown: onHeaderKeyDown,
             }
@@ -341,7 +343,7 @@ export const AttentionQueueRow = memo(function AttentionQueueRow({
         <p className={cn("mt-0.5 line-clamp-2 text-xs text-muted-foreground", ANALYTICS_MASK_CLASS)}>{detailLine}</p>
       </div>
 
-      {/* Why this card is here (PAP-749 plan §1, Rule 4): "Why me?", "For
+      {/* Why this card is here (PAP-749 plan §1, Rule 4): tx("Why me?"), "For
           @name", or why an ownerless card is yours to answer, with Claim. */}
       <AttentionAudienceLine
         item={item}
@@ -489,6 +491,7 @@ function CompactDecisionActions({
   audience: InteractionAudienceDescription | null;
   onOpen: () => void;
 }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const { pushToast } = useToastActions();
   const actions = collectCompactActions(item);
@@ -525,7 +528,7 @@ function CompactDecisionActions({
       // A policy denial is permanent, so it keeps the server's reason and names
       // the real responder instead of asking for a retry that will fail again.
       pushToast({
-        title: `Could not ${decisionLabel(action)}`,
+        title: tx("Could not {{action}}", { action: decisionLabel(action) }),
         body: interactionResolutionErrorMessage(error, audience),
         tone: "error",
       });
@@ -535,7 +538,7 @@ function CompactDecisionActions({
   if (actions.length === 0) return null;
 
   return (
-    <div className="flex w-full flex-wrap items-center gap-2 @xl:w-auto @xl:justify-end @xl:gap-1" aria-label="Decision actions">
+    <div className="flex w-full flex-wrap items-center gap-2 @xl:w-auto @xl:justify-end @xl:gap-1" aria-label={tx("Decision actions")}>
       {actions.map(({ action, id, label, description }) => (
         <Button
           key={id}
@@ -568,9 +571,9 @@ function decisionLabel(action: CompactDecisionAction): string {
 }
 
 function compactDecisionSuccessLabel(sourceKind: AttentionItem["sourceKind"], action: CompactDecisionAction): string {
-  if (sourceKind === "approval") return `Approval ${decisionLabel(action)}`;
-  if (sourceKind === "join_request") return `Join request ${decisionLabel(action)}`;
-  return action === "accept" ? "Confirmation accepted" : "Confirmation declined";
+  if (sourceKind === "approval") return uiText("Approval {{action}}", { action: decisionLabel(action) });
+  if (sourceKind === "join_request") return uiText("Join request {{action}}", { action: decisionLabel(action) });
+  return action === "accept" ? uiText("Confirmation accepted") : uiText("Confirmation declined");
 }
 
 function decisionVerbVariant(verb: AttentionItem["decisionVerbs"][number]): "default" | "outline" | "destructive" {
@@ -613,6 +616,7 @@ function ThumbnailStack({ images }: { images: AttentionDetailImage[] }) {
  * links through to the issue where the full set lives.
  */
 function ExpandedImages({ images, issueHref }: { images: AttentionDetailImage[]; issueHref: string | null }) {
+  const tx = useUiText();
   const visible = images.slice(0, 3);
   const extra = images.length - visible.length;
   return (
@@ -659,7 +663,7 @@ function ExpandedImages({ images, issueHref }: { images: AttentionDetailImage[];
         >
           <span className="text-base font-semibold">{extra} more</span>
           <span className="mt-0.5 inline-flex items-center gap-1 text-(length:--text-nano)">
-            View issue
+            {tx("View issue")}
             <ExternalLink className="h-3 w-3" />
           </span>
         </Link>
@@ -705,6 +709,7 @@ function InlineResolver({
   userLabelMap?: ReadonlyMap<string, string> | null;
   toggle: ReactNode;
 }) {
+  const tx = useUiText();
   if (item.sourceKind === "decision") {
     return (
       <DecisionResolver
@@ -719,7 +724,7 @@ function InlineResolver({
   if (item.sourceKind === "issue_thread_interaction") {
     const issueId = (item.subject.metadata?.issueId as string | undefined) ?? item.relatedIssue?.id;
     if (!issueId) {
-      return <p className="text-xs text-muted-foreground">Missing issue reference for this decision.</p>;
+      return <p className="text-xs text-muted-foreground">{tx("Missing issue reference for this decision.")}</p>;
     }
     return (
       <>
@@ -800,9 +805,10 @@ export function ApprovalResolver({ item, companyId, toggle, onResolved, shareDra
   /** Card only: opens the full request (the side panel). No button without it. */
   onViewDetails?: () => void;
 }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const [actionError, setActionError] = useState<string | null>(null);
-  const onError = (error: unknown) => setActionError(error instanceof Error ? error.message : "The decision could not be saved.");
+  const onError = (error: unknown) => setActionError(error instanceof Error ? error.message : tx("The decision could not be saved."));
   // Keyed by the request's last (re)submission: a revised request starts clean.
   const draftKey = shareDraft ? reviseDraftKey(`approval:${item.subject.id}`, item.updatedAt) : null;
   const [sharedDraft, updateSharedDraft] = useReviseDraft(draftKey);
@@ -848,14 +854,14 @@ export function ApprovalResolver({ item, companyId, toggle, onResolved, shareDra
       {footerContext}
       {actionError ? <p role="alert" className="text-sm text-destructive">{actionError}</p> : null}
       <DecisionCardFooter leading={toggle}>
-        {onViewDetails ? <Button size="sm" variant="ghost" onClick={onViewDetails}>{hire ? "View configuration" : "View details"}</Button> : null}
+        {onViewDetails ? <Button size="sm" variant="ghost" onClick={onViewDetails}>{hire ? tx("View configuration") : tx("View details")}</Button> : null}
         <Button size="sm" variant="outline" onClick={() => reject.mutate()} disabled={pending}>
           {working === "reject" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           Reject
         </Button>
         <Button size="sm" onClick={() => approve.mutate()} disabled={pending}>
           {working === "accept" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          {hire ? "Approve hire" : "Approve"}
+          {hire ? tx("Approve hire") : tx("Approve")}
         </Button>
       </DecisionCardFooter>
     </>;
@@ -869,7 +875,7 @@ export function ApprovalResolver({ item, companyId, toggle, onResolved, shareDra
       <Textarea
         value={note}
         onChange={(e) => setNote(e.target.value)}
-        placeholder="Optional decision note…"
+        placeholder={tx("Optional decision note…")}
         className="min-h-16 text-sm"
         disabled={pending}
       />
@@ -900,9 +906,10 @@ export function JoinRequestResolver({ item, companyId, toggle, onResolved, prese
   /** "card": the Needs You card (who is asking, then Decline · Approve access); "panel" (default): Reject · Approve. */
   presentation?: "card" | "panel";
 }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const [actionError, setActionError] = useState<string | null>(null);
-  const onError = (error: unknown) => setActionError(error instanceof Error ? error.message : "The join request could not be saved.");
+  const onError = (error: unknown) => setActionError(error instanceof Error ? error.message : tx("The join request could not be saved."));
   const invalidate = () => { invalidateAttentionRecordViews(queryClient, companyId, item); onResolved?.(); };
   const approve = useMutation({
     mutationFn: () => accessApi.approveJoinRequest(companyId, item.subject.id),
@@ -923,9 +930,9 @@ export function JoinRequestResolver({ item, companyId, toggle, onResolved, prese
     const adapter = typeof item.subject.metadata?.adapterType === "string" ? item.subject.metadata.adapterType : null;
     return <>
       <NeedsYouPanel>
-        <NeedsYouPanelRow icon={agent ? <Bot /> : <UserRound />} title={item.subject.title ?? "Join request"}
-          meta={agent ? ["Agent access", adapter ? getAdapterLabel(adapter) : null].filter(Boolean).join(" · ") : "Member access"} />
-        <NeedsYouPanelNote>{agent ? "Approval adds this agent to the company." : "Approval adds them to the company as a member."}</NeedsYouPanelNote>
+        <NeedsYouPanelRow icon={agent ? <Bot /> : <UserRound />} title={item.subject.title ?? tx("Join request")}
+          meta={agent ? ["Agent access", adapter ? getAdapterLabel(adapter) : null].filter(Boolean).join(" · ") : tx("Member access")} />
+        <NeedsYouPanelNote>{agent ? tx("Approval adds this agent to the company.") : tx("Approval adds them to the company as a member.")}</NeedsYouPanelNote>
       </NeedsYouPanel>
       {actionError ? <p role="alert" className="text-sm text-destructive">{actionError}</p> : null}
       <DecisionCardFooter leading={toggle}>

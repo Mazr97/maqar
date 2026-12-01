@@ -2,6 +2,7 @@ import type { CompanyMember, CompanyUserDirectoryEntry } from "@/api/access";
 import type { InlineEntityOption } from "@/components/InlineEntitySelector";
 import type { MentionOption } from "@/components/MarkdownEditor";
 import type { Agent, Issue, Project } from "@paperclipai/shared";
+import { uiText } from "../i18n/ui-text";
 
 export interface CompanyUserProfile {
   label: string;
@@ -12,13 +13,13 @@ type CompanyUserRecord = Pick<CompanyMember, "principalId" | "status" | "user">
   | CompanyUserDirectoryEntry;
 
 function fallbackUserLabel(userId: string): string {
-  if (userId === "local-board") return "Board";
+  if (userId === "local-board") return uiText("Board");
   return userId.slice(0, 5);
 }
 
 function baseMemberLabel(member: Pick<CompanyUserRecord, "principalId" | "user">): string {
   const name = member.user?.name?.trim();
-  if (name) return name;
+  if (name) return member.principalId === "local-board" && name === "Board" ? uiText("Board") : name;
   const email = member.user?.email?.trim();
   if (email) return email;
   return fallbackUserLabel(member.principalId);

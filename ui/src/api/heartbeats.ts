@@ -10,6 +10,7 @@ import type {
 } from "@paperclipai/shared";
 import { tenantSessionRecovery } from "@/lib/tenant-session-recovery";
 import { api, type RequestOptions } from "./client";
+import { uiText } from "../i18n/ui-text";
 
 export interface RunLivenessFields {
   livenessState: HeartbeatRun["livenessState"];
@@ -197,7 +198,7 @@ export const heartbeatsApi = {
       const recovery = tenantSessionRecovery.recoverIfNeeded(response.status, body);
       if (recovery) return recovery;
       throw new Error(
-        body?.error ?? `Trace download failed: ${response.status}`,
+        body?.error ?? uiText("Trace download failed: {{status}}", { status: response.status }),
       );
     }
     return response.blob();

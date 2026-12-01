@@ -1,6 +1,7 @@
 import { agentConfigurationDocumentSchema, agentConfigurationInputSchema, type AgentConfigurationInput } from "@paperclipai/shared";
 import { equal, profileConfiguration, type AgentConfigurationSnapshot } from "./load";
 import { requireItem } from "./steps";
+import { uiText } from "../../i18n/ui-text";
 
 export function resolveAgentConfiguration(snapshot: AgentConfigurationSnapshot, input: AgentConfigurationInput) {
   const document = agentConfigurationInputSchema.parse(input);
@@ -36,7 +37,7 @@ export function resolveAgentConfiguration(snapshot: AgentConfigurationSnapshot, 
   if (document.spec.tools?.profiles) spec.tools!.profiles = document.spec.tools.profiles.map(row => {
     const existing = row.profileId || row.profileKey
       ? requireItem(snapshot.profiles, profile => (!row.profileId || profile.id === row.profileId)
-        && (!row.profileKey || profile.profileKey === row.profileKey), `Profile ${row.profileKey ?? row.profileId}`)
+        && (!row.profileKey || profile.profileKey === row.profileKey), uiText("Profile {{profileKey}}", { profileKey: row.profileKey ?? row.profileId }))
       : null;
     const binding = before.tools?.profiles.find(profile => profile.profileId === existing?.id);
     return {
@@ -48,12 +49,12 @@ export function resolveAgentConfiguration(snapshot: AgentConfigurationSnapshot, 
     };
   });
   if (document.spec.channels) spec.channels = document.spec.channels.map(row => {
-    const previous = requireItem(before.channels ?? [], channel => channel.id === row.id, `Channel ${row.id}`);
+    const previous = requireItem(before.channels ?? [], channel => channel.id === row.id, uiText("Channel {{id}}", { id: row.id }));
     return {
       ...previous, ...row,
       settings: { ...previous.settings, ...row.settings },
       resources: row.resources?.map(resource => ({
-        ...requireItem(previous.resources, existing => existing.id === resource.id, `Channel resource ${resource.id}`), ...resource,
+        ...requireItem(previous.resources, existing => existing.id === resource.id, uiText("Channel resource {{id}}", { id: resource.id })), ...resource,
       })) ?? previous.resources,
     };
   });

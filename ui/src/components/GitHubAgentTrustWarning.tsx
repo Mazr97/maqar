@@ -2,6 +2,7 @@ import { AlertTriangle, ExternalLink } from "lucide-react";
 import type { AgentPermissions } from "@paperclipai/shared";
 import { getTrustPreset } from "@/lib/trust-policy-ui";
 import { Button } from "@/components/ui/button";
+import { useUiText } from "../i18n/ui-text";
 
 export const LOW_TRUST_AGENT_GUIDE =
   "https://docs.paperclip.ing/administration/trust-and-low-trust-review/";
@@ -16,6 +17,7 @@ export function GitHubAgentTrustWarning({
   onChangeToLowTrust?: () => void;
   disabled?: boolean;
 }) {
+  const tx = useUiText();
   if (!agent || getTrustPreset(agent.permissions) === "low_trust_review")
     return null;
   return (
@@ -47,7 +49,7 @@ export function GitHubAgentTrustWarning({
         target="_blank"
         rel="noreferrer"
       >
-        Learn about low-trust agents
+        {tx("Learn about low-trust agents")}
         <ExternalLink className="size-3.5" />
       </a>
     </div>

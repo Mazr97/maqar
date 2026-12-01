@@ -4,6 +4,7 @@ import type {
   IssueBlockedInboxReason,
   IssueBlockedInboxSeverity,
 } from "@paperclipai/shared";
+import { uiText } from "../i18n/ui-text";
 
 export type BlockedReasonVariant =
   | "needs_decision"
@@ -38,27 +39,27 @@ export const BLOCKED_REASON_VARIANT_ORDER: BlockedReasonVariant[] = [
 ];
 
 export const BLOCKED_VARIANT_LABELS: Record<BlockedReasonVariant, string> = {
-  needs_decision: "Needs decision",
-  stalled: "Blocked chain stalled",
-  needs_attention: "Needs attention",
-  recovery_required: "Recovery required",
-  external_wait: "External wait",
-  owner_paused: "Owner paused",
+  needs_decision: uiText("Needs decision"),
+  stalled: uiText("Blocked chain stalled"),
+  needs_attention: uiText("Needs attention"),
+  recovery_required: uiText("Recovery required"),
+  external_wait: uiText("External wait"),
+  owner_paused: uiText("Owner paused"),
 };
 
 const REASON_LABELS: Record<IssueBlockedInboxReason, string> = {
-  pending_board_decision: "Pending board decision",
-  pending_user_decision: "Pending user decision",
-  missing_successful_run_disposition: "Pick disposition",
-  blocked_chain_stalled: "Blocked chain stalled",
-  blocked_by_unassigned_issue: "Unassigned blocker",
-  blocked_by_assigned_backlog_issue: "Parked blocker",
-  blocked_by_cancelled_issue: "Cancelled blocker",
-  in_review_without_action_path: "Review without action path",
-  invalid_review_participant: "Invalid review participant",
-  open_recovery_issue: "Recovery in progress",
-  external_owner_action: "External owner action",
-  blocked_by_uninvokable_assignee: "Owner paused",
+  pending_board_decision: uiText("Pending board decision"),
+  pending_user_decision: uiText("Pending user decision"),
+  missing_successful_run_disposition: uiText("Pick disposition"),
+  blocked_chain_stalled: uiText("Blocked chain stalled"),
+  blocked_by_unassigned_issue: uiText("Unassigned blocker"),
+  blocked_by_assigned_backlog_issue: uiText("Parked blocker"),
+  blocked_by_cancelled_issue: uiText("Cancelled blocker"),
+  in_review_without_action_path: uiText("Review without action path"),
+  invalid_review_participant: uiText("Invalid review participant"),
+  open_recovery_issue: uiText("Recovery in progress"),
+  external_owner_action: uiText("External owner action"),
+  blocked_by_uninvokable_assignee: uiText("Owner paused"),
 };
 
 const SEVERITY_RANK: Record<IssueBlockedInboxSeverity, number> = {

@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/dialog";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 // Renderers contain UI labels only. All artifact-specific content is passed in.
 // Example values live exclusively in the individual stories' args.
@@ -174,20 +175,21 @@ export interface PullRequestCardProps extends ArtifactIdentity, DiffProps {
 }
 
 const checksLabel = {
-  passed: "Checks passed",
-  pending: "Checks pending",
-  failed: "Checks failed",
-  unknown: "Checks not available",
+  passed: uiText("Checks passed"),
+  pending: uiText("Checks pending"),
+  failed: uiText("Checks failed"),
+  unknown: uiText("Checks not available"),
 };
 const stateLabel = {
-  open: "Open",
-  draft: "Draft",
-  merged: "Merged",
-  closed: "Closed",
-  unknown: "State unknown",
+  open: uiText("Open"),
+  draft: uiText("Draft"),
+  merged: uiText("Merged"),
+  closed: uiText("Closed"),
+  unknown: uiText("State unknown"),
 };
 
 export function PullRequestCard(props: PullRequestCardProps) {
+  const tx = useUiText();
   const {
     number,
     repository,
@@ -267,7 +269,7 @@ export function PullRequestCard(props: PullRequestCardProps) {
       </div>
       <Footer
         {...props}
-        action={<SourceLink url={url}>Open pull request</SourceLink>}
+        action={<SourceLink url={url}>{tx("Open pull request")}</SourceLink>}
       />
     </Card>
   );
@@ -280,6 +282,7 @@ export interface CommitCardProps extends ArtifactIdentity, DiffProps {
   url: string;
 }
 export function CommitCard(props: CommitCardProps) {
+  const tx = useUiText();
   return (
     <Card>
       <div className="flex flex-col gap-4 p-5">
@@ -301,13 +304,14 @@ export function CommitCard(props: CommitCardProps) {
       </div>
       <Footer
         {...props}
-        action={<SourceLink url={props.url}>View commit</SourceLink>}
+        action={<SourceLink url={props.url}>{tx("View commit")}</SourceLink>}
       />
     </Card>
   );
 }
 
 function Markdown({ body, preview = false }: { body: string; preview?: boolean }) {
+  const tx = useUiText();
   return (
     <div className={cn("flex flex-col gap-3 text-sm leading-relaxed", ANALYTICS_MASK_CLASS)}>
       <ReactMarkdown
@@ -353,7 +357,7 @@ function Markdown({ body, preview = false }: { body: string; preview?: boolean }
                 rel="noreferrer"
                 className="underline underline-offset-4"
               >
-                {alt || "Open image"}
+                {alt || tx("Open image")}
               </a>
             ) : (
               <span>{alt}</span>
@@ -387,6 +391,7 @@ export interface DocumentCardProps extends ArtifactIdentity {
   actions?: ReactNode;
 }
 export function DocumentCard(props: DocumentCardProps) {
+  const tx = useUiText();
   const patch = props.patch ?? isPatchFile(props.filename);
   const content = (body: string, preview = false) => patch
     ? <pre className={cn(ANALYTICS_MASK_CLASS, preview
@@ -425,13 +430,13 @@ export function DocumentCard(props: DocumentCardProps) {
                 aria-expanded={props.expanded}
                 onClick={props.onOpen}
               >
-                {props.expanded ? "Close document" : "Read document"}
+                {props.expanded ? tx("Close document") : tx("Read document")}
               </Button>
             ) : (
               <Viewer
                 title={props.title}
                 description={props.filename}
-                action="Read document"
+                action={tx("Read document")}
               >
                 {content(props.body)}
               </Viewer>
@@ -452,6 +457,7 @@ export interface DataCardProps extends ArtifactIdentity {
   actions?: ReactNode;
 }
 function DataTable({ columns, rows }: Pick<DataCardProps, "columns" | "rows">) {
+  const tx = useUiText();
   return (
     <div className="overflow-x-auto">
       <table className={cn("w-full text-left text-xs", ANALYTICS_MASK_CLASS)}>
@@ -480,12 +486,13 @@ function DataTable({ columns, rows }: Pick<DataCardProps, "columns" | "rows">) {
         </tbody>
       </table>
       {rows.length === 0 && (
-        <p className="p-4 text-xs text-muted-foreground">No rows</p>
+        <p className="p-4 text-xs text-muted-foreground">{tx("No rows")}</p>
       )}
     </div>
   );
 }
 export function DataCard(props: DataCardProps) {
+  const tx = useUiText();
   const csv = [props.columns, ...props.rows]
     .map((row) =>
       row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","),
@@ -516,7 +523,7 @@ export function DataCard(props: DataCardProps) {
             <Viewer
               title={props.title}
               description={props.filename}
-              action="View data"
+              action={tx("View data")}
             >
               <DataTable {...props} />
               <Button asChild variant="outline" size="sm" className="w-fit">
@@ -527,7 +534,7 @@ export function DataCard(props: DataCardProps) {
                     `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`
                   }
                 >
-                  Download CSV
+                  {tx("Download CSV")}
                 </a>
               </Button>
             </Viewer>
@@ -539,6 +546,7 @@ export function DataCard(props: DataCardProps) {
 }
 
 function ImageContent({ src, alt }: { src: string; alt: string }) {
+  const tx = useUiText();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   return src && failedUrl !== src ? (
     <img
@@ -551,7 +559,7 @@ function ImageContent({ src, alt }: { src: string; alt: string }) {
   ) : (
     <div className="flex aspect-video flex-col items-center justify-center gap-3 text-muted-foreground">
       <ImageIcon className="size-8" />
-      <span className="text-xs">No preview available</span>
+      <span className="text-xs">{tx("No preview available")}</span>
     </div>
   );
 }
@@ -565,6 +573,7 @@ export interface ImageCardProps extends ArtifactIdentity {
   onOpen?: () => void;
 }
 export function ImageCard(props: ImageCardProps) {
+  const tx = useUiText();
   return (
     <Card>
       <div className="border-b border-border bg-muted/20">
@@ -589,16 +598,16 @@ export function ImageCard(props: ImageCardProps) {
             <Button
               size="sm"
               variant="outline"
-              aria-label={`View image: ${props.title}`}
+              aria-label={tx("View image: {{title}}", { title: props.title })}
               onClick={props.onOpen}
             >
-              View image
+              {tx("View image")}
             </Button>
           ) : (
             <Viewer
               title={props.title}
               description={props.filename}
-              action="View image"
+              action={tx("View image")}
             >
               <ImageContent src={props.imageUrl} alt={props.alt} />
             </Viewer>
@@ -617,6 +626,7 @@ export interface VideoCardProps extends ArtifactIdentity {
   onOpen?: () => void;
 }
 export function VideoCard(props: VideoCardProps) {
+  const tx = useUiText();
   return (
     <Card>
       <video
@@ -645,13 +655,13 @@ export function VideoCard(props: VideoCardProps) {
             <Button
               size="sm"
               variant="outline"
-              aria-label={`Open video: ${props.title}`}
+              aria-label={tx("Open video: {{title}}", { title: props.title })}
               onClick={props.onOpen}
             >
-              Open video
+              {tx("Open video")}
             </Button>
           ) : (
-            <SourceLink url={props.videoUrl}>Open video</SourceLink>
+            <SourceLink url={props.videoUrl}>{tx("Open video")}</SourceLink>
           )
         }
       />
@@ -665,6 +675,7 @@ export interface LinkPreviewCardProps extends ArtifactIdentity {
   imageAlt: string;
 }
 export function LinkPreviewCard(props: LinkPreviewCardProps) {
+  const tx = useUiText();
   return (
     <Card>
       {props.imageUrl && (
@@ -683,7 +694,7 @@ export function LinkPreviewCard(props: LinkPreviewCardProps) {
       </div>
       <Footer
         {...props}
-        action={<SourceLink url={props.url}>Open link</SourceLink>}
+        action={<SourceLink url={props.url}>{tx("Open link")}</SourceLink>}
       />
     </Card>
   );
@@ -699,6 +710,7 @@ export interface FileCardProps extends ArtifactIdentity {
   actions?: ReactNode;
 }
 export function FileCard(props: FileCardProps) {
+  const tx = useUiText();
   return (
     <Card>
       <div className="flex flex-col gap-4 p-5">
@@ -733,17 +745,17 @@ export function FileCard(props: FileCardProps) {
           <div className="flex flex-wrap items-center gap-2">
             {props.actions}
             {props.openUrl && (
-              <SourceLink url={props.openUrl}>Open file</SourceLink>
+              <SourceLink url={props.openUrl}>{tx("Open file")}</SourceLink>
             )}
             {artifactUrl(props.downloadUrl) ? (
               <Button asChild size="sm" variant="outline">
                 <a href={artifactUrl(props.downloadUrl)} download={props.filename}>
-                  Download file
+                  {tx("Download file")}
                 </a>
               </Button>
             ) : (
               <Button size="sm" variant="outline" disabled>
-                Download unavailable
+                {tx("Download unavailable")}
               </Button>
             )}
           </div>

@@ -7,6 +7,7 @@ import { formatDateTime } from "@/lib/utils";
 import { AppLogo } from "../AppLogo";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { useUiText } from "../../../i18n/ui-text";
 
 export function conversationDestination(
   row: ChatConversation,
@@ -36,23 +37,24 @@ export function ChatConversationList({
   rows: ChatConversation[];
   provider: ChatProvider;
 }) {
+  const tx = useUiText();
   if (!rows.length)
     return (
       <EmptyState
         icon={MessageSquare}
-        message="No conversations yet"
+        message={tx("No conversations yet")}
         description={
           provider === "speko"
-            ? "Open an assigned task and choose Talk to agent."
+            ? tx("Open an assigned task and choose Talk to agent.")
             : provider === "agentmail"
-            ? "Send an email to this agent’s address to start one."
-            : "Mention the agent in an enabled destination to start one."
+            ? tx("Send an email to this agent’s address to start one.")
+            : tx("Mention the agent in an enabled destination to start one.")
         }
       />
     );
   return (
     <ul
-      aria-label="Conversations"
+      aria-label={tx("Conversations")}
       className="divide-y divide-border border-y border-border"
     >
       {rows.map((row) => (
@@ -75,11 +77,11 @@ export function ChatConversationList({
                   className="break-words font-medium hover:underline"
                   to={`/issues/${row.issueId}`}
                 >
-                  {row.issueTitle ?? row.issueIdentifier ?? "Paperclip task"}
+                  {row.issueTitle ?? row.issueIdentifier ?? tx("Paperclip task")}
                 </Link>
               ) : (
                 <span className="font-medium">
-                  {row.issueTitle ?? "Waiting for task"}
+                  {row.issueTitle ?? tx("Waiting for task")}
                 </span>
               )}
             </div>
@@ -101,7 +103,7 @@ export function ChatConversationList({
                   {formatDateTime(row.updatedAt)}
                 </time>
               )}
-              {row.state === "completed" && <span>Completed</span>}
+              {row.state === "completed" && <span>{tx("Completed")}</span>}
             </div>
           </div>
           {row.state !== "active" && row.state !== "completed" && (

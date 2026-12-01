@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { timeAgo } from "@/lib/timeAgo";
 import { formatContextTokens } from "@/lib/context-tokens";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useUiText } from "../i18n/ui-text";
 
 export { formatContextTokens };
 
@@ -88,6 +89,7 @@ export type ContextCompactState =
   | { status: "unavailable"; reason: string };
 
 function CompactAction({ compact, level }: { compact: ContextCompactState; level: ContextUsageLevel }) {
+  const tx = useUiText();
   return (
     <div className="mt-3 flex flex-col gap-1.5 border-t border-border pt-3">
       <Button
@@ -102,14 +104,14 @@ function CompactAction({ compact, level }: { compact: ContextCompactState; level
         {compact.status === "pending"
           ? <Loader2 className="size-3.5 animate-spin" aria-hidden />
           : <FoldVertical className="size-3.5" aria-hidden />}
-        {compact.status === "pending" ? "Compacting…" : "Compact now"}
+        {compact.status === "pending" ? tx("Compacting…") : tx("Compact now")}
       </Button>
       <p className="text-muted-foreground" role={compact.status === "unavailable" ? "note" : undefined}>
         {compact.status === "unavailable"
           ? compact.reason
           : compact.status === "pending"
-            ? "The agent is summarizing its conversation. This usually takes under a minute."
-            : "Summarizes the conversation so far so the agent has room to keep working."}
+            ? tx("The agent is summarizing its conversation. This usually takes under a minute.")
+            : tx("Summarizes the conversation so far so the agent has room to keep working.")}
       </p>
     </div>
   );
@@ -117,13 +119,14 @@ function CompactAction({ compact, level }: { compact: ContextCompactState; level
 
 /** The hover card body; exported for Storybook galleries. */
 export function ContextUsageCard({ usage, compact }: { usage: ContextUsage; compact?: ContextCompactState | null }) {
+  const tx = useUiText();
   const percent = Math.min(100, Math.round((usage.usedTokens / usage.contextWindow) * 100));
   const level = contextUsageLevel(usage);
   const totals = usage.totals;
   return (
     <div className="flex flex-col">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="font-medium text-foreground">Context window</span>
+        <span className="font-medium text-foreground">{tx("Context window")}</span>
         <span className={cn("font-medium tabular-nums", LEVEL_TEXT[level])}>{percent}%</span>
       </div>
       <p className="mt-0.5 text-muted-foreground tabular-nums">
@@ -134,33 +137,33 @@ export function ContextUsageCard({ usage, compact }: { usage: ContextUsage; comp
       {level !== "normal" ? (
         <p className={cn("mt-2", LEVEL_TEXT[level])}>
           {usage.autoCompactTokens
-            ? `Compacts automatically near ${formatContextTokens(usage.autoCompactTokens)}.`
-            : "Close to full. The agent will compact its context soon."}
+            ? tx("Compacts automatically near {{autoCompactTokens}}.", { autoCompactTokens: formatContextTokens(usage.autoCompactTokens) })
+            : tx("Close to full. The agent will compact its context soon.")}
         </p>
       ) : null}
       {totals || usage.lastTurn || usage.costUsd != null || usage.compactions ? (
         <dl className="mt-3 flex flex-col gap-1 border-t border-border pt-2">
           {totals?.inputTokens != null ? (
             <Row
-              label="Input"
+              label={tx("Input")}
               value={totals.cachedInputTokens
                 ? `${formatContextTokens(totals.inputTokens)} · ${formatContextTokens(totals.cachedInputTokens)} cached`
                 : formatContextTokens(totals.inputTokens)}
             />
           ) : null}
-          {totals?.outputTokens != null ? <Row label="Output" value={formatContextTokens(totals.outputTokens)} /> : null}
+          {totals?.outputTokens != null ? <Row label={tx("Output")} value={formatContextTokens(totals.outputTokens)} /> : null}
           {totals?.reasoningOutputTokens ? (
-            <Row label="Reasoning" value={formatContextTokens(totals.reasoningOutputTokens)} muted />
+            <Row label={tx("Reasoning")} value={formatContextTokens(totals.reasoningOutputTokens)} muted />
           ) : null}
           {usage.lastTurn ? (
             <Row
-              label="Last request"
-              value={`${formatContextTokens(usage.lastTurn.inputTokens ?? 0)} in · ${formatContextTokens(usage.lastTurn.outputTokens ?? 0)} out`}
+              label={tx("Last request")}
+              value={tx("{{in}} in · {{out}} out", { in: formatContextTokens(usage.lastTurn.inputTokens ?? 0), out: formatContextTokens(usage.lastTurn.outputTokens ?? 0) })}
               muted
             />
           ) : null}
-          {usage.costUsd != null ? <Row label="Cost" value={`$${usage.costUsd.toFixed(2)}`} /> : null}
-          {usage.compactions ? <Row label="Compactions" value={String(usage.compactions)} muted /> : null}
+          {usage.costUsd != null ? <Row label={tx("Cost")} value={`$${usage.costUsd.toFixed(2)}`} /> : null}
+          {usage.compactions ? <Row label={tx("Compactions")} value={String(usage.compactions)} muted /> : null}
         </dl>
       ) : null}
       {compact ? <CompactAction compact={compact} level={level} /> : null}
@@ -182,6 +185,7 @@ export function ContextUsageMeter({
   compact?: ContextCompactState | null;
   defaultOpen?: boolean;
 }) {
+  const tx = useUiText();
   const [open, setOpen] = useState(defaultOpen);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const percent = Math.min(100, Math.round((usage.usedTokens / usage.contextWindow) * 100));
@@ -201,7 +205,7 @@ export function ContextUsageMeter({
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={`Context window: ${percent}% of ${windowLabel} tokens used`}
+          aria-label={tx("Context window: {{percent}}% of {{windowLabel}} tokens used", { percent, windowLabel })}
           data-testid="context-usage-meter"
           data-level={level}
           onMouseEnter={show}

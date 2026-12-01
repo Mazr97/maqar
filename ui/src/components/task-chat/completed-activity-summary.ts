@@ -6,23 +6,24 @@ import {
   type ToolIcon,
 } from "./tool-taxonomy";
 import { protocolActivityPresentation, providerNoticeSeverity } from "./task-chat-activity-presentation";
+import { uiText } from "../../i18n/ui-text";
 
 type Activity = TaskChatActivityPhaseItem["items"][number];
 const labels: Record<ToolFamily, string> = {
-  terminal: "Ran commands",
-  grep: "Searched files",
-  search: "Searched files",
-  read: "Read files",
-  edit: "Edited files",
-  web: "Searched the web",
-  plan: "Worked on a plan",
-  question: "Requested input",
-  agent: "Worked with agents",
-  safety: "Reviewed safety",
-  image: "Worked with images",
+  terminal: uiText("Ran commands"),
+  grep: uiText("Searched files"),
+  search: uiText("Searched files"),
+  read: uiText("Read files"),
+  edit: uiText("Edited files"),
+  web: uiText("Searched the web"),
+  plan: uiText("Worked on a plan"),
+  question: uiText("Requested input"),
+  agent: uiText("Worked with agents"),
+  safety: uiText("Reviewed safety"),
+  image: uiText("Worked with images"),
   wait: "Waited",
-  mcp: "Used connected tools",
-  other: "Used tools",
+  mcp: uiText("Used connected tools"),
+  other: uiText("Used tools"),
 };
 
 /** Describe observed activities, never infer success from a finished group. */
@@ -85,7 +86,7 @@ export function completedActivitySummary(items: Activity[]) {
           // A hook or reviewer that stopped an action is the headline of the
           // group; routine passes only describe a group with nothing else.
           if (p.tone === "blocked" || p.tone === "failed") add(p.completedLabel, p.icon, -1);
-          else quietGovernance.push({ label: item.family === "hook" ? "Ran hooks" : "Auto-reviewed actions", single: p.completedLabel, icon: p.icon, order });
+          else quietGovernance.push({ label: item.family === "hook" ? "Ran hooks" : uiText("Auto-reviewed actions"), single: p.completedLabel, icon: p.icon, order });
           continue;
         }
         if (item.surface === "provider_activity" && item.family === "verification") {
@@ -104,22 +105,22 @@ export function completedActivitySummary(items: Activity[]) {
         const label =
           (
             {
-              research: "Searched the web",
-              plan: "Worked on a plan",
-              delegation: "Worked with agents",
-              artifact: "Worked with artifacts",
-              context: "Managed context",
-              memory: "Checked memory",
-              model_identity: "Checked model settings",
-              review: "Worked in review mode",
-              hook: "Ran hooks",
-              safety: "Reviewed safety",
-              terminal: "Ran commands",
+              research: uiText("Searched the web"),
+              plan: uiText("Worked on a plan"),
+              delegation: uiText("Worked with agents"),
+              artifact: uiText("Worked with artifacts"),
+              context: uiText("Managed context"),
+              memory: uiText("Checked memory"),
+              model_identity: uiText("Checked model settings"),
+              review: uiText("Worked in review mode"),
+              hook: uiText("Ran hooks"),
+              safety: uiText("Reviewed safety"),
+              terminal: uiText("Ran commands"),
               wait: "Waited",
-              verification: "Ran checks",
-              workspace_change: "Worked on files",
-              workspace_file: "Referenced files",
-              resource: "Added resources",
+              verification: uiText("Ran checks"),
+              workspace_change: uiText("Worked on files"),
+              workspace_file: uiText("Referenced files"),
+              resource: uiText("Added resources"),
             } as Record<string, string>
           )[family] ?? "Used tools";
         add(label, p.icon, order);

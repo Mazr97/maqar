@@ -20,6 +20,7 @@ import {
 import { Link } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import { NotRightForm } from "./BarProposalCard";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 /**
  * Applying proposed dashboard changes (optionally only some, by index) and
@@ -60,13 +61,13 @@ export function useDashboardChangesActions(interaction: Pick<ProposeDashboardCha
 }
 
 const CHANGE_LABELS: Record<ResponsibilityDashboardChange["op"], string> = {
-  add_area: "New area",
-  rename_area: "Rename area",
-  remove_area: "Remove area",
-  add_responsibility: "New responsibility",
-  reword_responsibility: "Reword responsibility",
-  move_responsibility: "Move responsibility",
-  remove_responsibility: "Let go of responsibility",
+  add_area: uiText("New area"),
+  rename_area: uiText("Rename area"),
+  remove_area: uiText("Remove area"),
+  add_responsibility: uiText("New responsibility"),
+  reword_responsibility: uiText("Reword responsibility"),
+  move_responsibility: uiText("Move responsibility"),
+  remove_responsibility: uiText("Let go of responsibility"),
 };
 
 function ChangeRow({
@@ -82,6 +83,7 @@ function ChangeRow({
   busy: boolean;
   onToggle: () => void;
 }) {
+  const tx = useUiText();
   const isDropped = dropped.has(change.index);
   const words = dashboardChangeWords(change);
   const areaChange = isDashboardAreaChange(change);
@@ -119,7 +121,7 @@ function ChangeRow({
       {isDropped ? (
         <div className="flex max-w-1/3 shrink-0 flex-col items-end gap-1">
           {withArea ? <span className="text-xs text-muted-foreground">Goes with {withArea}</span> : null}
-          <Button type="button" size="xs" variant="ghost" disabled={busy} onClick={onToggle}>Keep</Button>
+          <Button type="button" size="xs" variant="ghost" disabled={busy} onClick={onToggle}>{tx("Keep")}</Button>
         </div>
       ) : (
         <Button
@@ -127,8 +129,8 @@ function ChangeRow({
           size="icon-xs"
           variant="ghost"
           className="shrink-0 text-muted-foreground"
-          aria-label="Drop this change"
-          title="Drop"
+          aria-label={tx("Drop this change")}
+          title={tx("Drop")}
           disabled={busy}
           onClick={onToggle}
           data-drop-change=""
@@ -161,6 +163,7 @@ export function DashboardChangesCard({
   /** On the Dashboard: a way into the conversation it came from. */
   showConversationLink?: boolean;
 }) {
+  const tx = useUiText();
   const { payload, result } = interaction;
   const changes = payload.changes;
   const groups = useMemo(() => dashboardChangeGroups(changes), [changes]);
@@ -186,19 +189,19 @@ export function DashboardChangesCard({
   if (interaction.status === "rejected" || result?.outcome === "replaced") {
     return (
       <p id={`interaction-${interaction.id}`} data-testid="dashboard-changes-closed" className="text-sm text-muted-foreground">
-        {result?.outcome === "replaced" ? "Proposed dashboard changes, replaced by newer ones." : "Not these dashboard changes."}
+        {result?.outcome === "replaced" ? tx("Proposed dashboard changes, replaced by newer ones.") : tx("Not these dashboard changes.")}
       </p>
     );
   }
   if (interaction.status !== "pending") return null;
 
-  const agentName = knownAgentName ?? agentQuery.data?.name ?? "Your agent";
+  const agentName = knownAgentName ?? agentQuery.data?.name ?? tx("Your agent");
   const keptCount = changes.length - dropped.size;
   return (
     <article
       id={`interaction-${interaction.id}`}
       data-testid="dashboard-changes"
-      aria-label="Proposed dashboard changes"
+      aria-label={tx("Proposed dashboard changes")}
       className="flex flex-col gap-4 rounded-md border border-border bg-card px-4 py-3"
     >
       <div className="flex min-w-0 flex-col gap-1">
@@ -223,7 +226,7 @@ export function DashboardChangesCard({
               {areaChanges.length > 0 ? areaChanges.map(row) : (
                 <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
                   <h3 className="min-w-0 break-words text-base font-semibold text-foreground">{group.name}</h3>
-                  {group.hasExistingArea ? <span className="text-xs text-muted-foreground">Existing area</span> : null}
+                  {group.hasExistingArea ? <span className="text-xs text-muted-foreground">{tx("Existing area")}</span> : null}
                 </div>
               )}
               {responsibilityChanges.length > 0 ? (
@@ -250,11 +253,11 @@ export function DashboardChangesCard({
           <div className="flex flex-wrap items-center gap-2">
             {showConversationLink ? (
               <Button asChild type="button" variant="ghost" size="sm">
-                <Link to={`/issues/${interaction.issueId}`}>Open the conversation</Link>
+                <Link to={`/issues/${interaction.issueId}`}>{tx("Open the conversation")}</Link>
               </Button>
             ) : null}
             <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setNotRight(true)}>
-              Not right
+              {tx("Not right")}
             </Button>
           </div>
           <Button

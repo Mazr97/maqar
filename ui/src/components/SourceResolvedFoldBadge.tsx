@@ -1,5 +1,6 @@
 import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 export interface SourceResolvedFoldBadgeProps {
   className?: string;
@@ -10,9 +11,10 @@ export interface SourceResolvedFoldBadgeProps {
 
 export function SourceResolvedFoldBadge({
   className,
-  title = "System folded this run as a source-resolved false positive.",
+  title = uiText("System folded this run as a source-resolved false positive."),
   showIcon = true,
 }: SourceResolvedFoldBadgeProps) {
+  const tx = useUiText();
   return (
     <span
       className={cn(
@@ -22,7 +24,7 @@ export function SourceResolvedFoldBadge({
         className,
       )}
       title={title}
-      aria-label="Source-resolved watchdog fold"
+      aria-label={tx("Source-resolved watchdog fold")}
     >
       {showIcon ? <Sparkles className="h-3 w-3 text-emerald-700 dark:text-emerald-300" aria-hidden /> : null}
       Source-resolved

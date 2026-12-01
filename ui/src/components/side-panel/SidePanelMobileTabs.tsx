@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import type { SidePanelTabItem } from "./types";
+import { useUiText } from "../../i18n/ui-text";
 
 interface SidePanelMobileTabsProps {
   tabs: SidePanelTabItem[];
@@ -15,6 +16,7 @@ interface SidePanelMobileTabsProps {
 
 /** A readable title and a vertical overview replace crowded desktop tabs. */
 export function SidePanelMobileTabs({ tabs, activeTabId, onActiveTabChange, onCloseTab, addControl }: SidePanelMobileTabsProps) {
+  const tx = useUiText();
   const [open, setOpen] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
@@ -42,7 +44,7 @@ export function SidePanelMobileTabs({ tabs, activeTabId, onActiveTabChange, onCl
           <Button
             variant="ghost"
             className="h-(--sz-44px) min-w-0 flex-1 justify-start gap-2 px-2"
-            aria-label={`Switch tabs, ${tabs.length} open`}
+            aria-label={tx("Switch tabs, {{n}} open", { n: tabs.length })}
             disabled={tabs.length === 0}
           >
             <span id={activeTab ? `side-panel-tab-${activeTab.id}` : undefined} className="min-w-0 flex-1 truncate text-left">{activeTab?.label ?? "Choose a tab"}</span>
@@ -51,7 +53,7 @@ export function SidePanelMobileTabs({ tabs, activeTabId, onActiveTabChange, onCl
           </Button>
         </PopoverTrigger>
         <PopoverContent
-          aria-label="Open tabs"
+          aria-label={tx("Open tabs")}
           align="start"
           className="w-(--side-panel-mobile-tabs-width) max-w-(--radix-popover-content-available-width) p-2"
           onOpenAutoFocus={(event) => {
@@ -62,12 +64,12 @@ export function SidePanelMobileTabs({ tabs, activeTabId, onActiveTabChange, onCl
           }}
           onCloseAutoFocus={(event) => {
             if (tabs.length !== 0) return;
-            const addButton = headerRef.current?.querySelector<HTMLButtonElement>('[aria-label="Open a new tab"]');
+            const addButton = headerRef.current?.querySelector<HTMLButtonElement>(`[aria-label="${tx("Open a new tab").replace(/["\\]/g, "\\$&")}"]`);
             if (addButton) { event.preventDefault(); addButton.focus(); }
           }}
         >
-          <p className="px-2 py-2 text-xs font-medium text-muted-foreground">Open tabs</p>
-          <ul ref={listRef} aria-label="Open tabs" className="max-h-(--side-panel-mobile-tabs-max-height) overflow-y-auto overscroll-contain">
+          <p className="px-2 py-2 text-xs font-medium text-muted-foreground">{tx("Open tabs")}</p>
+          <ul ref={listRef} aria-label={tx("Open tabs")} className="max-h-(--side-panel-mobile-tabs-max-height) overflow-y-auto overscroll-contain">
             {tabs.map((tab) => (
               <li key={tab.id} className={cn("flex items-center rounded-md", tab.id === activeTabId && "bg-muted")}>
                 <button
@@ -89,7 +91,7 @@ export function SidePanelMobileTabs({ tabs, activeTabId, onActiveTabChange, onCl
                     variant="ghost"
                     size="icon"
                     className="size-(--sz-44px) shrink-0"
-                    aria-label={`Close ${tab.label}`}
+                    aria-label={tx("Close {{label}}", { label: tab.label })}
                     disabled={tab.disabled}
                     onClick={() => {
                       // Focus the neighboring selector before removing the

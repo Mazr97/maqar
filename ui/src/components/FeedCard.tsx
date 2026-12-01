@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 /* ------------------------------------------------------------------ */
 /*  Canonical verb table — one verb per action, used on every card.    */
@@ -43,86 +44,86 @@ function formatVerb(
 ): string {
   switch (action) {
     case "issue.created":
-      return "opened";
+      return uiText("opened");
     case "issue.updated": {
       const status = details?.status;
-      if (status === "in_review" && details?.externalConversationState === "waiting") return "moved to idle";
+      if (status === "in_review" && details?.externalConversationState === "waiting") return uiText("moved to idle");
       if (typeof status === "string") return `moved to ${humanize(status)}`;
       const priority = details?.priority;
       if (typeof priority === "string") return `set priority to ${humanize(priority)} on`;
-      return "updated";
+      return uiText("updated");
     }
     case "issue.document_created":
-      return "wrote doc on";
+      return uiText("wrote doc on");
     case "issue.document_updated":
-      return "edited doc on";
+      return uiText("edited doc on");
     case "issue.document_deleted":
-      return "deleted doc from";
+      return uiText("deleted doc from");
     case "issue.work_product_created":
-      return "delivered work on";
+      return uiText("delivered work on");
     case "issue.work_product_updated":
-      return "updated work on";
+      return uiText("updated work on");
     case "issue.work_product_deleted":
-      return "removed work from";
+      return uiText("removed work from");
     case "issue.checked_out":
-      return "picked up";
+      return uiText("picked up");
     case "issue.released":
-      return "released";
+      return uiText("released");
     case "issue.commented":
     case "issue.comment_added":
-      return "commented on";
+      return uiText("commented on");
     case "issue.attachment_added":
-      return "attached a file to";
+      return uiText("attached a file to");
     case "issue.attachment_removed":
-      return "removed attachment from";
+      return uiText("removed attachment from");
     case "issue.deleted":
-      return "deleted";
+      return uiText("deleted");
 
     case "approval.created":
-      return context === "pinned" ? "needs approval on" : "requested approval on";
+      return context === "pinned" ? uiText("needs approval on") : uiText("requested approval on");
     case "approval.approved":
-      return "approved";
+      return uiText("approved");
     case "approval.rejected":
-      return "rejected";
+      return uiText("rejected");
     case "approval.revision_requested":
-      return "requested changes on";
+      return uiText("requested changes on");
 
     case "agent.created":
-      return context === "pinned" ? "wants to hire" : "hired";
+      return context === "pinned" ? uiText("wants to hire") : uiText("hired");
     case "agent.paused":
       return "paused";
     case "agent.resumed":
-      return "resumed";
+      return uiText("resumed");
     case "agent.updated":
-      return "updated";
+      return uiText("updated");
     case "agent.terminated":
-      return "terminated";
+      return uiText("terminated");
 
     case "heartbeat.invoked":
-      return "started a run on";
+      return uiText("started a run on");
     case "heartbeat.cancelled":
-      return "cancelled a run on";
+      return uiText("cancelled a run on");
 
     case "project.created":
-      return "created project";
+      return uiText("created project");
     case "project.updated":
-      return "updated project";
+      return uiText("updated project");
     case "project.deleted":
-      return "deleted project";
+      return uiText("deleted project");
     case "goal.created":
-      return "created goal";
+      return uiText("created goal");
     case "goal.updated":
-      return "updated goal";
+      return uiText("updated goal");
     case "goal.deleted":
-      return "deleted goal";
+      return uiText("deleted goal");
     case "company.created":
-      return "created organization";
+      return uiText("created organization");
     case "company.updated":
-      return "updated organization";
+      return uiText("updated organization");
     case "company.archived":
-      return "archived organization";
+      return uiText("archived organization");
     case "company.budget_updated":
-      return "updated organization budget";
+      return uiText("updated organization budget");
 
     default:
       return action.replace(/[._]/g, " ");
@@ -295,10 +296,10 @@ function resolveContent(
   const actorName =
     actor?.name ??
     (event.actorType === "system"
-      ? "System"
+      ? uiText("System")
       : event.actorType === "user"
-        ? "Board"
-        : event.actorId || "Unknown");
+        ? uiText("Board")
+        : event.actorId || uiText("Unknown"));
 
   const entityTitle = entityTitleMap?.get(`${event.entityType}:${event.entityId}`) ?? null;
 
@@ -421,6 +422,7 @@ export function FeedCard({
   isPinned = false,
   className,
 }: FeedCardProps) {
+  const tx = useUiText();
   const details = event.details as Record<string, unknown> | null;
   const content = resolveContent(event, agentMap, entityNameMap, entityTitleMap);
   const verb = formatVerb(event.action, details, isPinned ? "pinned" : "chronological");
@@ -464,7 +466,7 @@ export function FeedCard({
         )}
       </span>
       {isPinned && (
-        <span className="shrink-0 text-xs text-muted-foreground">Review →</span>
+        <span className="shrink-0 text-xs text-muted-foreground">{tx("Review →")}</span>
       )}
       <span data-fc="time" className="shrink-0 text-muted-foreground">
         {timeAgo(event.createdAt)}

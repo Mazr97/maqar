@@ -20,11 +20,12 @@ import { cn } from "@/lib/utils";
 import { actionLabel, actionPermissionMutation } from "./app-detail/action-permissions";
 import { accessFrom, askFirstCatalogIds, enabledCatalogIds } from "./app-detail/saved-permissions";
 import { useConnectionPermissionSave } from "./app-detail/useConnectionPermissionSave";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 export type ActionPolicy = "allowed" | "ask" | "off";
 
 const POLICY_ORDER: ActionPolicy[] = ["allowed", "ask", "off"];
-const POLICY_LABEL: Record<ActionPolicy, string> = { allowed: "Allowed", ask: "Ask first", off: "Off" };
+const POLICY_LABEL: Record<ActionPolicy, string> = { allowed: uiText("Allowed"), ask: uiText("Ask first"), off: "Off" };
 const TONE: Record<ActionPolicy | "custom", string> = {
   allowed: "text-foreground",
   ask: "text-(--status-task-icon-todo)",
@@ -45,7 +46,8 @@ export function groupPolicy(ids: readonly string[], enabledIds: ReadonlySet<stri
 }
 
 function PolicyMenu({ value, label, disabled, onChange }: { value: ActionPolicy | "custom"; label: string; disabled: boolean; onChange: (next: ActionPolicy) => void }) {
-  const text = value === "custom" ? "Custom" : POLICY_LABEL[value];
+  const tx = useUiText();
+  const text = value === "custom" ? tx("Custom") : POLICY_LABEL[value];
   if (disabled) return <span className={cn("shrink-0 text-sm", TONE[value])}>{text}</span>;
   return (
     <DropdownMenu>
@@ -83,6 +85,7 @@ function ActionBlock({
   disabled: boolean;
   onChange: (ids: string[], next: ActionPolicy) => void;
 }) {
+  const tx = useUiText();
   const [open, setOpen] = useState(false);
   const region = useId();
   const ids = entries.map((entry) => entry.id);
@@ -101,7 +104,7 @@ function ActionBlock({
           {title}
           <span className="font-normal text-muted-foreground tabular-nums">{entries.length}</span>
         </button>
-        <PolicyMenu value={groupPolicy(ids, enabledIds, askFirstIds)} label={`All ${title.toLowerCase()}`} disabled={disabled} onChange={(next) => onChange(ids, next)} />
+        <PolicyMenu value={groupPolicy(ids, enabledIds, askFirstIds)} label={tx("All {{value}}", { value: title.toLowerCase() })} disabled={disabled} onChange={(next) => onChange(ids, next)} />
       </div>
       <ul id={region} hidden={!open} className="flex flex-col pb-2">
         {entries.map((entry) => {
@@ -124,6 +127,7 @@ function ActionBlock({
 const NOTE = "rounded-2xl bg-muted/50 px-4 py-3 text-sm text-muted-foreground";
 
 function ConnectionPermissions({ companyId, connection }: { companyId: string; connection: ToolConnection }) {
+  const tx = useUiText();
   const connectionId = connection.id;
   const [saveError, setSaveError] = useState<string | null>(null);
   const catalogQuery = useQuery({ queryKey: queryKeys.tools.catalog(connectionId), queryFn: () => toolsApi.listCatalog(connectionId) });
@@ -178,8 +182,8 @@ function ConnectionPermissions({ companyId, connection }: { companyId: string; c
     );
   }
   const loaded = queries.every((query) => query.data !== undefined);
-  if (!loaded) return <p className={NOTE}>Loading actions…</p>;
-  if (reads.length + writes.length === 0) return <p className={NOTE}>This account hasn’t listed any actions yet.</p>;
+  if (!loaded) return <p className={NOTE}>{tx("Loading actions…")}</p>;
+  if (reads.length + writes.length === 0) return <p className={NOTE}>{tx("This account hasn’t listed any actions yet.")}</p>;
 
   const canConfigure = grantsQuery.data?.capabilities?.canConfigure === true;
   const change = (ids: string[], next: ActionPolicy) => {
@@ -188,8 +192,8 @@ function ConnectionPermissions({ companyId, connection }: { companyId: string; c
   };
   return (
     <>
-      {reads.length > 0 ? <ActionBlock title="Reads" entries={reads} enabledIds={enabledIds} askFirstIds={askFirstIds} disabled={!canConfigure || pending} onChange={change} /> : null}
-      {writes.length > 0 ? <ActionBlock title="Writes" entries={writes} enabledIds={enabledIds} askFirstIds={askFirstIds} disabled={!canConfigure || pending} onChange={change} /> : null}
+      {reads.length > 0 ? <ActionBlock title={tx("Reads")} entries={reads} enabledIds={enabledIds} askFirstIds={askFirstIds} disabled={!canConfigure || pending} onChange={change} /> : null}
+      {writes.length > 0 ? <ActionBlock title={tx("Writes")} entries={writes} enabledIds={enabledIds} askFirstIds={askFirstIds} disabled={!canConfigure || pending} onChange={change} /> : null}
       {saveError ? (
         <p role="alert" className="px-4 text-sm text-destructive">
           Couldn’t save that. {saveError}
@@ -211,6 +215,7 @@ export function PluginPermissions({
   accountName: (connection: ToolConnection) => string;
   onNavigate: (href: string) => void;
 }) {
+  const tx = useUiText();
   const tools = connections.filter((connection) => connection.connectionPurpose !== "ai");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = tools.find((connection) => connection.id === selectedId) ?? tools[0];
@@ -219,7 +224,7 @@ export function PluginPermissions({
     <section aria-labelledby="plugin-permissions-title" className="flex flex-col gap-2">
       <div className="flex min-h-8 items-center justify-between gap-4 px-4">
         <h2 id="plugin-permissions-title" className="text-sm text-muted-foreground">
-          Tool permissions
+          {tx("Tool permissions")}
         </h2>
         {tools.length > 1 ? (
           <DropdownMenu>
@@ -245,7 +250,7 @@ export function PluginPermissions({
       <p className="px-4 text-xs text-muted-foreground">
         Ask first sends the action to Review before it runs.{" "}
         <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => onNavigate(`/apps/${selected.id}/permissions`)}>
-          Agent access and more settings
+          {tx("Agent access and more settings")}
         </button>
       </p>
     </section>

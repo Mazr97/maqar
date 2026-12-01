@@ -4,6 +4,7 @@ import { QuotaBar } from "./QuotaBar";
 import { quotaUnavailableMessage } from "../lib/quota-refresh";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { useUiText } from "../i18n/ui-text";
 
 export function AccountQuotaPanels({
   accounts,
@@ -12,6 +13,7 @@ export function AccountQuotaPanels({
   accounts: ProviderQuotaResult[];
   failed?: boolean;
 }) {
+  const tx = useUiText();
   return (
     <div className="space-y-4">
       {accounts.map((account) => (
@@ -25,7 +27,7 @@ export function AccountQuotaPanels({
           {(failed || !account.ok) && (
             <p className="text-sm text-muted-foreground">
               {account.errorFamily === "credentials_unavailable"
-                ? "Connect or reconnect a subscription in AI connections to view its quota."
+                ? tx("Connect or reconnect a subscription in AI connections to view its quota.")
                 : quotaUnavailableMessage(account.windows.length > 0)}
             </p>
           )}
@@ -46,12 +48,12 @@ export function AccountQuotaPanels({
               leftLabel={
                 window.valueLabel ??
                 (window.usedPercent === null
-                  ? "Usage not reported"
+                  ? tx("Usage not reported")
                   : `${window.usedPercent}% used`)
               }
               rightLabel={
                 window.resetsAt
-                  ? `Resets ${formatDateTime(window.resetsAt)}`
+                  ? tx("Resets {{resetsAt}}", { resetsAt: formatDateTime(window.resetsAt) })
                   : undefined
               }
             />

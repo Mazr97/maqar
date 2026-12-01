@@ -26,6 +26,7 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import { QueryErrorState, useQueryView } from "../QueryView";
+import { useUiText } from "../../i18n/ui-text";
 
 export type AgentBasics = {
   name: string;
@@ -59,6 +60,7 @@ export function AgentBasicsDialog({
   setupAgentId?: string;
   onInvite?: () => void;
 }) {
+  const tx = useUiText();
   const id = useId();
   const { selectedCompanyId: companyId } = useCompany();
   const cache = useQueryClient();
@@ -172,7 +174,7 @@ export function AgentBasicsDialog({
       else onContinue({ name: agent.name, adapterType: nextAdapter, runnerProvider: nextProvider,
         runner: nextRunner, setupAgentId: agent.id });
     } catch (cause) {
-      if (active.current) setSaveError(cause instanceof Error ? cause.message : "Could not save agent setup.");
+      if (active.current) setSaveError(cause instanceof Error ? cause.message : tx("Could not save agent setup."));
     } finally {
       busy.current = false;
       if (active.current) setSaving(false);
@@ -193,7 +195,7 @@ export function AgentBasicsDialog({
       >
         <div
           className="flex items-center gap-2 px-6 py-5 text-xs text-muted-foreground"
-          aria-label="New agent progress"
+          aria-label={tx("New agent progress")}
         >
           <span
             className={cn(step === "name" && "font-medium text-foreground")}
@@ -220,20 +222,20 @@ export function AgentBasicsDialog({
               <div className="space-y-2">
                 <DialogTitle className="text-3xl font-semibold tracking-tight">
                   {step === "name"
-                    ? "Meet your next agent"
-                    : "Choose an adapter"}
+                    ? tx("Meet your next agent")
+                    : tx("Choose an adapter")}
                 </DialogTitle>
                 <DialogDescription className="text-base">
                   {step === "name"
-                    ? "Start with a name. Make them your own."
-                    : `How should ${name.trim()} work?`}
+                    ? tx("Start with a name. Make them your own.")
+                    : tx("How should {{value}} work?", { value: name.trim() })}
                 </DialogDescription>
               </div>
             </div>
             {step === "name" ? (
               <div className="space-y-2">
                 <label htmlFor={id} className="text-sm font-medium">
-                  Agent name
+                  {tx("Agent name")}
                 </label>
                 <Input
                   id={id}
@@ -252,16 +254,16 @@ export function AgentBasicsDialog({
                     className="px-0 text-muted-foreground"
                     onClick={onInvite}
                   >
-                    Invite an external agent
+                    {tx("Invite an external agent")}
                   </Button>
                 )}
               </div>
             ) : (
               <fieldset className="space-y-4">
-                <legend className="sr-only">Adapter</legend>
+                <legend className="sr-only">{tx("Adapter")}</legend>
                 {adaptersView.kind === "loading" || adaptersView.kind === "reconnecting" ? (
                   <p role="status" className="text-sm text-muted-foreground">
-                    Loading adapters…
+                    {tx("Loading adapters…")}
                   </p>
                 ) : null}
                 {adaptersView.kind === "error" ? (
@@ -329,7 +331,7 @@ export function AgentBasicsDialog({
               ) : (
                 <>
                   <ArrowLeft className="size-4" />
-                  Back
+                  {tx("Back")}
                 </>
               )}
             </Button>
@@ -337,7 +339,7 @@ export function AgentBasicsDialog({
               type="submit"
               disabled={saving || !name.trim() || (step === "adapter" && !validAdapter)}
             >
-              {saving ? "Saving…" : step === "name" ? "Choose adapter" : "Configure agent"}
+              {saving ? tx("Saving…") : step === "name" ? tx("Choose adapter") : tx("Configure agent")}
               <ArrowRight className="size-4" />
             </Button>
           </div>

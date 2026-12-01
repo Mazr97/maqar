@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { queryKeys } from "@/lib/queryKeys";
+import { useUiText } from "../../i18n/ui-text";
 
 type AreaRef = Pick<ResponsibilityArea, "id" | "title" | "status">;
 
@@ -40,6 +41,7 @@ export function AreaRadioItems({
   value: string | null;
   onChange: (areaId: string | null) => void;
 }) {
+  const tx = useUiText();
   const choices = areas.filter((area) => area.status !== "archived" || area.id === value);
   return (
     <DropdownMenuRadioGroup value={value ?? ""} onValueChange={(next) => onChange(next ? next : null)}>
@@ -50,7 +52,7 @@ export function AreaRadioItems({
         </DropdownMenuRadioItem>
       ))}
       {choices.length > 0 ? <DropdownMenuSeparator /> : null}
-      <DropdownMenuRadioItem value="">No area</DropdownMenuRadioItem>
+      <DropdownMenuRadioItem value="">{tx("No area")}</DropdownMenuRadioItem>
     </DropdownMenuRadioGroup>
   );
 }
@@ -65,6 +67,7 @@ export function AreaControl({
   area: AreaRef | null;
   areas: readonly AreaRef[];
 }) {
+  const tx = useUiText();
   const move = useMoveToArea(responsibilityId);
   return (
     <span className="inline-flex flex-col gap-1">
@@ -74,15 +77,15 @@ export function AreaControl({
             size="sm"
             variant="ghost"
             disabled={move.isPending}
-            aria-label={area ? `Area: ${area.title}. Move to another area` : "No area. Choose one"}
+            aria-label={area ? tx("Area: {{title}}. Move to another area", { title: area.title }) : tx("No area. Choose one")}
           >
-            {area ? area.title : <span className="text-muted-foreground">No area</span>}
+            {area ? area.title : <span className="text-muted-foreground">{tx("No area")}</span>}
             {area?.status === "archived" ? <span className="text-muted-foreground">(archived)</span> : null}
             <ChevronDown aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="max-h-(--sz-50vh) overflow-y-auto">
-          <DropdownMenuLabel>Move to area</DropdownMenuLabel>
+          <DropdownMenuLabel>{tx("Move to area")}</DropdownMenuLabel>
           <AreaRadioItems
             areas={area && !areas.some((candidate) => candidate.id === area.id) ? [area, ...areas] : areas}
             value={area?.id ?? null}

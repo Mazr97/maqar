@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { copyTextToClipboard } from "@/lib/clipboard";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 /** The calls this setup makes. Stories pass in-memory fakes. */
 export interface MachineSignInClient {
@@ -53,13 +54,13 @@ function writeDraftId(key: string, connectionId: string | null) {
 const METHOD_OPTIONS: Array<{ method: MachineSignInMethod; label: string; hint: string }> = [
   {
     method: "paperclip_key",
-    label: "Paperclip key (recommended)",
-    hint: "Paperclip creates a key and keeps its private half. You register the public key with the provider; nothing secret is copied.",
+    label: uiText("Paperclip key (recommended)"),
+    hint: uiText("Paperclip creates a key and keeps its private half. You register the public key with the provider; nothing secret is copied."),
   },
   {
     method: "client_secret",
-    label: "Client secret",
-    hint: "For providers that only issue a secret. Paperclip stores it securely and never shows it again.",
+    label: uiText("Client secret"),
+    hint: uiText("For providers that only issue a secret. Paperclip stores it securely and never shows it again."),
   },
 ];
 
@@ -99,6 +100,7 @@ export function MachineSignInSetup({
   onConnected,
   beforeFooter,
 }: MachineSignInSetupProps) {
+  const tx = useUiText();
   const [method, setMethod] = useState<MachineSignInMethod>(initialSetup?.machineSignIn.method ?? initialMethod);
   const [signInService, setSignInService] = useState("");
   const [clientId, setClientId] = useState(initialSetup?.machineSignIn.clientId ?? "");
@@ -192,14 +194,14 @@ export function MachineSignInSetup({
         Paperclip, not as any person. Only shared connections can use machine sign-in.
       </p>
 
-      {error ? <InlineBanner tone="warning" title="Machine sign-in didn’t work">{error}</InlineBanner> : null}
+      {error ? <InlineBanner tone="warning" title={tx("Machine sign-in didn’t work")}>{error}</InlineBanner> : null}
 
       {!setup ? (
         <div className="space-y-4">
           <div
             className="flex flex-wrap gap-2"
             role="radiogroup"
-            aria-label="How Paperclip proves who it is"
+            aria-label={tx("How Paperclip proves who it is")}
             onKeyDown={(event) => {
               const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1
                 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
@@ -229,19 +231,19 @@ export function MachineSignInSetup({
             ))}
           </div>
           <p className="text-xs text-muted-foreground">{METHOD_OPTIONS.find((option) => option.method === method)?.hint}</p>
-          <Field id="machine-sign-in-service" label="Sign-in service" hint={`Leave blank and Paperclip asks ${host} where to sign in. Otherwise enter the address or token URL from the provider’s docs.`}>
-            <Input id="machine-sign-in-service" value={signInService} onChange={(event) => setSignInService(event.target.value)} placeholder="Found automatically" autoComplete="off" className="h-11 font-mono" />
+          <Field id="machine-sign-in-service" label={tx("Sign-in service")} hint={`Leave blank and Paperclip asks ${host} where to sign in. Otherwise enter the address or token URL from the provider’s docs.`}>
+            <Input id="machine-sign-in-service" value={signInService} onChange={(event) => setSignInService(event.target.value)} placeholder={tx("Found automatically")} autoComplete="off" className="h-11 font-mono" />
           </Field>
-          <Field id="machine-sign-in-client-id" label="Client ID" hint={method === "paperclip_key" ? "You can add this after registering the key." : undefined}>
+          <Field id="machine-sign-in-client-id" label={tx("Client ID")} hint={method === "paperclip_key" ? tx("You can add this after registering the key.") : undefined}>
             <Input id="machine-sign-in-client-id" value={clientId} onChange={(event) => setClientId(event.target.value)} autoComplete="off" className="h-11 font-mono" />
           </Field>
           {method === "client_secret" ? (
-            <Field id="machine-sign-in-client-secret" label="Client secret">
+            <Field id="machine-sign-in-client-secret" label={tx("Client secret")}>
               <Input id="machine-sign-in-client-secret" type="password" value={clientSecret} onChange={(event) => setClientSecret(event.target.value)} autoComplete="off" className="h-11 font-mono" />
             </Field>
           ) : null}
-          <Field id="machine-sign-in-scopes" label="Scopes" hint="Optional. Separate with spaces, as the provider’s docs list them.">
-            <Input id="machine-sign-in-scopes" value={scopes} onChange={(event) => setScopes(event.target.value)} placeholder="Optional" autoComplete="off" className="h-11 font-mono" />
+          <Field id="machine-sign-in-scopes" label={tx("Scopes")} hint={tx("Optional. Separate with spaces, as the provider’s docs list them.")}>
+            <Input id="machine-sign-in-scopes" value={scopes} onChange={(event) => setScopes(event.target.value)} placeholder={tx("Optional")} autoComplete="off" className="h-11 font-mono" />
           </Field>
         </div>
       ) : (
@@ -252,19 +254,19 @@ export function MachineSignInSetup({
                 Register this public key with the provider for the Paperclip client. It isn’t secret, so you can paste it
                 into the provider’s console or send it to whoever manages it.
               </p>
-              <PublicKeyBlock label="Public key (PEM)" value={publicKey.pem} />
-              <PublicKeyBlock label="Public key (JSON)" value={JSON.stringify(publicKey.jwk, null, 2)} />
+              <PublicKeyBlock label={tx("Public key (PEM)")} value={publicKey.pem} />
+              <PublicKeyBlock label={tx("Public key (JSON)")} value={JSON.stringify(publicKey.jwk, null, 2)} />
             </div>
           ) : null}
-          <Field id="machine-sign-in-client-id-confirm" label="Client ID" hint="The ID the provider shows for the Paperclip client.">
+          <Field id="machine-sign-in-client-id-confirm" label={tx("Client ID")} hint={tx("The ID the provider shows for the Paperclip client.")}>
             <Input id="machine-sign-in-client-id-confirm" value={clientId} onChange={(event) => setClientId(event.target.value)} autoComplete="off" className="h-11 font-mono" />
           </Field>
           {setup.machineSignIn.method === "client_secret" ? (
-            <Field id="machine-sign-in-client-secret-replace" label="Client secret" hint={setup.machineSignIn.hasClientSecret ? "Saved. Enter a new one only to replace it." : undefined}>
+            <Field id="machine-sign-in-client-secret-replace" label={tx("Client secret")} hint={setup.machineSignIn.hasClientSecret ? tx("Saved. Enter a new one only to replace it.") : undefined}>
               <Input id="machine-sign-in-client-secret-replace" type="password" value={clientSecret} onChange={(event) => setClientSecret(event.target.value)} placeholder={setup.machineSignIn.hasClientSecret ? "••••••••" : ""} autoComplete="off" className="h-11 font-mono" />
             </Field>
           ) : null}
-          <Field id="machine-sign-in-scopes-confirm" label="Scopes" hint="Optional. Separate with spaces.">
+          <Field id="machine-sign-in-scopes-confirm" label={tx("Scopes")} hint={tx("Optional. Separate with spaces.")}>
             <Input id="machine-sign-in-scopes-confirm" value={scopes} onChange={(event) => setScopes(event.target.value)} autoComplete="off" className="h-11 font-mono" />
           </Field>
         </div>
@@ -273,11 +275,11 @@ export function MachineSignInSetup({
       {beforeFooter}
 
       <div className="flex items-center justify-between pt-3">
-        <Button variant="ghost" onClick={onBack} disabled={busy !== null}>Back</Button>
+        <Button variant="ghost" onClick={onBack} disabled={busy !== null}>{tx("Back")}</Button>
         {!setup && method === "paperclip_key" ? (
           <Button onClick={() => void createDraft()} disabled={busy !== null || restoring || !canCreate}>
             {busy === "creating" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {busy === "creating" ? "Creating key…" : "Create key"}
+            {busy === "creating" ? tx("Creating key…") : tx("Create key")}
           </Button>
         ) : (
           <Button
@@ -288,7 +290,7 @@ export function MachineSignInSetup({
             disabled={busy !== null || restoring || (setup ? !canTest : !canCreate)}
           >
             {busy !== null && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {busy === "testing" ? "Testing…" : busy === "creating" ? "Saving…" : "Test connection"}
+            {busy === "testing" ? tx("Testing…") : busy === "creating" ? tx("Saving…") : tx("Test connection")}
           </Button>
         )}
       </div>
@@ -307,6 +309,7 @@ function Field({ id, label, hint, children }: { id: string; label: string; hint?
 }
 
 function PublicKeyBlock({ label, value }: { label: string; value: string }) {
+  const tx = useUiText();
   const [copied, setCopied] = useState(false);
   return (
     <div>
@@ -320,7 +323,7 @@ function PublicKeyBlock({ label, value }: { label: string; value: string }) {
             await copyTextToClipboard(value).then(() => setCopied(true), () => setCopied(false));
           }}
         >
-          {copied ? "Copied" : "Copy"}
+          {copied ? tx("Copied") : tx("Copy")}
         </Button>
       </div>
       <Textarea readOnly value={value} aria-label={label} rows={6} className="mt-2 font-mono text-xs" />

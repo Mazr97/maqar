@@ -9,6 +9,7 @@ import {
   type ResponsibilityMetricView,
 } from "@paperclipai/shared";
 import { formatMetricRange, formatMetricValue } from "./responsibilities";
+import { uiText } from "../i18n/ui-text";
 
 /**
  * Geometry and words for the small charts a responsibility's metrics are
@@ -196,8 +197,8 @@ export function describeMetricTarget(metric: Pick<ResponsibilityMetricView, "kin
 export function metricReferences(metric: Pick<ResponsibilityMetricView, "kind" | "unit" | "display" | "target" | "direction" | "low" | "high">): { value: number; label: string }[] {
   if (metric.kind === "range" && metric.low !== null && metric.high !== null) {
     return [
-      { value: metric.high, label: `High ${formatMetricViewValue(metric, metric.high)}` },
-      { value: metric.low, label: `Low ${formatMetricViewValue(metric, metric.low)}` },
+      { value: metric.high, label: uiText("High {{high}}", { high: formatMetricViewValue(metric, metric.high) }) },
+      { value: metric.low, label: uiText("Low {{low}}", { low: formatMetricViewValue(metric, metric.low) }) },
     ];
   }
   if (metric.target === null || metric.kind === "yes_no") return [];

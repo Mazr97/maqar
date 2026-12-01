@@ -10,6 +10,7 @@ import { QueryErrorState, useQueryView } from "./QueryView";
 import type { EmailPublicationSummary } from "@paperclipai/shared";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { useUiText } from "../i18n/ui-text";
 
 // Email actions belong to the agent's task conversation. Only surface mail
 // without a task comment yet and delivery outcomes that need attention here.
@@ -84,6 +85,7 @@ function EmailDelivery({
   publication: EmailPublicationSummary;
   onResolved: () => void;
 }) {
+  const tx = useUiText();
   const [messageId, setMessageId] = useState("");
   const resolve = useMutation({
     mutationFn: (outcome: "sent" | "failed") =>
@@ -94,7 +96,7 @@ function EmailDelivery({
     <div className="space-y-2 text-xs text-muted-foreground">
       {p.request && !p.providerMessageId && (
         <article
-          aria-label="Email send intent"
+          aria-label={tx("Email send intent")}
           className={cn("task-context-notice space-y-3", ANALYTICS_MASK_CLASS)}
         >
           <p className="font-semibold">{p.request.subject ?? "Email reply"}</p>
@@ -111,7 +113,7 @@ function EmailDelivery({
       {p.outcome === "uncertain" && (
         <details>
           <summary className="cursor-pointer">
-            Resolve delivery after checking AgentMail
+            {tx("Resolve delivery after checking AgentMail")}
           </summary>
           <div className="space-y-2 py-2">
             <p>
@@ -119,10 +121,10 @@ function EmailDelivery({
               does not resend.
             </p>
             <Input
-              aria-label="Provider message ID"
+              aria-label={tx("Provider message ID")}
               value={messageId}
               onChange={(e) => setMessageId(e.target.value)}
-              placeholder="Provider message ID"
+              placeholder={tx("Provider message ID")}
             />
             <div className="flex gap-2">
               <Button
@@ -131,7 +133,7 @@ function EmailDelivery({
                 disabled={!messageId || resolve.isPending}
                 onClick={() => resolve.mutate("sent")}
               >
-                Confirm sent
+                {tx("Confirm sent")}
               </Button>
               <Button
                 size="sm"
@@ -139,7 +141,7 @@ function EmailDelivery({
                 disabled={resolve.isPending}
                 onClick={() => resolve.mutate("failed")}
               >
-                Confirm not sent
+                {tx("Confirm not sent")}
               </Button>
             </div>
             {resolve.isError && ( // query-error-ok: mutation result

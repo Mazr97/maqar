@@ -53,6 +53,7 @@ import { ResponsibilitiesEmpty } from "./ResponsibilitiesEmpty";
 import { HEALTH_ICON, HealthDot, ProposalsNotice } from "./ResponsibilityViewParts";
 import { ViewSwitcher } from "./ViewSwitcher";
 import type { DashboardViewProps } from "./view-props";
+import { useUiText } from "../../i18n/ui-text";
 
 const AVATAR_LIMIT = 5;
 const STATUS_OPTIONS = RESPONSIBILITY_STATUS_REPORT_STATUSES.map((value) => ({ value, label: RESPONSIBILITY_STATUS_REPORT_LABEL[value] }));
@@ -117,9 +118,10 @@ function Tile({ tile }: { tile: AgentStatusTile }) {
 }
 
 function AgentStack({ agentIds, agentsById }: { agentIds: readonly string[]; agentsById: ReadonlyMap<string, Agent> }) {
+  const tx = useUiText();
   if (agentIds.length === 0) return null;
   const shown = agentIds.slice(0, AVATAR_LIMIT);
-  const names = agentIds.map((id) => agentsById.get(id)?.name ?? "An agent");
+  const names = agentIds.map((id) => agentsById.get(id)?.name ?? tx("An agent"));
   return (
     <span className="flex shrink-0 items-center gap-1" aria-label={`Reporting here: ${names.join(", ")}`} role="img">
       <span className="flex -space-x-1">
@@ -136,9 +138,10 @@ function AgentStack({ agentIds, agentsById }: { agentIds: readonly string[]; age
 
 /** Who wrote the status (an agent or a person, and when), or whose view it is waiting for. */
 function ReporterCell({ row, actions }: { row: AgentStatusRow; actions: RowActions }) {
+  const tx = useUiText();
   const author = agentStatusAuthor(row, actions.agentName, actions.viewerUserId);
   const reporter = row.reporterAgentId ? actions.agentsById.get(row.reporterAgentId) : undefined;
-  const reporterName = row.reporterAgentId ? actions.agentName(row.reporterAgentId) ?? "An agent" : null;
+  const reporterName = row.reporterAgentId ? actions.agentName(row.reporterAgentId) ?? tx("An agent") : null;
   if (author && row.writtenAt) {
     const agent = row.authorAgentId ? actions.agentsById.get(row.authorAgentId) : undefined;
     return (
@@ -152,7 +155,7 @@ function ReporterCell({ row, actions }: { row: AgentStatusRow; actions: RowActio
           <span className="truncate">{author}</span>
         </span>
         <span className={cn("text-xs", row.outOfDate ? "text-(--status-task-icon-todo)" : "text-muted-foreground")}>
-          {row.outOfDate ? `Out of date · written ${writtenAgo(row.writtenAt, actions.now)}` : `Written ${writtenAgo(row.writtenAt, actions.now)}`}
+          {row.outOfDate ? tx("Out of date · written {{now}}", { now: writtenAgo(row.writtenAt, actions.now) }) : tx("Written {{now}}", { now: writtenAgo(row.writtenAt, actions.now) })}
         </span>
       </div>
     );
@@ -166,13 +169,14 @@ function ReporterCell({ row, actions }: { row: AgentStatusRow; actions: RowActio
         </span>
       ) : null}
       <span className="text-xs text-muted-foreground">
-        {!reporterName ? "No agent can report yet" : row.updateRequested ? "Asked for an update" : "No report yet"}
+        {!reporterName ? tx("No agent can report yet") : row.updateRequested ? tx("Asked for an update") : tx("No report yet")}
       </span>
     </div>
   );
 }
 
 const AgentStatusRowItem = memo(function AgentStatusRowItem({ row, actions }: { row: AgentStatusRow; actions: RowActions }) {
+  const tx = useUiText();
   const { responsibility } = row;
   const standard = responsibility.standard?.trim();
   const metric = agentStatusMetricCell(responsibility.rollup.metric);
@@ -208,7 +212,7 @@ const AgentStatusRowItem = memo(function AgentStatusRowItem({ row, actions }: { 
             </span>
           </>
         ) : (
-          <span className="text-xs text-muted-foreground">No metric yet</span>
+          <span className="text-xs text-muted-foreground">{tx("No metric yet")}</span>
         )}
       </div>
       <div className="@4xl:w-32 @4xl:shrink-0">
@@ -225,10 +229,10 @@ const AgentStatusRowItem = memo(function AgentStatusRowItem({ row, actions }: { 
             className="text-muted-foreground"
             disabled={!reporterName || row.updateRequested || asking}
             data-ask-update=""
-            aria-label={reporterName && !row.updateRequested ? `Ask ${reporterName} for an update on ${responsibility.title}` : undefined}
+            aria-label={reporterName && !row.updateRequested ? tx("Ask {{reporterName}} for an update on {{title}}", { reporterName, title: responsibility.title }) : undefined}
             onClick={() => actions.onAsk(row)}
           >
-            {!reporterName ? "No agent to ask" : row.updateRequested ? `Waiting for ${reporterName}` : asking ? "Asking…" : "Ask for an update"}
+            {!reporterName ? tx("No agent to ask") : row.updateRequested ? tx("Waiting for {{reporterName}}", { reporterName }) : asking ? tx("Asking…") : tx("Ask for an update")}
           </Button>
           <Button
             type="button"
@@ -236,10 +240,10 @@ const AgentStatusRowItem = memo(function AgentStatusRowItem({ row, actions }: { 
             variant="ghost"
             className="text-muted-foreground"
             data-edit-status=""
-            aria-label={`Edit the status of ${responsibility.title}`}
+            aria-label={tx("Edit the status of {{title}}", { title: responsibility.title })}
             onClick={() => actions.onEdit(row)}
           >
-            Edit
+            {tx("Edit")}
           </Button>
         </div>
       </div>
@@ -260,6 +264,7 @@ function AreaTable({
   onAddResponsibility: (areaId: string | null) => void;
   actions: RowActions;
 }) {
+  const tx = useUiText();
   const key = group.area?.id ?? "none";
   const listId = `agent-status-area-${key}`;
   const headline = group.headline;
@@ -276,13 +281,13 @@ function AreaTable({
           >
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-base font-semibold text-foreground">
-                {group.area?.title ?? "Not in an area"}
+                {group.area?.title ?? tx("Not in an area")}
                 {group.area?.status === "archived" ? <span className="font-normal text-muted-foreground"> · Archived</span> : null}
               </span>
               <span className="line-clamp-2 text-sm font-normal text-muted-foreground" data-area-headline="">
                 {headline
                   ? `${headline.text}${headline.by ? ` (${headline.by})` : headline.fromNumber ? " (from the number)" : ""}`
-                  : "Nothing you own is filed here yet."}
+                  : tx("Nothing you own is filed here yet.")}
               </span>
             </span>
             <span className="flex flex-wrap items-center gap-4 @3xl:flex-nowrap">
@@ -314,7 +319,7 @@ function AreaTable({
         <div className="flex justify-end">
           <Button size="xs" variant="ghost" className="text-muted-foreground" onClick={() => onAddResponsibility(group.area?.id ?? null)}>
             <Plus aria-hidden="true" />
-            New responsibility
+            {tx("New responsibility")}
           </Button>
         </div>
       )}
@@ -332,6 +337,7 @@ export function StatusReportDialog({
   onOpenChange: (open: boolean) => void;
   onSaved?: () => void;
 }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<ResponsibilityStatusReportStatus>("on_track");
   const [message, setMessage] = useState("");
@@ -374,17 +380,17 @@ export function StatusReportDialog({
       <DialogContent>
         <form className="flex flex-col gap-5" onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>Edit the status</DialogTitle>
+            <DialogTitle>{tx("Edit the status")}</DialogTitle>
             <DialogDescription>
               {row ? `${row.responsibility.title}: ` : ""}say where it stands and why. It shows as written by you until an agent writes a newer one.
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">Status</span>
-            <ViewSwitcher label="Status" options={STATUS_OPTIONS} value={status} onChange={setStatus} className="self-start" />
+            <span className="font-medium text-foreground">{tx("Status")}</span>
+            <ViewSwitcher label={tx("Status")} options={STATUS_OPTIONS} value={status} onChange={setStatus} className="self-start" />
           </div>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">Why, in one line</span>
+            <span className="font-medium text-foreground">{tx("Why, in one line")}</span>
             <Input
               autoFocus
               value={message}
@@ -394,7 +400,7 @@ export function StatusReportDialog({
             />
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">More detail <span className="font-normal text-muted-foreground">(optional)</span></span>
+            <span className="font-medium text-foreground">{tx("More detail")}{" "}<span className="font-normal text-muted-foreground">(optional)</span></span>
             <Textarea
               value={detail}
               rows={3}
@@ -409,10 +415,10 @@ export function StatusReportDialog({
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              {tx("Cancel")}
             </Button>
             <Button type="submit" disabled={!message.trim() || save.isPending}>
-              {save.isPending ? "Saving…" : "Save status"}
+              {save.isPending ? tx("Saving…") : tx("Save status")}
             </Button>
           </DialogFooter>
         </form>
@@ -442,6 +448,7 @@ function AgentStatusBody({
   read: ResponsibilityStatusReportsOverview;
   viewerUserId: string | null;
 }) {
+  const tx = useUiText();
   const { companyId, overview, agentsById, now, keepEmptyAreas, onAddResponsibility, onAddArea } = props;
   const queryClient = useQueryClient();
   const agentName = useCallback((id: string) => agentsById.get(id)?.name, [agentsById]);
@@ -486,7 +493,7 @@ function AgentStatusBody({
   return (
     <>
       <section aria-labelledby="agent-status-counts-heading" className="flex flex-col gap-3">
-        <h2 id="agent-status-counts-heading" className="sr-only">Where your responsibilities stand</h2>
+        <h2 id="agent-status-counts-heading" className="sr-only">{tx("Where your responsibilities stand")}</h2>
         <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-4" data-agent-status-tiles="">
           {tiles.tiles.map((tile) => <Tile key={tile.kind} tile={tile} />)}
         </div>
@@ -495,8 +502,8 @@ function AgentStatusBody({
 
       <Card elevation="low" className="gap-3 px-5 py-4" data-agent-status-summary="">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-sm font-semibold text-foreground">Summary</h2>
-          <span className="text-xs text-muted-foreground">Composed from what agents wrote</span>
+          <h2 className="text-sm font-semibold text-foreground">{tx("Summary")}</h2>
+          <span className="text-xs text-muted-foreground">{tx("Composed from what agents wrote")}</span>
         </div>
         <p className="text-sm text-foreground">{summary.lead}</p>
         {summary.lines.length > 0 ? (
@@ -513,7 +520,7 @@ function AgentStatusBody({
         ) : null}
         {summary.waiting ? (
           <p className="text-sm">
-            <span className="text-muted-foreground">Waiting on: </span>
+            <span className="text-muted-foreground">{tx("Waiting on:")}{" "}</span>
             <span className="text-foreground">{summary.waiting}</span>
           </p>
         ) : null}
@@ -528,12 +535,12 @@ function AgentStatusBody({
       <section aria-labelledby="agent-status-areas-heading" className="flex flex-col gap-5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <h2 id="agent-status-areas-heading" className="text-lg font-semibold text-foreground">Areas</h2>
-            <p className="text-sm text-muted-foreground">Each status as the agent closest to the work wrote it.</p>
+            <h2 id="agent-status-areas-heading" className="text-lg font-semibold text-foreground">{tx("Areas")}</h2>
+            <p className="text-sm text-muted-foreground">{tx("Each status as the agent closest to the work wrote it.")}</p>
           </div>
           <Button size="sm" onClick={onAddArea}>
             <Plus aria-hidden="true" />
-            New area
+            {tx("New area")}
           </Button>
         </div>
         {groups.length > 0 ? (
@@ -553,7 +560,7 @@ function AgentStatusBody({
             })}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Nothing you own yet. Review what was proposed for you, or add a new responsibility.</p>
+          <p className="text-sm text-muted-foreground">{tx("Nothing you own yet. Review what was proposed for you, or add a new responsibility.")}</p>
         )}
       </section>
 

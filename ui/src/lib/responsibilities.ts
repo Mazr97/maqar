@@ -24,15 +24,16 @@ import {
   type ResponsibilityMetricKind,
 } from "@paperclipai/shared";
 import { ApiError } from "@/api/client";
+import { uiText } from "../i18n/ui-text";
 
 /** Display order for status everywhere: what needs you first. */
 export const RESPONSIBILITY_HEALTH_ORDER: readonly ResponsibilityHealth[] = ["behind", "at_risk", "on_track", "not_measured"];
 
 export const RESPONSIBILITY_HEALTH_LABEL: Record<ResponsibilityHealth, string> = {
   behind: "Behind",
-  at_risk: "At risk",
-  on_track: "On track",
-  not_measured: "Not measured",
+  at_risk: uiText("At risk"),
+  on_track: uiText("On track"),
+  not_measured: uiText("Not measured"),
 };
 
 /**
@@ -232,7 +233,7 @@ export function describeReadingAge(updatedAt: Date | string, now: Date): string 
 /** The stale flag's words: "Not updated in 16 days". */
 export function describeStale(updatedAt: Date | string, now: Date): string {
   const days = daysBetween(updatedAt, now);
-  return `Not updated in ${days} ${days === 1 ? "day" : "days"}`;
+  return uiText("Not updated in {{days}} {{value}}", { days, value: days === 1 ? "day" : "days" });
 }
 
 /** How close (ms) an activity entry must be to `metricUpdatedAt` to be the same reading. */
@@ -259,8 +260,8 @@ export function lastReadingActor(
 }
 
 export const METRIC_DIRECTION_OPTIONS: ReadonlyArray<{ value: ResponsibilityMetricDirection; label: string }> = [
-  { value: "at_least", label: "At least (higher is better)" },
-  { value: "at_most", label: "At most (lower is better)" },
+  { value: "at_least", label: uiText("At least (higher is better)") },
+  { value: "at_most", label: uiText("At most (lower is better)") },
 ];
 
 // ---------------------------------------------------------------------------
@@ -683,18 +684,18 @@ export interface DelegationModeOption {
 export const RESPONSIBILITY_DELEGATION_MODE_OPTIONS: readonly DelegationModeOption[] = [
   {
     value: "plan_with_me",
-    title: "Plan it with me",
-    description: "The agent proposes a plan and waits for your approval before doing the work.",
+    title: uiText("Plan it with me"),
+    description: uiText("The agent proposes a plan and waits for your approval before doing the work."),
   },
   {
     value: "prepare_i_decide",
-    title: "Prepare it, I decide",
-    description: "The agent does the groundwork and brings the decision back to you.",
+    title: uiText("Prepare it, I decide"),
+    description: uiText("The agent does the groundwork and brings the decision back to you."),
   },
   {
     value: "handle_and_tell_me",
-    title: "Handle it and tell me",
-    description: "The agent does it end to end and tells you what it did.",
+    title: uiText("Handle it and tell me"),
+    description: uiText("The agent does it end to end and tells you what it did."),
   },
   // "own_from_now_on" is left out: a person gives an agent a task, a routine
   // or a project, never a whole responsibility.
@@ -734,13 +735,13 @@ export function delegationPrefillForReason(
   overdueProjects: readonly ResponsibilityOverdueProject[],
 ): { title: string; projectId: string | null } {
   const project = overdueProjects.find((candidate) => reason.startsWith(`${candidate.name} is `));
-  if (project) return { title: `Get “${project.name}” back on schedule`, projectId: project.id };
+  if (project) return { title: uiText("Get “{{name}}” back on schedule", { name: project.name }), projectId: project.id };
   return { title: reason, projectId: null };
 }
 
 /** Agent-run share of open work: `agentTasks` of `openTasks`, as a whole percentage. */
 export function agentPoweredShare(agentTasks: number, openTasks: number): { percent: number; label: string } {
-  if (openTasks <= 0) return { percent: 0, label: "No open tasks" };
+  if (openTasks <= 0) return { percent: 0, label: uiText("No open tasks") };
   const percent = Math.round((Math.min(agentTasks, openTasks) / openTasks) * 100);
   return { percent, label: `${agentTasks} of ${openTasks}` };
 }

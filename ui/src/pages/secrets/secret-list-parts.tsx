@@ -5,13 +5,15 @@ import { AgentAvatar } from "../../components/AgentAvatar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "../../lib/utils";
 import type { SecretOriginGroup } from "./secret-origin";
+import { useUiText } from "../../i18n/ui-text";
 
 /** Which agents hold the secret; falls back to other places it is set, then to "Not used yet". */
 export function SecretUsedBy({ agents, otherUseCount = 0 }: { agents: readonly Agent[]; otherUseCount?: number }) {
+  const tx = useUiText();
   if (agents.length === 0) {
     return (
       <span className="truncate text-sm text-muted-foreground">
-        {otherUseCount > 0 ? `Set in ${otherUseCount} ${otherUseCount === 1 ? "place" : "places"}` : "Not used yet"}
+        {otherUseCount > 0 ? tx("Set in {{otherUseCount}} {{value}}", { otherUseCount, value: otherUseCount === 1 ? "place" : "places" }) : tx("Not used yet")}
       </span>
     );
   }
@@ -31,12 +33,13 @@ export function SecretUsedBy({ agents, otherUseCount = 0 }: { agents: readonly A
 
 /** Who supplies the value: the organization, or each user (with how many have). */
 export function SecretProvidedBy({ perUser, coverage }: { perUser: boolean; coverage?: ReactNode }) {
+  const tx = useUiText();
   const Icon = perUser ? Users : Building2;
   return (
     <span className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
       <span className="truncate">
-        {perUser ? "Each user" : "Organization"}
+        {perUser ? tx("Each user") : tx("Organization")}
         {perUser && coverage ? <> · {coverage}</> : null}
       </span>
     </span>
@@ -44,18 +47,19 @@ export function SecretProvidedBy({ perUser, coverage }: { perUser: boolean; cove
 }
 
 export function HowSecretsWork() {
+  const tx = useUiText();
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button type="button" className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-foreground">
           <CircleHelp className="h-3.5 w-3.5" aria-hidden />
-          How secrets work
+          {tx("How secrets work")}
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-80 text-sm">
         <ol className="flex list-decimal flex-col gap-2 pl-4 text-muted-foreground">
-          <li>Add a secret once. The organization provides one shared value, or each user adds their own.</li>
-          <li>Choose which agents can use it, here or in an agent&apos;s settings. A project can set it for every task in that project.</li>
+          <li>{tx("Add a secret once. The organization provides one shared value, or each user adds their own.")}</li>
+          <li>{tx("Choose which agents can use it, here or in an agent's settings. A project can set it for every task in that project.")}</li>
           <li>
             When a run starts, the agent finds it as an environment variable, such as{" "}
             <code className="font-mono text-foreground">GITHUB_TOKEN</code>. The value is never shown again.

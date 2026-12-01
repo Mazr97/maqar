@@ -34,7 +34,7 @@ export function PanelFrame({ kit, artifacts, width = TASK_DETAIL_PANE_WIDTH }: {
         presentation="docked"
         contentMode="full-bleed"
         headerSize="task-detail"
-        className="flex-1 border-l-0"
+        className="flex-1 border-s-0"
         header={
           <div className="flex min-w-0 flex-1 items-center self-stretch">
             <SidePanelTabs

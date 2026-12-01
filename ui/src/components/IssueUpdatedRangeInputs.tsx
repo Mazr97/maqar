@@ -1,6 +1,7 @@
 import { Input } from "@/components/ui/input";
 import type { IssueFilterState } from "../lib/issue-filters";
 import { cn } from "../lib/utils";
+import { useUiText } from "../i18n/ui-text";
 
 function localDateString(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, "0");
@@ -19,14 +20,15 @@ export function IssueUpdatedRangeInputs({
   className?: string;
   inputClassName?: string;
 }) {
+  const tx = useUiText();
   const today = localDateString(new Date());
   return (
     <div className={cn("grid grid-cols-2 gap-2", className)} data-filter-options="updated-range">
       <label className="min-w-0 space-y-1">
-        <span className="text-xs text-muted-foreground">From</span>
+        <span className="text-xs text-muted-foreground">{tx("From")}</span>
         <Input
           type="date"
-          aria-label="Updated from"
+          aria-label={tx("Updated from")}
           value={state.updatedFrom ?? ""}
           max={state.updatedTo ?? today}
           onChange={(event) => onChange({ updatedFrom: event.target.value || null })}
@@ -34,10 +36,10 @@ export function IssueUpdatedRangeInputs({
         />
       </label>
       <label className="min-w-0 space-y-1">
-        <span className="text-xs text-muted-foreground">To</span>
+        <span className="text-xs text-muted-foreground">{tx("To")}</span>
         <Input
           type="date"
-          aria-label="Updated to"
+          aria-label={tx("Updated to")}
           value={state.updatedTo ?? ""}
           min={state.updatedFrom ?? undefined}
           max={today}

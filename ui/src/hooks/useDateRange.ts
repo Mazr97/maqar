@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { uiText } from "../i18n/ui-text";
 
 export type DatePreset = "mtd" | "7d" | "30d" | "ytd" | "all" | "custom";
 
 export const PRESET_LABELS: Record<DatePreset, string> = {
-  mtd: "Month to Date",
+  mtd: uiText("Month to Date"),
   "7d": "7 Days",
   "30d": "30 Days",
-  ytd: "Year to Date",
-  all: "All Time",
+  ytd: uiText("Year to Date"),
+  all: uiText("All Time"),
   custom: "Custom",
 };
 

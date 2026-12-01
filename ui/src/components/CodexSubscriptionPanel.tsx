@@ -1,6 +1,7 @@
 import { quotaUnavailableMessage } from "@/lib/quota-refresh";
 import type { QuotaWindow } from "@paperclipai/shared";
 import { cn, quotaSourceDisplayName } from "@/lib/utils";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 interface CodexSubscriptionPanelProps {
   windows: QuotaWindow[];
@@ -38,7 +39,7 @@ function detailText(window: QuotaWindow): string | null {
     minute: "2-digit",
     timeZoneName: "short",
   });
-  return `Resets ${formatted}`;
+  return uiText("Resets {{formatted}}", { formatted });
 }
 
 function fillClass(usedPercent: number | null): string {
@@ -58,6 +59,7 @@ export function CodexSubscriptionPanel({
   source = null,
   error = null,
 }: CodexSubscriptionPanelProps) {
+  const tx = useUiText();
   const ordered = orderedWindows(windows);
   const accountWindows = ordered.filter((window) => !isModelSpecific(window.label));
   const modelWindows = ordered.filter((window) => isModelSpecific(window.label));
@@ -67,10 +69,10 @@ export function CodexSubscriptionPanel({
       <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
         <div className="min-w-0">
           <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">
-            Codex subscription
+            {tx("Codex subscription")}
           </div>
           <div className="mt-1 text-sm text-muted-foreground">
-            Quota from the Codex subscription connected to this server.
+            {tx("Quota from the Codex subscription connected to this server.")}
           </div>
         </div>
         {source ? (
@@ -89,7 +91,7 @@ export function CodexSubscriptionPanel({
       <div className="mt-4 space-y-5">
         <div className="space-y-3">
           <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">
-            Account windows
+            {tx("Account windows")}
           </div>
           <div className="space-y-3">
             {accountWindows.map((window) => (
@@ -101,7 +103,7 @@ export function CodexSubscriptionPanel({
         {modelWindows.length > 0 ? (
           <div className="space-y-3">
             <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">
-              Model windows
+              {tx("Model windows")}
             </div>
             <div className="space-y-3">
               {modelWindows.map((window) => (

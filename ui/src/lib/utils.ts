@@ -2,6 +2,7 @@ import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { deriveAgentUrlKey, deriveProjectUrlKey, normalizeProjectUrlKey, hasNonAsciiContent } from "@paperclipai/shared";
 import type { BillingType, FinanceDirection, FinanceEventKind } from "@paperclipai/shared";
+import { uiText } from "../i18n/ui-text";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -116,24 +117,24 @@ export function formatDurationMs(ms: number): string {
 export function providerDisplayName(provider: string): string {
   const map: Record<string, string> = {
     anthropic: "Anthropic",
-    aws_bedrock: "AWS Bedrock",
+    aws_bedrock: uiText("AWS Bedrock"),
     openai: "OpenAI",
     openrouter: "OpenRouter",
     ollama: "Ollama",
-    "ollama-cloud": "Ollama Cloud",
+    "ollama-cloud": uiText("Ollama Cloud"),
     chatgpt: "ChatGPT",
     google: "Google",
     cursor: "Cursor",
-    jetbrains: "JetBrains AI",
+    jetbrains: uiText("JetBrains AI"),
   };
   return map[provider.toLowerCase()] ?? provider;
 }
 
 export function billingTypeDisplayName(billingType: BillingType): string {
   const map: Record<BillingType, string> = {
-    metered_api: "Metered API",
+    metered_api: uiText("Metered API"),
     subscription_included: "Subscription",
-    subscription_overage: "Subscription overage",
+    subscription_overage: uiText("Subscription overage"),
     credits: "Credits",
     fixed: "Fixed",
     unknown: "Unknown",
@@ -143,11 +144,11 @@ export function billingTypeDisplayName(billingType: BillingType): string {
 
 export function quotaSourceDisplayName(source: string): string {
   const map: Record<string, string> = {
-    "anthropic-oauth": "Anthropic OAuth",
-    "claude-cli": "Claude CLI",
-    "bedrock": "AWS Bedrock",
-    "codex-rpc": "Codex app server",
-    "codex-wham": "ChatGPT WHAM",
+    "anthropic-oauth": uiText("Anthropic OAuth"),
+    "claude-cli": uiText("Claude CLI"),
+    "bedrock": uiText("AWS Bedrock"),
+    "codex-rpc": uiText("Codex app server"),
+    "codex-wham": uiText("ChatGPT WHAM"),
   };
   return map[source] ?? source;
 }
@@ -226,20 +227,20 @@ export function visibleRunCostUsd(
 
 export function financeEventKindDisplayName(eventKind: FinanceEventKind): string {
   const map: Record<FinanceEventKind, string> = {
-    inference_charge: "Inference charge",
-    platform_fee: "Platform fee",
-    credit_purchase: "Credit purchase",
-    credit_refund: "Credit refund",
-    credit_expiry: "Credit expiry",
-    byok_fee: "BYOK fee",
-    gateway_overhead: "Gateway overhead",
-    log_storage_charge: "Log storage",
+    inference_charge: uiText("Inference charge"),
+    platform_fee: uiText("Platform fee"),
+    credit_purchase: uiText("Credit purchase"),
+    credit_refund: uiText("Credit refund"),
+    credit_expiry: uiText("Credit expiry"),
+    byok_fee: uiText("BYOK fee"),
+    gateway_overhead: uiText("Gateway overhead"),
+    log_storage_charge: uiText("Log storage"),
     logpush_charge: "Logpush",
-    provisioned_capacity_charge: "Provisioned capacity",
+    provisioned_capacity_charge: uiText("Provisioned capacity"),
     training_charge: "Training",
-    custom_model_import_charge: "Custom model import",
-    custom_model_storage_charge: "Custom model storage",
-    manual_adjustment: "Manual adjustment",
+    custom_model_import_charge: uiText("Custom model import"),
+    custom_model_storage_charge: uiText("Custom model storage"),
+    manual_adjustment: uiText("Manual adjustment"),
   };
   return map[eventKind];
 }

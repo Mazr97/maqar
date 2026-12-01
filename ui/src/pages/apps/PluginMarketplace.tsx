@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { AppLogo } from "./AppLogo";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 export type PluginTileState = "available" | "connected" | "attention";
 
@@ -116,6 +117,7 @@ export const PLUGIN_GRID = "grid gap-3 sm:grid-cols-2 xl:grid-cols-3";
 
 /** A titled block of plugin tiles. A category block also shows how many plugins it holds and links to all of them. */
 export function PluginShelf({ id, title, count, onSeeAll, children }: { id: string; title: string; count?: number; onSeeAll?: () => void; children: ReactNode }) {
+  const tx = useUiText();
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-6 flex-col gap-3">
       <div className="flex min-h-8 items-center justify-between gap-4">
@@ -125,7 +127,7 @@ export function PluginShelf({ id, title, count, onSeeAll, children }: { id: stri
         </h2>
         {onSeeAll ? (
           <Button type="button" variant="ghost" size="sm" className="-mr-3 h-8 text-muted-foreground" aria-label={`See all ${title}`} onClick={onSeeAll}>
-            See all
+            {tx("See all")}
           </Button>
         ) : null}
       </div>
@@ -138,15 +140,15 @@ export const PLUGIN_CATEGORY_ORDER = ["productivity", "developer", "communicatio
 export type PluginCategoryId = (typeof PLUGIN_CATEGORY_ORDER)[number];
 
 export const PLUGIN_CATEGORIES: Record<PluginCategoryId, { label: string; icon: LucideIcon }> = {
-  productivity: { label: "Productivity", icon: SquareCheck },
-  developer: { label: "Developer tools", icon: Code },
-  communication: { label: "Communication", icon: MessageCircle },
-  ai: { label: "AI models & agents", icon: Bot },
-  data: { label: "Data", icon: Database },
-  analytics: { label: "Analytics", icon: BarChart3 },
-  content: { label: "Content", icon: FileText },
-  commerce: { label: "Commerce", icon: ShoppingBag },
-  other: { label: "Other", icon: LayoutGrid },
+  productivity: { label: uiText("Productivity"), icon: SquareCheck },
+  developer: { label: uiText("Developer tools"), icon: Code },
+  communication: { label: uiText("Communication"), icon: MessageCircle },
+  ai: { label: uiText("AI models & agents"), icon: Bot },
+  data: { label: uiText("Data"), icon: Database },
+  analytics: { label: uiText("Analytics"), icon: BarChart3 },
+  content: { label: uiText("Content"), icon: FileText },
+  commerce: { label: uiText("Commerce"), icon: ShoppingBag },
+  other: { label: uiText("Other"), icon: LayoutGrid },
 };
 
 export const pluginCategoryId = (categories: readonly string[] | undefined): PluginCategoryId => {
@@ -160,11 +162,12 @@ export const isPluginCategoryId = (value: string | undefined): value is PluginCa
 
 /** List of the categories that have plugins; each opens that category's own page. */
 export function PluginCategories({ categories, onOpen }: { categories: PluginCategoryId[]; onOpen: (id: PluginCategoryId) => void }) {
+  const tx = useUiText();
   if (categories.length === 0) return null;
   return (
     <nav aria-labelledby="plugins-categories-title" className="flex flex-col gap-3">
       <h2 id="plugins-categories-title" className="text-base font-semibold text-foreground">
-        Categories
+        {tx("Categories")}
       </h2>
       <ul className="-mx-2 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-4">
         {categories.map((id) => {

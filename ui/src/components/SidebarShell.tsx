@@ -10,6 +10,7 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import { usePaneWidthReset } from "@/hooks/usePaneWidthReset";
+import { useUiText } from "../i18n/ui-text";
 
 const DEFAULT_SIDEBAR_WIDTH = 240;
 const MIN_SIDEBAR_WIDTH = 208;
@@ -51,6 +52,8 @@ type SidebarShellProps = {
   resizable?: boolean;
   storageKey?: string;
   className?: string;
+  /** Which edge of the viewport the sidebar is docked to. Defaults to left. */
+  side?: "left" | "right";
 };
 
 export function SidebarShell({
@@ -59,7 +62,10 @@ export function SidebarShell({
   resizable = false,
   storageKey = "paperclip.sidebar.width",
   className,
+  side = "left",
 }: SidebarShellProps) {
+  const dockedRight = side === "right";
+  const tx = useUiText();
   const [width, setWidth] = useState(() => readStoredSidebarWidth(storageKey));
   const [isResizing, setIsResizing] = useState(false);
   const shellRef = useRef<HTMLDivElement>(null);
@@ -111,7 +117,8 @@ export function SidebarShell({
     (event: PointerEvent<HTMLDivElement>) => {
       if (!dragState.current) return;
 
-      const nextWidth = dragState.current.startWidth + event.clientX - dragState.current.startX;
+      const delta = event.clientX - dragState.current.startX;
+      const nextWidth = dragState.current.startWidth + (dockedRight ? -delta : delta);
       const clamped = clampSidebarWidth(nextWidth);
       widthRef.current = clamped;
       setWidth(clamped);
@@ -127,15 +134,19 @@ export function SidebarShell({
     writeStoredSidebarWidth(storageKey, widthRef.current);
   }, [storageKey]);
 
+  // When the sidebar is docked on the right, pulling the handle leftwards widens it.
+  const widenKey = dockedRight ? "ArrowLeft" : "ArrowRight";
+  const narrowKey = dockedRight ? "ArrowRight" : "ArrowLeft";
+
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
       if (!canResize) return;
       const currentWidth = resetting ? shellRef.current!.getBoundingClientRect().width : width;
 
-      if (event.key === "ArrowLeft") {
+      if (event.key === narrowKey) {
         event.preventDefault();
         commitWidth(currentWidth - SIDEBAR_WIDTH_STEP);
-      } else if (event.key === "ArrowRight") {
+      } else if (event.key === widenKey) {
         event.preventDefault();
         commitWidth(currentWidth + SIDEBAR_WIDTH_STEP);
       } else if (event.key === "Home") {
@@ -146,14 +157,14 @@ export function SidebarShell({
         commitWidth(MAX_SIDEBAR_WIDTH);
       }
     },
-    [canResize, commitWidth, width, resetting],
+    [canResize, commitWidth, width, resetting, narrowKey, widenKey],
   );
 
   return (
     <div ref={shellRef} className={cn("sidebar-shell relative h-full shrink-0", className)} style={sidebarStyle}
       data-width-resetting={resetting && canResize && !isResizing || undefined} onTransitionEnd={onResetTransitionEnd}>
       <div
-        className="sidebar-shell-panel absolute inset-y-0 left-0 flex flex-col overflow-hidden z-0"
+        className={cn("sidebar-shell-panel absolute inset-y-0 flex flex-col overflow-hidden z-0", dockedRight ? "right-0" : "left-0")}
         style={sidebarStyle}
       >
         {children}
@@ -161,7 +172,7 @@ export function SidebarShell({
       {canResize ? (
         <div
           role="separator"
-          aria-label="Resize sidebar"
+          aria-label={tx("Resize sidebar")}
           aria-orientation="vertical"
           aria-valuemin={MIN_SIDEBAR_WIDTH}
           aria-valuemax={MAX_SIDEBAR_WIDTH}
@@ -169,7 +180,7 @@ export function SidebarShell({
           tabIndex={0}
           data-dragging={isResizing ? "" : undefined}
           className="pane-resize-handle group absolute inset-y-0 z-20 cursor-col-resize touch-none outline-none"
-          style={{ right: -4, width: 8 }}
+          style={dockedRight ? { left: -4, width: 8 } : { right: -4, width: 8 }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={endResize}

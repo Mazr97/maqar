@@ -30,6 +30,7 @@ import {
   type AreaGroup,
 } from "./responsibilities";
 import { issueUrl, projectUrl } from "./utils";
+import { uiText } from "../i18n/ui-text";
 
 /**
  * Derivations for the simpler views of the Dashboard and the responsibility
@@ -51,21 +52,21 @@ export type DashboardView = "full" | "outline" | "outline_v2" | "board" | "excep
 export type ResponsibilityPageView = "full" | "scorecard" | "moving" | "one_screen" | "one_screen_v2";
 
 export const DASHBOARD_VIEW_OPTIONS: readonly ViewOption<DashboardView>[] = [
-  { value: "full", label: "Full" },
-  { value: "outline", label: "Outline" },
-  { value: "outline_v2", label: "Outline v2" },
-  { value: "board", label: "Board" },
-  { value: "exceptions", label: "Exceptions" },
-  { value: "automation", label: "Automation" },
-  { value: "agent_status", label: "Agent status" },
+  { value: "full", label: uiText("Full") },
+  { value: "outline", label: uiText("Outline") },
+  { value: "outline_v2", label: uiText("Outline v2") },
+  { value: "board", label: uiText("Board") },
+  { value: "exceptions", label: uiText("Exceptions") },
+  { value: "automation", label: uiText("Automation") },
+  { value: "agent_status", label: uiText("Agent status") },
 ];
 
 export const RESPONSIBILITY_PAGE_VIEW_OPTIONS: readonly ViewOption<ResponsibilityPageView>[] = [
-  { value: "full", label: "Full" },
-  { value: "scorecard", label: "Scorecard" },
-  { value: "moving", label: "What's moving" },
-  { value: "one_screen", label: "One screen" },
-  { value: "one_screen_v2", label: "One screen v2" },
+  { value: "full", label: uiText("Full") },
+  { value: "scorecard", label: uiText("Scorecard") },
+  { value: "moving", label: uiText("What's moving") },
+  { value: "one_screen", label: uiText("One screen") },
+  { value: "one_screen_v2", label: uiText("One screen v2") },
 ];
 
 export const DASHBOARD_VIEW_STORAGE_KEY = "paperclip:responsibilities:dashboard-view";
@@ -147,11 +148,11 @@ export function overallStanding(counts: Record<ResponsibilityHealth, number>): O
     const lead = `${count(behind, "responsibility", "responsibilities")} ${isAre(behind)} behind`;
     sentence = atRisk > 0 ? `${lead} and ${atRisk} ${isAre(atRisk)} at risk.` : `${lead}.`;
   } else if (atRisk > 0) {
-    sentence = `Nothing is behind. ${count(atRisk, "responsibility", "responsibilities")} ${isAre(atRisk)} at risk.`;
+    sentence = uiText("Nothing is behind. {{value}} {{atRisk}} at risk.", { value: count(atRisk, "responsibility", "responsibilities"), atRisk: isAre(atRisk) });
   } else if (onTrack > 0) {
     sentence = notMeasured === 0
       ? "Everything you own is on track."
-      : `Nothing is behind or at risk. ${count(notMeasured, "responsibility", "responsibilities")} ${isAre(notMeasured)} not measured yet.`;
+      : uiText("Nothing is behind or at risk. {{value}} {{notMeasured}} not measured yet.", { value: count(notMeasured, "responsibility", "responsibilities"), notMeasured: isAre(notMeasured) });
   } else {
     sentence = "Nothing you own is measured yet.";
   }
@@ -399,8 +400,8 @@ export function responsibilityWorkList(
       id: project.id,
       title: project.name,
       href: projectUrl(project),
-      attention: due?.late ? `Late · ${due.label}` : null,
-      note: due && !due.late ? `Due ${due.label}` : null,
+      attention: due?.late ? uiText("Late · {{label}}", { label: due.label }) : null,
+      note: due && !due.late ? uiText("Due {{label}}", { label: due.label }) : null,
       project,
     });
   }
@@ -532,7 +533,7 @@ export function describeMetricGap(metric: MetricForGap): string | null {
     const range = formatRange(low, high, unit);
     if (current < low) return `${formatGapAmount(roundGap(low - current), unit)} below the range ${range}`;
     if (current > high) return `${formatGapAmount(roundGap(current - high), unit)} above the range ${range}`;
-    return `Inside the range ${range}`;
+    return uiText("Inside the range {{range}}", { range });
   }
   const { target } = metric;
   if (target === null) return null;
@@ -543,11 +544,11 @@ export function describeMetricGap(metric: MetricForGap): string | null {
   if (atMost) {
     if (diff > 0) return `${amount} over the limit of ${targetText}`;
     if (diff < 0) return `${amount} inside the limit of ${targetText}`;
-    return `Right at the limit of ${targetText}`;
+    return uiText("Right at the limit of {{targetText}}", { targetText });
   }
   if (diff > 0) return `${amount} short of ${targetText}`;
   if (diff < 0) return `${amount} past the target of ${targetText}`;
-  return `Right at the target of ${targetText}`;
+  return uiText("Right at the target of {{targetText}}", { targetText });
 }
 
 /**
@@ -585,11 +586,11 @@ export function describeMissingMeasure(
   const name = lowerFirst(metric.name.trim());
   if (metric.kind === "yes_no") return metric.current === null ? "No answer yet." : null;
   if (metric.kind === "range") {
-    if (metric.low === null || metric.low === undefined || metric.high === null || metric.high === undefined) return `No range set for ${name}.`;
+    if (metric.low === null || metric.low === undefined || metric.high === null || metric.high === undefined) return uiText("No range set for {{name}}.", { name });
   } else if (metric.target === null) {
-    return `No target set for ${name}.`;
+    return uiText("No target set for {{name}}.", { name });
   }
-  if (metric.current === null) return `No reading of ${name} yet.`;
+  if (metric.current === null) return uiText("No reading of {{name}} yet.", { name });
   return null;
 }
 
@@ -642,7 +643,7 @@ export function explainResponsibilityStatus(
   if (rollup.healthOverridden) {
     const note = responsibility.healthNote?.trim();
     const label = RESPONSIBILITY_HEALTH_LABEL[health].toLowerCase();
-    lines.push({ kind: "override", role: "note", text: note ? `You marked it ${label}: ${note}` : `You marked it ${label}.` });
+    lines.push({ kind: "override", role: "note", text: note ? uiText("You marked it {{label}}: {{note}}", { label, note }) : uiText("You marked it {{label}}.", { label }) });
   }
   const attention = workSummary.filter((signal) => signal.tone === "attention");
   let candidates: ExplanationLine[];
@@ -662,10 +663,10 @@ export function explainResponsibilityStatus(
       // Nothing flagged: say what work there is and who has it, or that there is none.
       const hasWork = rollup.projects + rollup.routines + rollup.openTasks + rollup.doneTasks > 0;
       if (!hasWork) {
-        candidates = [{ kind: "no_work", role: "holding", text: "No work is filed under this yet." }];
+        candidates = [{ kind: "no_work", role: "holding", text: uiText("No work is filed under this yet.") }];
       } else if (health !== "not_measured") {
         const present = workSummary.map((signal) => ({ kind: signal.kind, role: "note" as const, text: signal.text }));
-        candidates = present.length > 0 ? present : [{ kind: "no_open_work", role: "note", text: "Nothing under this is open right now." }];
+        candidates = present.length > 0 ? present : [{ kind: "no_open_work", role: "note", text: uiText("Nothing under this is open right now.") }];
       }
     }
   }
@@ -737,7 +738,7 @@ export function workBearings(
         : null;
       const dueSoon = daysUntil !== null && daysUntil <= RESPONSIBILITY_DUE_SOON_DAYS;
       if (project.status === "in_progress" && (dueSoon || project.leadAgentId)) {
-        const parts = [dueSoon && due ? `Due ${due.label}, in progress` : "In progress"];
+        const parts = [dueSoon && due ? uiText("Due {{label}}, in progress", { label: due.label }) : "In progress"];
         if (project.leadAgentId) parts.push(`led by ${agentLabel(project.leadAgentId, agentName)}`);
         return { item, bearing: "moving", reason: parts.join(", "), finished: false };
       }
@@ -747,29 +748,29 @@ export function workBearings(
     if (item.kind === "task") {
       const { task } = item;
       if (task.status === "blocked") return { item, bearing: "holding", reason: "Blocked", finished: false };
-      if (!task.assigneeAgentId && !task.assigneeUserId) return { item, bearing: "holding", reason: "Not assigned to anyone", finished: false };
+      if (!task.assigneeAgentId && !task.assigneeUserId) return { item, bearing: "holding", reason: uiText("Not assigned to anyone"), finished: false };
       if (task.assigneeAgentId) {
         const name = agentLabel(task.assigneeAgentId, agentName);
-        const reason = task.status === "in_progress" ? `In progress with ${name}`
-          : task.status === "in_review" ? `In review with ${name}`
-          : `With ${name}, not started`;
+        const reason = task.status === "in_progress" ? uiText("In progress with {{name}}", { name })
+          : task.status === "in_review" ? uiText("In review with {{name}}", { name })
+          : uiText("With {{name}}, not started", { name });
         return { item, bearing: "moving", reason, finished: false };
       }
       const who = task.assigneeUserId === detail.ownerUserId ? "you" : "a person";
-      return { item, bearing: "neutral", reason: task.status === "in_review" ? `In review with ${who}` : `With ${who}`, finished: false };
+      return { item, bearing: "neutral", reason: task.status === "in_review" ? uiText("In review with {{who}}", { who }) : uiText("With {{who}}", { who }), finished: false };
     }
     const { routine } = item;
     if (item.attention) return { item, bearing: "holding", reason: item.attention, finished: false };
     if (routine.status === "paused") return { item, bearing: "holding", reason: "Paused", finished: false };
-    if (!routine.assigneeAgentId) return { item, bearing: "holding", reason: "No agent runs it", finished: false };
+    if (!routine.assigneeAgentId) return { item, bearing: "holding", reason: uiText("No agent runs it"), finished: false };
     const detailText = routineRunDetail(
       signals.find((signal) => signal.kind === "routine_active" && signal.refId === routine.id),
       routine.title,
     );
     if (detailText && GOOD_LAST_RUN.test(detailText)) {
-      return { item, bearing: "moving", reason: `Active, ${detailText}`, finished: false };
+      return { item, bearing: "moving", reason: uiText("Active, {{detailText}}", { detailText }), finished: false };
     }
-    return { item, bearing: "neutral", reason: detailText ? `Active, ${detailText}` : "Active", finished: false };
+    return { item, bearing: "neutral", reason: detailText ? uiText("Active, {{detailText}}", { detailText }) : "Active", finished: false };
   });
   const ordered = marked
     .map((entry, index) => ({ entry, index }))
@@ -782,7 +783,7 @@ export function workBearings(
     .map((task): BearingItem => ({
       item: { kind: "task", id: task.id, title: task.title, href: issueUrl(task), attention: null, note: null, task },
       bearing: "moving",
-      reason: `Completed ${describeReadingAge(task.updatedAt, now)}`,
+      reason: uiText("Completed {{now}}", { now: describeReadingAge(task.updatedAt, now) }),
       finished: true,
     }));
   return [...ordered, ...recent];

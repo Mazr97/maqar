@@ -1,4 +1,5 @@
 import type { ToastInput } from "@/context/ToastContext";
+import { uiText } from "../i18n/ui-text";
 
 export interface BuiltInAgentPausedToastOptions {
   /** Display name of the paused built-in agent, e.g. "Briefs Agent". */
@@ -21,8 +22,8 @@ export function buildBuiltInAgentPausedToast(options: BuiltInAgentPausedToastOpt
   return {
     dedupeKey: `built-in-agent-paused:${options.displayName}`,
     title: `${options.displayName} is paused`,
-    body: `Resume the agent to generate this ${noun}.`,
+    body: uiText("Resume the agent to generate this {{noun}}.", { noun }),
     tone: "warn",
-    action: { label: "View agent", href: options.agentHref },
+    action: { label: uiText("View agent"), href: options.agentHref },
   };
 }

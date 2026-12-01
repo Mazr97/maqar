@@ -56,6 +56,7 @@ import {
 } from "./connection-owner";
 import { describeError } from "@/api/errors";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 const BROWSE_HREF = "/apps";
 
@@ -116,6 +117,7 @@ const STATUS_CLASS: Record<AppStatus["tone"], string> = {
 };
 
 export function Connections() {
+  const tx = useUiText();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { pushToast } = useToast();
@@ -132,8 +134,8 @@ export function Connections() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Plugins", href: "/apps" },
-      { label: "Connections" },
+      { label: tx("Plugins"), href: "/apps" },
+      { label: tx("Connections") },
     ]);
     return () => setBreadcrumbs([]);
   }, [setBreadcrumbs]);
@@ -183,7 +185,7 @@ export function Connections() {
     },
     onError: (error) => {
       authorization.cancel();
-      pushToast({ title: "Couldn’t reach Paperclip Cloud", body: describeError(error).body, tone: "error" });
+      pushToast({ title: tx("Couldn’t reach Paperclip Cloud"), body: describeError(error).body, tone: "error" });
     },
   });
 
@@ -202,12 +204,12 @@ export function Connections() {
       const body = target.remainingConnectionCount > 0
         ? `${target.appName} still has ${target.remainingConnectionCount} active ${target.remainingConnectionCount === 1 ? "connection" : "connections"} available to agents.`
         : `${target.appName} is no longer available to agents and its credentials are deleted. Connecting it again needs a new sign-in or key.`;
-      pushToast(connectionRemovalToast({ title: "Connection deleted", body, providerAccess: removed?.removal?.providerAccess, signInRemoval: removed?.removal?.signInRemoval }));
+      pushToast(connectionRemovalToast({ title: tx("Connection deleted"), body, providerAccess: removed?.removal?.providerAccess, signInRemoval: removed?.removal?.signInRemoval }));
       setConnectionToDelete(null);
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't delete the connection",
+        title: tx("Couldn't delete the connection"),
         body: describeError(error).body,
         tone: "error",
       }),
@@ -312,7 +314,7 @@ export function Connections() {
   const visibleRows = filter === "attention" ? rowsNeedingAttention : rows;
 
   if (!selectedCompanyId) {
-    return <div className="p-6 text-sm text-muted-foreground">Select an organization to manage apps.</div>;
+    return <div className="p-6 text-sm text-muted-foreground">{tx("Select an organization to manage apps.")}</div>;
   }
 
   const loading = applicationsQuery.isLoading || connectionsQuery.isLoading || galleryQuery.isLoading
@@ -329,7 +331,7 @@ export function Connections() {
           onEnable={() => {
             authorization.reserve();
             const verificationUrl = connectorEnrollmentQuery.data?.verificationUrl;
-            if (verificationUrl) void authorization.open(verificationUrl).catch(error => pushToast({ title: "Couldn’t open sign-in", body: error.message, tone: "error" }));
+            if (verificationUrl) void authorization.open(verificationUrl).catch(error => pushToast({ title: tx("Couldn’t open sign-in"), body: error.message, tone: "error" }));
             else startConnectorEnrollment.mutate();
           }}
         />
@@ -345,12 +347,12 @@ export function Connections() {
         <div className="space-y-5">
           <header className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">Connections</h1>
+              <h1 className="text-2xl font-bold tracking-tight">{tx("Connections")}</h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                The tools you’ve connected, and whether they’re working.
+                {tx("The tools you’ve connected, and whether they’re working.")}
               </p>
             </div>
-            <Button onClick={() => navigate(BROWSE_HREF)}>Connect an app</Button>
+            <Button onClick={() => navigate(BROWSE_HREF)}>{tx("Connect an app")}</Button>
           </header>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -379,10 +381,10 @@ export function Connections() {
                   {reviewCount} {reviewCount === 1 ? "action is" : "actions are"} waiting for your OK
                 </div>
                 <div className="truncate text-xs text-amber-700 dark:text-amber-300">
-                  Your agents paused to check with you before making a change.
+                  {tx("Your agents paused to check with you before making a change.")}
                 </div>
               </div>
-              <span className="shrink-0 text-xs font-semibold text-amber-800 dark:text-amber-200">Review →</span>
+              <span className="shrink-0 text-xs font-semibold text-amber-800 dark:text-amber-200">{tx("Review →")}</span>
             </button>
           )}
 
@@ -401,7 +403,7 @@ export function Connections() {
                   {floatSummary(rowsNeedingAttention)}
                 </div>
               </div>
-              <span className="shrink-0 text-xs font-semibold text-red-800 dark:text-red-200">Fix →</span>
+              <span className="shrink-0 text-xs font-semibold text-red-800 dark:text-red-200">{tx("Fix →")}</span>
             </button>
           )}
 
@@ -409,12 +411,12 @@ export function Connections() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/40 text-left text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-                  <th className="px-4 py-2.5">Connection</th>
-                  <th className="px-4 py-2.5">Type</th>
-                  <th className="px-4 py-2.5">Connected by</th>
-                  <th className="px-4 py-2.5">Status</th>
-                  <th className="px-4 py-2.5">Actions</th>
-                  <th className="px-4 py-2.5">Last used</th>
+                  <th className="px-4 py-2.5">{tx("Connection")}</th>
+                  <th className="px-4 py-2.5">{tx("Type")}</th>
+                  <th className="px-4 py-2.5">{tx("Connected by")}</th>
+                  <th className="px-4 py-2.5">{tx("Status")}</th>
+                  <th className="px-4 py-2.5">{tx("Actions")}</th>
+                  <th className="px-4 py-2.5">{tx("Last used")}</th>
                   <th className="px-4 py-2.5" />
                 </tr>
               </thead>
@@ -426,12 +428,12 @@ export function Connections() {
                     connection && isRetiredComposioConnection(connection) ? RETIRED_COMPOSIO_MESSAGE :
                     status.tone === "attention"
                       ? connection?.authKind === "oauth"
-                        ? "Reconnect required — sign in again to restore access."
-                        : "The key stopped working — reconnect to fix."
+                        ? tx("Reconnect required — sign in again to restore access.")
+                        : tx("The key stopped working — reconnect to fix.")
                       : status.tone === "paused"
-                        ? "Paused — agents can’t use it right now."
+                        ? tx("Paused — agents can’t use it right now.")
                         : status.tone === "not_connected"
-                          ? "Connect it so agents can use it."
+                          ? tx("Connect it so agents can use it.")
                           : row.displayName !== application.name
                             ? application.name
                             : null;
@@ -439,11 +441,11 @@ export function Connections() {
                     ? `/apps/${connection.id}/permissions`
                     : `/apps/app/${application.id}/permissions`;
                   const actionLabel = !connection
-                    ? "Connect"
-                    : connection && isRetiredComposioConnection(connection) ? "Review"
+                    ? tx("Connect")
+                    : connection && isRetiredComposioConnection(connection) ? tx("Review")
                     : status.tone === "attention"
-                      ? "Reconnect"
-                      : "Permissions";
+                      ? tx("Reconnect")
+                      : tx("Permissions");
                   return (
                     <tr
                       key={connection?.id ?? application.id}
@@ -516,7 +518,7 @@ export function Connections() {
                               variant="ghost"
                               size="icon-sm"
                               className="text-muted-foreground hover:text-destructive"
-                              aria-label={`Delete ${row.displayName} connection`}
+                              aria-label={tx("Delete {{displayName}} connection", { displayName: row.displayName })}
                               onClick={(event) => {
                                 event.stopPropagation();
                                 setConnectionToDelete({
@@ -542,7 +544,7 @@ export function Connections() {
 
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-xs text-muted-foreground">
-              Apps you connect become available to every agent unless you change “Who can use it”.
+              {tx("Apps you connect become available to every agent unless you change “Who can use it”.")}
             </p>
           </div>
         </div>
@@ -561,13 +563,13 @@ export function Connections() {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {connectionToDelete && connectionToDelete.remainingConnectionCount > 0
-                ? `This connection's saved credentials are deleted and agents lose access through it immediately. Agents can still use ${connectionToDelete.appName} through ${connectionToDelete.remainingConnectionCount} other active ${connectionToDelete.remainingConnectionCount === 1 ? "connection" : "connections"}.`
-                : "The saved credentials are deleted and agents lose access immediately. Connecting it again later needs a new sign-in or key."}
+                ? tx("This connection's saved credentials are deleted and agents lose access through it immediately. Agents can still use {{appName}} through {{remainingConnectionCount}} other active {{value}}.", { appName: connectionToDelete.appName, remainingConnectionCount: connectionToDelete.remainingConnectionCount, value: connectionToDelete.remainingConnectionCount === 1 ? "connection" : "connections" })
+                : tx("The saved credentials are deleted and agents lose access immediately. Connecting it again later needs a new sign-in or key.")}
               {connectionToDelete?.googleWorkspace ? ` ${GOOGLE_CONTENT_DELETION_NOTICE}` : null}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleteConnection.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleteConnection.isPending}>{tx("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={!connectionToDelete || deleteConnection.isPending}
@@ -577,7 +579,7 @@ export function Connections() {
               }}
             >
               {deleteConnection.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-              {deleteConnection.isPending ? "Deleting..." : "Delete connection"}
+              {deleteConnection.isPending ? "Deleting..." : tx("Delete connection")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -599,12 +601,13 @@ function CloudConnectorEnrollmentBanner({
   busy: boolean;
   onEnable: () => void;
 }) {
+  const tx = useUiText();
   if (status?.configured) {
     return (
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
         <ShieldCheck className="h-5 w-5 text-primary" />
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-semibold text-foreground">Paperclip-managed sign-in is ready</div>
+          <div className="text-sm font-semibold text-foreground">{tx("Paperclip-managed sign-in is ready")}</div>
           <div className="truncate text-xs text-muted-foreground">
             Provider authorization uses {status.brokerBaseUrl}; credentials stay in this instance.
           </div>
@@ -620,10 +623,10 @@ function CloudConnectorEnrollmentBanner({
         <Cloud className="h-5 w-5 text-muted-foreground" />
         <div className="text-sm text-muted-foreground">
           {status?.status === "unreachable"
-            ? "Paperclip couldn’t reach Paperclip Cloud. Managed sign-in will be checked again shortly."
+            ? tx("Paperclip couldn’t reach Paperclip Cloud. Managed sign-in will be checked again shortly.")
             : status?.status === "misconfigured"
-            ? "Paperclip Cloud settings on this instance are incomplete. Ask your instance administrator to finish them."
-            : "Paperclip Cloud enrollment status is unavailable."}
+            ? tx("Paperclip Cloud settings on this instance are incomplete. Ask your instance administrator to finish them.")
+            : tx("Paperclip Cloud enrollment status is unavailable.")}
         </div>
       </div>
     );
@@ -633,15 +636,15 @@ function CloudConnectorEnrollmentBanner({
       <Cloud className="h-5 w-5 text-muted-foreground" />
       <div className="min-w-0 flex-1">
         <div className="text-sm font-semibold text-foreground">
-          {status?.status === "pending" ? "Finish Paperclip Cloud enrollment" : "Enable Paperclip-managed sign-in"}
+          {status?.status === "pending" ? tx("Finish Paperclip Cloud enrollment") : tx("Enable Paperclip-managed sign-in")}
         </div>
         <div className="text-xs text-muted-foreground">
-          Confirm this server’s exact address before Cloud can return encrypted Google credentials to it.
+          {tx("Confirm this server’s exact address before Cloud can return encrypted Google credentials to it.")}
         </div>
       </div>
       <Button variant="outline" size="sm" disabled={busy} onClick={onEnable}>
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-        {status?.status === "pending" ? "Continue enrollment" : "Enable"}
+        {status?.status === "pending" ? tx("Continue enrollment") : tx("Enable")}
       </Button>
     </div>
   );
@@ -695,12 +698,13 @@ function floatSummary(rows: AppRow[]): string {
 }
 
 function EmptyConnections({ onBrowse }: { onBrowse: () => void }) {
+  const tx = useUiText();
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold tracking-tight">Connections</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{tx("Connections")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          The tools you’ve connected, and whether they’re working.
+          {tx("The tools you’ve connected, and whether they’re working.")}
         </p>
       </header>
 
@@ -708,13 +712,13 @@ function EmptyConnections({ onBrowse }: { onBrowse: () => void }) {
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted">
           <AppWindow className="h-6 w-6 text-muted-foreground" />
         </div>
-        <p className="mt-4 text-sm font-medium text-foreground">No connections yet.</p>
+        <p className="mt-4 text-sm font-medium text-foreground">{tx("No connections yet.")}</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Add one from <span className="font-medium text-foreground">Apps</span> to give your agents
+          Add one from <span className="font-medium text-foreground">{tx("Apps")}</span> to give your agents
           the tools they need.
         </p>
         <Button className="mt-6" onClick={onBrowse}>
-          Browse apps
+          {tx("Browse apps")}
         </Button>
       </div>
     </div>

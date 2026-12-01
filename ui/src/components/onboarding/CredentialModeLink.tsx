@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { cn } from "../../lib/utils";
 import type { CredentialMode } from "./ModelSourceTiles";
 import { LINK_LABEL_FADE_IN, LINK_LABEL_FADE_OUT } from "./onboarding-motion";
+import { uiText } from "../../i18n/ui-text";
 
 /**
  * The credential-mode switch as a line of text instead of a checkbox — an
@@ -18,8 +19,8 @@ import { LINK_LABEL_FADE_IN, LINK_LABEL_FADE_OUT } from "./onboarding-motion";
  */
 
 const LINK_LABEL: Record<CredentialMode, string> = {
-  subscription: "Use subscription instead",
-  api: "Use API key instead",
+  subscription: uiText("Use subscription instead"),
+  api: uiText("Use API key instead"),
 };
 const NATIVE_MODES: CredentialMode[] = ["subscription", "api"];
 

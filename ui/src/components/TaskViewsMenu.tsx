@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { TASK_VIEW_GROUPS, taskView, type TaskViewKey } from "@/lib/task-views";
 import { cn } from "@/lib/utils";
+import { useUiText } from "../i18n/ui-text";
 
 /**
  * The single control for Inbox views and task status presets (PAP-670).
@@ -28,6 +29,7 @@ export function TaskViewsMenu({
   badgeCount?: number;
   coordinator?: boolean;
 }) {
+  const tx = useUiText();
   const active = taskView(value);
   return (
     <DropdownMenu>
@@ -36,7 +38,7 @@ export function TaskViewsMenu({
           size="sm"
           variant="outline"
           className="h-8 gap-1.5"
-          aria-label={`Change view — currently ${active.label}`}
+          aria-label={tx("Change view — currently {{label}}", { label: active.label })}
         >
           <span className="max-w-(--sz-160px) truncate font-medium">{active.label}</span>
           <ChevronDown aria-hidden="true" className="h-3.5 w-3.5 text-muted-foreground" />

@@ -7,6 +7,7 @@ import { DecisionCardFooter } from "@/components/DecisionCardFooter";
 import { StalledReviewActions } from "@/components/StalledReviewActions";
 import { Button } from "@/components/ui/button";
 import { NeedsYouPanel, NeedsYouPanelNote, NeedsYouPanelRow } from "./NeedsYouCardKit";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 /**
  * Bodies of the Needs You cards whose real action lives on the task (PAP-775,
@@ -36,7 +37,7 @@ const metadataString = (item: AttentionItem, key: string) => {
 
 /** "NEE-19 · Review pilot consent copy". */
 const taskLine = (task: { identifier?: string | null; title?: string | null }) =>
-  [task.identifier, task.title].filter(Boolean).join(" · ") || "Task";
+  [task.identifier, task.title].filter(Boolean).join(" · ") || uiText("Task");
 
 /** The assignee's name, from the same agent and people lists the page reads. */
 function assigneeName(item: AttentionItem, agentMap?: ReadonlyMap<string, Agent>, userLabelMap?: ReadonlyMap<string, string>): string | null {
@@ -58,6 +59,7 @@ function OpenButton({ href, onOpen, variant = "default", children }: { href: str
  * card opens it.
  */
 export function ReviewTaskCardBody({ item, companyId, agentMap, userLabelMap, leading, footerContext, onOpen }: NeedsYouCardBodyProps) {
+  const tx = useUiText();
   const assignee = assigneeName(item, agentMap, userLabelMap);
   const href = item.subject.href;
   // The feed carries no acceptance checklist yet, so the panel is the state line.
@@ -67,7 +69,7 @@ export function ReviewTaskCardBody({ item, companyId, agentMap, userLabelMap, le
     </NeedsYouPanel>
     {footerContext}
     <DecisionCardFooter leading={leading}>
-      {href ? <OpenButton href={href} onOpen={onOpen}>Open task</OpenButton> : null}
+      {href ? <OpenButton href={href} onOpen={onOpen}>{tx("Open task")}</OpenButton> : null}
     </DecisionCardFooter>
   </>;
 }
@@ -78,6 +80,7 @@ export function ReviewTaskCardBody({ item, companyId, agentMap, userLabelMap, le
  * with its review verbs; any other blocker opens the task that is in the way.
  */
 export function BlockedTaskCardBody({ item, companyId, agentMap, userLabelMap, leading, footerContext, onResolved, onOpen }: NeedsYouCardBodyProps) {
+  const tx = useUiText();
   const assignee = assigneeName(item, agentMap, userLabelMap);
   const stalledReview = item.sourceKind === "review";
   const blocking = item.detail?.kind === "blocker" ? item.detail.blockingIssue : null;
@@ -93,14 +96,14 @@ export function BlockedTaskCardBody({ item, companyId, agentMap, userLabelMap, l
   const meta = stalledReview ? ["Review stalled", assignee].filter(Boolean).join(" · ")
     : blocking ? item.whyNow
       : [status, assignee].filter(Boolean).join(" · ") || undefined;
-  const note = stalledReview ? "No reviewer, approval or run is moving this review."
+  const note = stalledReview ? tx("No reviewer, approval or run is moving this review.")
     : blocked ? `Blocks ${taskLine(blocked)}${blockedCount > 1 ? ` and ${blockedCount - 1} more` : ""}`
-      : blockedCount > 0 ? `Blocks ${blockedCount} ${blockedCount === 1 ? "task" : "tasks"}`
+      : blockedCount > 0 ? tx("Blocks {{blockedCount}} {{value}}", { blockedCount, value: blockedCount === 1 ? "task" : "tasks" })
         : null;
   const panel = <NeedsYouPanel>
     {/* Without a separate blocker the task is the footer's, so the row only says its state (IA4). */}
     {blocking ? <NeedsYouPanelRow icon={<FileText />} title={taskLine(blocking)} meta={meta}
-      onOpen={href && onOpen ? () => onOpen(href) : undefined} /> : <NeedsYouPanelRow icon={<FileText />} title={meta ?? "Blocked"} />}
+      onOpen={href && onOpen ? () => onOpen(href) : undefined} /> : <NeedsYouPanelRow icon={<FileText />} title={meta ?? tx("Blocked")} />}
     {note ? <NeedsYouPanelNote>{note}</NeedsYouPanelNote> : null}
   </NeedsYouPanel>;
   if (stalledReview) {
@@ -114,19 +117,19 @@ export function BlockedTaskCardBody({ item, companyId, agentMap, userLabelMap, l
     {panel}
     {footerContext}
     <DecisionCardFooter leading={leading}>
-      {href ? <OpenButton href={href} onOpen={onOpen}>{blockingHref ? "Open blocking task" : "Open task"}</OpenButton> : null}
+      {href ? <OpenButton href={href} onOpen={onOpen}>{blockingHref ? tx("Open blocking task") : tx("Open task")}</OpenButton> : null}
     </DecisionCardFooter>
   </>;
 }
 
 const RECOVERY_KIND_LABELS: Record<string, string> = {
-  missing_disposition: "No next step chosen",
-  deliberate_wait_without_target: "Waiting on nothing",
-  stranded_assigned_issue: "Task stranded",
-  workspace_validation: "Workspace unavailable",
-  configuration_validation: "Configuration missing",
-  active_run_watchdog: "Run gone quiet",
-  issue_graph_liveness: "Task needs a next step",
+  missing_disposition: uiText("No next step chosen"),
+  deliberate_wait_without_target: uiText("Waiting on nothing"),
+  stranded_assigned_issue: uiText("Task stranded"),
+  workspace_validation: uiText("Workspace unavailable"),
+  configuration_validation: uiText("Configuration missing"),
+  active_run_watchdog: uiText("Run gone quiet"),
+  issue_graph_liveness: uiText("Task needs a next step"),
 };
 
 /**
@@ -135,21 +138,22 @@ const RECOVERY_KIND_LABELS: Record<string, string> = {
  * the task (PAP-749 Rule 7), which the card opens.
  */
 export function RecoveryCardBody({ item, leading, footerContext, onOpen }: NeedsYouCardBodyProps) {
+  const tx = useUiText();
   const kind = metadataString(item, "kind");
   const title = [
-    kind ? RECOVERY_KIND_LABELS[kind] ?? `${kind[0]!.toUpperCase()}${kind.slice(1).replaceAll("_", " ")}` : "Recovery",
-    item.subject.status === "escalated" ? "Recovery escalated" : "Recovery paused",
+    kind ? RECOVERY_KIND_LABELS[kind] ?? `${kind[0]!.toUpperCase()}${kind.slice(1).replaceAll("_", " ")}` : tx("Recovery"),
+    item.subject.status === "escalated" ? tx("Recovery escalated") : tx("Recovery paused"),
   ].join(" · ");
   const href = item.subject.href;
   return <>
     <NeedsYouPanel>
       <NeedsYouPanelRow icon={<TriangleAlert className="text-amber-600 dark:text-amber-300" />} title={title} />
       {/* The ask above is the recovery's next action; this says where it is done. */}
-      <NeedsYouPanelNote>Resolve, reassign or cancel it in the recovery control on the task.</NeedsYouPanelNote>
+      <NeedsYouPanelNote>{tx("Resolve, reassign or cancel it in the recovery control on the task.")}</NeedsYouPanelNote>
     </NeedsYouPanel>
     {footerContext}
     <DecisionCardFooter leading={leading}>
-      {href ? <OpenButton href={href} onOpen={onOpen}>Open recovery</OpenButton> : null}
+      {href ? <OpenButton href={href} onOpen={onOpen}>{tx("Open recovery")}</OpenButton> : null}
     </DecisionCardFooter>
   </>;
 }

@@ -28,6 +28,7 @@ import {
   RESPONSIBILITY_DELEGATION_MODE_OPTIONS,
 } from "@/lib/responsibilities";
 import { issueUrl } from "@/lib/utils";
+import { useUiText } from "../../i18n/ui-text";
 
 export interface ResponsibilityDelegateTarget {
   id: string;
@@ -74,6 +75,7 @@ export function ResponsibilityDelegateDialog({
   projectId = null,
   onDelegated,
 }: ResponsibilityDelegateDialogProps) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const primary = usePrimaryAgentPresentation(companyId);
   const primaryAgentId = primary?.primaryAgentId ?? null;
@@ -98,8 +100,8 @@ export function ResponsibilityDelegateDialog({
     const primaryAgent = ordered[0]?.id === primaryAgentId ? ordered[0] : null;
     const others = primaryAgent ? ordered.slice(1) : ordered;
     return [
-      ...(primaryAgent ? [{ id: "primary", label: "Your primary agent", options: [toOption(primaryAgent)] }] : []),
-      ...(others.length > 0 ? [{ id: "others", label: primaryAgent ? "Other agents" : undefined, options: others.map(toOption) }] : []),
+      ...(primaryAgent ? [{ id: "primary", label: tx("Your primary agent"), options: [toOption(primaryAgent)] }] : []),
+      ...(others.length > 0 ? [{ id: "others", label: primaryAgent ? tx("Other agents") : undefined, options: others.map(toOption) }] : []),
     ];
   }, [ordered, primaryAgentId]);
 
@@ -167,10 +169,10 @@ export function ResponsibilityDelegateDialog({
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <CircleCheck className="size-5 text-(--status-task-icon-done)" aria-hidden="true" />
-                Task created
+                {tx("Task created")}
               </DialogTitle>
               <DialogDescription>
-                {assignee ? `${assignee.name} has it.` : "The agent has it."} It is filed under {responsibility.title}.
+                {assignee ? `${assignee.name} has it.` : tx("The agent has it.")} It is filed under {responsibility.title}.
               </DialogDescription>
             </DialogHeader>
             <Link
@@ -185,27 +187,27 @@ export function ResponsibilityDelegateDialog({
             </Link>
             <DialogFooter className="sm:justify-between">
               <Button variant="ghost" onClick={() => setCreated(null)}>
-                Give another task
+                {tx("Give another task")}
               </Button>
-              <Button onClick={() => onOpenChange(false)}>Done</Button>
+              <Button onClick={() => onOpenChange(false)}>{tx("Done")}</Button>
             </DialogFooter>
           </div>
         ) : (
           <form className="flex flex-col gap-5" onSubmit={submit}>
             <DialogHeader>
-              <DialogTitle>New task for an agent</DialogTitle>
+              <DialogTitle>{tx("New task for an agent")}</DialogTitle>
               <DialogDescription>Creates a task under {responsibility.title} and gives it to the agent.</DialogDescription>
             </DialogHeader>
 
             <div className="flex flex-col gap-2">
-              <span className="text-sm font-medium text-foreground">Who</span>
+              <span className="text-sm font-medium text-foreground">{tx("Who")}</span>
               <SearchableSelect<string, AgentOption>
                 value={effectiveAgentId}
                 groups={groups}
                 onValueChange={(value) => setAgentId(value)}
-                placeholder={agentsQuery.isPending ? "Loading agents…" : "Choose an agent"}
-                searchPlaceholder="Search agents…"
-                emptyMessage="No agents can take this. Add an agent first."
+                placeholder={agentsQuery.isPending ? tx("Loading agents…") : tx("Choose an agent")}
+                searchPlaceholder={tx("Search agents…")}
+                emptyMessage={tx("No agents can take this. Add an agent first.")}
                 loading={agentsQuery.isPending}
                 triggerAriaLabel="Agent"
                 disablePortal
@@ -222,7 +224,7 @@ export function ResponsibilityDelegateDialog({
             </div>
 
             <div className="flex flex-col gap-2">
-              <span className="text-sm font-medium text-foreground">How</span>
+              <span className="text-sm font-medium text-foreground">{tx("How")}</span>
               <RadioCardGroup
                 ariaLabel="How the agent works"
                 value={mode}
@@ -237,7 +239,7 @@ export function ResponsibilityDelegateDialog({
             </div>
 
             <label className="flex flex-col gap-2 text-sm">
-              <span className="font-medium text-foreground">What to do</span>
+              <span className="font-medium text-foreground">{tx("What to do")}</span>
               <Input
                 ref={titleInput}
                 value={title}
@@ -254,7 +256,7 @@ export function ResponsibilityDelegateDialog({
               <Textarea
                 rows={3}
                 value={instructions}
-                placeholder="Context, constraints, or what done looks like"
+                placeholder={tx("Context, constraints, or what done looks like")}
                 onChange={(event) => setInstructions(event.target.value)}
               />
             </label>
@@ -267,10 +269,10 @@ export function ResponsibilityDelegateDialog({
 
             <DialogFooter className="sm:justify-between">
               <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-                Cancel
+                {tx("Cancel")}
               </Button>
               <Button type="submit" disabled={!title.trim() || !effectiveAgentId || delegate.isPending}>
-                {delegate.isPending ? "Creating task…" : "Create task"}
+                {delegate.isPending ? tx("Creating task…") : tx("Create task")}
               </Button>
             </DialogFooter>
           </form>

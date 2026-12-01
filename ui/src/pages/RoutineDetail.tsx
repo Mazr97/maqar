@@ -49,6 +49,7 @@ import { createIssueDetailLocationState } from "@/lib/issueDetailBreadcrumb";
 import { useResolvedViewerId } from "@/hooks/useResolvedViewerId";
 import { queryKeys } from "@/lib/queryKeys";
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "@/lib/router";
+import { useUiText } from "../i18n/ui-text";
 
 /** Tasks shown per History page; "Load more" fetches the next page. */
 export const ROUTINE_HISTORY_PAGE_SIZE = 20;
@@ -59,10 +60,11 @@ export function routineHistoryQueryKey(companyId: string, routineId: string) {
 
 /** `/routines/:routineId` and its two sub-views; every older section address redirects here. */
 export function RoutineDetail() {
+  const tx = useUiText();
   const { routineId, section } = useParams<{ routineId: string; section?: string }>();
   const [searchParams] = useSearchParams();
   const { selectedCompanyId } = useCompany();
-  if (!selectedCompanyId) return <EmptyState icon={Repeat} message="Select an organization to view routines." />;
+  if (!selectedCompanyId) return <EmptyState icon={Repeat} message={tx("Select an organization to view routines.")} />;
   if (!routineId) return <Navigate to="/routines" replace />;
   const address = resolveRoutineAddress({ routineId, section, legacyTab: searchParams.get("tab") });
   if (address.redirectTo) return <Navigate to={address.redirectTo} replace />;
@@ -76,6 +78,7 @@ function withCurrent<T extends { id: string }>(options: readonly T[], all: reado
 }
 
 function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; routineId: string; view: RoutineView }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { pushToast } = useToastActions();
@@ -197,7 +200,7 @@ function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; 
     mutationFn: (status: "active" | "paused" | "archived") => routinesApi.update(routineId, { status }),
     onSuccess: async (_saved, status) => {
       pushToast({
-        title: status === "active" ? "Routine is on" : status === "paused" ? "Routine paused" : "Routine archived",
+        title: status === "active" ? tx("Routine is on") : status === "paused" ? tx("Routine paused") : tx("Routine archived"),
         tone: "success",
       });
       await refreshRoutine();
@@ -216,7 +219,7 @@ function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; 
         ...(data?.executionWorkspaceSettings !== undefined ? { executionWorkspaceSettings: data.executionWorkspaceSettings } : {}),
       }),
     onSuccess: async () => {
-      pushToast({ title: "Routine run started", tone: "success" });
+      pushToast({ title: tx("Routine run started"), tone: "success" });
       setRunOpen(false);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: routineHistoryQueryKey(companyId, routineId) }),
@@ -293,7 +296,7 @@ function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; 
     onSuccess: async (warnings) => {
       setEditOpen(false);
       setRemovedWebhooks([]);
-      pushToast(warnings ? { title: "Routine saved", body: warnings, tone: "warn" } : { title: "Routine saved", tone: "success" });
+      pushToast(warnings ? { title: tx("Routine saved"), body: warnings, tone: "warn" } : { title: tx("Routine saved"), tone: "success" });
       await refreshRoutine();
     },
     onError: (error) => {
@@ -399,11 +402,11 @@ function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; 
     if (!routineTitle) return;
     setBreadcrumbs(
       view === "routine"
-        ? [{ label: "Routines", href: "/routines" }, { label: routineTitle }]
+        ? [{ label: tx("Routines"), href: "/routines" }, { label: routineTitle }]
         : [
-            { label: "Routines", href: "/routines" },
+            { label: tx("Routines"), href: "/routines" },
             { label: routineTitle, href: routinePath(routineId) },
-            { label: view === "history" ? "Version history" : "Audit log" },
+            { label: view === "history" ? tx("Version history") : tx("Audit log") },
           ],
     );
   }, [routineId, routineTitle, setBreadcrumbs, view]);
@@ -488,7 +491,7 @@ function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; 
       />
     );
   }
-  if (!routine) return <EmptyState icon={AlertCircle} message="We couldn't load this routine." />;
+  if (!routine) return <EmptyState icon={AlertCircle} message={tx("We couldn't load this routine.")} />;
 
   const agent = options.allAgents.find((candidate) => candidate.id === routine.assigneeAgentId)
     ?? (routine.assignee ? { id: routine.assignee.id, name: routine.assignee.name, urlKey: routine.assignee.urlKey } : null);
@@ -496,7 +499,7 @@ function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; 
     ?? (routine.project ? { id: routine.project.id, name: routine.project.name } : null);
   const responsibleUser = routine.responsibleUserId
     ? options.people.find((person) => person.id === routine.responsibleUserId)
-      ?? (options.peopleFailed || options.people.length === 0 ? { id: routine.responsibleUserId, name: options.peopleFailed ? "Couldn’t load this person" : "Loading…" } : { id: routine.responsibleUserId, name: "Former member" })
+      ?? (options.peopleFailed || options.people.length === 0 ? { id: routine.responsibleUserId, name: options.peopleFailed ? tx("Couldn’t load this person") : tx("Loading…") } : { id: routine.responsibleUserId, name: tx("Former member") })
     : null;
   const pageResponsibilities = options.responsibilitiesOn ? responsibilityChoices.onPage : undefined;
   const responsibilityOptions = options.responsibilities ? responsibilityChoices.choices : undefined;
@@ -571,25 +574,25 @@ function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; 
         onEdit={openEdit}
         onSaveSchedule={(id, change) => {
           const trigger = triggerById(id);
-          if (trigger) changeTrigger.mutate({ trigger, patch: change, success: "Schedule saved" });
+          if (trigger) changeTrigger.mutate({ trigger, patch: change, success: tx("Schedule saved") });
         }}
         onRemoveSchedule={(id) => {
           const trigger = triggerById(id);
-          if (trigger) changeTrigger.mutate({ trigger, patch: { archived: true }, success: "Schedule removed" });
+          if (trigger) changeTrigger.mutate({ trigger, patch: { archived: true }, success: tx("Schedule removed") });
         }}
         onSetTriggerPaused={(id, paused) => {
           const trigger = triggerById(id);
-          if (trigger) changeTrigger.mutate({ trigger, patch: { enabled: !paused }, success: paused ? "Paused" : "Resumed" });
+          if (trigger) changeTrigger.mutate({ trigger, patch: { enabled: !paused }, success: paused ? tx("Paused") : tx("Resumed") });
         }}
-        onRemoveTrigger={(trigger) => changeTrigger.mutate({ trigger, patch: { archived: true }, success: "Removed" })}
+        onRemoveTrigger={(trigger) => changeTrigger.mutate({ trigger, patch: { archived: true }, success: tx("Removed") })}
         removedTriggers={pageRemoved}
-        onRestoreTrigger={(trigger) => changeTrigger.mutate({ trigger, patch: { archived: false }, success: "Restored" })}
+        onRestoreTrigger={(trigger) => changeTrigger.mutate({ trigger, patch: { archived: false }, success: tx("Restored") })}
         onOpenWebhook={(trigger) => webhook.show(trigger)}
       />
     ) : (
       <RoutineSubpage
         routineTitle={routine.title}
-        title={view === "history" ? "Version history" : "Audit log"}
+        title={view === "history" ? tx("Version history") : tx("Audit log")}
         onBack={() => navigate(routinePath(routine.id))}
       >
         {view === "history" ? (
@@ -649,7 +652,7 @@ function RoutineDetailPage({ companyId, routineId, view }: { companyId: string; 
           canChangeResponsibleUser={routine.canChangeResponsibleUser !== false}
           saving={saveEdits.isPending}
           saveConflict={saveConflict}
-          error={saveError ?? (loadErrors.length > 0 ? "Some choices couldn’t be loaded. Close this and use Retry on the page." : null)}
+          error={saveError ?? (loadErrors.length > 0 ? tx("Some choices couldn’t be loaded. Close this and use Retry on the page.") : null)}
           onSave={(draft) => saveEdits.mutate(draft)}
           onReloadLatest={() => void reloadLatest()}
           onCreateSecret={options.createSecret}

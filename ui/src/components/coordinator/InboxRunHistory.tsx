@@ -7,10 +7,12 @@ import { Link } from "@/lib/router";
 import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { HorizontalScrollViewport } from "@/components/HorizontalScrollViewport";
 import { FileText } from "lucide-react";
+import { useUiText } from "../../i18n/ui-text";
 
 const recordedTime = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 export function InboxRunHistory({ companyId, userId }: { companyId: string; userId: string | null }) {
+  const tx = useUiText();
   const query = useInfiniteQuery({ queryKey: [...queryKeys.attention(companyId), userId, "run-history"],
     initialPageParam: undefined as { at: string; id: string } | undefined,
     queryFn: ({ pageParam }) => attentionApi.runHistory(companyId, pageParam),
@@ -20,11 +22,11 @@ export function InboxRunHistory({ companyId, userId }: { companyId: string; user
     } });
   const runs = query.data?.pages.flat();
   const view = useQueryView(query);
-  return <section className="min-w-0 space-y-3"><h2 className="text-2xl font-medium" id="recent-run-history">Recent run history</h2>
+  return <section className="min-w-0 space-y-3"><h2 className="text-2xl font-medium" id="recent-run-history">{tx("Recent run history")}</h2>
     {view.kind === "error" && <QueryErrorState error={view.error} onRetry={view.retry} />}
-    {query.isLoading && <p role="status">Loading runs…</p>}
-    {view.kind !== "error" && runs?.length === 0 && <EmptyState placement="upper" message="No failed runs on visible tasks." />}
-    {runs && runs.length > 0 && <HorizontalScrollViewport label="Run history columns">
+    {query.isLoading && <p role="status">{tx("Loading runs…")}</p>}
+    {view.kind !== "error" && runs?.length === 0 && <EmptyState placement="upper" message={tx("No failed runs on visible tasks.")} />}
+    {runs && runs.length > 0 && <HorizontalScrollViewport label={tx("Run history columns")}>
       <table className="inbox-run-table" aria-labelledby="recent-run-history">
         <thead><tr>{["Task", "Task ID", "Outcome", "Run log", "Recorded"].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
         <tbody>{runs.map(run => {
@@ -41,6 +43,6 @@ export function InboxRunHistory({ companyId, userId }: { companyId: string; user
         })}</tbody>
       </table>
     </HorizontalScrollViewport>}
-    {query.hasNextPage && <Button variant="outline" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>Show older runs</Button>}
+    {query.hasNextPage && <Button variant="outline" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>{tx("Show older runs")}</Button>}
   </section>;
 }

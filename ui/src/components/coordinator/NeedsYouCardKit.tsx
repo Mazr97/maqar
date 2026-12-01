@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { attentionCardKind, attentionCardType, type AttentionCardType, type AttentionItem } from "@paperclipai/shared";
 import { cn } from "@/lib/utils";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { uiText } from "../../i18n/ui-text";
 
 /**
  * The parts every Needs You card is built from (PAP-775, Paper "A · Compact
@@ -12,28 +13,28 @@ import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
  */
 
 const CARD_TYPE_LABELS: Record<AttentionCardType, string> = {
-  answer_questions: "Answer questions",
-  make_choice: "Make a choice",
-  review_plan: "Review a plan",
-  confirm: "Confirm or decline",
-  suggested_tasks: "Accept suggested tasks",
-  review_deliverable: "Review a deliverable",
-  review_items: "Review items",
-  board_approval: "Approve a request",
-  join_request: "Review a join request",
-  tool_access: "Approve tool or secret access",
-  connect_service: "Connect a service",
-  review_task: "Review a task",
-  failed_run: "Fix a failed run",
-  budget_stop: "Resolve a budget stop",
-  blocked_task: "Unblock a task",
-  recovery: "Recover a run",
+  answer_questions: uiText("Answer questions"),
+  make_choice: uiText("Make a choice"),
+  review_plan: uiText("Review a plan"),
+  confirm: uiText("Confirm or decline"),
+  suggested_tasks: uiText("Accept suggested tasks"),
+  review_deliverable: uiText("Review a deliverable"),
+  review_items: uiText("Review items"),
+  board_approval: uiText("Approve a request"),
+  join_request: uiText("Review a join request"),
+  tool_access: uiText("Approve tool or secret access"),
+  connect_service: uiText("Connect a service"),
+  review_task: uiText("Review a task"),
+  failed_run: uiText("Fix a failed run"),
+  budget_stop: uiText("Resolve a budget stop"),
+  blocked_task: uiText("Unblock a task"),
+  recovery: uiText("Recover a run"),
 };
 
 const APPROVAL_LABELS: Record<string, string> = {
-  hire_agent: "Approve an agent hire",
-  approve_ceo_strategy: "Approve a strategy",
-  budget_override_required: "Approve a budget override",
+  hire_agent: uiText("Approve an agent hire"),
+  approve_ceo_strategy: uiText("Approve a strategy"),
+  budget_override_required: uiText("Approve a budget override"),
 };
 
 /** The card's type, said as what to do ("Review a plan"). */
@@ -48,9 +49,9 @@ export function needsYouCardLabel(item: AttentionItem): string {
 export type NeedsYouSection = "decisions" | "problems" | "updates";
 
 export const NEEDS_YOU_SECTIONS: Record<NeedsYouSection, { title: string }> = {
-  decisions: { title: "Decisions" },
-  problems: { title: "Problems" },
-  updates: { title: "Updates" },
+  decisions: { title: uiText("Decisions") },
+  problems: { title: uiText("Problems") },
+  updates: { title: uiText("Updates") },
 };
 
 export function needsYouSection(item: AttentionItem): NeedsYouSection {

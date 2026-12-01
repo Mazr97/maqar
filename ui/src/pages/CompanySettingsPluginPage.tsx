@@ -5,8 +5,10 @@ import { useCompany } from "@/context/CompanyContext";
 import { QueryErrorState } from "@/components/QueryView";
 import { PluginSlotMount, usePluginSlots } from "@/plugins/slots";
 import { NotFoundPage } from "./NotFound";
+import { useUiText } from "../i18n/ui-text";
 
 export function CompanySettingsPluginPage() {
+  const tx = useUiText();
   const params = useParams<{
     companyPrefix?: string;
     settingsRoutePath?: string;
@@ -42,7 +44,7 @@ export function CompanySettingsPluginPage() {
   useEffect(() => {
     if (!pageSlot) return;
     setBreadcrumbs([
-      { label: "Settings", href: "/company/settings" },
+      { label: tx("Settings"), href: "/company/settings" },
       { label: pageSlot.displayName },
     ]);
   }, [pageSlot, setBreadcrumbs]);
@@ -51,7 +53,7 @@ export function CompanySettingsPluginPage() {
     if (hasInvalidCompanyPrefix) {
       return <NotFoundPage scope="invalid_company_prefix" requestedPrefix={routeCompanyPrefix} />;
     }
-    return <div className="text-sm text-muted-foreground">Select an organization to view this page.</div>;
+    return <div className="text-sm text-muted-foreground">{tx("Select an organization to view this page.")}</div>;
   }
 
   if (!settingsRoutePath || isLoading) {

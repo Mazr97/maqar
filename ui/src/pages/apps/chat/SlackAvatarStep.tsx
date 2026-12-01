@@ -5,6 +5,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useUiText } from "../../../i18n/ui-text";
 
 export interface SlackAvatarProps {
   agentName: string;
@@ -19,6 +20,7 @@ export function SlackAvatarContent({
   avatarUrl,
   compact = false,
 }: SlackAvatarProps & { compact?: boolean }) {
+  const tx = useUiText();
   const id = useId();
   const filename = `${appName.replace(/[^a-zA-Z0-9_-]+/g, "-") || "agent"}-avatar.png`;
   const [downloading, setDownloading] = useState(false);
@@ -66,11 +68,11 @@ export function SlackAvatarContent({
           <div className="space-y-1">
             <h2 id={`${id}-download`} className="text-sm font-semibold">
               {compact
-                ? "Download your agent’s avatar"
+                ? tx("Download your agent’s avatar")
                 : "1. Download your agent’s avatar"}
             </h2>
             <p className="text-xs text-muted-foreground">
-              PNG · 512 × 512 · Ready for Slack
+              {tx("PNG · 512 × 512 · Ready for Slack")}
             </p>
           </div>
           <Button variant="outline" asChild>
@@ -93,7 +95,7 @@ export function SlackAvatarContent({
           </Button>
           {downloadError && (
             <p role="alert" className="text-sm text-destructive">
-              Couldn’t download the avatar. Try downloading it again.
+              {tx("Couldn’t download the avatar. Try downloading it again.")}
             </p>
           )}
         </div>
@@ -107,12 +109,12 @@ export function SlackAvatarContent({
               : "hidden"
           }
         >
-          How to upload in Slack
+          {tx("How to upload in Slack")}
         </summary>
         <section aria-labelledby={`${id}-upload`} className="space-y-4">
           <div className="space-y-1">
             <h2 id={`${id}-upload`} className="text-sm font-semibold">
-              {compact ? "Upload it in Slack" : "2. Upload it in Slack"}
+              {compact ? tx("Upload it in Slack") : "2. Upload it in Slack"}
             </h2>
             <p className="text-sm text-muted-foreground">
               You’ll upload the downloaded image directly in Slack’s app
@@ -133,16 +135,16 @@ export function SlackAvatarContent({
               and choose <strong>{appName}</strong>.
             </li>
             <li>
-              Choose <strong>Basic Information</strong>, then scroll to{" "}
-              <strong>Display Information</strong>.
+              Choose <strong>{tx("Basic Information")}</strong>, then scroll to{" "}
+              <strong>{tx("Display Information")}</strong>.
             </li>
             <li>
-              Under <strong>App icon &amp; Preview</strong>, click the app icon
+              Under <strong>{tx("App icon & Preview")}</strong>, click the app icon
               and upload{" "}
               <span className="break-all font-mono text-xs">{filename}</span>.
             </li>
             <li>
-              Confirm the crop, then click <strong>Save Changes</strong> in
+              Confirm the crop, then click <strong>{tx("Save Changes")}</strong> in
               Slack.
             </li>
           </ol>
@@ -154,10 +156,11 @@ export function SlackAvatarContent({
 
 
 export function SlackAvatarSettings(props: SlackAvatarProps) {
+  const tx = useUiText();
   return (
-    <section className="space-y-4" aria-label="Slack avatar">
+    <section className="space-y-4" aria-label={tx("Slack avatar")}>
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold">Agent avatar</h2>
+        <h2 className="text-lg font-semibold">{tx("Agent avatar")}</h2>
         <p className="text-sm text-muted-foreground">
           Use {props.agentName}’s avatar so your team recognizes the agent
         </p>

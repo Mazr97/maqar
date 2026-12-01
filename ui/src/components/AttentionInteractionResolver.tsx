@@ -20,6 +20,7 @@ import {
 import { useAttentionActionConfirmation } from "./AttentionCloseMenu";
 import { DecisionCardFooter } from "./DecisionCardFooter";
 import { IssueThreadInteractionCard } from "./IssueThreadInteractionCard";
+import { useUiText } from "../i18n/ui-text";
 
 interface AttentionInteractionResolverProps {
   companyId: string;
@@ -78,6 +79,7 @@ export function AttentionInteractionResolver({
   shareReviseDraft,
   onResolved,
 }: AttentionInteractionResolverProps) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const confirmAction = useAttentionActionConfirmation();
 
@@ -159,7 +161,7 @@ export function AttentionInteractionResolver({
     return (
       <div className="space-y-3 py-3">
         <p className="text-xs text-muted-foreground">
-          This decision is no longer available — it may have been resolved elsewhere.
+          {tx("This decision is no longer available — it may have been resolved elsewhere.")}
         </p>
         <DecisionCardFooter leading={footerSlot} />
       </div>

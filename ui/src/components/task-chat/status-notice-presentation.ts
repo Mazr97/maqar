@@ -1,6 +1,7 @@
 import { AlertCircle, AlertTriangle, ArrowRightLeft, Check, Info, Layers, Loader2, RotateCw, TerminalSquare } from "lucide-react";
 import type { TaskChatProviderActivityItem } from "./task-chat-model";
 import type { ToolIcon } from "./tool-taxonomy";
+import { uiText } from "../../i18n/ui-text";
 
 /**
  * Provider status notices are harness lifecycle reports (context compaction,
@@ -100,7 +101,7 @@ export function statusNoticePresentation(
       category: "provider_error",
       icon: AlertCircle,
       tone: "danger",
-      label: "Provider error",
+      label: uiText("Provider error"),
       detail: summary(item) ?? "The provider reported an error without a message.",
       active: false,
       fatal: true,
@@ -112,20 +113,20 @@ export function statusNoticePresentation(
   switch (category) {
     case "context_compaction":
       if (phase === "failed") {
-        return { category, icon: AlertTriangle, tone: "warning", label: "Context compaction failed", detail: summary(item), active: false, fatal: false };
+        return { category, icon: AlertTriangle, tone: "warning", label: uiText("Context compaction failed"), detail: summary(item), active: false, fatal: false };
       }
       if (phase === "running" && item.status === "interrupted") {
-        return { category, icon: Layers, tone: "neutral", label: "Compaction stopped", active: false, fatal: false };
+        return { category, icon: Layers, tone: "neutral", label: uiText("Compaction stopped"), active: false, fatal: false };
       }
       return phase === "running"
-        ? { category, icon: Loader2, tone: "progress", label: "Compacting context", active: true, fatal: false }
-        : { category, icon: Layers, tone: "neutral", label: "Context compacted", active: false, fatal: false };
+        ? { category, icon: Loader2, tone: "progress", label: uiText("Compacting context"), active: true, fatal: false }
+        : { category, icon: Layers, tone: "neutral", label: uiText("Context compacted"), active: false, fatal: false };
     case "provider_retry":
       if (!options.resolved && item.status === "interrupted") {
-        return { category, icon: AlertTriangle, tone: "neutral", label: "Retry stopped", detail: summary(item), active: false, fatal: false };
+        return { category, icon: AlertTriangle, tone: "neutral", label: uiText("Retry stopped"), detail: summary(item), active: false, fatal: false };
       }
       return options.resolved
-        ? { category, icon: Check, tone: "neutral", label: "Recovered after retry", detail: summary(item), active: false, fatal: false }
+        ? { category, icon: Check, tone: "neutral", label: uiText("Recovered after retry"), detail: summary(item), active: false, fatal: false }
         : { category, icon: RotateCw, tone: "warning", label: `${retryLabel(item)}${attemptSuffix(item)}`, detail: summary(item), active: true, fatal: false };
     case "model_fallback": {
       const model = detail(item, "Fallback model");
@@ -134,7 +135,7 @@ export function statusNoticePresentation(
         category,
         icon: ArrowRightLeft,
         tone: "warning",
-        label: model ? `Fell back to ${model}` : "Fell back to another model",
+        label: model ? uiText("Fell back to {{model}}", { model }) : "Fell back to another model",
         detail: reason ?? summary(item),
         active: false,
         fatal: false,
@@ -146,13 +147,13 @@ export function statusNoticePresentation(
         category,
         icon: severity === "info" ? Info : AlertTriangle,
         tone: severity === "error" ? "danger" : severity === "warning" ? "warning" : "neutral",
-        label: severity === "error" ? "Provider error" : severity === "warning" ? "Provider warning" : "Provider update",
+        label: severity === "error" ? "Provider error" : severity === "warning" ? "Provider warning" : uiText("Provider update"),
         detail: summary(item),
         active: false,
         fatal: false,
       };
     }
     case "local_command_output":
-      return { category, icon: TerminalSquare, tone: "neutral", label: "Command output", detail: summary(item), active: false, fatal: false };
+      return { category, icon: TerminalSquare, tone: "neutral", label: uiText("Command output"), detail: summary(item), active: false, fatal: false };
   }
 }

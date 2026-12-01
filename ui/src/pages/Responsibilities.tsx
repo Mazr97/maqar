@@ -47,6 +47,7 @@ import {
 import { outlineV2Counts, outlineV2CountsLabel, outlineV2Groups } from "@/lib/responsibility-outline-v2";
 import { DASHBOARD_DEFAULT_VIEW, DASHBOARD_VIEW_OPTIONS } from "@/lib/responsibility-views";
 import { cn, formatShortDate } from "@/lib/utils";
+import { useUiText } from "../i18n/ui-text";
 
 type AreaRef = Pick<ResponsibilityArea, "id" | "title" | "status">;
 
@@ -65,12 +66,13 @@ function ProvenanceLine({
   responsibilities: readonly ResponsibilityWithRollup[];
   agentName: (id: string) => string | undefined;
 }) {
+  const tx = useUiText();
   const provenance = useMemo(() => onboardingProvenance(responsibilities), [responsibilities]);
   if (!provenance) return null;
   const name = provenance.agentId ? agentName(provenance.agentId) : undefined;
   return (
     <p className="text-xs text-muted-foreground">
-      {name ? `Drafted by ${name} during onboarding.` : "Drafted during onboarding."}
+      {name ? tx("Drafted by {{name}} during onboarding.", { name }) : tx("Drafted during onboarding.")}
       {provenance.confirmedAt ? ` Confirmed by you on ${formatShortDate(provenance.confirmedAt)}.` : null}
     </p>
   );
@@ -91,6 +93,7 @@ export function Responsibilities() {
 
 function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId: string; ownerUserId: string }) {
   const { setBreadcrumbs } = useBreadcrumbs();
+  const tx = useUiText();
   const [includeLetGo, setIncludeLetGo] = useState(false);
   const [adding, setAdding] = useState<{ areaId: string | null } | null>(null);
   const [addingArea, setAddingArea] = useState(false);
@@ -111,8 +114,8 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
   useAgentlessOnboardingAutoOpen();
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Dashboard" }]);
-  }, [setBreadcrumbs]);
+    setBreadcrumbs([{ label: tx("Dashboard") }]);
+  }, [setBreadcrumbs, tx]);
 
   const overviewQuery = useQuery({
     queryKey: queryKeys.responsibilities.overview(selectedCompanyId ?? "__none__", { includeLetGo, ownerUserId }),
@@ -174,8 +177,8 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
               <ToolbarSearch
                 query={search}
                 onQueryChange={setSearch}
-                label="Search your dashboard"
-                placeholder="Search"
+                label={tx("Search your dashboard")}
+                placeholder={tx("Search")}
                 inputType="search"
               />
               <p className="text-sm text-muted-foreground" data-dashboard-counts="">{outlineV2CountsLabel(outlineCounts)}</p>
@@ -183,10 +186,10 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
           ) : null
         ) : (
           <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-2xl font-semibold text-foreground">Dashboard</h1>
+            <h1 className="text-2xl font-semibold text-foreground">{tx("Dashboard")}</h1>
             {view === "full" ? (
               <>
-                <p className="text-sm text-muted-foreground">What you own, whether each one is meeting its bar, and the work underneath.</p>
+                <p className="text-sm text-muted-foreground">{tx("What you own, whether each one is meeting its bar, and the work underneath.")}</p>
                 {overview ? <ProvenanceLine responsibilities={overview.responsibilities} agentName={agentName} /> : null}
               </>
             ) : null}
@@ -195,26 +198,26 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
         <div className="flex flex-wrap items-center justify-end gap-2">
           {visiting ? (
             <Button variant="ghost" onClick={leave} data-dashboard-back="">
-              Back
+              {tx("Back")}
             </Button>
           ) : null}
           {view === "outline_v2" ? (
             // The page's one primary action, last in the row after search.
             <Button onClick={() => setAddingArea(true)}>
               <Plus aria-hidden="true" />
-              New area
+              {tx("New area")}
             </Button>
           ) : null}
           {view === "full" || view === "board" ? (
             <>
               <Button variant="outline" onClick={() => setAddingArea(true)}>
                 <Plus aria-hidden="true" />
-                Add area
+                {tx("Add area")}
               </Button>
               {isEmpty ? null : (
                 <Button onClick={() => openAdd(null)}>
                   <Plus aria-hidden="true" />
-                  Add responsibility
+                  {tx("Add responsibility")}
                 </Button>
               )}
             </>

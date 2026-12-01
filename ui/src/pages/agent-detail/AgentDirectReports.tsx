@@ -4,6 +4,7 @@ import { AgentIdentityChipContent, agentIdentityChipClass } from "@/components/a
 import { Link } from "@/lib/router";
 import { agentRouteRef } from "@/lib/utils";
 import { agentDetailHref } from "../agent-detail-navigation";
+import { useUiText } from "../../i18n/ui-text";
 
 const MAX_LINES = 2;
 const toggleClass = "text-muted-foreground transition-colors hover:text-foreground";
@@ -31,6 +32,7 @@ export function fitReports(widths: number[], available: number, gap: number, mor
 }
 
 export function AgentDirectReports({ reports }: { reports: Agent[] }) {
+  const tx = useUiText();
   const listRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(reports.length);
@@ -77,7 +79,7 @@ export function AgentDirectReports({ reports }: { reports: Agent[] }) {
         ) : null}
         {expanded && shown < reports.length ? (
           <button type="button" className={toggleClass} onClick={() => setExpanded(false)}>
-            Show less
+            {tx("Show less")}
           </button>
         ) : null}
       </div>

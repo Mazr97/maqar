@@ -21,6 +21,7 @@ import { useNavigate } from "@/lib/router";
 import { queryKeys } from "@/lib/queryKeys";
 import { formatDate } from "@/lib/utils";
 import { syncAgentRouteAfterRename } from "./agent-route";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 const KEY_LABELS: Record<string, string> = {
   name: "name",
@@ -41,7 +42,7 @@ export function revisionSummary(revision: Pick<AgentConfigRevision, "changedKeys
   if (revision.changedKeys.length === 0) return "Saved with no tracked changes";
   const labels = revision.changedKeys.map((key) => KEY_LABELS[key] ?? key);
   const sentence = labels.length === 1 ? labels[0] : `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
-  return `Changed ${sentence}`;
+  return uiText("Changed {{sentence}}", { sentence });
 }
 
 function useRevisionAuthor(agent: AgentDetailRecord, companyId: string | undefined) {
@@ -55,13 +56,13 @@ function useRevisionAuthor(agent: AgentDetailRecord, companyId: string | undefin
   });
   return (revision: AgentConfigRevision) => {
     if (revision.createdByAgentId) {
-      return agents?.find((candidate) => candidate.id === revision.createdByAgentId)?.name ?? "An agent";
+      return agents?.find((candidate) => candidate.id === revision.createdByAgentId)?.name ?? uiText("An agent");
     }
     if (revision.createdByUserId && revision.createdByUserId !== "local-board") {
       const entry = directory?.users.find((candidate) => candidate.principalId === revision.createdByUserId);
-      return entry?.user?.name?.trim() || entry?.user?.email || "Former member";
+      return entry?.user?.name?.trim() || entry?.user?.email || uiText("Former member");
     }
-    return "Board";
+    return uiText("Board");
   };
 }
 
@@ -76,6 +77,7 @@ export function AgentHistoryDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [pending, setPending] = useState<AgentConfigRevision | null>(null);
@@ -99,28 +101,28 @@ export function AgentHistoryDialog({
   const restoreError = rollback.error
     ? rollback.error instanceof Error && rollback.error.message
       ? rollback.error.message
-      : "Could not restore that version."
+      : tx("Could not restore that version.")
     : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-(--agent-detail-dialog-max-h) flex-col gap-5 sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle className="text-base">Agent history</DialogTitle>
+          <DialogTitle className="text-base">{tx("Agent history")}</DialogTitle>
           <DialogDescription>Every saved change to {agent.name}&rsquo;s identity and configuration. Restore any version.</DialogDescription>
         </DialogHeader>
         {error ? (
           <p role="alert" className="text-sm text-destructive">{error instanceof Error ? error.message : "Could not load agent history."}</p>
         ) : isLoading ? (
-          <p role="status" className="text-sm text-muted-foreground">Loading agent history…</p>
+          <p role="status" className="text-sm text-muted-foreground">{tx("Loading agent history…")}</p>
         ) : (revisions ?? []).length === 0 ? (
-          <p className="text-sm text-muted-foreground">No saved changes yet.</p>
+          <p className="text-sm text-muted-foreground">{tx("No saved changes yet.")}</p>
         ) : (
           <div className="min-h-0 overflow-y-auto rounded-lg border border-border">
             <div className={`${agentTableHeadClass} grid-cols-(--agent-detail-history-cols)`}>
-              <span>Configuration</span>
-              <span>Team member</span>
-              <span>Date configured</span>
+              <span>{tx("Configuration")}</span>
+              <span>{tx("Team member")}</span>
+              <span>{tx("Date configured")}</span>
               <span aria-hidden />
             </div>
             {(revisions ?? []).map((revision) => (
@@ -150,7 +152,7 @@ export function AgentHistoryDialog({
                   disabled={rollback.isPending}
                 >
                   <RotateCcw />
-                  Restore
+                  {tx("Restore")}
                 </Button>
               </div>
             ))}
@@ -163,10 +165,10 @@ export function AgentHistoryDialog({
       <AlertDialog open={pending !== null} onOpenChange={(next) => (next ? undefined : setPending(null))}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Restore this version?</AlertDialogTitle>
+            <AlertDialogTitle>{tx("Restore this version?")}</AlertDialogTitle>
             <AlertDialogDescription>
               {pending
-                ? `Continuing will restore ${agent.name}’s identity and configuration to the version saved on ${formatDate(pending.createdAt)}. Anything changed since then will be replaced. The current version stays in Agent history.`
+                ? tx("Continuing will restore {{name}}’s identity and configuration to the version saved on {{createdAt}}. Anything changed since then will be replaced. The current version stays in Agent history.", { name: agent.name, createdAt: formatDate(pending.createdAt) })
                 : null}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -191,7 +193,7 @@ export function AgentHistoryDialog({
             <p role="alert" className="text-sm text-destructive">{restoreError}</p>
           ) : null}
           <AlertDialogFooter className="sm:justify-between">
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tx("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               disabled={rollback.isPending}
               onClick={(event) => {
@@ -200,7 +202,7 @@ export function AgentHistoryDialog({
               }}
             >
               <RotateCcw />
-              {rollback.isPending ? "Restoring…" : "Restore version"}
+              {rollback.isPending ? tx("Restoring…") : tx("Restore version")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

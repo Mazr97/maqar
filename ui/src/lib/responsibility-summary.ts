@@ -1,5 +1,6 @@
 import type { ResponsibilitySummary } from "@paperclipai/shared";
 import { timeAgo } from "./timeAgo";
+import { uiText } from "../i18n/ui-text";
 
 /**
  * The written paragraphs on the Dashboard and the responsibility page
@@ -42,7 +43,7 @@ export function summaryAttribution(
   stillWaiting: boolean,
 ): SummaryAttribution {
   return {
-    source: summary.source === "model" ? "Written by AI" : "Summarized from the numbers",
+    source: summary.source === "model" ? "Written by AI" : uiText("Summarized from the numbers"),
     when: timeAgo(summary.generatedAt),
     pending: summary.refreshing && stillWaiting && summary.source !== "model" ? "AI summary on the way" : null,
   };

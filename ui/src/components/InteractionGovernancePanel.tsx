@@ -15,18 +15,19 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { resolverPolicyLabel } from "../lib/interaction-audience";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 const INTERACTION_KIND_LABELS: Record<IssueThreadInteractionKind, string> = {
-  suggest_tasks: "Suggested tasks",
-  ask_user_questions: "Ask user questions",
-  request_confirmation: "Confirmations",
-  request_checkbox_confirmation: "Checkbox confirmations",
-  request_item_verdicts: "Item verdicts",
-  connection_intent: "Connection requests",
-  suggest_routine: "Routine offers",
-  propose_responsibility_bar: "Proposed bars",
-  propose_automation: "Proposed automations",
-  propose_dashboard_changes: "Proposed dashboard changes",
+  suggest_tasks: uiText("Suggested tasks"),
+  ask_user_questions: uiText("Ask user questions"),
+  request_confirmation: uiText("Confirmations"),
+  request_checkbox_confirmation: uiText("Checkbox confirmations"),
+  request_item_verdicts: uiText("Item verdicts"),
+  connection_intent: uiText("Connection requests"),
+  suggest_routine: uiText("Routine offers"),
+  propose_responsibility_bar: uiText("Proposed bars"),
+  propose_automation: uiText("Proposed automations"),
+  propose_dashboard_changes: uiText("Proposed dashboard changes"),
 };
 
 /**
@@ -52,25 +53,25 @@ const NARROWING_POLICIES: readonly IssueThreadInteractionCanonicalResolverPolicy
 ];
 
 const UNSET_LABELS: Record<GovernanceField, string> = {
-  defaultPolicy: "Anyone (default)",
-  cap: "No cap",
+  defaultPolicy: uiText("Anyone (default)"),
+  cap: uiText("No cap"),
 };
 
 const UNSET_EFFECTS: Record<GovernanceField, string> = {
-  defaultPolicy: "New cards are open — the board or any agent can respond, including the one that asked.",
-  cap: "A request keeps whatever audience it asks for.",
+  defaultPolicy: uiText("New cards are open — the board or any agent can respond, including the one that asked."),
+  cap: uiText("A request keeps whatever audience it asks for."),
 };
 
 const DEFAULT_POLICY_EFFECTS: Record<IssueThreadInteractionCanonicalResolverPolicy, string> = {
   anyone: UNSET_EFFECTS.defaultPolicy,
-  not_creator: "New cards exclude the agent that created them, so the answer comes from someone else.",
-  human_only: "New cards wait for a person on the board. Agents are turned away.",
+  not_creator: uiText("New cards exclude the agent that created them, so the answer comes from someone else."),
+  human_only: uiText("New cards wait for a person on the board. Agents are turned away."),
 };
 
 const CAP_EFFECTS: Record<IssueThreadInteractionCanonicalResolverPolicy, string> = {
   anyone: UNSET_EFFECTS.cap,
-  not_creator: "Even a card that asks for Anyone is narrowed to exclude its creator.",
-  human_only: "Every card of this kind waits for a person, whatever it asked for.",
+  not_creator: uiText("Even a card that asks for Anyone is narrowed to exclude its creator."),
+  human_only: uiText("Every card of this kind waits for a person, whatever it asked for."),
 };
 
 function governanceOptions(field: GovernanceField): {
@@ -239,22 +240,22 @@ export function InteractionGovernancePanel({
   isPending?: boolean;
   errorMessage?: string | null;
 }) {
+  const tx = useUiText();
   return (
     <div className="space-y-4" data-testid="company-settings-interaction-governance-section">
       <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-        Interaction governance
+        {tx("Interaction governance")}
       </div>
       <div className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Thread interactions are open by default:{" "}
-          <span className="font-medium text-foreground">Anyone</span> in the organization — the
-          board or any agent, including the one that asked — can respond. Narrow a kind
-          only when you need to.{" "}
-          <span className="font-medium text-foreground">Default policy</span> is the
-          audience new cards get when the requester does not ask for one;{" "}
-          <span className="font-medium text-foreground">Cap</span> narrows every request of
-          that kind and can never widen one. Tool-approval confirmations always stay{" "}
-          <span className="font-medium text-foreground">Human only</span>.
+          {tx("Thread interactions are open by default:")}{" "}
+          <span className="font-medium text-foreground">{tx("Anyone")}</span>{" "}
+          {tx("in the organization — the board or any agent, including the one that asked — can respond. Narrow a kind only when you need to.")}{" "}
+          <span className="font-medium text-foreground">{tx("Default policy")}</span>{" "}
+          {tx("is the audience new cards get when the requester does not ask for one;")}{" "}
+          <span className="font-medium text-foreground">{tx("Cap")}</span>{" "}
+          {tx("narrows every request of that kind and can never widen one. Tool-approval confirmations always stay")}{" "}
+          <span className="font-medium text-foreground">{tx("Human only")}</span>.
         </p>
         {/*
          * Responsive: below `sm` the row collapses to a single column so the
@@ -265,13 +266,13 @@ export function InteractionGovernancePanel({
          */}
         <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-x-4 sm:gap-y-2.5">
           <div className="hidden text-xs font-medium text-muted-foreground uppercase tracking-wide sm:block">
-            Kind
+            {tx("Kind")}
           </div>
           <div className="hidden text-xs font-medium text-muted-foreground uppercase tracking-wide sm:block">
-            Default policy
+            {tx("Default policy")}
           </div>
           <div className="hidden text-xs font-medium text-muted-foreground uppercase tracking-wide sm:block">
-            Cap
+            {tx("Cap")}
           </div>
           {ISSUE_THREAD_INTERACTION_KINDS.filter((kind) => kind !== "suggest_routine" && kind !== "propose_responsibility_bar" && kind !== "propose_automation" && kind !== "propose_dashboard_changes").map((kind) => {
             // Routine offers and proposed bars are always answered by a person; there is no audience to govern.
@@ -283,7 +284,7 @@ export function InteractionGovernancePanel({
                 <GovernanceSelect
                   field="defaultPolicy"
                   testId={`governance-${kind}-default`}
-                  ariaLabel={`Default resolver audience for ${kindLabel}`}
+                  ariaLabel={tx("Default resolver audience for {{kindLabel}}", { kindLabel })}
                   mobileLabel="Default policy"
                   value={toGovernanceSelectValue(entry.defaultPolicy)}
                   disabled={isPending}
@@ -292,7 +293,7 @@ export function InteractionGovernancePanel({
                 <GovernanceSelect
                   field="cap"
                   testId={`governance-${kind}-cap`}
-                  ariaLabel={`Resolver cap for ${kindLabel}`}
+                  ariaLabel={tx("Resolver cap for {{kindLabel}}", { kindLabel })}
                   mobileLabel="Cap"
                   value={toGovernanceSelectValue(entry.cap)}
                   disabled={isPending}

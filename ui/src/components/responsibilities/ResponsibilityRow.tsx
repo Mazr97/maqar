@@ -19,6 +19,7 @@ import { AreaRadioItems, useMoveToArea } from "./MoveToArea";
 import { ResponsibilityHealthBadge } from "./ResponsibilityHealthBadge";
 import { AgentsWorkingLabel } from "./AgentsWorking";
 import { WorkSignalList } from "./WorkSignalList";
+import { useUiText } from "../../i18n/ui-text";
 
 type AreaRef = Pick<ResponsibilityArea, "id" | "title" | "status">;
 
@@ -41,6 +42,7 @@ export const ResponsibilityRow = memo(function ResponsibilityRow({
   areas,
   now,
 }: ResponsibilityRowProps) {
+  const tx = useUiText();
   const { rollup } = responsibility;
   const letGo = responsibility.status === "let_go";
   const signals = topWorkSignals(rollup);
@@ -59,7 +61,7 @@ export const ResponsibilityRow = memo(function ResponsibilityRow({
             {responsibility.title}
           </Link>
           <ResponsibilityHealthBadge health={rollup.health} overridden={rollup.healthOverridden} />
-          {letGo ? <span className="text-xs text-muted-foreground">Let go</span> : null}
+          {letGo ? <span className="text-xs text-muted-foreground">{tx("Let go")}</span> : null}
         </div>
         <p className="text-sm text-muted-foreground">{rollup.statusSentence}</p>
         {signals.length > 0 ? (
@@ -74,13 +76,13 @@ export const ResponsibilityRow = memo(function ResponsibilityRow({
         <AgentsWorkingLabel agentIds={agentIdsFromSignals(rollup)} agentsById={agentsById} />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="icon-xs" variant="ghost" aria-label={`More for ${responsibility.title}`}>
+            <Button size="icon-xs" variant="ghost" aria-label={tx("More for {{title}}", { title: responsibility.title })}>
               <MoreHorizontal aria-hidden="true" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuSub>
-              <DropdownMenuSubTrigger disabled={move.isPending}>Move to area</DropdownMenuSubTrigger>
+              <DropdownMenuSubTrigger disabled={move.isPending}>{tx("Move to area")}</DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="max-h-(--sz-50vh) overflow-y-auto">
                 <AreaRadioItems
                   areas={areas}

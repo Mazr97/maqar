@@ -49,6 +49,7 @@ import {
   PluginBridgeContext,
   type PluginHostContext,
 } from "./bridge";
+import { uiText } from "../i18n/ui-text";
 
 export type PluginSlotContext = {
   companyId?: string | null;
@@ -535,7 +536,7 @@ async function loadPluginModule(contribution: PluginUiContribution): Promise<voi
         const exported = mod[exportName];
         if (exported === undefined) {
           console.warn(
-            `Plugin "${pluginKey}" declares slot export "${exportName}" but the module does not export it.`,
+            uiText("Plugin \"{{pluginKey}}\" declares slot export \"{{exportName}}\" but the module does not export it.", { pluginKey, exportName }),
           );
           continue;
         }
@@ -552,7 +553,7 @@ async function loadPluginModule(contribution: PluginUiContribution): Promise<voi
           registerPluginWebComponent(pluginKey, exportName, exported);
         } else {
           console.warn(
-            `Plugin "${pluginKey}" export "${exportName}" is neither a function nor a string tag name — skipping.`,
+            uiText("Plugin \"{{pluginKey}}\" export \"{{exportName}}\" is neither a function nor a string tag name — skipping.", { pluginKey, exportName }),
           );
         }
       }

@@ -24,6 +24,7 @@ import {
   type BarField,
 } from "@/lib/responsibilities";
 import { ResponsibilityBarFields } from "./ResponsibilityBarFields";
+import { useUiText } from "../../i18n/ui-text";
 
 const NO_AREA = "";
 const NEW_AREA = "__new__";
@@ -50,6 +51,7 @@ export function AddResponsibilityDialog({
   defaultAreaId?: string | null;
   onCreated?: (created: ResponsibilityWithRollup) => void;
 }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [areaChoice, setAreaChoice] = useState<string>(NO_AREA);
@@ -113,13 +115,13 @@ export function AddResponsibilityDialog({
       <DialogContent className="sm:max-w-xl">
         <form className="flex flex-col gap-5" onSubmit={submit} noValidate>
           <DialogHeader>
-            <DialogTitle>Add a responsibility</DialogTitle>
+            <DialogTitle>{tx("Add a responsibility")}</DialogTitle>
             <DialogDescription>
-              Something you own, with a bar for success and a number that shows whether you are meeting it.
+              {tx("Something you own, with a bar for success and a number that shows whether you are meeting it.")}
             </DialogDescription>
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">What do you own?</span>
+            <span className="font-medium text-foreground">{tx("What do you own?")}</span>
             <Input
               autoFocus
               value={title}
@@ -128,30 +130,30 @@ export function AddResponsibilityDialog({
               aria-invalid={titleMissing || undefined}
               onChange={(event) => setTitle(event.target.value)}
             />
-            {titleMissing ? <span className="text-xs text-destructive">Name what you own</span> : null}
+            {titleMissing ? <span className="text-xs text-destructive">{tx("Name what you own")}</span> : null}
           </label>
           <div className="flex flex-col gap-1.5 text-sm">
             <label className="flex flex-col gap-1.5">
-              <span className="font-medium text-foreground">Area</span>
+              <span className="font-medium text-foreground">{tx("Area")}</span>
               <NativeSelect value={areaChoice} onChange={(event) => setAreaChoice(event.target.value)}>
-                <option value={NO_AREA}>No area</option>
+                <option value={NO_AREA}>{tx("No area")}</option>
                 {areas.map((area) => (
                   <option key={area.id} value={area.id}>{area.title}</option>
                 ))}
-                <option value={NEW_AREA}>New area…</option>
+                <option value={NEW_AREA}>{tx("New area…")}</option>
               </NativeSelect>
             </label>
             {areaChoice === NEW_AREA ? (
               <>
                 <Input
-                  aria-label="New area name"
+                  aria-label={tx("New area name")}
                   value={newAreaTitle}
                   maxLength={200}
                   placeholder="e.g. Fundraising"
                   aria-invalid={newAreaMissing || undefined}
                   onChange={(event) => setNewAreaTitle(event.target.value)}
                 />
-                {newAreaMissing ? <span className="text-xs text-destructive">Name the new area</span> : null}
+                {newAreaMissing ? <span className="text-xs text-destructive">{tx("Name the new area")}</span> : null}
               </>
             ) : null}
           </div>
@@ -163,10 +165,10 @@ export function AddResponsibilityDialog({
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              {tx("Cancel")}
             </Button>
             <Button type="submit" disabled={create.isPending}>
-              {create.isPending ? "Adding…" : "Add responsibility"}
+              {create.isPending ? tx("Adding…") : tx("Add responsibility")}
             </Button>
           </DialogFooter>
         </form>

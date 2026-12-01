@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { CloudSignIn } from "@/components/CloudSignIn";
 import { useSuppressConnectionBanner } from "@/components/ConnectionStatusBanner";
 import { clearCloudSignInAttempt } from "@/lib/cloud-sign-in";
+import { useUiText } from "../i18n/ui-text";
 
 /** Poll while the server reports `starting`; outages are polled by `lib/connectivity`. */
 const SERVER_STARTING_POLL_MS = 5_000;
@@ -32,23 +33,24 @@ export function CloudAccessError({
   retrying: boolean;
   onRetry: () => void;
 }) {
+  const tx = useUiText();
   useSuppressConnectionBanner(temporary);
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-16">
       <RefreshCw className="size-6 text-muted-foreground" aria-hidden="true" />
       <div className="flex flex-col gap-2" role="status">
         <h1 className="text-xl font-semibold">
-          {temporary ? "Reconnecting to Paperclip" : "Unable to load Paperclip"}
+          {temporary ? tx("Reconnecting to Paperclip") : tx("Unable to load Paperclip")}
         </h1>
         <p className="text-sm text-muted-foreground">
           {temporary
-            ? "The server may be restarting or your connection was interrupted. We’ll try again every few seconds and reconnect automatically."
-            : "We couldn’t check your access to this instance. Try again, or contact your instance administrator if this continues."}
+            ? tx("The server may be restarting or your connection was interrupted. We’ll try again every few seconds and reconnect automatically.")
+            : tx("We couldn’t check your access to this instance. Try again, or contact your instance administrator if this continues.")}
         </p>
       </div>
       <div>
         <Button variant="outline" onClick={onRetry} disabled={retrying}>
-          {retrying ? "Connecting…" : "Try again"}
+          {retrying ? tx("Connecting…") : tx("Try again")}
         </Button>
       </div>
     </div>
@@ -56,16 +58,17 @@ export function CloudAccessError({
 }
 
 function NoBoardAccessPage() {
+  const tx = useUiText();
   return (
     <div className="mx-auto max-w-xl py-10">
       <Card className="block p-6">
-        <h1 className="text-xl font-semibold">No organization access</h1>
+        <h1 className="text-xl font-semibold">{tx("No organization access")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           This account is signed in, but it does not have an active organization membership or instance-admin access on
           this Paperclip instance.
         </p>
         <p className="mt-2 text-sm text-muted-foreground">
-          Use an organization invite or sign in with an account that already belongs to this org.
+          {tx("Use an organization invite or sign in with an account that already belongs to this org.")}
         </p>
       </Card>
     </div>

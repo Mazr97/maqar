@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { DashboardEditModule } from "./DashboardEditModule";
 import { ProposalsNotice } from "./ResponsibilityViewParts";
 import type { DashboardViewProps } from "./view-props";
+import { useUiText } from "../../i18n/ui-text";
 
 /** Which areas are folded, remembered in the browser; works without storage. */
 function useCollapsedAreas(scope: string): [ReadonlySet<string>, (key: string) => void] {
@@ -64,7 +65,8 @@ function OutlineV2Area({
   onToggle: () => void;
   onAdd: () => void;
 }) {
-  const name = group.area?.title ?? "No area";
+  const tx = useUiText();
+  const name = group.area?.title ?? tx("No area");
   const listId = `outline-v2-area-${group.key}`;
   const canAdd = group.area?.status !== "archived";
   return (
@@ -92,7 +94,7 @@ function OutlineV2Area({
             size="icon-xs"
             variant="ghost"
             className="relative z-10 text-muted-foreground"
-            aria-label={`Add a responsibility to ${name}`}
+            aria-label={tx("Add a responsibility to {{name}}", { name })}
             onClick={onAdd}
           >
             <Plus aria-hidden="true" />
@@ -112,7 +114,7 @@ function OutlineV2Area({
             onClick={onAdd}
             className="block w-full border-t border-border py-3 pl-11 pr-5 text-left text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
-            Add a responsibility
+            {tx("Add a responsibility")}
           </button>
         ) : null}
       </div>
@@ -141,6 +143,7 @@ export function DashboardOutlineV2({
   onAddArea,
   onReviewProposals,
 }: DashboardViewProps & { search?: string }) {
+  const tx = useUiText();
   const active = useMemo(() => activeResponsibilities(overview.responsibilities), [overview.responsibilities]);
   const groups = useMemo(
     () => outlineV2Groups(overview.areas, overview.responsibilities, keepEmptyAreas),
@@ -185,7 +188,7 @@ export function DashboardOutlineV2({
           Nothing matches “{query}”.
         </p>
       ) : (
-        <p className="text-sm text-muted-foreground">No areas yet.</p>
+        <p className="text-sm text-muted-foreground">{tx("No areas yet.")}</p>
       )}
       <DashboardEditModule
         companyId={companyId}

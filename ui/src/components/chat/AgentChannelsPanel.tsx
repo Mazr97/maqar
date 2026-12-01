@@ -8,16 +8,17 @@ import { Link } from "@/lib/router";
 import { useChatConnectorsEnabled, chatProviderVisible } from "@/hooks/useChatConnectorsEnabled";
 import { cn } from "@/lib/utils";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 const providerNames: Record<ChatProvider, string> = {
-  speko: "Speko",
-  slack: "Slack",
-  github: "GitHub Code Review Bot",
-  discord: "Discord",
-  "microsoft-teams": "Microsoft Teams",
-  telegram: "Telegram",
+  speko: uiText("Speko"),
+  slack: uiText("Slack"),
+  github: uiText("GitHub Code Review Bot"),
+  discord: uiText("Discord"),
+  "microsoft-teams": uiText("Microsoft Teams"),
+  telegram: uiText("Telegram"),
   "imessage-photon": "iMessage Photon",
-  agentmail: "AgentMail",
+  agentmail: uiText("AgentMail"),
 };
 
 export function AgentChannelsPanel({
@@ -27,6 +28,7 @@ export function AgentChannelsPanel({
   companyId: string;
   agentId: string;
 }) {
+  const tx = useUiText();
   const { enabled, githubEnabled } = useChatConnectorsEnabled();
   const query = useQuery({
     queryKey: queryKeys.chatEndpoints.list(companyId),
@@ -41,28 +43,28 @@ export function AgentChannelsPanel({
     <section className="max-w-3xl space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Channels</h2>
+          <h2 className="text-lg font-semibold">{tx("Channels")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Chat and email identities connected to this agent.
+            {tx("Chat and email identities connected to this agent.")}
           </p>
         </div>
         <Button asChild size="sm">
           <Link to={`/apps?chatAgentId=${encodeURIComponent(agentId)}`}>
             <MessageSquarePlus />
-            Connect a channel
+            {tx("Connect a channel")}
           </Link>
         </Button>
       </div>
       {query.isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading channels…</p>
+        <p className="text-sm text-muted-foreground">{tx("Loading channels…")}</p>
       ) : endpoints.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border p-5">
-          <p className="text-sm font-medium">No channels connected</p>
+          <p className="text-sm font-medium">{tx("No channels connected")}</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {enabled || githubEnabled ? "Connect an agent identity from Connectors." : "Connect AgentMail from Connectors."}
+            {enabled || githubEnabled ? tx("Connect an agent identity from Connectors.") : tx("Connect AgentMail from Connectors.")}
           </p>
           <Button asChild className="mt-3" variant="outline" size="sm">
-            <Link to="/apps">Open Connectors</Link>
+            <Link to="/apps">{tx("Open Connectors")}</Link>
           </Button>
         </div>
       ) : (

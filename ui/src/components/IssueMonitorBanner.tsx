@@ -27,6 +27,7 @@ import {
   type DerivedMonitorState,
   type MonitorDisplayState,
 } from "@/lib/issue-monitor";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 /** Matches the `Date | string` inputs accepted by the issue-monitor helpers. */
 type MonitorDate = Date | string;
@@ -94,11 +95,11 @@ export function buildMonitorSurfaceCopy(
   if (derived.source === "monitor" && areAutomaticMonitorChecksPaused({ status: issueStatus })) {
     const canCheckNow = canCheckIssueMonitorNow({ status: issueStatus }, derived.serviceName);
     const hint = canCheckNow
-      ? "This task is blocked. You can ask the agent to check now."
-      : "Resume this task to continue checking.";
+      ? uiText("This task is blocked. You can ask the agent to check now.")
+      : uiText("Resume this task to continue checking.");
     return {
-      bannerTitle: "Automatic checks paused",
-      stripTitle: "Automatic checks paused",
+      bannerTitle: uiText("Automatic checks paused"),
+      stripTitle: uiText("Automatic checks paused"),
       bannerMeta: [hint],
       stripMeta: [hint],
       tone: "info",
@@ -109,8 +110,8 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && scheduledRetryReason === "environment_provider_wait") {
     return {
-      bannerTitle: "Waiting for the sandbox provider",
-      stripTitle: "Waiting for the sandbox provider",
+      bannerTitle: uiText("Waiting for the sandbox provider"),
+      stripTitle: uiText("Waiting for the sandbox provider"),
       bannerMeta: ["The sandbox provider is unavailable. Work continues automatically when it is back."],
       stripMeta: ["Work continues automatically when the sandbox provider is back."],
       tone: "info",
@@ -120,8 +121,8 @@ export function buildMonitorSurfaceCopy(
 
   if (derived.source === "scheduled-retry" && scheduledRetryReason === "workspace_busy") {
     return {
-      bannerTitle: "Waiting for workspace",
-      stripTitle: "Waiting for workspace",
+      bannerTitle: uiText("Waiting for workspace"),
+      stripTitle: uiText("Waiting for workspace"),
       bannerMeta: ["Another task is using this workspace. Work starts automatically when it is available."],
       stripMeta: ["Work starts automatically when the workspace is available."],
       tone: "info",
@@ -135,10 +136,10 @@ export function buildMonitorSurfaceCopy(
   if (derived.source === "monitor" && hasActiveRun) {
     const hint = "The check can start after the current run finishes saving its work.";
     return {
-      bannerTitle: "Monitor waits for current run",
-      stripTitle: "Monitor waits for current run",
-      bannerMeta: [hint, `Scheduled for ${absolute} (your time)`],
-      stripMeta: [hint, `Scheduled for ${absolute}`],
+      bannerTitle: uiText("Monitor waits for current run"),
+      stripTitle: uiText("Monitor waits for current run"),
+      bannerMeta: [hint, uiText("Scheduled for {{absolute}} (your time)", { absolute })],
+      stripMeta: [hint, uiText("Scheduled for {{absolute}}", { absolute })],
       tone: "info",
       executionWait: true,
       checkUnavailable: true,
@@ -147,20 +148,20 @@ export function buildMonitorSurfaceCopy(
   }
   if (awaitingPullRequestReview) {
     return {
-      bannerTitle: "Pull request review requested",
-      stripTitle: "Pull request review requested",
-      bannerMeta: [`Next check ${eta} · ${absolute} (your time)`],
-      stripMeta: [`Next check ${eta} · ${absolute}`],
+      bannerTitle: uiText("Pull request review requested"),
+      stripTitle: uiText("Pull request review requested"),
+      bannerMeta: [uiText("Next check {{eta}} · {{absolute}} (your time)", { eta, absolute })],
+      stripMeta: [uiText("Next check {{eta}} · {{absolute}}", { eta, absolute })],
       tone: derived.state === "overdue" ? "warning" : "info",
       pullRequestReview: true,
     };
   }
   if (derived.source === "scheduled-retry" && scheduledRetryReason === "ai_connection_pool_wait") {
     return {
-      bannerTitle: "Pool exhausted",
-      stripTitle: "Pool exhausted",
-      bannerMeta: [`Usage recheck ${eta} · ${absolute} (your time)`, "Tasks with a selected account keep it while waiting. Work resumes when usage permits or the agent uses a different account."],
-      stripMeta: [`Usage recheck ${eta} · ${absolute}`, "Tasks with a selected account keep it while waiting."],
+      bannerTitle: uiText("Pool exhausted"),
+      stripTitle: uiText("Pool exhausted"),
+      bannerMeta: [uiText("Usage recheck {{eta}} · {{absolute}} (your time)", { eta, absolute }), "Tasks with a selected account keep it while waiting. Work resumes when usage permits or the agent uses a different account."],
+      stripMeta: [uiText("Usage recheck {{eta}} · {{absolute}}", { eta, absolute }), "Tasks with a selected account keep it while waiting."],
       tone: "info",
       usageWait: true,
     };
@@ -174,24 +175,24 @@ export function buildMonitorSurfaceCopy(
   switch (derived.state) {
     case "scheduled":
     case "retrying":
-      bannerTitle = isScheduledRetryOnly ? `Agent resumes ${eta}` : `Waiting on monitor — resumes ${eta}`;
-      stripTitle = `Resumes ${eta}`;
+      bannerTitle = isScheduledRetryOnly ? uiText("Agent resumes {{eta}}", { eta }) : uiText("Waiting on monitor — resumes {{eta}}", { eta });
+      stripTitle = uiText("Resumes {{eta}}", { eta });
       break;
     case "due-now":
-      bannerTitle = isScheduledRetryOnly ? "Agent retry due now" : "Waiting on monitor — due now";
+      bannerTitle = isScheduledRetryOnly ? uiText("Agent retry due now") : uiText("Waiting on monitor — due now");
       stripTitle = "Due now";
       statusHint = "Checking momentarily…";
       break;
     case "overdue":
     default:
-      bannerTitle = isScheduledRetryOnly ? `Agent retry ${eta}` : `Waiting on monitor — ${eta}`;
+      bannerTitle = isScheduledRetryOnly ? uiText("Agent retry {{eta}}", { eta }) : uiText("Waiting on monitor — {{eta}}", { eta });
       stripTitle = capitalize(eta);
       statusHint = "Fires on next tick";
       break;
   }
 
-  const attemptLabel = derived.attemptCount >= 1 ? `Attempt ${derived.attemptCount}` : null;
-  const serviceLabel = derived.serviceName ? `Watching: ${derived.serviceName}` : null;
+  const attemptLabel = derived.attemptCount >= 1 ? uiText("Attempt {{attemptCount}}", { attemptCount: derived.attemptCount }) : null;
+  const serviceLabel = derived.serviceName ? uiText("Watching: {{serviceName}}", { serviceName: derived.serviceName }) : null;
 
   const bannerMeta = [statusHint, `${absolute} (your time)`, attemptLabel, serviceLabel].filter(
     (piece): piece is string => Boolean(piece),
@@ -230,6 +231,7 @@ function CheckNowButton({
   checkingNow: boolean;
   reviewRequested?: boolean;
 }) {
+  const tx = useUiText();
   return (
     <Button
       type="button"
@@ -239,12 +241,13 @@ function CheckNowButton({
       onClick={onCheckNow}
       disabled={checkingNow}
     >
-      {checkingNow ? "Checking…" : reviewRequested ? "Check status" : "Check now"}
+      {checkingNow ? tx("Checking…") : reviewRequested ? tx("Check status") : tx("Check now")}
     </Button>
   );
 }
 
 function CancelMonitorButton({ onCancel }: { onCancel: () => Promise<unknown> }) {
+  const tx = useUiText();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -255,7 +258,7 @@ function CancelMonitorButton({ onCancel }: { onCancel: () => Promise<unknown> })
       await onCancel();
       setOpen(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to cancel the monitor. Try again.");
+      setError(err instanceof Error ? err.message : tx("Unable to cancel the monitor. Try again."));
     } finally {
       setPending(false);
     }
@@ -263,19 +266,19 @@ function CancelMonitorButton({ onCancel }: { onCancel: () => Promise<unknown> })
   return (
     <AlertDialog open={open} onOpenChange={(next) => { if (!pending) { setOpen(next); setError(null); } }}>
       <AlertDialogTrigger asChild>
-        <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-2" aria-label="Cancel monitor" title="Cancel monitor">
+        <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-2" aria-label={tx("Cancel monitor")} title={tx("Cancel monitor")}>
           <X className="h-4 w-4" aria-hidden="true" />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Cancel monitor?</AlertDialogTitle>
-          <AlertDialogDescription>This removes the scheduled monitor check. The agent will no longer resume from this monitor. You can send a message to continue the task.</AlertDialogDescription>
+          <AlertDialogTitle>{tx("Cancel monitor?")}</AlertDialogTitle>
+          <AlertDialogDescription>{tx("This removes the scheduled monitor check. The agent will no longer resume from this monitor. You can send a message to continue the task.")}</AlertDialogDescription>
         </AlertDialogHeader>
         {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Keep monitor</AlertDialogCancel>
-          <Button type="button" variant="destructive" disabled={pending} onClick={() => void cancel()}>{pending ? "Cancelling…" : "Cancel monitor"}</Button>
+          <AlertDialogCancel disabled={pending}>{tx("Keep monitor")}</AlertDialogCancel>
+          <Button type="button" variant="destructive" disabled={pending} onClick={() => void cancel()}>{pending ? tx("Cancelling…") : tx("Cancel monitor")}</Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -348,6 +351,7 @@ export function IssueMonitorComposerStrip({
   checkError,
   className,
 }: IssueMonitorSurfaceProps & { className?: string }) {
+  const tx = useUiText();
   const reviews = getIssuePullRequests(workProducts).filter(pullRequestNeedsReview);
   const copy = useMonitorSurfaceCopy(issue, reviews.length, hasActiveRun);
   if (!copy) return null;
@@ -372,14 +376,14 @@ export function IssueMonitorComposerStrip({
       {!copy.automaticChecksPaused ? (
         <p className="mt-1.5 text-xs text-muted-foreground">
           {copy.pullRequestReview && copy.executionWait
-            ? "Review on GitHub while the current run finishes saving its work."
+            ? tx("Review on GitHub while the current run finishes saving its work.")
             : copy.pullRequestReview
-            ? "Review on GitHub, then check status to have the agent verify the result."
+            ? tx("Review on GitHub, then check status to have the agent verify the result.")
             : copy.workspaceWait || copy.executionWait
-            ? "You can keep sending instructions while the agent waits."
+            ? tx("You can keep sending instructions while the agent waits.")
             : copy.usageWait
-            ? "Sending a reply checks usage again now. The agent starts as soon as usage is available."
-            : "Sending a reply wakes the agent now — before the scheduled check."}
+            ? tx("Sending a reply checks usage again now. The agent starts as soon as usage is available.")
+            : tx("Sending a reply wakes the agent now — before the scheduled check.")}
         </p>
       ) : null}
       {checkError ? <p role="alert" className="text-sm text-destructive">{checkError}</p> : null}

@@ -1,3 +1,4 @@
+import { uiText } from "../../i18n/ui-text";
 export type WebhookInstructionSender = "custom" | "github";
 export type WebhookInstructionSigningMode = "app_webhook" | "bearer" | "fireflies_hmac" | "hmac_sha256" | "none";
 
@@ -18,7 +19,7 @@ export function webhookAgentInstructions(
   signingMode: WebhookInstructionSigningMode = "app_webhook",
 ) {
   const common = [
-    `Connect the sending app to the Paperclip routine ${JSON.stringify(routineTitle)}.`,
+    uiText("Connect the sending app to the Paperclip routine {{routineTitle}}.", { routineTitle: JSON.stringify(routineTitle) }),
     `Webhook URL: ${webhookUrl}`,
     "Send an HTTP POST request with a JSON object as the body (not an array or string).",
     "Content-Type: application/json",
@@ -28,7 +29,7 @@ export function webhookAgentInstructions(
       ? [
           "In GitHub, open your repository → Settings → Webhooks → Add webhook.",
           "Use the webhook URL above as Payload URL and select application/json as Content type.",
-          `Secret: ${webhookSecret}`,
+          uiText("Secret: {{webhookSecret}}", { webhookSecret }),
           "Paste this value into GitHub’s Secret field. GitHub signs requests with X-Hub-Signature-256; do not use Bearer authentication.",
           "Select the events that should start this routine, enable the webhook, and save.",
           "To check the connection, open Recent Deliveries and redeliver an event.",
@@ -41,19 +42,19 @@ export function webhookAgentInstructions(
           ]
       : signingMode === "hmac_sha256"
         ? [
-            `Secret key: ${webhookSecret}`,
+            uiText("Secret key: {{webhookSecret}}", { webhookSecret }),
             "Sign each request with HMAC-SHA256 using the secret key. The signed message is the Unix timestamp in seconds, a period, and the exact JSON body.",
             "Send the timestamp in X-Paperclip-Timestamp and the signature in X-Paperclip-Signature, formatted sha256=<hex digest>.",
             "Requests with an old timestamp are rejected, so sign each request when you send it. Do not use Bearer authentication.",
             "Send a unique Idempotency-Key header for each event and reuse it on retries.",
           ]
       : [
-          `Secret key: ${webhookSecret}`,
+          uiText("Secret key: {{webhookSecret}}", { webhookSecret }),
           ...(signingMode === "bearer" ? [] : [
-            `If the app asks for a signing secret, paste the secret key above. Paperclip accepts HMAC-SHA256 over the exact request body in ${signingMode === "fireflies_hmac" ? "X-Hub-Signature" : "X-Hub-Signature or X-Hub-Signature-256"}, formatted sha256=<hex digest>.`,
+            uiText("If the app asks for a signing secret, paste the secret key above. Paperclip accepts HMAC-SHA256 over the exact request body in {{value}}, formatted sha256=<hex digest>.", { value: signingMode === "fireflies_hmac" ? "X-Hub-Signature" : "X-Hub-Signature or X-Hub-Signature-256" }),
           ]),
           ...(signingMode === "fireflies_hmac" ? [] : [
-            `For apps with custom headers, use Authorization: Bearer ${webhookSecret}`,
+            uiText("For apps with custom headers, use Authorization: Bearer {{webhookSecret}}", { webhookSecret }),
           ]),
           "Subscribe only to the events that should start this routine. Public services need a publicly reachable HTTPS URL.",
           "In the sending app, add a webhook using this URL, POST method, JSON body, and headers, then save it.",

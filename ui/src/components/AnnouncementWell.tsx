@@ -11,6 +11,7 @@ import { useOptionalToastActions, useOptionalToastState } from "@/context/ToastC
 import { useAnnouncement } from "@/hooks/useAnnouncement";
 import { queryKeys } from "@/lib/queryKeys";
 import { AnnouncementCard } from "./AnnouncementCard";
+import { useUiText } from "../i18n/ui-text";
 
 // Includes the command palette, sheets and dialogs created outside DialogContext.
 export const MODAL_SELECTOR = '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [aria-modal="true"]:not([data-state="closed"]), dialog[open]';
@@ -49,6 +50,7 @@ export function useOnboardingInProgress(companyId: string | null) {
 export type AnnouncementPlacement = "sidebar" | "floating";
 
 export function AnnouncementWell({ health, placement = "floating" }: { health?: HealthStatus; placement?: AnnouncementPlacement }) {
+  const tx = useUiText();
   const { userId: accountId, settled } = useAccountIdentity();
   const { selectedCompanyId, loading } = useCompany();
   const { onboardingOpen } = useDialogState();
@@ -60,8 +62,8 @@ export function AnnouncementWell({ health, placement = "floating" }: { health?: 
     userId, companyId: selectedCompanyId,
     enabled: Boolean(userId && !loading && selectedCompanyId && !onboardingOpen && !onboardingInProgress),
     onSaveFailure: (savedLocally) => toastActions?.pushToast({
-      title: savedLocally ? "Dismissed in this browser" : "Dismissed for this visit",
-      body: "Couldn’t save across devices. We’ll retry when you reconnect or return.",
+      title: savedLocally ? tx("Dismissed in this browser") : tx("Dismissed for this visit"),
+      body: tx("Couldn’t save across devices. We’ll retry when you reconnect or return."),
       tone: "info", dedupeKey: "announcement-dismissal-sync",
     }),
   });
@@ -69,7 +71,7 @@ export function AnnouncementWell({ health, placement = "floating" }: { health?: 
   if (!announcement || modalOpen || (toasts?.length ?? 0) > 0) return null;
   return (
     <aside
-      aria-label="Paperclip announcements"
+      aria-label={tx("Paperclip announcements")}
       data-placement={placement}
       className={cn(
         "announcement-well",

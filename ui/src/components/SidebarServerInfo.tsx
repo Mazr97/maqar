@@ -3,6 +3,7 @@ import { Clock3, FileDiff, GitCommit, type LucideIcon } from "lucide-react";
 import { healthApi, type HealthStatus } from "@/api/health";
 import { instanceSettingsApi } from "@/api/instanceSettings";
 import { queryKeys } from "@/lib/queryKeys";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 function formatTimestamp(value: string | null | undefined): string {
   if (!value) return "Unavailable";
@@ -44,7 +45,7 @@ function localChangesLabel(health: HealthStatus | undefined): string {
     .filter(([count]) => Number(count) > 0)
     .map(([count, label]) => `${count} ${label}`);
 
-  return parts.length > 0 ? `Local changes present (${parts.join(", ")})` : "Local changes present";
+  return parts.length > 0 ? `Local changes present (${parts.join(", ")})` : uiText("Local changes present");
 }
 
 function ServerInfoRow({
@@ -78,6 +79,7 @@ function ServerInfoRow({
 }
 
 export function SidebarServerInfo() {
+  const tx = useUiText();
   const experimentalQuery = useQuery({
     queryKey: queryKeys.instance.experimentalSettings,
     queryFn: () => instanceSettingsApi.getExperimental(),
@@ -106,17 +108,17 @@ export function SidebarServerInfo() {
   const restartedAt = restartTimestamp(health);
   const restartedAtIsValid = isValidTimestamp(restartedAt);
   const lastRestartedLabel = healthUnavailable
-    ? "Health unavailable"
+    ? tx("Health unavailable")
     : isWaitingForHealth
       ? "Loading..."
       : formatTimestamp(restartedAt);
   const commit = healthUnavailable
-    ? "Health unavailable"
+    ? tx("Health unavailable")
     : isWaitingForHealth
       ? "Loading..."
       : commitLabel(health);
   const localChanges = healthUnavailable
-    ? "Health unavailable"
+    ? tx("Health unavailable")
     : isWaitingForHealth
       ? "Loading..."
       : localChangesLabel(health);
@@ -124,16 +126,16 @@ export function SidebarServerInfo() {
   return (
     <div className="mt-2 border-t border-border pt-2">
       <p className="px-3 pb-1 pt-1 text-(length:--text-micro) font-medium uppercase tracking-wide text-muted-foreground">
-        Server
+        {tx("Server")}
       </p>
       <ServerInfoRow
         icon={Clock3}
-        label="Last restarted"
+        label={tx("Last restarted")}
         value={lastRestartedLabel}
         dateTime={!healthUnavailable && !isWaitingForHealth && restartedAtIsValid ? restartedAt : null}
       />
-      <ServerInfoRow icon={GitCommit} label="Running commit" value={commit} />
-      <ServerInfoRow icon={FileDiff} label="Checkout state" value={localChanges} />
+      <ServerInfoRow icon={GitCommit} label={tx("Running commit")} value={commit} />
+      <ServerInfoRow icon={FileDiff} label={tx("Checkout state")} value={localChanges} />
     </div>
   );
 }

@@ -14,6 +14,7 @@ import { statusBadge, statusBadgeDefault } from "../lib/status-colors";
 import { Button } from "./ui/button";
 import { Skeleton } from "./ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 // -- Tree types --------------------------------------------------------------
 
@@ -216,18 +217,18 @@ export function parseFrontmatter(content: string): { data: FrontmatterData; body
 }
 
 export const FRONTMATTER_FIELD_LABELS: Record<string, string> = {
-  name: "Name",
-  title: "Title",
-  kind: "Kind",
-  reportsTo: "Reports to",
-  skills: "Skills",
-  status: "Status",
-  description: "Description",
-  priority: "Priority",
-  assignee: "Responsible",
-  project: "Project",
-  recurring: "Recurring",
-  targetDate: "Target date",
+  name: uiText("Name"),
+  title: uiText("Title"),
+  kind: uiText("Kind"),
+  reportsTo: uiText("Reports to"),
+  skills: uiText("Skills"),
+  status: uiText("Status"),
+  description: uiText("Description"),
+  priority: uiText("Priority"),
+  assignee: uiText("Responsible"),
+  project: uiText("Project"),
+  recurring: uiText("Recurring"),
+  targetDate: uiText("Target date"),
 };
 
 // -- File tree component -----------------------------------------------------
@@ -294,6 +295,7 @@ export function FileTree({
   empty,
   ariaLabel = "Files",
 }: FileTreeProps) {
+  const tx = useUiText();
   const effectiveCheckedFiles = checkedFiles ?? new Set<string>();
   const visibleNodes = useMemo(
     () => flattenVisibleNodes(nodes, expandedDirs).filter(({ node }) => !visiblePaths || visiblePaths.has(node.path)),
@@ -390,7 +392,7 @@ export function FileTree({
           </div>
           {error.retry && (
             <Button type="button" size="xs" variant="outline" onClick={error.retry}>
-              Retry
+              {tx("Retry")}
             </Button>
           )}
         </div>
@@ -404,7 +406,7 @@ export function FileTree({
         <div className="rounded-md border border-dashed border-border px-4 py-8 text-center">
           <div className="text-sm font-medium">{empty?.title ?? "No files"}</div>
           <div className="mt-1 text-xs text-muted-foreground">
-            {empty?.description ?? "Files will appear here when they are available."}
+            {empty?.description ?? tx("Files will appear here when they are available.")}
           </div>
         </div>
       </div>
@@ -466,7 +468,7 @@ export function FileTree({
             {layout === "explorer" && (node.kind === "dir" ? (
               <button type="button" disabled={disabled} className="flex size-4 shrink-0 items-center justify-center rounded-sm hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
                 onClick={event => { event.stopPropagation(); onToggleDir(node.path); }}
-                aria-label={expanded ? `Collapse ${node.name}` : `Expand ${node.name}`}>
+                aria-label={expanded ? tx("Collapse {{name}}", { name: node.name }) : tx("Expand {{name}}", { name: node.name })}>
                 {expanded ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
               </button>
             ) : <span className="size-4 shrink-0" aria-hidden="true" />)}
@@ -523,7 +525,7 @@ export function FileTree({
                   event.stopPropagation();
                   onToggleDir(node.path);
                 }}
-                aria-label={expanded ? `Collapse ${node.name}` : `Expand ${node.name}`}
+                aria-label={expanded ? tx("Collapse {{name}}", { name: node.name }) : tx("Expand {{name}}", { name: node.name })}
               >
                 {expanded ? (
                   <ChevronDown className="h-3.5 w-3.5" />

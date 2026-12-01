@@ -26,6 +26,7 @@ import { useDashboardDemoPerson } from "./DashboardPersonaSwitcher";
 import { ResponsibilitiesEmpty } from "./ResponsibilitiesEmpty";
 import { HealthDot, HealthMark, ProposalsNotice } from "./ResponsibilityViewParts";
 import type { DashboardViewProps } from "./view-props";
+import { useUiText } from "../../i18n/ui-text";
 
 /**
  * Who is looking: their avatar and name from the signed-in session, opening
@@ -119,6 +120,7 @@ function OutlineRow({ responsibility }: { responsibility: ResponsibilityWithRoll
 }
 
 function OutlineArea({ group, onAddResponsibility }: { group: OutlineAreaGroup; onAddResponsibility: (areaId: string | null) => void }) {
+  const tx = useUiText();
   const headingId = `outline-area-${group.area?.id ?? "none"}`;
   return (
     <div className="flex flex-col gap-1" data-outline-area={group.area?.id ?? "none"}>
@@ -126,7 +128,7 @@ function OutlineArea({ group, onAddResponsibility }: { group: OutlineAreaGroup; 
         <div className="flex items-start justify-between gap-4 px-5 py-4">
           <div className="flex min-w-0 flex-col gap-0.5">
             <h3 id={headingId} className="truncate text-base font-semibold text-foreground">
-              {group.area?.title ?? "Not in an area"}
+              {group.area?.title ?? tx("Not in an area")}
               {group.area?.status === "archived" ? <span className="font-normal text-muted-foreground"> · Archived</span> : null}
             </h3>
             <p className="text-sm text-muted-foreground">{group.ownedLabel}</p>
@@ -140,14 +142,14 @@ function OutlineArea({ group, onAddResponsibility }: { group: OutlineAreaGroup; 
             ))}
           </ul>
         ) : (
-          <p className="border-t border-border py-3 pl-10 pr-5 text-sm text-muted-foreground">Nothing you own is filed here yet.</p>
+          <p className="border-t border-border py-3 pl-10 pr-5 text-sm text-muted-foreground">{tx("Nothing you own is filed here yet.")}</p>
         )}
       </Card>
       {group.area?.status === "archived" ? null : (
         <div className="flex justify-end">
           <Button size="xs" variant="ghost" className="text-muted-foreground" onClick={() => onAddResponsibility(group.area?.id ?? null)}>
             <Plus aria-hidden="true" />
-            New responsibility
+            {tx("New responsibility")}
           </Button>
         </div>
       )}
@@ -169,6 +171,7 @@ export function DashboardOutline({
   onAddArea,
   onReviewProposals,
 }: DashboardViewProps) {
+  const tx = useUiText();
   const active = useMemo(() => activeResponsibilities(overview.responsibilities), [overview.responsibilities]);
   const groups = useMemo(
     () => outlineAreaGroups(overview.areas, overview.responsibilities, keepEmptyAreas),
@@ -192,26 +195,26 @@ export function DashboardOutline({
 
       <section aria-labelledby="outline-overview-heading" className="flex flex-col gap-5">
         <div className="flex flex-col gap-1">
-          <h2 id="outline-overview-heading" className="text-lg font-semibold text-foreground">Overview</h2>
-          <p className="text-sm text-muted-foreground">A snapshot of your work</p>
+          <h2 id="outline-overview-heading" className="text-lg font-semibold text-foreground">{tx("Overview")}</h2>
+          <p className="text-sm text-muted-foreground">{tx("A snapshot of your work")}</p>
         </div>
         <dl className="grid grid-cols-2 gap-6 md:grid-cols-4">
-          <Figure label="Areas" figure={snapshot.areas} />
-          <Figure label="Responsibilities" figure={snapshot.responsibilities} />
-          <Figure label="Projects" figure={snapshot.projects} />
-          <Figure label="Tasks" figure={snapshot.tasks} />
+          <Figure label={tx("Areas")} figure={snapshot.areas} />
+          <Figure label={tx("Responsibilities")} figure={snapshot.responsibilities} />
+          <Figure label={tx("Projects")} figure={snapshot.projects} />
+          <Figure label={tx("Tasks")} figure={snapshot.tasks} />
         </dl>
       </section>
 
       <section aria-labelledby="outline-areas-heading" className="flex flex-col gap-5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <h2 id="outline-areas-heading" className="text-lg font-semibold text-foreground">Areas</h2>
-            <p className="text-sm text-muted-foreground">What do you care about?</p>
+            <h2 id="outline-areas-heading" className="text-lg font-semibold text-foreground">{tx("Areas")}</h2>
+            <p className="text-sm text-muted-foreground">{tx("What do you care about?")}</p>
           </div>
           <Button size="sm" onClick={onAddArea}>
             <Plus aria-hidden="true" />
-            New area
+            {tx("New area")}
           </Button>
         </div>
         {groups.length > 0 ? (
@@ -221,7 +224,7 @@ export function DashboardOutline({
             ))}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Nothing you own yet. Review what was proposed for you, or add a new responsibility.</p>
+          <p className="text-sm text-muted-foreground">{tx("Nothing you own yet. Review what was proposed for you, or add a new responsibility.")}</p>
         )}
       </section>
     </div>

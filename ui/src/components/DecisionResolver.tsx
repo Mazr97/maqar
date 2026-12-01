@@ -14,6 +14,7 @@ import { NeedsYouPanel, NeedsYouPanelNote } from "./coordinator/NeedsYouCardKit"
 import { Button } from "./ui/button";
 import { Textarea } from "./ui/textarea";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 interface DecisionResolverProps {
   companyId: string;
@@ -60,12 +61,12 @@ function issueLabel(ref: DecisionIssueRef | null, id: string) {
 function effectLine(effect: DecisionEffect, resolve: (id: string) => DecisionIssueRef | null) {
   const target = issueLabel(resolve(effect.targetIssueId), effect.targetIssueId);
   switch (effect.type) {
-    case "comment_on_issue": return `Comment on ${target}`;
-    case "create_issue": return `Create “${effect.draft.title}”`;
-    case "update_issue_status": return `Set ${target} to ${effect.status.replaceAll("_", " ")}`;
-    case "assign_issue": return `Reassign ${target}`;
-    case "resolve_blocker": return `Unblock ${target}`;
-    case "cancel_issue_tree": return `Cancel ${target} and its sub-tree`;
+    case "comment_on_issue": return uiText("Comment on {{target}}", { target });
+    case "create_issue": return uiText("Create “{{title}}”", { title: effect.draft.title });
+    case "update_issue_status": return uiText("Set {{target}} to {{value}}", { target, value: effect.status.replaceAll("_", " ") });
+    case "assign_issue": return uiText("Reassign {{target}}", { target });
+    case "resolve_blocker": return uiText("Unblock {{target}}", { target });
+    case "cancel_issue_tree": return uiText("Cancel {{target}} and its sub-tree", { target });
     default: return "Apply effect";
   }
 }
@@ -84,6 +85,7 @@ function CompactDecision({ decision, resolveIssue, targetChanged, busy, errorMes
   leading: ReactNode;
   onDecide: (optionId: string, inputValues: Record<string, string>) => void;
 }) {
+  const tx = useUiText();
   const [optionId, setOptionId] = useState<string | null>(null);
   const [inputValues, setInputValues] = useState<Record<string, string>>({});
   const stale = new Set(Object.entries(targetChanged ?? {}).filter(([, changed]) => changed).map(([id]) => id));
@@ -110,7 +112,7 @@ function CompactDecision({ decision, resolveIssue, targetChanged, busy, errorMes
             />
           </label>
         ))}
-        <div role="radiogroup" aria-label="Options" className="flex flex-col">
+        <div role="radiogroup" aria-label={tx("Options")} className="flex flex-col">
           {decision.options.map((option) => {
             const selected = optionId === option.id;
             const disabled = busy || blocked(option.id);
@@ -131,12 +133,12 @@ function CompactDecision({ decision, resolveIssue, targetChanged, busy, errorMes
             );
           })}
         </div>
-        {stale.size > 0 ? <NeedsYouPanelNote>A target changed since this was proposed, so options that need it unchanged are off.</NeedsYouPanelNote> : null}
+        {stale.size > 0 ? <NeedsYouPanelNote>{tx("A target changed since this was proposed, so options that need it unchanged are off.")}</NeedsYouPanelNote> : null}
       </NeedsYouPanel>
       {errorMessage ? <p className="text-xs text-destructive">{errorMessage}</p> : null}
       <DecisionCardFooter leading={leading}>
         <Button size="sm" disabled={!optionId || busy || requiredUnmet || blocked(optionId)} onClick={() => { if (optionId) onDecide(optionId, inputValues); }}>
-          {busy ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />Submitting…</> : "Submit choice"}
+          {busy ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{tx("Submitting…")}</> : "Submit choice"}
         </Button>
       </DecisionCardFooter>
     </div>
@@ -144,6 +146,7 @@ function CompactDecision({ decision, resolveIssue, targetChanged, busy, errorMes
 }
 
 export function DecisionResolver({ companyId, decisionId, originIssue, agentMap, initialDecision, recordedDecision, onResolved, leading }: DecisionResolverProps) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const { selectedCompany } = useCompany();
   const prefix = selectedCompany?.issuePrefix ?? "";
@@ -272,7 +275,7 @@ export function DecisionResolver({ companyId, decisionId, originIssue, agentMap,
   if ((!recordedDecision && detail.error) || !decision) {
     const gone = (
       <p className="py-3 text-xs text-muted-foreground">
-        This decision is no longer available — it may have been resolved elsewhere.
+        {tx("This decision is no longer available — it may have been resolved elsewhere.")}
       </p>
     );
     return compact ? <div className="space-y-3">{gone}<DecisionCardFooter leading={leading} /></div> : gone;

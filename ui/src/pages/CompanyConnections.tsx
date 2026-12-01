@@ -6,24 +6,26 @@ import { DecisionModelSettingsSection } from "../components/decision-models/Deci
 import { FastResponseSettingsSection } from "../components/fast-responses/FastResponseSettings";
 import { useFastResponsesEnabled } from "../hooks/useFastResponsesEnabled";
 import { PromptInjectionPreventionSettingsSection } from "../components/prompt-injection-prevention/PromptInjectionPreventionSettings";
+import { useUiText } from "../i18n/ui-text";
 
 export function CompanyConnections() {
+  const tx = useUiText();
   const { selectedCompany, selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
   const { enabled } = useFastResponsesEnabled();
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: selectedCompany?.name ?? "Company", href: "/dashboard" },
-      { label: "Settings", href: "/company/settings" },
-      { label: "Connections" },
+      { label: selectedCompany?.name ?? tx("Company"), href: "/dashboard" },
+      { label: tx("Settings"), href: "/company/settings" },
+      { label: tx("Connections") },
     ]);
   }, [setBreadcrumbs, selectedCompany?.name]);
 
   if (!selectedCompanyId) {
     return (
       <div className="text-sm text-muted-foreground">
-        No organization selected. Select an organization from the switcher above.
+        {tx("No organization selected. Select an organization from the switcher above.")}
       </div>
     );
   }
@@ -32,7 +34,7 @@ export function CompanyConnections() {
     <div className="max-w-6xl space-y-8">
       <div className="flex items-center gap-2">
         <Link2 className="h-5 w-5 text-muted-foreground" />
-        <h1 className="text-lg font-semibold">Connections</h1>
+        <h1 className="text-lg font-semibold">{tx("Connections")}</h1>
       </div>
       <DecisionModelSettingsSection key={selectedCompanyId} companyId={selectedCompanyId} />
       <div className="max-w-2xl border-t border-border pt-8">

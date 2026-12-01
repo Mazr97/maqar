@@ -5,6 +5,7 @@ import { useCompany } from "@/context/CompanyContext";
 import { dashboardDemoPersonas, parseDashboardDemoPersona } from "@/lib/dashboard-demo-personas";
 import { useNavigate } from "@/lib/router";
 import { cn } from "@/lib/utils";
+import { useUiText } from "../../i18n/ui-text";
 
 /**
  * Design exploration only, not a product feature: "whose dashboard". A toggle
@@ -17,6 +18,7 @@ import { cn } from "@/lib/utils";
  * carries over. Shows only when at least two organizations carry the demo marker.
  */
 export function DashboardPersonaSwitcher() {
+  const tx = useUiText();
   const { companies, selectedCompanyId, setSelectedCompanyId } = useCompany();
   const navigate = useNavigate();
   const personas = useMemo(() => dashboardDemoPersonas(companies ?? []), [companies]);
@@ -34,11 +36,11 @@ export function DashboardPersonaSwitcher() {
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1" data-dashboard-persona-switcher="">
       <span className="flex items-center gap-1 text-xs text-muted-foreground">
         <Users aria-hidden="true" className="size-3.5" />
-        Whose dashboard
+        {tx("Whose dashboard")}
       </span>
       <div
         role="radiogroup"
-        aria-label="Whose dashboard"
+        aria-label={tx("Whose dashboard")}
         className="inline-flex items-center gap-0.5 rounded-full border border-border p-0.5"
       >
         {personas.map((persona) => {

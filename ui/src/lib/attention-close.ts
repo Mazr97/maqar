@@ -5,6 +5,7 @@ import {
   type AttentionCloseMode,
   type AttentionItem,
 } from "@paperclipai/shared";
+import { uiText } from "../i18n/ui-text";
 
 /**
  * The Close… menu (PAP-749 plan §2, Rule 6) and the Stale group (§3). Pure
@@ -167,10 +168,10 @@ export function attentionAlreadyClosedText(
   details: AttentionAlreadyClosedDetails,
   userLabelMap: ReadonlyMap<string, string> | null | undefined,
 ): string {
-  if (details.resolvedByUserId) return `Already answered by @${attentionUserLabel(details.resolvedByUserId, userLabelMap)}`;
+  if (details.resolvedByUserId) return uiText("Already answered by @{{userLabelMap}}", { userLabelMap: attentionUserLabel(details.resolvedByUserId, userLabelMap) });
   return details.resolvedByAgentId ? "Already answered by an agent" : "Already answered";
 }
 
 export function attentionForOtherText(name: string, verb: "withdraw" | "continue"): string {
-  return verb === "withdraw" ? `This is for @${name}. Withdraw anyway?` : `This is for @${name}. Continue?`;
+  return verb === "withdraw" ? uiText("This is for @{{name}}. Withdraw anyway?", { name }) : uiText("This is for @{{name}}. Continue?", { name });
 }

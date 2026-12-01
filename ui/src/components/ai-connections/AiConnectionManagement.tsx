@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { useUiText } from "../../i18n/ui-text";
 
 export function AiConnectionLegacyNotice({
   onAdopt,
@@ -7,10 +8,11 @@ export function AiConnectionLegacyNotice({
   onAdopt: () => void;
   readOnly?: boolean;
 }) {
+  const tx = useUiText();
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-border p-4">
       <h3 className="text-sm font-semibold">
-        Existing authentication — not managed by Connections
+        {tx("Existing authentication — not managed by Connections")}
       </h3>
       <p className="text-sm text-muted-foreground">
         This agent keeps its current authentication until you choose and test a
@@ -19,7 +21,7 @@ export function AiConnectionLegacyNotice({
       </p>
       {!readOnly && (
         <Button variant="outline" className="self-start" onClick={onAdopt}>
-          Choose a managed connection
+          {tx("Choose a managed connection")}
         </Button>
       )}
     </div>

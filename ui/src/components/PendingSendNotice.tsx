@@ -1,6 +1,7 @@
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useUiText } from "../i18n/ui-text";
 
 /**
  * Shown above a composer while a send waits for the connection. The text stays
@@ -28,18 +29,19 @@ export function PendingSendNotice({
   onCancel: () => void;
   className?: string;
 }) {
+  const tx = useUiText();
   const replayable = Boolean(onResendNow);
   const title = !replayable
-    ? `We couldn’t confirm whether this ${noun} was sent.`
+    ? tx("We couldn’t confirm whether this {{noun}} was sent.", { noun })
     : resending
-      ? "Sending…"
+      ? tx("Sending…")
       : stalled
-        ? `Couldn’t send this ${noun} yet.`
-        : "Sending when reconnected…";
+        ? tx("Couldn’t send this {{noun}} yet.", { noun })
+        : tx("Sending when reconnected…");
   const detail = replayable
-    ? persisted ? `Your ${noun} is saved on this device.`
-      : "Browser storage is unavailable. Keep this tab open or copy your text before leaving."
-    : "It may already be in the conversation. Check it before sending again; Cancel keeps your text.";
+    ? persisted ? tx("Your {{noun}} is saved on this device.", { noun })
+      : tx("Browser storage is unavailable. Keep this tab open or copy your text before leaving.")
+    : tx("It may already be in the conversation. Check it before sending again; Cancel keeps your text.");
   return (
     <div
       role="status"
@@ -55,11 +57,11 @@ export function PendingSendNotice({
       <div className="flex items-center gap-2">
         {onResendNow ? (
           <Button type="button" size="sm" variant="outline" disabled={resending} onClick={onResendNow}>
-            Resend now
+            {tx("Resend now")}
           </Button>
         ) : null}
         <Button type="button" size="sm" variant="ghost" disabled={resending} onClick={onCancel}>
-          Cancel
+          {tx("Cancel")}
         </Button>
       </div>
     </div>

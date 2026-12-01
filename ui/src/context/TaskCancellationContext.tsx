@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { StatusIcon } from "@/components/StatusIcon";
 import { taskStatusIconProps } from "@/lib/task-status-presentation";
+import { useUiText } from "../i18n/ui-text";
 
 export type SubtaskCancellationChoice = "task_only" | "subtasks" | "dismiss";
 type Subtask = Pick<Issue, "id" | "title" | "status" | "displayStatus" | "externalConversationState" | "blockerAttention">;
@@ -13,6 +14,7 @@ type ConfirmCancellation = (subtasks: Subtask[]) => Promise<SubtaskCancellationC
 const TaskCancellationContext = createContext<ConfirmCancellation | null>(null);
 
 export function TaskCancellationProvider({ children }: { children: ReactNode }) {
+  const tx = useUiText();
   const client = useQueryClient();
   const [subtasks, setSubtasks] = useState<Subtask[] | null>(null);
   const resolveRef = useRef<((choice: SubtaskCancellationChoice) => void) | null>(null);
@@ -59,12 +61,12 @@ export function TaskCancellationProvider({ children }: { children: ReactNode }) 
           <DialogHeader>
             <DialogTitle>Cancel {subtasks?.length ?? 0} active {(subtasks?.length ?? 0) === 1 ? "subtask" : "subtasks"}?</DialogTitle>
           </DialogHeader>
-          <ul aria-label="Active subtasks" className="flex flex-col gap-2 text-sm">
+          <ul aria-label={tx("Active subtasks")} className="flex flex-col gap-2 text-sm">
             {subtaskList}
           </ul>
           <DialogFooter>
-            <Button variant="outline" onClick={() => finish("task_only")}>Cancel task only</Button>
-            <Button variant="destructive" onClick={() => finish("subtasks")}>Cancel task and subtasks</Button>
+            <Button variant="outline" onClick={() => finish("task_only")}>{tx("Cancel task only")}</Button>
+            <Button variant="destructive" onClick={() => finish("subtasks")}>{tx("Cancel task and subtasks")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

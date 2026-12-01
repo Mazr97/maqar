@@ -15,6 +15,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { describeReadingAge } from "@/lib/responsibilities";
 import { cn } from "@/lib/utils";
 import { ResponsibilityHealthBadge, StaleFlag } from "./ResponsibilityHealthBadge";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 const REPORT_HEALTH: Record<ResponsibilityStatusReportStatus, ResponsibilityHealth> = {
   behind: "behind",
@@ -49,7 +50,7 @@ export function describeStatusAuthor(
     : current.userId
       ? current.userId === ownerUserId ? "the owner" : "a teammate"
       : "an agent no longer here";
-  return `Written by ${who} · ${describeReadingAge(current.writtenAt, now)}`;
+  return uiText("Written by {{who}} · {{now}}", { who, now: describeReadingAge(current.writtenAt, now) });
 }
 
 /**
@@ -73,6 +74,7 @@ export function ResponsibilityStatusBlock({
   editable: boolean;
   className?: string;
 }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const report = useResponsibilityStatusReport(responsibility.id, responsibility.status === "active");
   const ask = useMutation({
@@ -103,7 +105,7 @@ export function ResponsibilityStatusBlock({
         <p className="text-sm text-foreground" data-agent-status-message="">{current.message}</p>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           <span>{describeStatusAuthor(current, agentsById, now, responsibility.ownerUserId)}</span>
-          {current.outOfDate ? <StaleFlag label="Out of date" /> : null}
+          {current.outOfDate ? <StaleFlag label={tx("Out of date")} /> : null}
         </p>
         {editable && reporterName ? (
           <div className="flex flex-wrap items-center gap-2">
@@ -117,7 +119,7 @@ export function ResponsibilityStatusBlock({
               data-ask-for-update=""
             >
               {ask.isPending ? <Loader2 aria-hidden="true" className="animate-spin" /> : <MessageSquare aria-hidden="true" />}
-              {requested ? `Asked ${reporterName} for an update` : `Ask ${reporterName} for an update`}
+              {requested ? tx("Asked {{reporterName}} for an update", { reporterName }) : tx("Ask {{reporterName}} for an update", { reporterName })}
             </Button>
             {ask.error ? (
               <p role="alert" className="text-xs text-destructive">Couldn’t ask. {describeError(ask.error).body}</p>
@@ -126,7 +128,7 @@ export function ResponsibilityStatusBlock({
         ) : null}
       </div>
       <div className="flex flex-col gap-1.5 border-t border-border pt-3" data-derived-status="">
-        <span className="text-xs text-muted-foreground">From the number</span>
+        <span className="text-xs text-muted-foreground">{tx("From the number")}</span>
         {derived}
       </div>
     </div>

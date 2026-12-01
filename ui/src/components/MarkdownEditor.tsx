@@ -65,6 +65,7 @@ import { pasteNormalizationPlugin } from "../lib/paste-normalization";
 import { cn } from "../lib/utils";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { useEditorAutocomplete, type SlashCommandOption } from "../context/EditorAutocompleteContext";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 /* ---- Mention types ---- */
 
@@ -333,23 +334,23 @@ const MAX_AUTOCOMPLETE_OPTIONS = 50;
 const MENTION_MENU_CARET_GAP = 10;
 
 const CODE_BLOCK_LANGUAGES: Record<string, string> = {
-  txt: "Text",
-  md: "Markdown",
-  js: "JavaScript",
-  jsx: "JavaScript (JSX)",
-  ts: "TypeScript",
-  tsx: "TypeScript (TSX)",
-  json: "JSON",
-  bash: "Bash",
-  sh: "Shell",
-  python: "Python",
+  txt: uiText("Text"),
+  md: uiText("Markdown"),
+  js: uiText("JavaScript"),
+  jsx: uiText("JavaScript (JSX)"),
+  ts: uiText("TypeScript"),
+  tsx: uiText("TypeScript (TSX)"),
+  json: uiText("JSON"),
+  bash: uiText("Bash"),
+  sh: uiText("Shell"),
+  python: uiText("Python"),
   go: "Go",
-  rust: "Rust",
+  rust: uiText("Rust"),
   sql: "SQL",
-  html: "HTML",
+  html: uiText("HTML"),
   css: "CSS",
-  yaml: "YAML",
-  yml: "YAML",
+  yaml: uiText("YAML"),
+  yml: uiText("YAML"),
 };
 
 const FALLBACK_CODE_BLOCK_DESCRIPTOR: CodeBlockEditorDescriptor = {
@@ -777,6 +778,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
   submitKey = "mod-enter",
   readOnly = false,
 }: MarkdownEditorProps, forwardedRef) {
+  const tx = useUiText();
   const editorValue = useMemo(() => prepareMarkdownForEditor(value), [value]);
   function isSubmitShortcut(event: KeyboardEvent<HTMLElement>): boolean {
     return !readOnly
@@ -963,7 +965,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
           if (!looksEmpty()) return;
           setRichEditorError({
             code: "MDE-EMPTY",
-            message: "Rich editor failed to load content",
+            message: tx("Rich editor failed to load content"),
           });
         }, RICH_EDITOR_EMPTY_CONFIRM_MS);
       }, RICH_EDITOR_EMPTY_CHECK_MS);
@@ -1020,7 +1022,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
             }, 100);
             return src;
           } catch (err) {
-            const message = err instanceof Error ? err.message : "Image upload failed";
+            const message = err instanceof Error ? err.message : tx("Image upload failed");
             setUploadError(message);
             throw err;
           }
@@ -1396,7 +1398,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
               setRichEditorError(null);
             }}
           >
-            Retry rich editor
+            {tx("Retry rich editor")}
           </button>
         </div>
         <textarea
@@ -1749,27 +1751,27 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
                 )}
                 {option.kind === "issue" && (
                   <span className="ml-auto text-(length:--text-nano) uppercase tracking-wide text-muted-foreground">
-                    Task
+                    {tx("Task")}
                   </span>
                 )}
                 {option.kind === "project" && option.projectId && (
                   <span className="ml-auto text-(length:--text-nano) uppercase tracking-wide text-muted-foreground">
-                    Project
+                    {tx("Project")}
                   </span>
                 )}
                 {option.kind === "user" && (
                   <span className="ml-auto text-(length:--text-nano) uppercase tracking-wide text-muted-foreground">
-                    User
+                    {tx("User")}
                   </span>
                 )}
                 {option.kind === "skill" && (
                   <span className="ml-auto shrink-0 text-(length:--text-nano) uppercase tracking-wide text-popover-foreground/70">
-                    Skill
+                    {tx("Skill")}
                   </span>
                 )}
                 {option.kind === "routine" && (
                   <span className="ml-auto text-(length:--text-nano) uppercase tracking-wide text-muted-foreground">
-                    Routine
+                    {tx("Routine")}
                   </span>
                 )}
                 {option.kind === "action" && (

@@ -1,6 +1,7 @@
 import { Boxes, Folder, Link2, Paperclip, type LucideIcon } from "lucide-react";
 import { GithubIcon } from "@/components/icons/github-icon";
 import type { CompanySkillListItem } from "@paperclipai/shared";
+import { uiText } from "../../i18n/ui-text";
 
 export interface AgentSkillSourceMeta {
   icon: LucideIcon;
@@ -91,7 +92,7 @@ function displayCatalogSourceLabel(label: string | null | undefined) {
 export function buildAgentSkillSourceMeta(skill: SourceSkill): AgentSkillSourceMeta {
   if (skill.sourceBadge === "github" || skill.sourceType === "github") {
     const repo = githubRepoLabel(skill.sourceLabel) ?? githubRepoLabel(skill.sourceLocator);
-    return { icon: GithubIcon, label: repo ? `GitHub · ${repo}` : "GitHub" };
+    return { icon: GithubIcon, label: repo ? uiText("GitHub · {{repo}}", { repo }) : "GitHub" };
   }
 
   if (skill.sourceBadge === "skills_sh" || skill.sourceType === "skills_sh") {

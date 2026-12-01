@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { SidebarNavItem } from "../SidebarNavItem";
 import { contextualSidebarStyles } from "../contextual-sidebar-styles";
+import { useUiText } from "../../i18n/ui-text";
 
 export function ChatDetailSidebar({
   endpointId,
@@ -18,15 +19,16 @@ export function ChatDetailSidebar({
   endpointId: string;
   NavItem?: typeof SidebarNavItem;
 }) {
+  const tx = useUiText();
   const endpoint = useQuery({
     queryKey: queryKeys.chatEndpoints.detail(endpointId),
     queryFn: () => chatEndpointsApi.get(endpointId),
     enabled: Boolean(endpointId),
   });
   return (
-    <aside className="flex h-full min-h-0 w-full flex-col border-r border-border bg-background">
+    <aside className="flex h-full min-h-0 w-full flex-col border-e border-border bg-background">
       <nav
-        aria-label="Chat connection"
+        aria-label={tx("Chat connection")}
         data-slot="contextual-sidebar-nav"
         className={contextualSidebarStyles.nav}
       >
@@ -36,32 +38,32 @@ export function ChatDetailSidebar({
         >
           <NavItem
             to={`/apps/chat/${endpointId}/settings`}
-            label="Settings"
+            label={tx("Settings")}
             icon={Settings}
             end
           />
           <NavItem
             to={`/apps/chat/${endpointId}/access`}
-            label="Access"
+            label={tx("Access")}
             icon={Users}
             end
           />
           {endpoint.data?.provider === "github" && (
             <NavItem
               to={`/apps/chat/${endpointId}/reviews`}
-              label="Reviews"
+              label={tx("Reviews")}
               icon={GitPullRequest}
             />
           )}
           <NavItem
             to={`/apps/chat/${endpointId}/conversations`}
-            label="Conversations"
+            label={tx("Conversations")}
             icon={MessageSquare}
             end
           />
           <NavItem
             to={`/apps/chat/${endpointId}/activity`}
-            label="Activity"
+            label={tx("Activity")}
             icon={Activity}
             end
           />

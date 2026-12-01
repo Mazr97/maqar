@@ -10,6 +10,7 @@ import { slackToolsApi } from "@/api/slackTools";
 import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useUiText } from "../../../i18n/ui-text";
 
 export function SlackCapabilitiesView({
   capabilities,
@@ -18,10 +19,11 @@ export function SlackCapabilitiesView({
   capabilities?: SlackToolCapabilities;
   error?: string;
 }) {
+  const tx = useUiText();
   return (
     <section className="space-y-3">
       <p className="text-sm text-muted-foreground">
-        Read, search, and act in Slack. Some actions require approval.
+        {tx("Read, search, and act in Slack. Some actions require approval.")}
       </p>
       {error && (
         <p role="alert" className="text-sm text-destructive">
@@ -30,7 +32,7 @@ export function SlackCapabilitiesView({
       )}
       {!capabilities && !error && (
         <p role="status" className="text-sm text-muted-foreground">
-          Checking Slack permissions…
+          {tx("Checking Slack permissions…")}
         </p>
       )}
       {capabilities && (
@@ -38,7 +40,7 @@ export function SlackCapabilitiesView({
           {capabilities.missingScopes.length > 0 && (
             <div className="rounded-lg border border-border bg-muted p-3 space-y-2">
               <p className="text-sm font-medium">
-                Add permissions to unlock more tools
+                {tx("Add permissions to unlock more tools")}
               </p>
               <p className="text-sm">
                 Your existing connection still works. In{" "}
@@ -48,7 +50,7 @@ export function SlackCapabilitiesView({
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Slack app settings
+                  {tx("Slack app settings")}
                 </a>
                 , choose your app, open OAuth &amp; Permissions, add these Bot
                 Token Scopes, then reinstall the app to your workspace.
@@ -78,6 +80,7 @@ export function SlackSearchView({
     clientSecret: string;
   }) => Promise<void>;
 }) {
+  const tx = useUiText();
   const id = useId();
   const [clientId, setClientId] = useState(status.clientId ?? "");
   const [clientSecret, setClientSecret] = useState("");
@@ -98,7 +101,7 @@ export function SlackSearchView({
   };
   return (
     <section className="space-y-3">
-      <h3 className="text-sm font-semibold">Your Slack search access</h3>
+      <h3 className="text-sm font-semibold">{tx("Your Slack search access")}</h3>
       <p className="text-sm text-muted-foreground">
         Optional personal authorization enables private search on supported
         runtimes. It cannot read channels the bot hasn’t joined or let the bot
@@ -111,14 +114,14 @@ export function SlackSearchView({
       )}
       {status.connected ? (
         <div className="flex items-center justify-between gap-3">
-          <span className="text-sm">Slack search connected</span>
+          <span className="text-sm">{tx("Slack search connected")}</span>
           <Button
             variant="outline"
             size="sm"
             disabled={pending}
             onClick={() => void perform(onDisconnect)}
           >
-            Disconnect search
+            {tx("Disconnect search")}
           </Button>
         </div>
       ) : (
@@ -127,7 +130,7 @@ export function SlackSearchView({
           disabled={pending || !status.configured}
           onClick={() => void perform(onConnect)}
         >
-          Connect Slack search
+          {tx("Connect Slack search")}
         </Button>
       )}
       {!status.configured && (
@@ -139,7 +142,7 @@ export function SlackSearchView({
       {status.canConfigure && (
         <details className="text-sm">
           <summary className="cursor-pointer text-muted-foreground">
-            OAuth app configuration for connection managers
+            {tx("OAuth app configuration for connection managers")}
           </summary>
           <form
             className="mt-3 space-y-3"
@@ -159,10 +162,10 @@ export function SlackSearchView({
               under Basic Information.
             </p>
             <p className="text-xs font-mono break-all">
-              {status.redirectUri ?? "Configure a public HTTPS URL first."}
+              {status.redirectUri ?? tx("Configure a public HTTPS URL first.")}
             </p>
             <div className="space-y-2">
-              <label htmlFor={`${id}-client`}>Client ID</label>
+              <label htmlFor={`${id}-client`}>{tx("Client ID")}</label>
               <Input
                 id={`${id}-client`}
                 value={clientId}
@@ -170,7 +173,7 @@ export function SlackSearchView({
               />
             </div>
             <div className="space-y-2">
-              <label htmlFor={`${id}-secret`}>Client Secret</label>
+              <label htmlFor={`${id}-secret`}>{tx("Client Secret")}</label>
               <Input
                 id={`${id}-secret`}
                 type="password"
@@ -185,7 +188,7 @@ export function SlackSearchView({
                 size="sm"
                 disabled={pending || !clientId || !clientSecret}
               >
-                Save OAuth configuration
+                {tx("Save OAuth configuration")}
               </Button>
             </div>
           </form>
@@ -229,6 +232,7 @@ export function SlackSearchAccess({
   companyId: string;
   endpointId: string;
 }) {
+  const tx = useUiText();
   const query = useQuery({
     queryKey: ["slack-search", companyId, endpointId],
     queryFn: () => slackToolsApi.search(companyId, endpointId),
@@ -247,7 +251,7 @@ export function SlackSearchAccess({
   if (!query.data)
     return (
       <p role="status" className="text-sm text-muted-foreground">
-        Loading search access…
+        {tx("Loading search access…")}
       </p>
     );
   return (<>

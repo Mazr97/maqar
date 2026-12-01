@@ -3,6 +3,7 @@ import { routinesApi } from "@/api/routines";
 import { responsibilitiesApi } from "@/api/responsibilities";
 import { EMPTY_ROUTINE_FORM_DRAFT, type RoutineFormDraft, type RoutineResponsibilityOption } from "./RoutineEditDialog";
 import type { RoutineResponsibility } from "./RoutinePage";
+import { uiText } from "../../i18n/ui-text";
 
 export function localTimezone(): string {
   try {
@@ -118,7 +119,7 @@ export class PartialRoutineSaveError extends Error {
   constructor(saved: readonly RoutineSavePart[], failed: RoutineSavePart, cause: unknown) {
     const detail = cause instanceof Error && cause.message ? ` (${cause.message})` : "";
     const savedText = saved.map((part) => SAVE_PART_LABELS[part]).join(" and ");
-    super(`Saved ${savedText}, but ${SAVE_PART_LABELS[failed]} couldn’t be updated${detail}. Save again to finish.`);
+    super(uiText("Saved {{savedText}}, but {{failed}} couldn’t be updated{{detail}}. Save again to finish.", { savedText, failed: SAVE_PART_LABELS[failed], detail }));
     this.name = "PartialRoutineSaveError";
   }
 }

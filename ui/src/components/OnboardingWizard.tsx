@@ -154,6 +154,7 @@ import {
   ChevronDown,
   Sparkles,
 } from "lucide-react";
+import { useUiText } from "../i18n/ui-text";
 
 type Step = 0 | 1 | 2 | 3 | 4 | 5;
 // Plugin/external adapters use arbitrary type ids, so this mirrors the master
@@ -427,6 +428,7 @@ function OnboardingWizardInner({
 }: {
   saved: Record<string, unknown> | null;
 }) {
+  const tx = useUiText();
   const {
     onboardingOpen,
     onboardingOptions,
@@ -1023,7 +1025,7 @@ function OnboardingWizardInner({
       setCreatedAgentId(hire.agent.id);
       setStep(5);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not start right away");
+      setError(err instanceof Error ? err.message : tx("Could not start right away"));
     } finally {
       setStartingCloudTrial(false);
     }
@@ -1039,7 +1041,7 @@ function OnboardingWizardInner({
         visibleEnvironmentIds: loginEnvironmentList.map((environment) => environment.id),
       }), error: null };
     } catch (error) {
-      return { environmentId: null, error: error instanceof Error ? error.message : "Could not resolve the execution environment." };
+      return { environmentId: null, error: error instanceof Error ? error.message : tx("Could not resolve the execution environment.") };
     }
   }, [
     restoredSetup, createdCompanyId,
@@ -1079,11 +1081,11 @@ function OnboardingWizardInner({
     || (loginEnvironmentSettingsReady
       && runnerDiscovery.isSuccess && !runnerDiscovery.isFetching && resolvedRunner !== undefined);
   const runnerDiscoveryError = needsRunnerDiscovery && (loginEnvironmentsFailed || loginSettingsFailed || loginPolicyFailed)
-    ? "Could not load execution environment settings. Retry setup."
+    ? tx("Could not load execution environment settings. Retry setup.")
     : needsRunnerDiscovery && (runnerDiscoveryView.kind === "error")
-      ? "Could not load runner availability. Retry setup."
+      ? tx("Could not load runner availability. Retry setup.")
     : needsRunnerDiscovery && runnerDiscovery.isSuccess && resolvedRunner === undefined
-      ? "Runner availability is missing for this harness. Retry setup."
+      ? tx("Runner availability is missing for this harness. Retry setup.")
       : null;
   async function retryRunnerAvailability() {
     if (!loginEnvironmentSettingsReady) {
@@ -1164,7 +1166,7 @@ function OnboardingWizardInner({
     : false;
   const localLogin = useLocalAiLogin(createdCompanyId, {
     provider: managedSubscriptionProvider ?? "anthropic", method: "subscription",
-    name: `My ${CONNECT_SOURCE_NAMES[adapterType] ?? managedProvider} subscription`,
+    name: tx("My {{adapterType}} subscription", { adapterType: CONNECT_SOURCE_NAMES[adapterType] ?? managedProvider }),
     ownership: "personal", agentIds: [], allAgents: true,
   }, sourcePicked && (setupPrepared || Boolean(createdAgentId)) && effectiveOnboardingOpen && step === 4 && canUseLocalLogin && credentialMode !== "api" &&
     Boolean(managedProvider) && !savedSubscription && !savedKeys.storedLogin.data && !managedBindingForStep(),
@@ -1220,7 +1222,7 @@ function OnboardingWizardInner({
    * means no active session for the caller.
    */
   const managedSubscriptionIntent: AiConnectionLoginIntent | undefined = managedSubscriptionProvider
-    ? { provider: managedSubscriptionProvider, method: "subscription", name: `My ${CONNECT_SOURCE_NAMES[adapterType] ?? managedProvider} subscription`, ownership: "personal", agentIds: [], allAgents: true }
+    ? { provider: managedSubscriptionProvider, method: "subscription", name: tx("My {{adapterType}} subscription", { adapterType: CONNECT_SOURCE_NAMES[adapterType] ?? managedProvider }), ownership: "personal", agentIds: [], allAgents: true }
     : undefined;
   const loginTarget = { environmentId: resolvedLoginEnvironmentId ?? "", aiConnection: managedSubscriptionIntent };
   const dismissedLoginResumes = useRef(new Set<string>());
@@ -1419,7 +1421,7 @@ function OnboardingWizardInner({
     }).catch(cause => {
       if (!stillTheSameCompany(companyId)) return;
       setSetupError(true);
-      setError(cause instanceof Error ? cause.message : "Could not create agent setup.");
+      setError(cause instanceof Error ? cause.message : tx("Could not create agent setup."));
     }).finally(() => {
       preparingSetup.current.delete(companyId);
       setSetupAttempt(attempt => attempt + 1);
@@ -1470,7 +1472,7 @@ function OnboardingWizardInner({
   */
   const connectCollapsed =
     connectPhase !== "idle" && connectPhase !== "unwindRow" && sourceSelected;
-  const connectProgress = sourceSelected && !setupPrepared && !createdAgentId && !setupError ? "Creating your agent…" : adapterEnvLoading ? "Testing connection…" : loading ? "Connecting…" : null;
+  const connectProgress = sourceSelected && !setupPrepared && !createdAgentId && !setupError ? tx("Creating your agent…") : adapterEnvLoading ? tx("Testing connection…") : loading ? tx("Connecting…") : null;
   const connectHasCard = credentialMode === "api" || connectStepNeedsLogin || connectStepHasNoSandbox || Boolean(connectProgress);
   const connectCardLive =
     connectHasCard &&
@@ -1614,31 +1616,31 @@ function OnboardingWizardInner({
    */
   const connectSourceLabel = CONNECT_SOURCE_NAMES[adapterType] ?? adapterType;
   const connectCta: { label: string; icon: FooterPrimaryIcon; disabled: boolean } =
-    setupError ? { label: "Retry", icon: "arrow", disabled: false }
-      : retryLogin ? { label: "Retry sign-in", icon: "arrow", disabled: false } : connectProgress
-      ? { label: adapterEnvLoading ? "Testing…" : connectProgress, icon: "spinner", disabled: true }
+    setupError ? { label: tx("Retry"), icon: "arrow", disabled: false }
+      : retryLogin ? { label: tx("Retry sign-in"), icon: "arrow", disabled: false } : connectProgress
+      ? { label: adapterEnvLoading ? tx("Testing…") : connectProgress, icon: "spinner", disabled: true }
       : (connectPhase === "ready" || connectPhase === "waiting") && submitLoginCode
-      ? { label: "Submit code", icon: "arrow", disabled: false }
+      ? { label: tx("Submit code"), icon: "arrow", disabled: false }
       : connectPhase === "waiting"
-      ? { label: adapterType === "codex_local" ? "Waiting for auth…" : "Waiting for code…", icon: "spinner", disabled: true }
+      ? { label: adapterType === "codex_local" ? tx("Waiting for auth…") : tx("Waiting for code…"), icon: "spinner", disabled: true }
       : connectPhase === "connecting"
-        ? { label: "Connecting", icon: "spinner", disabled: true }
+        ? { label: tx("Connecting"), icon: "spinner", disabled: true }
         : connectPhase === "ready"
           ? connectStepNeedsLogin
             ? {
-                label: `Sign in to ${connectSourceLabel}`,
+                label: tx("Sign in to {{connectSourceLabel}}", { connectSourceLabel }),
                 icon: "none",
                 disabled: !connectAuthUrl,
               }
             : {
-                label: "Connect",
+                label: tx("Connect"),
                 icon: "arrow",
                 disabled:
                   !connectStepReady || connectStepLoggingIn || (credentialMode === "api" && !apiKey.trim() && !selectedApiKey && !restoredApiCredential && !managedBindingForStep()),
               }
           : // Nothing is chosen on arrival, and the row is what chooses. Until
             // it has been answered the button has nothing to do.
-            { label: "Next", icon: "arrow", disabled: true };
+            { label: tx("Next"), icon: "arrow", disabled: true };
 
   function unwindConnectStep() {
     localLogin.cancel();
@@ -1987,7 +1989,7 @@ function OnboardingWizardInner({
     } catch (err) {
       captureOnboardingStepCompleted("launch", "failed");
       captureOnboardingStepFailed({ step: "launch", reason: "launch_failed" });
-      setError(err instanceof Error ? err.message : "Failed to open your chat. Please try again.");
+      setError(err instanceof Error ? err.message : tx("Failed to open your chat. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -2022,7 +2024,7 @@ function OnboardingWizardInner({
     if (stored?.binding) return true;
     try {
       if (managedProvider) {
-        const grantId = stored?.grantId ?? (await aiConnectionsApi.create(companyId, { provider: managedProvider, method: "api_key", name: `My ${CONNECT_SOURCE_NAMES[adapterType] ?? managedProvider} API`, ownership: "personal", apiKey: key, agentIds: [], allAgents: true })).grantId;
+        const grantId = stored?.grantId ?? (await aiConnectionsApi.create(companyId, { provider: managedProvider, method: "api_key", name: tx("My {{adapterType}} API", { adapterType: CONNECT_SOURCE_NAMES[adapterType] ?? managedProvider }), ownership: "personal", apiKey: key, agentIds: [], allAgents: true })).grantId;
         apiKeySecretRef.current = { key, companyId, envKey, grantId };
         if (!isCurrent()) return false;
         if (!await selectManagedDefault(companyId, managedProvider, grantId, isCurrent)) return false;
@@ -2042,8 +2044,8 @@ function OnboardingWizardInner({
         });
         setError(
           err instanceof Error
-            ? `Could not store the API key: ${describeError(err).body}`
-            : "Could not store the API key.",
+            ? tx("Could not store the API key: {{body}}", { body: describeError(err).body })
+            : tx("Could not store the API key."),
         );
       }
       return false;
@@ -2215,7 +2217,7 @@ function OnboardingWizardInner({
       await agentsApi.update(id, JSON.parse(setupSnapshot), companyId);
     });
     void setupSave.current.catch(cause => {
-      if (stillTheSameCompany(companyId)) setError(cause instanceof Error ? cause.message : "Could not save agent setup.");
+      if (stillTheSameCompany(companyId)) setError(cause instanceof Error ? cause.message : tx("Could not save agent setup."));
     });
   }, [setupSnapshot, setupAgentId, createdCompanyId]);
 
@@ -2320,7 +2322,7 @@ function OnboardingWizardInner({
               || typeof probe.details.leaseId !== "string" || !probe.details.leaseId) {
               throw new Error(typeof probe.details?.platformQualificationDiagnostic === "string"
                 ? probe.details.platformQualificationDiagnostic
-                : probe.summary || "The environment's platform qualification could not be confirmed. Retry the connection probe.");
+                : probe.summary || tx("The environment's platform qualification could not be confirmed. Retry the connection probe."));
             }
             const refreshed = await queryClient.fetchQuery({ queryKey: availabilityKey, staleTime: 0,
               queryFn: () => adaptersApi.list({ companyId: createdCompanyId, environmentId }, { signal }) });
@@ -2385,7 +2387,7 @@ function OnboardingWizardInner({
       });
       adapterEnvErrorSelectionRef.current = selection || null;
       setAdapterEnvError(
-        err instanceof Error ? err.message : "Adapter environment test failed"
+        err instanceof Error ? err.message : tx("Adapter environment test failed")
       );
       return null;
     } finally {
@@ -2427,7 +2429,7 @@ function OnboardingWizardInner({
       setSelectedCompanyId(company.id);
       setStep(3);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create organization");
+      setError(err instanceof Error ? err.message : tx("Failed to create organization"));
     } finally {
       creatingCompanyRef.current = false;
       setLoading(false);
@@ -2477,7 +2479,7 @@ function OnboardingWizardInner({
           setError(
             adapterModelsError instanceof Error
               ? adapterModelsError.message
-              : "Failed to load OpenCode models."
+              : tx("Failed to load OpenCode models.")
           );
           return;
         }
@@ -2491,8 +2493,8 @@ function OnboardingWizardInner({
         if (!discoveredModels.some((entry) => entry.id === selectedModelId)) {
           setError(
             discoveredModels.length === 0
-              ? "No OpenCode models discovered. Run `opencode models` and authenticate providers."
-              : `Configured OpenCode model is unavailable: ${selectedModelId}`
+              ? tx("No OpenCode models discovered. Run `opencode models` and authenticate providers.")
+              : tx("Configured OpenCode model is unavailable: {{selectedModelId}}", { selectedModelId })
           );
           return;
         }
@@ -2596,9 +2598,9 @@ function OnboardingWizardInner({
           setError(
             nativeCodexError || (result.status === "fail"
               ? cloudInstance
-                ? "Paperclip couldn't finish connecting this agent. Try connecting again."
-                : "The environment test failed. Fix the reported checks before you hire this agent."
-              : "No working authentication was found. Fix the reported checks before you hire this agent."),
+                ? tx("Paperclip couldn't finish connecting this agent. Try connecting again.")
+                : tx("The environment test failed. Fix the reported checks before you hire this agent.")
+              : tx("No working authentication was found. Fix the reported checks before you hire this agent.")),
           );
           return;
         }
@@ -2709,7 +2711,7 @@ function OnboardingWizardInner({
         provider: managedProvider ?? adapterType,
         method: credentialMode === "api" ? "api_key" : "subscription",
       });
-      setError(err instanceof Error ? err.message : "Failed to create agent");
+      setError(err instanceof Error ? err.message : tx("Failed to create agent"));
     } finally {
       if (hiringAgentRef.current === attempt) hiringAgentRef.current = null;
       if (activeClaudeQualification.current?.attempt === attempt) activeClaudeQualification.current = null;
@@ -2771,7 +2773,7 @@ function OnboardingWizardInner({
       setError(
         err instanceof Error
           ? err.message
-          : "Failed to unset ANTHROPIC_API_KEY and retry."
+          : tx("Failed to unset ANTHROPIC_API_KEY and retry.")
       );
     } finally {
       setUnsetAnthropicLoading(false);
@@ -3030,12 +3032,12 @@ function OnboardingWizardInner({
                       title={
                         <motion.span key={step} {...titleSwapMotion} className="inline-block">
                           {step === 1
-                            ? "What is the name of your organization?"
+                            ? tx("What is the name of your organization?")
                             : step === 3
-                              ? "Create your first agent"
+                              ? tx("Create your first agent")
                               : step === 4
-                                ? "Connect a model"
-                                : "Let's get started..."}
+                                ? tx("Connect a model")
+                                : tx("Let's get started...")}
                         </motion.span>
                       }
                     />
@@ -3057,8 +3059,8 @@ function OnboardingWizardInner({
                       <p className="pt-2 text-base leading-relaxed text-muted-foreground">
                         <motion.span key={step} {...titleSwapMotion} className="inline-block">
                           {step === 4
-                            ? "Paperclip works with your subscription or API keys."
-                            : `${agentName.trim() || "Your first agent"} is ready to work!`}
+                            ? tx("Paperclip works with your subscription or API keys.")
+                            : `${agentName.trim() || tx("Your first agent")} is ready to work!`}
                         </motion.span>
                       </p>
                     </motion.div>
@@ -3084,7 +3086,7 @@ function OnboardingWizardInner({
               {step === 1 && (
                 <motion.div key="step-1" {...stepContentMotion} exit={stepHandoff ? stepContentMotion.exit : undefined} className="mx-auto flex w-full flex-col gap-9">
                   <div className="flex flex-col gap-2">
-                    <Label htmlFor="onboarding-company-name">Name</Label>
+                    <Label htmlFor="onboarding-company-name">{tx("Name")}</Label>
                     <Input
                       id="onboarding-company-name"
                       className="h-(--sz-44px) rounded-lg border-transparent bg-muted shadow-none dark:bg-muted"
@@ -3112,7 +3114,7 @@ function OnboardingWizardInner({
               {step === 3 && (
                 <motion.div key="step-3" {...stepContentMotion} exit={stepHandoff ? stepContentMotion.exit : undefined} className="mx-auto flex w-full flex-col gap-9">
                   <div className="flex flex-col gap-2">
-                    <Label htmlFor="onboarding-agent-name">Agent name</Label>
+                    <Label htmlFor="onboarding-agent-name">{tx("Agent name")}</Label>
                     {/*
                       Filled, not outlined, and the column's full width — the
                       same field the naming step before the hand-off draws.
@@ -3150,14 +3152,14 @@ function OnboardingWizardInner({
                           <div className="flex items-center gap-2">
                             <Sparkles className="size-4 text-primary" />
                             <span className="text-sm font-semibold text-foreground">
-                              Start right away
+                              {tx("Start right away")}
                             </span>
                             <Badge variant="secondary" className="rounded-full text-xs">
-                              {resolveCloudTrialModel(cloudTrialStatus?.defaultModel).split("/").pop() ?? "Starter"}
+                              {resolveCloudTrialModel(cloudTrialStatus?.defaultModel).split("/").pop() ?? tx("Starter")}
                             </Badge>
                           </div>
                           <p className="text-xs text-muted-foreground">
-                            Try Paperclip right away without connecting an account. We’ll ask you to connect a model provider when it’s time to continue.
+                            {tx("Try Paperclip right away without connecting an account. We’ll ask you to connect a model provider when it’s time to continue.")}
                           </p>
                         </div>
                         <Button
@@ -3169,11 +3171,11 @@ function OnboardingWizardInner({
                           {startingCloudTrial ? (
                             <>
                               <Loader2 className="size-3.5 mr-1.5 animate-spin" />
-                              Starting…
+                              {tx("Starting…")}
                             </>
                           ) : (
                             <>
-                              Start free
+                              {tx("Start free")}
                               <ArrowRight className="size-3.5 ml-1.5" />
                             </>
                           )}
@@ -3183,7 +3185,7 @@ function OnboardingWizardInner({
                   )}
                   <div>
                     <ModelSourceTiles
-                      label="Model source"
+                      label={tx("Model source")}
                       sources={recommendedAdapters.map((opt) => ({
                         id: opt.type,
                         label: CONNECT_SOURCE_NAMES[opt.type] ?? opt.label,
@@ -3246,7 +3248,7 @@ function OnboardingWizardInner({
                       <div className="-ml-3 mt-1">
                         <CredentialModeLink mode={credentialMode} onChange={setCredentialMode} />
                         {savedKeys.options.length > 0 && <p className="px-3 text-sm text-muted-foreground">{savedKeys.options.length} saved API {savedKeys.options.length === 1 ? "key available" : "keys available"}.</p>}
-                        {credentialMode === "subscription" && authSignalStatus === "present" && <p className="px-3 text-sm text-muted-foreground">An existing provider connection is available.</p>}
+                        {credentialMode === "subscription" && authSignalStatus === "present" && <p className="px-3 text-sm text-muted-foreground">{tx("An existing provider connection is available.")}</p>}
                       </div>
                     </motion.div>
                   </div>
@@ -3294,9 +3296,7 @@ function OnboardingWizardInner({
                       </p>
                     ) : credentialMode === "api" ? (
                       <OnboardingLoginCard
-                        instruction={hasGatewaySelection || connectionModels ? "Choose a model for your saved connection" : savedKeys.options.length ? "Choose a saved API key or enter a new one" : `Provide your ${
-                          CONNECT_SOURCE_NAMES[adapterType] ?? adapterType
-                        } API key to connect`}
+                        instruction={hasGatewaySelection || connectionModels ? tx("Choose a model for your saved connection") : savedKeys.options.length ? tx("Choose a saved API key or enter a new one") : tx("Provide your {{adapterType}} API key to connect", { adapterType: CONNECT_SOURCE_NAMES[adapterType] ?? adapterType })}
                       >
                         {!hasGatewaySelection && <SavedProviderKeySelect {...savedKeys} disabled={loading || adapterEnvLoading} value={selectedApiKey?.id ?? ""} onChange={(id) => {
                           setGatewayConnection(undefined);
@@ -3305,8 +3305,8 @@ function OnboardingWizardInner({
                           setApiKey("");
                         }} />}
                         {!selectedApiKey && !hasGatewaySelection && !connectionModels && <OnboardingCardField
-                          label="API key"
-                          placeholder="Enter API key here"
+                          label={tx("API key")}
+                          placeholder={tx("Enter API key here")}
                           masked
                           // The card is the answer to the tile just pressed, so
                           // the field is unambiguously the next thing. Carried
@@ -3321,13 +3321,13 @@ function OnboardingWizardInner({
                         />}
                         {managedProvider && !selectedApiKey && !hasGatewaySelection && !connectionModels && <p className="text-xs text-muted-foreground">This will be your default {CONNECT_SOURCE_NAMES[adapterType] ?? managedProvider} account.</p>}
                         {hasGatewaySelection && (gatewayLookupFailed ? <>
-                          <p role="alert" className="text-sm text-destructive">Your saved gateway connection could not be loaded. Retry to choose a model and connect your agent.</p>
+                          <p role="alert" className="text-sm text-destructive">{tx("Your saved gateway connection could not be loaded. Retry to choose a model and connect your agent.")}</p>
                           <Button type="button" variant="outline" disabled={loading || adapterEnvLoading} onClick={() => { void connectionModelState.refresh(); }}>
-                            Retry loading connection
+                            {tx("Retry loading connection")}
                           </Button>
                         </> : <p role="status" className="text-sm text-muted-foreground">{connectionModelState.refreshing
-                          ? "Loading your saved gateway connection…"
-                          : "Gateway connection saved. Choose a model, then Connect to test it and finish setting up your agent."}</p>)}
+                          ? tx("Loading your saved gateway connection…")
+                          : tx("Gateway connection saved. Choose a model, then Connect to test it and finish setting up your agent.")}</p>)}
                         {connectionModels && <ModelDropdown models={connectionModels.models} value={model}
                           onChange={setModel} open={modelOpen} onOpenChange={setModelOpen}
                           allowDefault={false} required groupByProvider={false}
@@ -3336,7 +3336,7 @@ function OnboardingWizardInner({
                           setGatewayConnection(undefined);
                           setSelectedSavedKey({ companyId: createdCompanyId!, envKey: apiKeyEnvKeyFor(adapterType), id: "" });
                           setModel("");
-                        }}>Use a different API key</Button>}
+                        }}>{tx("Use a different API key")}</Button>}
                       </OnboardingLoginCard>
                     ) : connectStepNeedsLogin &&
                       createdCompanyId &&
@@ -3445,13 +3445,13 @@ function OnboardingWizardInner({
                     ) : hasSavedSubscription || localLogin.status === "ready" ? null : connectStepHasNoSandbox ? (
                       canUseLocalLogin && managedProvider ? (
                         <LocalProviderLoginInstructions adapterType={adapterType} hostedRedirect={googleHostedRedirect} login={{ ...localLogin, retry: () => { autoConnectStartedRef.current = false; setError(null); localLogin.retry(); } }} />
-                      ) : browserSignInUnavailable ? <p role="status" className="text-xs text-muted-foreground">This environment does not support browser sign-in. Go back to use an API key or choose another model.</p> : null
+                      ) : browserSignInUnavailable ? <p role="status" className="text-xs text-muted-foreground">{tx("This environment does not support browser sign-in. Go back to use an API key or choose another model.")}</p> : null
                     ) : null}
                   </motion.div>
 
                   {sourceSelected && connectCardLive && connectCardMounted && !connectProgress && credentialMode === "api" && createdCompanyId && (adapterType === "codex_local" || adapterType === "claude_local") && (
                     <details className="space-y-3">
-                      <summary className="cursor-pointer text-sm text-muted-foreground">Advanced</summary>
+                      <summary className="cursor-pointer text-sm text-muted-foreground">{tx("Advanced")}</summary>
                       <OnboardingGatewaySetup
                         companyId={createdCompanyId} agentId={setupAgentId ?? undefined} environmentId={resolvedLoginEnvironmentId ?? undefined}
                         adapterType={adapterType} disabled={loading || adapterEnvLoading}
@@ -3491,7 +3491,7 @@ function OnboardingWizardInner({
 
                       {runnerDiscoveryError && (
                         <Button type="button" variant="outline" disabled={runnerDiscovery.isFetching || loginEnvironmentsFetching || loginSettingsFetching || loginPolicyFetching} onClick={() => void retryRunnerAvailability()}>
-                          Retry setup
+                          {tx("Retry setup")}
                         </Button>
                       )}
 
@@ -3507,7 +3507,7 @@ function OnboardingWizardInner({
                             style={{ "--sc": "var(--status-task-done)" } as CSSProperties}
                           >
                             <Check className="size-3.5 shrink-0" />
-                            <span className="font-medium">Passed</span>
+                            <span className="font-medium">{tx("Passed")}</span>
                           </div>
                           {/* Show the checks on a pass too, so the target and the
                               auth signals stay visible before the hire. */}
@@ -3536,14 +3536,14 @@ function OnboardingWizardInner({
                           >
                             {unsetAnthropicLoading
                               ? "Retrying..."
-                              : "Unset ANTHROPIC_API_KEY"}
+                              : tx("Unset ANTHROPIC_API_KEY")}
                           </Button>
                         </div>
                       )}
 
                       {adapterEnvResult && adapterEnvResult.status === "fail" && localLoginHealth.isSuccess && !cloudInstance && (
                         <div className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2 text-(length:--text-micro) space-y-1.5">
-                          <p className="font-medium">Manual debug</p>
+                          <p className="font-medium">{tx("Manual debug")}</p>
                           <p className="text-muted-foreground font-mono break-all">
                             {adapterType === "cursor"
                               ? `${effectiveAdapterCommand} -p --mode ask --output-format json \"Respond with hello.\"`
@@ -3559,11 +3559,11 @@ function OnboardingWizardInner({
                           </p>
                           <p className="text-muted-foreground">
                             Prompt:{" "}
-                            <span className="font-mono">Respond with hello.</span>
+                            <span className="font-mono">{tx("Respond with hello.")}</span>
                           </p>
                           {adapterType === "claude_local" || adapterType === "codex_local" ? (
                             <p className="text-muted-foreground">
-                              If authentication fails, connect your subscription in the browser above or use an API key.
+                              {tx("If authentication fails, connect your subscription in the browser above or use an API key.")}
                             </p>
                           ) : adapterType === "cursor" ||
                           adapterType === "gemini_local" ||
@@ -3577,7 +3577,7 @@ function OnboardingWizardInner({
                                   : adapterType === "gemini_local"
                                     ? "GEMINI_API_KEY"
                                     : adapterType === "kimi_local"
-                                      ? "KIMI_MODEL_NAME + KIMI_MODEL_API_KEY"
+                                      ? tx("KIMI_MODEL_NAME + KIMI_MODEL_API_KEY")
                                     : "OPENAI_API_KEY"}
                               </span>{" "}
                               in env or run{" "}
@@ -3593,7 +3593,7 @@ function OnboardingWizardInner({
                               .
                             </p>
                           ) : (
-                            <p className="text-muted-foreground">If login is required, connect the provider above and retry.</p>
+                            <p className="text-muted-foreground">{tx("If login is required, connect the provider above and retry.")}</p>
                           )}
                         </div>
                       )}
@@ -3605,8 +3605,8 @@ function OnboardingWizardInner({
                     <div>
                       <label className="text-xs text-muted-foreground mb-1 block">
                         {adapterType === "openclaw_gateway"
-                          ? "Gateway URL"
-                          : "Webhook URL"}
+                          ? tx("Gateway URL")
+                          : tx("Webhook URL")}
                       </label>
                       <input
                         className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm font-mono outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground/50"
@@ -3658,19 +3658,19 @@ function OnboardingWizardInner({
                   // prototype's own local flow draws with "Next".
                   primaryLabel={
                     step === 1
-                      ? "Continue"
+                      ? tx("Continue")
                       : step === 5
-                        ? "Get started"
+                        ? tx("Get started")
                         : step === 4
                           ? connectCta.label
-                          : "Next"
+                          : tx("Next")
                   }
                   primaryIcon={step === 4 ? connectCta.icon : undefined}
                   loadingLabel={
                     step === 1
                       ? "Creating..."
                       : step === 4
-                        ? "Connecting"
+                        ? tx("Connecting")
                         : "Launching..."
                   }
                   // The browser-code login is finished on this screen, so the
@@ -3716,12 +3716,13 @@ function AdapterEnvironmentResult({
   result: AdapterEnvironmentTestResult;
   showHints: boolean;
 }) {
+  const tx = useUiText();
   const statusLabel =
     result.status === "pass"
-      ? "Passed"
+      ? tx("Passed")
       : result.status === "warn"
-      ? "Warnings"
-      : "Failed";
+      ? tx("Warnings")
+      : tx("Failed");
   const statusClass =
     result.status === "pass"
       ? "text-green-700 dark:text-green-300 border-green-300 dark:border-green-500/40 bg-green-50 dark:bg-green-500/10"

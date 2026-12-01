@@ -1,4 +1,5 @@
 import type { CompanyUserProfile } from "./company-members";
+import { uiText } from "../i18n/ui-text";
 
 /** Task messages load uploaded Paperclip avatars automatically, never remote URLs. */
 export function paperclipHumanAvatarUrl(value: string | null | undefined): string | null {
@@ -17,7 +18,7 @@ export function resolveIssueChatHumanAuthor(args: {
   return {
     isCurrentUser,
     authorName: profile?.label?.trim() || authorName?.trim() ||
-      (authorUserId === "local-board" ? "Board" : isCurrentUser ? "You" : "User"),
+      (authorUserId === "local-board" ? uiText("Board") : isCurrentUser ? uiText("You") : uiText("User")),
     avatarUrl: profile?.image ?? null,
   };
 }

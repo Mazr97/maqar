@@ -1,3 +1,4 @@
+import { uiText } from "../i18n/ui-text";
 export interface GitHubLink {
   kind: "github" | "repository" | "pull_request" | "issue";
   label: string | null;
@@ -26,7 +27,7 @@ export function parseGitHubLink(href: string | null | undefined): GitHubLink | n
     || url.username || url.password || url.port
   ) return null;
 
-  const fallback: GitHubLink = { kind: "github", label: null, description: "GitHub" };
+  const fallback: GitHubLink = { kind: "github", label: null, description: uiText("GitHub") };
   const segments = url.pathname.replace(/\/$/, "").slice(1).split("/");
   const [owner, repository, type, number] = segments;
   if (
@@ -42,11 +43,11 @@ export function parseGitHubLink(href: string | null | undefined): GitHubLink | n
     return {
       kind: type === "pull" ? "pull_request" : "issue",
       label,
-      description: `GitHub ${type === "pull" ? "pull request" : "issue"}: ${label}`,
+      description: uiText("GitHub {{value}}: {{label}}", { value: type === "pull" ? "pull request" : "issue", label }),
     };
   }
   if (segments.length === 2) {
-    return { kind: "repository", label: repo, description: `GitHub repository: ${repo}` };
+    return { kind: "repository", label: repo, description: uiText("GitHub repository: {{repo}}", { repo }) };
   }
   return fallback;
 }

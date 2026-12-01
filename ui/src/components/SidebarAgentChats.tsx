@@ -15,6 +15,7 @@ import { agentRouteRef } from "@/lib/utils";
 import { AgentChatSidebar } from "./AgentChatSidebar";
 import { AgentChatPicker } from "./AgentChatPicker";
 import { useSidebar } from "@/context/SidebarContext";
+import { useUiText } from "../i18n/ui-text";
 
 export function SidebarAgentChats() {
   const { selectedCompanyId } = useCompany();
@@ -34,6 +35,7 @@ export function SidebarAgentChats() {
 
 // A scope change unmounts the picker, including its open state and search.
 function CompanyAgentChats({ companyId, userId }: { companyId: string | null; userId?: string }) {
+  const tx = useUiText();
   const agentsQuery = useQuery({
     queryKey: queryKeys.agents.list(companyId!),
     queryFn: () => agentsApi.list(companyId!),
@@ -64,7 +66,7 @@ function CompanyAgentChats({ companyId, userId }: { companyId: string | null; us
           mutation.mutate({
             resourceType: "agent",
             resourceId: id,
-            resourceName: agents.find((agent) => agent.id === id)?.name ?? "Agent",
+            resourceName: agents.find((agent) => agent.id === id)?.name ?? tx("Agent"),
             starred: !stars.includes(id),
           });
         }}

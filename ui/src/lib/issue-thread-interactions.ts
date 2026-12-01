@@ -58,6 +58,7 @@ import type {
   SuggestTasksResultCreatedTask,
 } from "@paperclipai/shared";
 import { safeExternalHttpUrl, safeNavigableUrl } from "./safe-url";
+import { uiText } from "../i18n/ui-text";
 
 export function isInteractionPreparingApproval(interaction: IssueThreadInteraction): boolean {
   return interaction.status === "pending"
@@ -234,21 +235,21 @@ export function buildIssueThreadInteractionSummary(
       const createdCount = interaction.result?.createdTasks?.length ?? 0;
       const skippedCount = interaction.result?.skippedClientKeys?.length ?? 0;
       if (skippedCount > 0) {
-        return `Accepted ${createdCount} of ${count} tasks`;
+        return uiText("Accepted {{createdCount}} of {{n}} tasks", { createdCount, n: count });
       }
-      return createdCount === 1 ? "Accepted 1 task" : `Accepted ${createdCount} tasks`;
+      return createdCount === 1 ? "Accepted 1 task" : uiText("Accepted {{createdCount}} tasks", { createdCount });
     }
     if (interaction.status === "rejected") {
-      return count === 1 ? "Rejected 1 task" : `Rejected ${count} tasks`;
+      return count === 1 ? "Rejected 1 task" : uiText("Rejected {{n}} tasks", { n: count });
     }
-    return count === 1 ? "Suggested 1 task" : `Suggested ${count} tasks`;
+    return count === 1 ? "Suggested 1 task" : uiText("Suggested {{n}} tasks", { n: count });
   }
 
   if (interaction.kind === "request_confirmation") {
     if (interaction.status === "accepted") return "Confirmed request";
     if (interaction.status === "rejected") {
       const rejectLabel = interaction.payload.rejectLabel?.trim();
-      return rejectLabel ? `Selected “${rejectLabel}”` : "Declined request";
+      return rejectLabel ? uiText("Selected “{{rejectLabel}}”", { rejectLabel }) : "Declined request";
     }
     if (interaction.status === "expired") {
       const outcome = interaction.result?.outcome;
@@ -265,8 +266,8 @@ export function buildIssueThreadInteractionSummary(
       const selectedCount = interaction.result?.selectedOptionIds?.length ?? 0;
       if (selectedCount === 0) return "Confirmed with no options selected";
       return selectedCount === 1
-        ? `Confirmed 1 of ${optionCount} options`
-        : `Confirmed ${selectedCount} of ${optionCount} options`;
+        ? uiText("Confirmed 1 of {{optionCount}} options", { optionCount })
+        : uiText("Confirmed {{selectedCount}} of {{optionCount}} options", { selectedCount, optionCount });
     }
     if (interaction.status === "rejected") return "Declined selection";
     if (interaction.status === "expired") {
@@ -277,7 +278,7 @@ export function buildIssueThreadInteractionSummary(
     }
     return optionCount === 1
       ? "Requested a selection from 1 option"
-      : `Requested a selection from ${optionCount} options`;
+      : uiText("Requested a selection from {{optionCount}} options", { optionCount });
   }
 
   if (interaction.kind === "request_item_verdicts") {
@@ -292,30 +293,30 @@ export function buildIssueThreadInteractionSummary(
         ? `${interaction.payload.serviceName} request superseded`
         : `${interaction.payload.serviceName} request expired`;
     }
-    return `Connect ${interaction.payload.serviceName}`;
+    return uiText("Connect {{serviceName}}", { serviceName: interaction.payload.serviceName });
   }
 
   if (interaction.kind === "suggest_routine") {
-    if (interaction.status === "accepted") return `Routine set up: ${interaction.payload.title}`;
+    if (interaction.status === "accepted") return uiText("Routine set up: {{title}}", { title: interaction.payload.title });
     if (interaction.status === "rejected") return "Routine offer declined";
     if (interaction.status !== "pending") return "Routine offer closed";
-    return `Repeat ${interaction.payload.title}?`;
+    return uiText("Repeat {{title}}?", { title: interaction.payload.title });
   }
 
   if (interaction.kind === "propose_responsibility_bar") {
-    if (interaction.status === "accepted") return `Bar set: ${interaction.payload.bar.standard}`;
+    if (interaction.status === "accepted") return uiText("Bar set: {{standard}}", { standard: interaction.payload.bar.standard });
     if (interaction.status === "rejected") return "Proposed bar: not right";
     if (interaction.result?.outcome === "replaced") return "Proposed bar replaced";
     if (interaction.status !== "pending") return "Proposed bar closed";
-    return `Proposed bar: ${interaction.payload.bar.standard}`;
+    return uiText("Proposed bar: {{standard}}", { standard: interaction.payload.bar.standard });
   }
 
   if (interaction.kind === "propose_automation") {
-    if (interaction.status === "accepted") return `Automation set up: ${interaction.payload.title}`;
+    if (interaction.status === "accepted") return uiText("Automation set up: {{title}}", { title: interaction.payload.title });
     if (interaction.status === "rejected") return "Proposed automation: not right";
     if (interaction.result?.outcome === "replaced") return "Proposed automation replaced";
     if (interaction.status !== "pending") return "Proposed automation closed";
-    return `Proposed automation: ${interaction.payload.title}`;
+    return uiText("Proposed automation: {{title}}", { title: interaction.payload.title });
   }
 
   if (interaction.kind === "propose_dashboard_changes") {
@@ -328,10 +329,10 @@ export function buildIssueThreadInteractionSummary(
 
   const count = interaction.payload.questions.length;
   if (interaction.status === "answered") {
-    return count === 1 ? "Answered 1 question" : `Answered ${count} questions`;
+    return count === 1 ? "Answered 1 question" : uiText("Answered {{n}} questions", { n: count });
   }
   if (interaction.status === "cancelled") {
-    return count === 1 ? "Cancelled 1 question" : `Cancelled ${count} questions`;
+    return count === 1 ? "Cancelled 1 question" : uiText("Cancelled {{n}} questions", { n: count });
   }
   if (interaction.status === "expired") {
     if (interaction.result?.expirationReason === "superseded_by_comment") {
@@ -339,7 +340,7 @@ export function buildIssueThreadInteractionSummary(
     }
     return count === 1 ? "Question expired" : "Questions expired";
   }
-  return count === 1 ? "Asked 1 question" : `Asked ${count} questions`;
+  return count === 1 ? "Asked 1 question" : uiText("Asked {{n}} questions", { n: count });
 }
 
 /** Readable model input for a durable answer delivered into a successor run. */
@@ -418,7 +419,7 @@ export function getQuestionAnswerLabels(args: {
     .map((optionId) => optionLabelById.get(optionId))
     .filter((label): label is string => typeof label === "string");
   const otherText = answer?.otherText?.trim();
-  if (otherText) labels.push(`Other: ${otherText}`);
+  if (otherText) labels.push(uiText("Other: {{otherText}}", { otherText }));
   return labels;
 }
 

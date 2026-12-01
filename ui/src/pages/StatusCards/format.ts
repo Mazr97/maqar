@@ -1,4 +1,5 @@
 import type { StatusCardRefreshPolicy, StatusCardUpdate } from "@paperclipai/shared";
+import { uiText } from "../../i18n/ui-text";
 
 /** "1.1k tok" / "940 tok" — compact token count for footers and chips. */
 export function formatTokens(tokens: number | null | undefined): string | null {
@@ -99,7 +100,7 @@ export function estimateStatusCardCost(policy: StatusCardRefreshPolicy): StatusC
     return {
       cost,
       primary: `~1 rebuild per refresh ≈ ${cost}`,
-      note: "Manual cards only cost tokens when you press Refresh.",
+      note: uiText("Manual cards only cost tokens when you press Refresh."),
     };
   }
 
@@ -130,7 +131,7 @@ export function estimateStatusCardCost(policy: StatusCardRefreshPolicy): StatusC
     cost,
     primary: `Up to ~${effective} updates/day (${cadence}${withinHours}) ≈ ${cost}`,
     note: cappedByTokenCap
-      ? `Capped by your ${formatTokens(cap!)} daily token cap — the card pauses when it's hit.`
+      ? uiText("Capped by your {{value}} daily token cap — the card pauses when it's hit.", { value: formatTokens(cap!) })
       : "Only runs when something changed; a cheap no-op check otherwise.",
   };
 }

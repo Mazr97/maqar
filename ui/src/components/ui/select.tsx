@@ -1,3 +1,4 @@
+import { uiText } from "../../i18n/ui-text";
 import * as React from "react"
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 import { Select as SelectPrimitive } from "radix-ui"
@@ -26,7 +27,7 @@ export function SelectPopover({
   value,
   onValueChange,
   options = [],
-  placeholder = "Select…",
+  placeholder = uiText("Select…"),
   displayValue,
   "aria-label": ariaLabel,
   "aria-busy": ariaBusy,

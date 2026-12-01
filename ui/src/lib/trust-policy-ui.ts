@@ -9,6 +9,7 @@ import {
   type TrustAuthorizationPolicy,
   type TrustPreset,
 } from "@paperclipai/shared";
+import { uiText } from "../i18n/ui-text";
 
 export type LowTrustBoundaryTarget =
   | { type: "project"; id: string }
@@ -17,13 +18,13 @@ export type LowTrustBoundaryTarget =
 
 export const TRUST_PRESET_LABELS: Record<TrustPreset, string> = {
   standard: "Standard",
-  low_trust_review: "Low-trust review",
+  low_trust_review: uiText("Low-trust review"),
 };
 
 export const TRUST_PRESET_DESCRIPTIONS: Record<TrustPreset, string> = {
-  standard: "Organization-visible collaboration. This is the default for normal work.",
+  standard: uiText("Organization-visible collaboration. This is the default for normal work."),
   low_trust_review:
-    "Contained for hostile or untrusted input. Narrow Paperclip API, quarantined output. Use for PR review and external-content triage.",
+    uiText("Contained for hostile or untrusted input. Narrow Paperclip API, quarantined output. Use for PR review and external-content triage."),
 };
 
 export function getTrustPreset(permissions: Partial<AgentPermissions> | null | undefined): TrustPreset {
@@ -163,9 +164,9 @@ export function summarizeLowTrustBoundaryTarget(
   boundary: LowTrustBoundary | null | undefined,
 ) {
   const target = getSingleLowTrustBoundaryTarget(boundary);
-  if (target?.type === "project") return `Project ${target.id.slice(0, 8)}`;
-  if (target?.type === "root_issue") return `Root issue ${target.id.slice(0, 8)}`;
-  if (target?.type === "issue") return `Issue ${target.id.slice(0, 8)}`;
+  if (target?.type === "project") return uiText("Project {{value}}", { value: target.id.slice(0, 8) });
+  if (target?.type === "root_issue") return uiText("Root issue {{value}}", { value: target.id.slice(0, 8) });
+  if (target?.type === "issue") return uiText("Issue {{value}}", { value: target.id.slice(0, 8) });
   if (!boundary || countBoundaryTargets(boundary) === 0) return "No boundary selected";
   return `${countBoundaryTargets(boundary)} boundaries`;
 }

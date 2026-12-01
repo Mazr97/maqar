@@ -6,6 +6,7 @@ import { DEVELOPER_TABS, advancedTabHref, isExperimentalToolTab } from "@/pages/
 import { useSmokeLabEnabled } from "@/hooks/useSmokeLabEnabled";
 import { SidebarNavItem } from "./SidebarNavItem";
 import { contextualSidebarStyles } from "./contextual-sidebar-styles";
+import { useUiText } from "../i18n/ui-text";
 
 /** Developer tabs that are switched on for this instance; Gateways and Profiles stay hidden until they ship. */
 export function useAppsDeveloperTabs() {
@@ -22,6 +23,7 @@ export function useAppsDeveloperTabs() {
  * Review have no rail; their page headers link to each other.
  */
 export function AppsSidebar() {
+  const tx = useUiText();
   const { pathname } = useLocation();
   const developerTabs = useAppsDeveloperTabs();
 
@@ -32,12 +34,12 @@ export function AppsSidebar() {
   return (
     <aside className="w-full h-full min-h-0 border-r border-border bg-background flex flex-col">
       <nav
-        aria-label="Plugins"
+        aria-label={tx("Plugins")}
         data-slot="contextual-sidebar-nav"
         className={contextualSidebarStyles.nav}
       >
         <div data-slot="contextual-sidebar-group" className={contextualSidebarStyles.group}>
-          <SidebarNavItem to="/apps" label="All plugins" icon={Store} end />
+          <SidebarNavItem to="/apps" label={tx("All plugins")} icon={Store} end />
         </div>
         {developerTabs.length > 0 ? (
           <div data-slot="contextual-sidebar-section" className={contextualSidebarStyles.section}>
@@ -45,13 +47,13 @@ export function AppsSidebar() {
               data-slot="contextual-sidebar-section-label"
               className={contextualSidebarStyles.sectionLabel}
             >
-              Developer
+              {tx("Developer")}
             </div>
             <p
               data-slot="contextual-sidebar-section-description"
               className={contextualSidebarStyles.sectionDescription}
             >
-              Advanced setup for developers.
+              {tx("Advanced setup for developers.")}
             </p>
             <div data-slot="contextual-sidebar-group" className={contextualSidebarStyles.group}>
               {developerTabs.map((tab) => (

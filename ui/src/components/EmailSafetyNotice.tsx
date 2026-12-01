@@ -1,5 +1,7 @@
 import { AlertTriangle } from "lucide-react";
+import { useUiText } from "../i18n/ui-text";
 export function EmailSafetyNotice() {
+  const tx = useUiText();
   return (
     <div
       role="note"
@@ -9,7 +11,7 @@ export function EmailSafetyNotice() {
         <AlertTriangle className="size-4 shrink-0 text-(--status-agent-paused)" />
         <div className="space-y-1">
           <p className="text-sm font-medium">
-            Anyone can email an unrestricted inbox
+            {tx("Anyone can email an unrestricted inbox")}
           </p>
           <p className="text-sm text-muted-foreground">
             Incoming email can create tasks and trigger agent work. Set up an
@@ -28,7 +30,7 @@ export function EmailSafetyNotice() {
           rel="noreferrer"
           className="underline underline-offset-4"
         >
-          Open AgentMail ↗
+          {tx("Open AgentMail ↗")}
         </a>
         <a
           href="https://docs.agentmail.to/knowledge-base/allowlists-blocklists"
@@ -36,7 +38,7 @@ export function EmailSafetyNotice() {
           rel="noreferrer"
           className="text-muted-foreground underline underline-offset-4"
         >
-          Set up allowlists ↗
+          {tx("Set up allowlists ↗")}
         </a>
       </div>
     </div>

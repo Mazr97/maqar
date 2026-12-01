@@ -13,6 +13,7 @@ import {
   confirmLocalInboxArchive,
   invalidateTaskArchiveQueries,
 } from "@/lib/inboxArchiveCache";
+import { uiText } from "../i18n/ui-text";
 
 type ArchiveChange = { companyId: string; issueId: string; reference: string; archive: boolean; owner: string };
 
@@ -40,7 +41,7 @@ export function useTaskArchiveAction(companyId: string | null, userId: string | 
     onError: (error, { archive }, context) => {
       context?.release();
       toast?.pushToast({
-        title: archive ? "Archive failed" : "Restore failed",
+        title: archive ? "Archive failed" : uiText("Restore failed"),
         body: describeError(error).body,
         tone: "error",
       });
@@ -63,12 +64,12 @@ export function useTaskArchiveAction(companyId: string | null, userId: string | 
         toast?.pushToast({
           id: `archive:${input.companyId}:${input.issueId}`,
           dedupe: false,
-          title: "Task archived",
+          title: uiText("Task archived"),
           body: input.reference,
           tone: "success",
           ttlMs: 8000,
           action: {
-            label: "Undo",
+            label: uiText("Undo"),
             onClick: () => {
               if (account.isCurrentAccount()) void submit({ ...input, archive: false });
             },

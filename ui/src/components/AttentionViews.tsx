@@ -22,6 +22,7 @@ import {
 import { Link } from "@/lib/router";
 import { timeAgo } from "@/lib/timeAgo";
 import { cn } from "@/lib/utils";
+import { useUiText } from "../i18n/ui-text";
 
 /**
  * For you / Unassigned / Company / Archived (PAP-749 plan §1, Rule 3), plus
@@ -42,9 +43,10 @@ export function AttentionViewSwitch({
   everyone?: boolean;
   className?: string;
 }) {
+  const tx = useUiText();
   return (
     <Tabs value={value} onValueChange={(next) => onChange(next as AttentionPersonalView)} className={className}>
-      <TabsList variant="line" aria-label="Decision views" className="p-0">
+      <TabsList variant="line" aria-label={tx("Decision views")} className="p-0">
         {attentionViewsFor(everyone).map((view) => (
           <TabsTrigger key={view} value={view} data-attention-view={view}>
             {ATTENTION_VIEW_LABELS[view]}
@@ -62,6 +64,7 @@ export function AttentionViewSwitch({
 
 /** Shown in "For you" while ownerless cards wait (recommendation e). Not in the badge. */
 export function AttentionUnassignedBanner({ count, onOpen }: { count: number; onOpen: () => void }) {
+  const tx = useUiText();
   if (count <= 0) return null;
   return (
     <div
@@ -74,7 +77,7 @@ export function AttentionUnassignedBanner({ count, onOpen }: { count: number; on
         {unassignedBannerText(count)}
       </span>
       <Button type="button" variant="ghost" size="xs" onClick={onOpen}>
-        Open Unassigned
+        {tx("Open Unassigned")}
         <ArrowRight className="h-3 w-3" />
       </Button>
     </div>
@@ -101,6 +104,7 @@ export function AttentionAudienceLine({
   claiming?: boolean;
   className?: string;
 }) {
+  const tx = useUiText();
   // Without the viewer there is no honest answer to "Why me?".
   const description = currentUserId ? describeAttentionAudience(item, currentUserId) : null;
   if (!description) return null;
@@ -110,7 +114,7 @@ export function AttentionAudienceLine({
   if (description.kind === "mine") {
     return (
       <p className={base} data-attention-audience="mine">
-        <span className="font-medium text-foreground">Why me?</span>
+        <span className="font-medium text-foreground">{tx("Why me?")}</span>
         <span data-attention-transferred-by={description.transferredByUserId}>
           {description.transferredByUserId
             ? `${description.text} @${userLabelMap?.get(description.transferredByUserId) ?? "someone"}`
@@ -143,7 +147,7 @@ export function AttentionAudienceLine({
         <Button asChild variant="outline" size="xs">
           <Link to={alternative.href} disableIssueQuicklook data-attention-open-to-assign onClick={(event) => event.stopPropagation()}>
             <UserRound className="h-3 w-3" />
-            Open to assign
+            {tx("Open to assign")}
           </Link>
         </Button>
       ) : null}
@@ -159,7 +163,7 @@ export function AttentionAudienceLine({
           }}
         >
           <Hand className="h-3 w-3" />
-          {claiming ? "Claiming…" : "Claim"}
+          {claiming ? tx("Claiming…") : tx("Claim")}
         </Button>
       ) : null}
     </div>
@@ -187,9 +191,10 @@ export function AttentionReceiptList({
   dismissingId?: string | null;
   className?: string;
 }) {
+  const tx = useUiText();
   if (receipts.length === 0) return null;
   return (
-    <section aria-label="Receipts" data-attention-receipts className={cn("space-y-2", className)}>
+    <section aria-label={tx("Receipts")} data-attention-receipts className={cn("space-y-2", className)}>
       {receipts.map((receipt) => {
         const href = receipt.href ?? receipt.issue?.href ?? null;
         return (
@@ -211,7 +216,7 @@ export function AttentionReceiptList({
             </div>
             {href && onOpen ? (
               <Button type="button" variant="ghost" size="xs" onClick={() => onOpen(href)}>
-                Open
+                {tx("Open")}
                 <ArrowUpRight className="h-3 w-3" />
               </Button>
             ) : null}
@@ -219,7 +224,7 @@ export function AttentionReceiptList({
               type="button"
               variant="ghost"
               size="icon-xs"
-              aria-label="Dismiss receipt"
+              aria-label={tx("Dismiss receipt")}
               disabled={dismissingId === receipt.id}
               onClick={() => onDismiss(receipt)}
             >

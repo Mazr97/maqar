@@ -11,10 +11,12 @@ import { Button } from "@/components/ui/button";
 import { queryKeys } from "@/lib/queryKeys";
 import { AppLogo } from "../AppLogo";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { useUiText } from "../../../i18n/ui-text";
 
 const catalogBySlug = new Map(AGGREGATOR_APP_CATALOG.map(app => [app.slug, app]));
 
 export function ConnectedAggregatorApps({ connection }: { connection: ToolConnection }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const { userId, settled, failed } = useAccountIdentity();
   const queryKey = queryKeys.tools.aggregatorApps(connection.id, userId);
@@ -58,12 +60,12 @@ export function ConnectedAggregatorApps({ connection }: { connection: ToolConnec
 
   return <section aria-labelledby="connected-aggregator-apps-heading" className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 id="connected-aggregator-apps-heading" className="text-sm font-semibold">Connected apps</h2>
-      <Button variant="outline" size="sm" aria-label={`Refresh ${providerName}`}
+      <h2 id="connected-aggregator-apps-heading" className="text-sm font-semibold">{tx("Connected apps")}</h2>
+      <Button variant="outline" size="sm" aria-label={tx("Refresh {{providerName}}", { providerName })}
         disabled={!settled || queryPending || syncing || Boolean(unavailable)}
         onClick={() => refresh.mutate(userId)}>
         <RefreshCw className={syncing ? "size-4 animate-spin" : "size-4"} aria-hidden="true" />
-        {syncing ? "Refreshing…" : `Refresh ${providerName}`}
+        {syncing ? tx("Refreshing…") : tx("Refresh {{providerName}}", { providerName })}
       </Button>
     </div>
     {queryView.kind === "error" ? <QueryErrorState error={query.error} action={`load ${providerName} apps`} onRetry={queryView.retry} retrying={queryView.isFetching} /> : null}
@@ -72,18 +74,18 @@ export function ConnectedAggregatorApps({ connection }: { connection: ToolConnec
     </p> : null}
     {syncing ? <p role="status" className="text-sm text-muted-foreground">
       Refreshing apps…{data?.sync.total ? ` ${data.sync.checked} of ${data.sync.total}` : ""}
-    </p> : refresh.isSuccess && !syncFailed && !unavailable ? <p role="status" className="text-sm text-muted-foreground">Apps refreshed.</p> : null}
-    {(!settled && !failed) || queryPending ? <p role="status" className="text-sm text-muted-foreground">Loading apps…</p>
-      : apps.length ? <ul aria-label={`Connected ${providerName} apps`} tabIndex={0}
+    </p> : refresh.isSuccess && !syncFailed && !unavailable ? <p role="status" className="text-sm text-muted-foreground">{tx("Apps refreshed.")}</p> : null}
+    {(!settled && !failed) || queryPending ? <p role="status" className="text-sm text-muted-foreground">{tx("Loading apps…")}</p>
+      : apps.length ? <ul aria-label={tx("Connected {{providerName}} apps", { providerName })} tabIndex={0}
         className="max-h-80 overflow-y-auto rounded-lg border border-border divide-y divide-border">
         {apps.map(snapshots => {
           const app = snapshots[0];
           const accounts = [...new Map(snapshots.flatMap(snapshot => snapshot.accounts).map(account => [account.id, account])).values()];
           const stale = loadFailed || syncFailed || unavailable || snapshots.some(snapshot => snapshot.freshness === "stale" || snapshot.errorAt);
           const connected = !stale && accounts.some(account => account.status === "ACTIVE");
-          const status = stale ? "Not verified" : connected ? "Connected"
-            : accounts.some(account => account.status === "UNVERIFIED") ? "Not verified"
-            : accounts.some(account => account.status === "INITIATED") ? "Waiting for sign-in" : "Needs sign-in";
+          const status = stale ? tx("Not verified") : connected ? tx("Connected")
+            : accounts.some(account => account.status === "UNVERIFIED") ? tx("Not verified")
+            : accounts.some(account => account.status === "INITIATED") ? tx("Waiting for sign-in") : tx("Needs sign-in");
           const logoUrl = catalogBySlug.get(app.appSlug)?.routes.find(route => route.provider === provider)?.logoUrl;
           return <li key={app.appSlug} className="flex items-center gap-3 px-3 py-3">
             <AppLogo name={app.appName} brandKey={app.appSlug} logoUrl={logoUrl} />
@@ -99,7 +101,7 @@ export function ConnectedAggregatorApps({ connection }: { connection: ToolConnec
           </li>;
         })}
       </ul> : !loadFailed && !syncFailed && !syncing ? <p className="text-sm text-muted-foreground">
-        {data?.discovery.message ?? `No connected apps found in ${providerName}.`}
+        {data?.discovery.message ?? tx("No connected apps found in {{providerName}}.", { providerName })}
       </p> : null}
   </section>;
 }

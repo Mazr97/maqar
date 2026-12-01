@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/select";
 import { cn } from "../../lib/utils";
 import { describeError } from "@/api/errors";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 type Step = "select" | "review" | "result";
 
@@ -174,24 +175,24 @@ function validateDraftRow(
   existing: CompanySecret[],
   otherDrafts: DraftSelection[],
 ): DraftError | null {
-  if (!draft.name.trim()) return { field: "name", message: "Give it a name." };
+  if (!draft.name.trim()) return { field: "name", message: uiText("Give it a name.") };
   if (draft.name.length > 160) {
-    return { field: "name", message: "Use 160 characters or fewer for the name." };
+    return { field: "name", message: uiText("Use 160 characters or fewer for the name.") };
   }
-  if (!draft.key.trim()) return { field: "key", message: "Give it a key." };
+  if (!draft.key.trim()) return { field: "key", message: uiText("Give it a key.") };
   if (!KEY_PATTERN.test(draft.key)) {
     return {
       field: "key",
-      message: "Keys use lowercase letters, numbers, dots, underscores and hyphens.",
+      message: uiText("Keys use lowercase letters, numbers, dots, underscores and hyphens."),
     };
   }
   if (draft.key.length > 120) {
-    return { field: "key", message: "Use 120 characters or fewer for the key." };
+    return { field: "key", message: uiText("Use 120 characters or fewer for the key.") };
   }
   if (draft.description.length > 500) {
     return {
       field: "description",
-      message: "Use 500 characters or fewer for the description.",
+      message: uiText("Use 500 characters or fewer for the description."),
     };
   }
 
@@ -200,20 +201,20 @@ function validateDraftRow(
 
   for (const existingSecret of existing) {
     if (existingSecret.name.trim().toLowerCase() === lowerName) {
-      return { field: "name", message: "A Paperclip secret already uses this name." };
+      return { field: "name", message: uiText("A Paperclip secret already uses this name.") };
     }
     if (existingSecret.key.trim().toLowerCase() === lowerKey) {
-      return { field: "key", message: "A Paperclip secret already uses this key." };
+      return { field: "key", message: uiText("A Paperclip secret already uses this key.") };
     }
   }
 
   for (const other of otherDrafts) {
     if (other === draft) continue;
     if (other.name.trim().toLowerCase() === lowerName) {
-      return { field: "name", message: "Another secret in this import has the same name." };
+      return { field: "name", message: uiText("Another secret in this import has the same name.") };
     }
     if (other.key.trim().toLowerCase() === lowerKey) {
-      return { field: "key", message: "Another secret in this import has the same key." };
+      return { field: "key", message: uiText("Another secret in this import has the same key.") };
     }
   }
 
@@ -260,6 +261,7 @@ export function ImportFromVaultDialog({
   onImportComplete,
   onManageVaults,
 }: ImportFromVaultDialogProps) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const toast = useToastActions();
   const awsVaults = useMemo(() => awsVaultOptions(providerConfigs), [providerConfigs]);
@@ -425,13 +427,13 @@ export function ImportFromVaultDialog({
       onImportComplete?.(result);
       if (result.errorCount === draftList.length && result.errorCount > 0) {
         toast.pushToast({
-          title: "Import failed",
-          body: `No secrets were imported from ${vaultName}.`,
+          title: tx("Import failed"),
+          body: tx("No secrets were imported from {{vaultName}}.", { vaultName }),
           tone: "error",
         });
       } else {
         toast.pushToast({
-          title: result.errorCount > 0 ? "Some secrets were not imported" : "Import complete",
+          title: result.errorCount > 0 ? tx("Some secrets were not imported") : tx("Import complete"),
           body: `${result.importedCount} imported · ${result.skippedCount} already in Paperclip · ${result.errorCount} failed`,
           tone: result.errorCount > 0 ? "warn" : "success",
         });
@@ -439,7 +441,7 @@ export function ImportFromVaultDialog({
     },
     onError: (error) => {
       toast.pushToast({
-        title: "Import failed",
+        title: tx("Import failed"),
         body: readableErrorMessage(error),
         tone: "error",
       });
@@ -499,7 +501,7 @@ export function ImportFromVaultDialog({
       })
       .catch((error) => {
         toast.pushToast({
-          title: "Could not load more secrets",
+          title: tx("Could not load more secrets"),
           body: readableErrorMessage(error),
           tone: "error",
         });
@@ -561,7 +563,7 @@ export function ImportFromVaultDialog({
     if (importMutation.isPending) return;
     if (!force && step !== "result" && selection.size > 0 && !importResult) {
       const ok = window.confirm(
-        `Discard ${selection.size} pending import${selection.size === 1 ? "" : "s"}?`,
+        tx("Discard {{n}} pending import{{value}}?", { n: selection.size, value: selection.size === 1 ? "" : "s" }),
       );
       if (!ok) return;
     }
@@ -603,28 +605,28 @@ export function ImportFromVaultDialog({
 
   const title =
     step === "select"
-      ? "Import secrets from a vault"
+      ? tx("Import secrets from a vault")
       : step === "review"
-        ? `Name ${draftList.length} ${secretNoun(draftList.length)}`
+        ? tx("Name {{n}} {{n2}}", { n: draftList.length, n2: secretNoun(draftList.length) })
         : importedTotal > 0
           ? `${importedTotal} ${secretNoun(importedTotal)} imported`
-          : "Nothing new was imported";
+          : tx("Nothing new was imported");
   const description =
     step === "select"
-      ? "Paperclip links to the secrets you pick. Their values stay in your vault."
+      ? tx("Paperclip links to the secrets you pick. Their values stay in your vault.")
       : step === "review"
-        ? "These are the names your team and agents will see in Paperclip."
+        ? tx("These are the names your team and agents will see in Paperclip.")
         : importedTotal > 0
-          ? "They are linked to your vault and ready to use."
-          : "These secrets were already in Paperclip.";
+          ? tx("They are linked to your vault and ready to use.")
+          : tx("These secrets were already in Paperclip.");
 
   const blockedMessage =
     !attempted || importing
       ? null
       : step === "select" && totalSelected === 0 && !noEligibleVaults
-        ? "Select at least one secret to import."
+        ? tx("Select at least one secret to import.")
         : step === "review" && blockedReviewCount > 0
-          ? `Fix the ${blockedReviewCount} ${secretNoun(blockedReviewCount)} marked above, then import.`
+          ? tx("Fix the {{blockedReviewCount}} {{blockedReviewCount2}} marked above, then import.", { blockedReviewCount, blockedReviewCount2: secretNoun(blockedReviewCount) })
           : null;
 
   const showContinue =
@@ -710,7 +712,7 @@ export function ImportFromVaultDialog({
         >
           {step === "select" && (
             <Button type="button" variant="ghost" onClick={() => handleClose()}>
-              Cancel
+              {tx("Cancel")}
             </Button>
           )}
           {step === "review" &&
@@ -721,7 +723,7 @@ export function ImportFromVaultDialog({
                 onClick={() => handleClose(true)}
                 disabled={importing}
               >
-                Close
+                {tx("Close")}
               </Button>
             ) : (
               <Button
@@ -733,27 +735,27 @@ export function ImportFromVaultDialog({
                 }}
                 disabled={importing}
               >
-                Back
+                {tx("Back")}
               </Button>
             ))}
           {showContinue && (
             <Button type="button" onClick={handleContinue}>
-              {totalSelected > 0 ? `Continue with ${totalSelected}` : "Continue"}
+              {totalSelected > 0 ? tx("Continue with {{totalSelected}}", { totalSelected }) : tx("Continue")}
             </Button>
           )}
           {step === "review" && draftList.length > 0 && (
             <Button type="button" onClick={handleSubmitImport} disabled={importing}>
               {importing && <Loader2 className="animate-spin" aria-hidden />}
               {importing
-                ? "Importing…"
+                ? tx("Importing…")
                 : retrying
-                  ? "Try again"
-                  : `Import ${draftList.length} ${secretNoun(draftList.length)}`}
+                  ? tx("Try again")
+                  : tx("Import {{n}} {{n2}}", { n: draftList.length, n2: secretNoun(draftList.length) })}
             </Button>
           )}
           {step === "result" && (
             <Button type="button" onClick={() => handleClose(true)}>
-              Done
+              {tx("Done")}
             </Button>
           )}
         </footer>
@@ -794,6 +796,7 @@ interface SelectStepProps {
 }
 
 function SelectStep(props: SelectStepProps) {
+  const tx = useUiText();
   const {
     eligible,
     hasOtherVaults,
@@ -827,11 +830,11 @@ function SelectStep(props: SelectStepProps) {
     return (
       <p className="text-sm text-muted-foreground" data-testid="select-empty-vaults">
         {hasOtherVaults
-          ? "None of your vaults is ready to import from yet."
-          : "No vault is connected yet."}{" "}
+          ? tx("None of your vaults is ready to import from yet.")
+          : tx("No vault is connected yet.")}{" "}
         {onManageVaults && (
           <button type="button" className={linkClass} onClick={onManageVaults}>
-            {hasOtherVaults ? "Check them in Vaults" : "Connect one in Vaults"}
+            {hasOtherVaults ? tx("Check them in Vaults") : tx("Connect one in Vaults")}
           </button>
         )}
       </p>
@@ -850,8 +853,8 @@ function SelectStep(props: SelectStepProps) {
         )}
         {eligible.length > 1 && (
           <Select value={vaultId ?? undefined} onValueChange={onVaultChange}>
-            <SelectTrigger aria-label="Vault">
-              <SelectValue placeholder="Choose a vault" />
+            <SelectTrigger aria-label={tx("Vault")}>
+              <SelectValue placeholder={tx("Choose a vault")} />
             </SelectTrigger>
             <SelectContent>
               {eligible.map((vault) => (
@@ -871,9 +874,9 @@ function SelectStep(props: SelectStepProps) {
           <Input
             value={searchInput}
             onChange={(event) => onSearchInput(event.target.value)}
-            placeholder="Search by name"
+            placeholder={tx("Search by name")}
             className="pl-9 pr-9"
-            aria-label="Search the vault"
+            aria-label={tx("Search the vault")}
             data-testid="vault-search"
           />
           {showSearchSpinner && (
@@ -890,7 +893,7 @@ function SelectStep(props: SelectStepProps) {
           className="text-muted-foreground"
           onClick={onRefresh}
           disabled={previewLoading || !vaultId}
-          aria-label="Refresh the list"
+          aria-label={tx("Refresh the list")}
         >
           <RefreshCw className={cn(previewLoading && "animate-spin")} aria-hidden />
         </Button>
@@ -905,7 +908,7 @@ function SelectStep(props: SelectStepProps) {
             className={linkClass}
             onClick={() => onShowOnlySelectedChange(!showOnlySelected)}
           >
-            {showOnlySelected ? "Show all" : "Show selected"}
+            {showOnlySelected ? tx("Show all") : tx("Show selected")}
           </button>
         </p>
       )}
@@ -917,8 +920,8 @@ function SelectStep(props: SelectStepProps) {
       ) : candidates.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">
           {debouncedQuery
-            ? `Nothing in ${vaultName} matches “${debouncedQuery}”.`
-            : `Paperclip can't see any secrets in ${vaultName}.`}
+            ? tx("Nothing in {{vaultName}} matches “{{debouncedQuery}}”.", { vaultName, debouncedQuery })
+            : tx("Paperclip can't see any secrets in {{vaultName}}.", { vaultName })}
         </p>
       ) : (
         <div
@@ -929,12 +932,12 @@ function SelectStep(props: SelectStepProps) {
             <Checkbox
               checked={headerCheckboxState}
               onCheckedChange={() => toggleAllLoaded()}
-              aria-label={hasNextPage ? "Select all loaded so far" : "Select all"}
+              aria-label={hasNextPage ? tx("Select all loaded so far") : tx("Select all")}
               disabled={selectableInLoaded.length === 0}
               data-testid="vault-select-all"
             />
             <span className="min-w-0 flex-1 truncate">Secret in {vaultName}</span>
-            <span className="w-24">Last changed</span>
+            <span className="w-24">{tx("Last changed")}</span>
           </div>
           <ul className="divide-y divide-border" data-testid="vault-list">
             {visibleCandidates.map((candidate) => {
@@ -976,7 +979,7 @@ function SelectStep(props: SelectStepProps) {
                     )}
                   </span>
                   {!candidate.importable && (
-                    <span className="shrink-0 text-xs">Already in Paperclip</span>
+                    <span className="shrink-0 text-xs">{tx("Already in Paperclip")}</span>
                   )}
                   <span className="w-24 shrink-0 text-sm tabular-nums text-muted-foreground">
                     {formatRelativeShort(lastChanged)}
@@ -998,7 +1001,7 @@ function SelectStep(props: SelectStepProps) {
                 data-testid="vault-load-more"
               >
                 {pageLoading && <Loader2 className="animate-spin" aria-hidden />}
-                {pageLoading ? "Loading…" : `Load ${PAGE_SIZE} more`}
+                {pageLoading ? tx("Loading…") : tx("Load {{PAGE_SIZE}} more", { PAGE_SIZE })}
               </Button>
             </div>
           )}
@@ -1017,6 +1020,7 @@ function PreviewError({
   onRetry: () => void;
   onManageVaults?: () => void;
 }) {
+  const tx = useUiText();
   const isPermission = isPermissionError(error);
   const isThrottling = isThrottlingError(error);
   return (
@@ -1025,13 +1029,13 @@ function PreviewError({
         <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
         <span>
           {isPermission
-            ? "AWS denied access. Paperclip's role can't list the secrets in this vault."
+            ? tx("AWS denied access. Paperclip's role can't list the secrets in this vault.")
             : isThrottling
-              ? "AWS is limiting requests right now. Wait a moment, then try again."
-              : "Paperclip couldn't load the secrets in this vault."}{" "}
+              ? tx("AWS is limiting requests right now. Wait a moment, then try again.")
+              : tx("Paperclip couldn't load the secrets in this vault.")}{" "}
           {isPermission && onManageVaults && (
             <button type="button" className="underline underline-offset-4" onClick={onManageVaults}>
-              Fix it in Vaults
+              {tx("Fix it in Vaults")}
             </button>
           )}
         </span>
@@ -1047,7 +1051,7 @@ function PreviewError({
               rel="noreferrer"
               className={linkClass}
             >
-              AWS permission reference
+              {tx("AWS permission reference")}
             </a>
           </>
         ) : (
@@ -1055,7 +1059,7 @@ function PreviewError({
         )}
       </p>
       <Button type="button" variant="outline" size="sm" className="self-start" onClick={onRetry}>
-        Try again
+        {tx("Try again")}
       </Button>
     </div>
   );
@@ -1092,6 +1096,7 @@ function ReviewStep({
   removeDraft,
   importing,
 }: ReviewStepProps) {
+  const tx = useUiText();
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [doneOpen, setDoneOpen] = useState(false);
 
@@ -1120,8 +1125,8 @@ function ReviewStep({
       {drafts.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {retrying
-            ? "Nothing left to import."
-            : "Nothing left to import. Go back to choose secrets."}
+            ? tx("Nothing left to import.")
+            : tx("Nothing left to import. Go back to choose secrets.")}
         </p>
       ) : (
         <>
@@ -1139,7 +1144,7 @@ function ReviewStep({
               )}
               aria-hidden
             />
-            Keys and descriptions
+            {tx("Keys and descriptions")}
           </button>
           <ul
             className="flex min-h-0 flex-col divide-y divide-border overflow-y-auto border-y border-border"
@@ -1170,7 +1175,7 @@ function ReviewStep({
                         className="sm:w-64"
                         spellCheck={false}
                         autoComplete="off"
-                        aria-label={`Name for ${remoteName}`}
+                        aria-label={tx("Name for {{remoteName}}", { remoteName })}
                         aria-invalid={rowProblem?.field === "name"}
                         disabled={importing}
                         data-testid={`review-name-${ref}`}
@@ -1182,7 +1187,7 @@ function ReviewStep({
                       size="icon-sm"
                       className="shrink-0 text-muted-foreground"
                       onClick={() => removeDraft(ref)}
-                      aria-label={`Leave out ${remoteName}`}
+                      aria-label={tx("Leave out {{remoteName}}", { remoteName })}
                       disabled={importing}
                     >
                       <X aria-hidden />
@@ -1191,7 +1196,7 @@ function ReviewStep({
                   {showDetails && (
                     <div className="grid gap-2 sm:grid-cols-2">
                       <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-                        Key
+                        {tx("Key")}
                         <Input
                           value={draft.key}
                           onChange={(e) => updateDraft(ref, { key: e.target.value })}
@@ -1207,7 +1212,7 @@ function ReviewStep({
                         />
                       </label>
                       <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-                        Description (optional)
+                        {tx("Description (optional)")}
                         <Input
                           value={draft.description}
                           onChange={(e) => updateDraft(ref, { description: e.target.value })}
@@ -1257,7 +1262,7 @@ function ReviewStep({
               )}
               aria-hidden
             />
-            {completedRows.length === 1 ? "The 1 that is done" : `The ${completedRows.length} that are done`}
+            {completedRows.length === 1 ? tx("The 1 that is done") : tx("The {{n}} that are done", { n: completedRows.length })}
           </button>
           {doneOpen && <ResultList rows={completedRows} />}
         </>
@@ -1268,6 +1273,7 @@ function ReviewStep({
 
 /** Rows that need no more attention: imported, or skipped because Paperclip already had them. */
 function ResultList({ rows }: { rows: RemoteSecretImportRowResult[] }) {
+  const tx = useUiText();
   return (
     <ul
       className="flex min-h-0 flex-col divide-y divide-border overflow-y-auto border-y border-border"
@@ -1285,7 +1291,7 @@ function ResultList({ rows }: { rows: RemoteSecretImportRowResult[] }) {
             {row.key}
           </span>
           <span className="text-xs text-muted-foreground">
-            {row.status === "imported" ? "Imported" : (row.reason ?? "Already in Paperclip")}
+            {row.status === "imported" ? tx("Imported") : (row.reason ?? tx("Already in Paperclip"))}
           </span>
         </li>
       ))}

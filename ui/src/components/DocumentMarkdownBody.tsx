@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { buildDocumentAnnotationHash, parseDocumentAnnotationHash } from "@/lib/document-annotation-hash";
 import { ImageGalleryModal, type GalleryMediaItem } from "./ImageGalleryModal";
 import { MarkdownBody } from "./MarkdownBody";
+import { useUiText } from "../i18n/ui-text";
 
 type DocumentMarkdownBodyProps = Omit<ComponentProps<typeof MarkdownBody>, "onImageClick"> & {
   documentKey: string;
@@ -11,6 +12,7 @@ type DocumentMarkdownBodyProps = Omit<ComponentProps<typeof MarkdownBody>, "onIm
 };
 
 export function DocumentMarkdownBody({ documentKey, revisionId, documentIssueId, currentIssueId, ...props }: DocumentMarkdownBodyProps) {
+  const tx = useUiText();
   const location = useLocation();
   const navigate = useNavigate();
   const locationRef = useRef(location);
@@ -36,7 +38,7 @@ export function DocumentMarkdownBody({ documentKey, revisionId, documentIssueId,
       contentPath: element.getAttribute("src")!,
       downloadPath: element.getAttribute("src")!,
       contentType: "image/*",
-      originalFilename: element.alt || `Image ${index + 1}`,
+      originalFilename: element.alt || tx("Image {{value}}", { value: index + 1 }),
     })));
     if (!returnFocusRef.current?.isConnected) returnFocusRef.current = images[image - 1] ?? null;
   }, [image, props.children, readImages]);

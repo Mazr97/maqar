@@ -11,6 +11,7 @@ import { remoteMcpProviders } from "@/features/connections/remote-mcp/providers"
 import { ComposioAppSetup } from "./ComposioAppSetup";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { useUiText } from "../../i18n/ui-text";
 
 export function aggregatorAppConnectHref(route: AggregatorAppRoute, connection?: ToolConnection) {
   const params = new URLSearchParams({ source: route.provider, targetToolkit: route.toolkit });
@@ -25,6 +26,7 @@ export function AggregatorConnectDialog({ app, connections, initialProvider, onC
   onClose: () => void;
   onNavigate: (href: string) => void;
 }) {
+  const tx = useUiText();
   const [selectedAccountId, setSelectedAccountId] = useState("");
   const [selected, setSelected] = useState<AggregatorAppRoute | null>(() => app.routes.find(route => route.provider === initialProvider) ?? (app.routes.length === 1 ? app.routes[0] : null));
   const canChooseProvider = app.routes.length > 1;
@@ -41,23 +43,23 @@ export function AggregatorConnectDialog({ app, connections, initialProvider, onC
   return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
     <DialogContent className={ANALYTICS_MASK_CLASS}>
       <DialogHeader>
-        <DialogTitle>{provider ? `Connect ${app.name} through ${provider.name}` : `Connect ${app.name}`}</DialogTitle>
+        <DialogTitle>{provider ? tx("Connect {{name}} through {{name2}}", { name: app.name, name2: provider.name }) : tx("Connect {{name}}", { name: app.name })}</DialogTitle>
         <DialogDescription className={selected?.provider === "composio" ? "sr-only" : undefined}>{selected?.provider === "composio"
-          ? `Choose a saved Composio account or connect a new one to use ${app.name}.`
+          ? tx("Choose a saved Composio account or connect a new one to use {{name}}.", { name: app.name })
           : provider
-          ? `Your ${provider.name} gateway is already saved. ${app.name} authorization is managed inside ${provider.name}.`
-          : "Which service would you like to use? This service handles the connection and requests to this app."}</DialogDescription>
+          ? tx("Your {{name}} gateway is already saved. {{name2}} authorization is managed inside {{name3}}.", { name: provider.name, name2: app.name, name3: provider.name })
+          : tx("Which service would you like to use? This service handles the connection and requests to this app.")}</DialogDescription>
       </DialogHeader>
       {!selected ? <div className="space-y-2">{[...app.routes].sort((a, b) => Number(Boolean(connections[b.provider]?.length)) - Number(Boolean(connections[a.provider]?.length))).map((route) => {
         const accounts = connections[route.provider] ?? [];
         const name = remoteMcpProviders[route.provider].name;
         const status = accounts.some((connection) => connection.status === "active" && connection.enabled && !isToolConnectionAttentionHealth(connection.healthStatus))
-          ? "Already connected" : accounts.some((connection) => connection.status === "draft") ? "Setup incomplete" : accounts.length ? "Needs attention" : "Set up a connection";
+          ? tx("Already connected") : accounts.some((connection) => connection.status === "draft") ? tx("Setup incomplete") : accounts.length ? tx("Needs attention") : tx("Set up a connection");
         return <button type="button" key={route.provider} onClick={() => choose(route)}
           className="flex w-full items-center gap-3 rounded-lg border border-border px-4 py-3 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <AppLogo name={name} brandKey={route.provider} size={24} />
           <div className="min-w-0 flex-1"><div className="text-sm font-medium">{name}</div><div className="text-xs text-muted-foreground">{status}</div></div>
-          <span className="text-xs text-muted-foreground">Continue →</span>
+          <span className="text-xs text-muted-foreground">{tx("Continue →")}</span>
         </button>;
       })}</div> : <div className="space-y-4">
         {selected.provider !== "composio" ? <div className="space-y-2"><Label htmlFor="aggregator-account">{provider!.name} account</Label>
@@ -70,10 +72,10 @@ export function AggregatorConnectDialog({ app, connections, initialProvider, onC
 
       </div>}
       {selected?.provider !== "composio" ? <DialogFooter className="sm:items-center sm:justify-between">
-        <Button variant="ghost" onClick={selected && canChooseProvider ? () => setSelected(null) : onClose}>{selected && canChooseProvider ? "Back" : "Cancel"}</Button>
+        <Button variant="ghost" onClick={selected && canChooseProvider ? () => setSelected(null) : onClose}>{selected && canChooseProvider ? tx("Back") : tx("Cancel")}</Button>
         {selected ? <div className="flex flex-wrap items-center gap-3">
-          {managementUrl ? <Button asChild><a href={managementUrl} target="_blank" rel="noopener noreferrer" onClick={onClose}>Continue<ExternalLink className="size-4" /></a></Button> : null}
-          <Button variant="link" size="sm" className="h-auto p-0 text-xs text-muted-foreground hover:text-foreground" onClick={() => { onNavigate(`${aggregatorAppConnectHref(selected)}&new=1`); onClose(); }}>Connect a new account</Button>
+          {managementUrl ? <Button asChild><a href={managementUrl} target="_blank" rel="noopener noreferrer" onClick={onClose}>{tx("Continue")}<ExternalLink className="size-4" /></a></Button> : null}
+          <Button variant="link" size="sm" className="h-auto p-0 text-xs text-muted-foreground hover:text-foreground" onClick={() => { onNavigate(`${aggregatorAppConnectHref(selected)}&new=1`); onClose(); }}>{tx("Connect a new account")}</Button>
         </div> : null}
       </DialogFooter> : null}
     </DialogContent>

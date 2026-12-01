@@ -12,6 +12,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { documentDisplayTitle } from "@/lib/issue-artifacts";
 import { createIssueDetailPath } from "@/lib/issueDetailBreadcrumb";
 import { Link, useLocation } from "@/lib/router";
+import { useUiText } from "../../i18n/ui-text";
 
 type HeadingNode = { type: string; value?: string; children?: HeadingNode[] };
 
@@ -56,6 +57,7 @@ export function TaskDocumentPanel({
   documentIssueId?: string;
   currentIssueId?: string;
 }) {
+  const tx = useUiText();
   const location = useLocation();
   const [annotationPanelOpen, setAnnotationPanelOpen] = useState(false);
   const query = useQuery<IssueDocument | null>({
@@ -86,7 +88,7 @@ export function TaskDocumentPanel({
     return (
       <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground" role="status">
         <Loader2 className="size-4 animate-spin" aria-hidden />
-        Loading document…
+        {tx("Loading document…")}
       </div>
     );
   }
@@ -104,7 +106,7 @@ export function TaskDocumentPanel({
         <div className="space-y-1">
           <p className="font-medium">{revisionId ? "Reviewed revision unavailable" : "Document no longer available"}</p>
           <p className="text-muted-foreground">
-            {revisionId ? "The exact reviewed revision could not be found. The current version has not been substituted." : "Close this tab or choose another document."}
+            {revisionId ? tx("The exact reviewed revision could not be found. The current version has not been substituted.") : tx("Close this tab or choose another document.")}
           </p>
         </div>
       </div>
@@ -116,9 +118,9 @@ export function TaskDocumentPanel({
       <header className="space-y-1">
         {!hasMatchingHeading ? <h2 className="text-lg font-semibold">{title}</h2> : null}
         <div className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-          <span>{`Revision ${document.latestRevisionNumber ?? 1}`}</span>
+          <span>{tx("Revision {{latestRevisionNumber}}", { latestRevisionNumber: document.latestRevisionNumber ?? 1 })}</span>
           <span aria-hidden>·</span>
-          <span>{`Updated ${new Date(document.updatedAt).toLocaleString()}`}</span>
+          <span>{tx("Updated {{value}}", { value: new Date(document.updatedAt).toLocaleString() })}</span>
           {!revisionId ? <DocumentAnnotationsCountChip
             issueId={issueId}
             docKey={document.key}
@@ -146,7 +148,7 @@ export function TaskDocumentPanel({
           </DocumentMarkdownBody>
         </IssueDocumentAnnotations>
       ) : (
-        <p className="text-sm text-muted-foreground">Document is empty.</p>
+        <p className="text-sm text-muted-foreground">{tx("Document is empty.")}</p>
       )}
     </article>
   );

@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useUiText } from "../../../i18n/ui-text";
 
 export type ProfileActionDialogKind = "archive" | "delete" | "restore";
 
@@ -29,28 +30,29 @@ export function ProfileActionDialog({
   onRestore: () => void;
   onDelete: () => void;
 }) {
+  const tx = useUiText();
   if (!kind || !profile) return null;
 
   const defaultDeleteBlocked = kind === "delete" && profile.summary.isCompanyDefault;
   const copy = {
     archive: {
-      title: "Archive profile",
-      body: `This profile stops applying to ${profile.summary.appliesToAgentCount} ${profile.summary.appliesToAgentCount === 1 ? "agent" : "agents"}. You can restore it later.`,
-      confirm: "Archive",
+      title: tx("Archive profile"),
+      body: tx("This profile stops applying to {{appliesToAgentCount}} {{value}}. You can restore it later.", { appliesToAgentCount: profile.summary.appliesToAgentCount, value: profile.summary.appliesToAgentCount === 1 ? "agent" : "agents" }),
+      confirm: tx("Archive"),
       action: onArchive,
     },
     restore: {
-      title: "Restore profile",
-      body: "This profile will be active again and can be assigned to agents.",
-      confirm: "Restore",
+      title: tx("Restore profile"),
+      body: tx("This profile will be active again and can be assigned to agents."),
+      confirm: tx("Restore"),
       action: onRestore,
     },
     delete: {
-      title: "Delete profile",
+      title: tx("Delete profile"),
       body: defaultDeleteBlocked
-        ? "This profile is the organization default. Reassign the organization default to another profile before deleting it."
-        : `This permanently deletes the profile and removes ${profile.summary.assignmentCount} ${profile.summary.assignmentCount === 1 ? "assignment" : "assignments"}.`,
-      confirm: "Delete",
+        ? tx("This profile is the organization default. Reassign the organization default to another profile before deleting it.")
+        : tx("This permanently deletes the profile and removes {{assignmentCount}} {{value}}.", { assignmentCount: profile.summary.assignmentCount, value: profile.summary.assignmentCount === 1 ? "assignment" : "assignments" }),
+      confirm: tx("Delete"),
       action: onDelete,
     },
   }[kind];
@@ -65,11 +67,11 @@ export function ProfileActionDialog({
         {defaultDeleteBlocked ? (
           <div className="flex gap-3 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>Choose another access profile and make it the organization default first.</span>
+            <span>{tx("Choose another access profile and make it the organization default first.")}</span>
           </div>
         ) : null}
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button variant="ghost" onClick={onClose}>{tx("Cancel")}</Button>
           <Button
             variant={kind === "delete" ? "destructive" : "default"}
             disabled={pending || defaultDeleteBlocked}

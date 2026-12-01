@@ -18,6 +18,7 @@ import {
 } from "@/lib/metric-charts";
 import { RESPONSIBILITY_HEALTH_TEXT_VAR } from "@/lib/responsibilities";
 import { cn } from "@/lib/utils";
+import { useUiText } from "../../i18n/ui-text";
 
 /**
  * Small charts for a responsibility's metrics, drawn as inline SVG with
@@ -46,14 +47,15 @@ function percent(share: number) {
 
 /** The readings as a table, for screen readers. */
 function ReadingsTable({ metric }: { metric: ChartMetric & Pick<ResponsibilityMetricView, "title"> }) {
+  const tx = useUiText();
   if (metric.readings.length === 0) return null;
   return (
     <table className="sr-only">
       <caption>{metric.title}</caption>
       <thead>
         <tr>
-          <th scope="col">{metric.period === "week" ? "Week of" : "Read on"}</th>
-          <th scope="col">Value</th>
+          <th scope="col">{metric.period === "week" ? tx("Week of") : tx("Read on")}</th>
+          <th scope="col">{tx("Value")}</th>
         </tr>
       </thead>
       <tbody>
@@ -137,6 +139,7 @@ function AxisDates({ first, last }: { first: string | null; last: string | null 
  * dashed reference. None: an empty frame that says so. One: a single dot.
  */
 export function MetricLineChart({ metric, className }: { metric: ChartMetric; className?: string }) {
+  const tx = useUiText();
   const references = metricReferences(metric);
   const domain = chartDomain(
     metric.readings.map((reading) => reading.value),
@@ -150,7 +153,7 @@ export function MetricLineChart({ metric, className }: { metric: ChartMetric; cl
     <div className={cn("flex flex-col gap-1", className)}>
       <ChartFrame
         metric={metric}
-        empty={points.length === 0 ? "No readings yet" : null}
+        empty={points.length === 0 ? tx("No readings yet") : null}
         overlay={
           <>
             <ReferenceLines lines={references} domain={domain} />
@@ -204,6 +207,7 @@ export function MetricLineChart({ metric, className }: { metric: ChartMetric; cl
  * the others lighter, so the current week reads first.
  */
 export function MetricBarChart({ metric, className }: { metric: ChartMetric; className?: string }) {
+  const tx = useUiText();
   const references = metricReferences(metric);
   const domain = chartDomain(
     metric.readings.map((reading) => reading.value),
@@ -215,7 +219,7 @@ export function MetricBarChart({ metric, className }: { metric: ChartMetric; cla
     <div className={cn("flex flex-col gap-1", className)}>
       <ChartFrame
         metric={metric}
-        empty={bars.length === 0 ? "No readings yet" : null}
+        empty={bars.length === 0 ? tx("No readings yet") : null}
         overlay={<ReferenceLines lines={references} domain={domain} />}
       >
         <line x1={0} x2={CHART_WIDTH} y1={CHART_HEIGHT} y2={CHART_HEIGHT} className="stroke-border" strokeWidth={1} vectorEffect="non-scaling-stroke" />
@@ -231,7 +235,7 @@ export function MetricBarChart({ metric, className }: { metric: ChartMetric; cla
             data-bar=""
             data-zero={bar.zero ? "" : undefined}
           >
-            <title>{`Week of ${formatChartDate(bar.recordedAt)}: ${formatMetricViewValue(metric, bar.value)}`}</title>
+            <title>{tx("Week of {{recordedAt}}: {{value}}", { recordedAt: formatChartDate(bar.recordedAt), value: formatMetricViewValue(metric, bar.value) })}</title>
           </rect>
         ))}
         {references.map((line) => (

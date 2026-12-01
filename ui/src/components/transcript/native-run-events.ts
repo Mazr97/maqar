@@ -6,6 +6,7 @@ import { isRunLogOnlyProviderEvent } from "./run-log-only-events";
 import { createBridgeCallPairing } from "./bridge-call-pairing";
 import { workspaceChangeEntry } from "@/adapters/paperclip-runner";
 import { createUnifiedDiffClassifier } from "@/components/task-chat/diff-lines";
+import { uiText } from "../../i18n/ui-text";
 
 function record(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -162,8 +163,8 @@ function planProposalEntry(
     family: "plan_proposal",
     eventType,
     status: completed ? "completed" : "running",
-    title: "Plan",
-    summary: completed ? "Proposed a plan" : "Writing a plan",
+    title: uiText("Plan"),
+    summary: completed ? "Proposed a plan" : uiText("Writing a plan"),
     payload: { ...payload, proposalId, markdown, status: completed ? "completed" : "streaming" },
   };
 }
@@ -280,7 +281,7 @@ function runtimeRequestEntry(input: {
     .map(record)
     .flatMap((field, index) => {
       const name = text(field?.name) ?? `answer_${index + 1}`;
-      const label = text(field?.label) ?? text(field?.name) ?? `Answer ${index + 1}`;
+      const label = text(field?.label) ?? text(field?.name) ?? uiText("Answer {{value}}", { value: index + 1 });
       return name && label
         ? [{ name: name.slice(0, 160), label: label.slice(0, 240), placeholder: text(field?.placeholder)?.slice(0, 500) ?? null }]
         : [];
@@ -524,7 +525,7 @@ const PROVIDER_ACTIVITY_PRESENTATIONS = {
   "provider.notice.recorded": {
     schema: "paperclip.provider.notice.v1",
     idKey: "noticeId",
-    name: "Provider notice",
+    name: uiText("Provider notice"),
     summaryKeys: ["summary"],
   },
 } as const;
@@ -608,16 +609,16 @@ const CARD_PROVIDER_ACTIVITY_FAMILIES: Partial<Record<ProviderActivityEventType,
   family: Extract<TranscriptEntry, { kind: "provider_activity" }>["family"];
   title: string;
 }>> = {
-  "research.started": { family: "research", title: "Research" },
-  "research.progressed": { family: "research", title: "Research" },
-  "research.completed": { family: "research", title: "Research" },
-  "model.route.changed": { family: "model_identity", title: "Model" },
-  "model.verification.updated": { family: "model_identity", title: "Model" },
-  "artifact.viewed": { family: "artifact", title: "Artifact" },
-  "artifact.generated": { family: "artifact", title: "Artifact" },
-  "review.mode.changed": { family: "review", title: "Review mode" },
-  "wait.started": { family: "wait", title: "Intentional wait" },
-  "wait.completed": { family: "wait", title: "Intentional wait" },
+  "research.started": { family: "research", title: uiText("Research") },
+  "research.progressed": { family: "research", title: uiText("Research") },
+  "research.completed": { family: "research", title: uiText("Research") },
+  "model.route.changed": { family: "model_identity", title: uiText("Model") },
+  "model.verification.updated": { family: "model_identity", title: uiText("Model") },
+  "artifact.viewed": { family: "artifact", title: uiText("Artifact") },
+  "artifact.generated": { family: "artifact", title: uiText("Artifact") },
+  "review.mode.changed": { family: "review", title: uiText("Review mode") },
+  "wait.started": { family: "wait", title: uiText("Intentional wait") },
+  "wait.completed": { family: "wait", title: uiText("Intentional wait") },
 };
 
 function cardProviderActivityEntry(
@@ -672,7 +673,7 @@ function verificationActivityEntry(
     family: "verification",
     eventType: "verification.recorded",
     status: status === "passed" ? "completed" : status === "failed" ? "failed" : "informational",
-    title: "Verification",
+    title: uiText("Verification"),
     summary: commandOrCheck,
     payload: {
       verificationId: itemId ?? `${commandOrCheck}:${ts}`,
@@ -810,7 +811,7 @@ function fileChangeDiffEntries(
       entries.push({ kind: "diff", ts, changeType: kind, text: value, toolUseId });
     }
     if (change.diffTruncated === true) {
-      entries.push({ kind: "diff", ts, changeType: "truncation", text: "Diff shortened for display.", toolUseId });
+      entries.push({ kind: "diff", ts, changeType: "truncation", text: uiText("Diff shortened for display."), toolUseId });
     }
   }
   return entries;
@@ -1046,8 +1047,8 @@ export function nativeRunEventsToTranscript(events: readonly HeartbeatRunEvent[]
         family: "context",
         eventType: event.eventType,
         status: "completed",
-        title: "Context compacted",
-        summary: "Context compacted",
+        title: uiText("Context compacted"),
+        summary: uiText("Context compacted"),
         payload: compaction,
       });
       continue;
@@ -1165,7 +1166,7 @@ export function nativeRunEventsToTranscript(events: readonly HeartbeatRunEvent[]
         family: "provider_notice",
         eventType: event.eventType,
         status: payload.severity === "error" ? "failed" : "informational",
-        title: "Provider notice",
+        title: uiText("Provider notice"),
         summary: text(payload.summary)?.trim() || text(payload.message)?.trim() || "Provider notice",
         payload,
       });
@@ -1188,7 +1189,7 @@ export function nativeRunEventsToTranscript(events: readonly HeartbeatRunEvent[]
           })
             ? "failed"
             : "running",
-        title: "Plan",
+        title: uiText("Plan"),
         summary: text(payload.explanation)?.trim() || "Plan",
         payload,
       });
@@ -1229,7 +1230,7 @@ export function nativeRunEventsToTranscript(events: readonly HeartbeatRunEvent[]
         family: "hook",
         eventType: event.eventType,
         status: outcome === "running" ? "running" : outcome === "failed" ? "failed" : "completed",
-        title: "Hook",
+        title: uiText("Hook"),
         summary: text(payload.message)?.trim() || text(payload.summary)?.trim() || "",
         payload,
       });
@@ -1246,7 +1247,7 @@ export function nativeRunEventsToTranscript(events: readonly HeartbeatRunEvent[]
         status: decision === "pending" || payload.status === "running"
           ? "running"
           : decision === "denied" || decision === "timed_out" ? "failed" : "completed",
-        title: "Auto-review",
+        title: uiText("Auto-review"),
         summary: text(payload.rationale)?.trim() || text(payload.summary)?.trim() || "",
         payload,
       });
@@ -1272,8 +1273,8 @@ export function nativeRunEventsToTranscript(events: readonly HeartbeatRunEvent[]
             : status === "completed" || status === "closed"
               ? "completed"
               : "running",
-        title: "Subagent",
-        summary: "Subagent",
+        title: uiText("Subagent"),
+        summary: uiText("Subagent"),
         payload,
       });
       continue;
@@ -1539,7 +1540,7 @@ export function nativeRunEventsToTranscript(events: readonly HeartbeatRunEvent[]
     entries.push({
       kind: "result",
       ...cumulativeUsageSummary,
-      text: "Provider-reported session-cumulative usage; a per-run delta was unavailable.",
+      text: uiText("Provider-reported session-cumulative usage; a per-run delta was unavailable."),
       subtype: "paperclip_runner_session_usage",
       isError: false,
       errors: [],

@@ -8,6 +8,7 @@ import { EmptyState } from "../../components/EmptyState";
 import { AuditFeed, type AuditFeedMode } from "./AuditFeed";
 import { AuditHub } from "./AuditHub";
 import { auditScopeFromSearchParams } from "./audit-navigation";
+import { useUiText } from "../../i18n/ui-text";
 
 /**
  * Canonical `/:company/activity` entrypoint for the Audit hub. It retains the
@@ -19,6 +20,7 @@ export function CompanyActivity() {
   const { enabled: streamlinedUiEnabled } = useStreamlinedUiEnabled();
   const { selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
+  const tx = useUiText();
   const [searchParams, setSearchParams] = useSearchParams();
   const scope = auditScopeFromSearchParams(searchParams);
   const mode: AuditFeedMode = searchParams.get("mode") === "agents" ? "agents" : "all";
@@ -37,8 +39,8 @@ export function CompanyActivity() {
   ].includes(actionParam ?? "") ? actionParam! : "__all";
 
   useEffect(() => {
-    if (!streamlinedUiEnabled) setBreadcrumbs([{ label: "Activity" }]);
-  }, [setBreadcrumbs, streamlinedUiEnabled]);
+    if (!streamlinedUiEnabled) setBreadcrumbs([{ label: tx("Activity") }]);
+  }, [setBreadcrumbs, streamlinedUiEnabled, tx]);
 
   const handleModeChange = useCallback(
     (next: AuditFeedMode) => {
@@ -99,7 +101,7 @@ export function CompanyActivity() {
   if (streamlinedUiEnabled) return <AuditHub section="activity" />;
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={History} message="Select an organization to view activity." />;
+    return <EmptyState icon={History} message={tx("Select an organization to view activity.")} />;
   }
 
   return (

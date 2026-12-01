@@ -27,6 +27,7 @@ import { describeNextDue, groupByArea, routinePath } from "@/lib/responsibilitie
 import { taskStatusIconProps } from "@/lib/task-status-presentation";
 import { issueUrl, projectUrl } from "@/lib/utils";
 import { GiveToAgentMenu } from "./GiveToAgent";
+import { useUiText } from "../../i18n/ui-text";
 
 /** How many of each kind show before "Show all". */
 const PREVIEW_COUNT = 5;
@@ -53,15 +54,16 @@ function FileUnderMenu({
   areas: readonly AreaRef[];
   onFiled: (message: string) => void;
 }) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const groups = useMemo(() => groupByArea(areas, responsibilities), [areas, responsibilities]);
   const file = useMutation({
     mutationFn: (responsibility: ResponsibilityWithRollup) => responsibilitiesApi.link(responsibility.id, target.body),
     onSuccess: (_result, responsibility) => {
-      onFiled(`Filed “${target.label}” under ${responsibility.title}.`);
+      onFiled(tx("Filed “{{label}}” under {{title}}.", { label: target.label, title: responsibility.title }));
       void queryClient.invalidateQueries({ queryKey: queryKeys.responsibilities.all });
     },
-    onError: (error) => onFiled(`Couldn’t file “${target.label}”. ${describeError(error).body}`),
+    onError: (error) => onFiled(tx("Couldn’t file “{{label}}”. {{body}}", { label: target.label, body: describeError(error).body })),
   });
   return (
     <DropdownMenu>
@@ -71,15 +73,15 @@ function FileUnderMenu({
           variant="ghost"
           className="text-muted-foreground"
           disabled={file.isPending}
-          aria-label={`File ${target.label} under a responsibility`}
+          aria-label={tx("File {{label}} under a responsibility", { label: target.label })}
         >
-          File under…
+          {tx("File under…")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-h-(--sz-50vh) overflow-y-auto">
         {groups.map((group) => (
           <DropdownMenuGroup key={group.area?.id ?? "__none__"}>
-            <DropdownMenuLabel>{group.area ? group.area.title : "No area"}</DropdownMenuLabel>
+            <DropdownMenuLabel>{group.area ? group.area.title : tx("No area")}</DropdownMenuLabel>
             {group.items.map((responsibility) => (
               <DropdownMenuItem key={responsibility.id} onSelect={() => file.mutate(responsibility)}>
                 {responsibility.title}
@@ -106,6 +108,7 @@ function LooseList<T>({
   note?: string | null;
   render: (item: T) => ReactNode;
 }) {
+  const tx = useUiText();
   const [expanded, setExpanded] = useState(false);
   const shown = expanded ? items : items.slice(0, PREVIEW_COUNT);
   const headingId = `loose-${title.toLowerCase()}-heading`;
@@ -117,7 +120,7 @@ function LooseList<T>({
       <ul className="flex flex-col">{shown.map(render)}</ul>
       {items.length > PREVIEW_COUNT ? (
         <Button size="xs" variant="ghost" className="w-fit text-muted-foreground" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
-          {expanded ? "Show fewer" : `Show all ${items.length}`}
+          {expanded ? tx("Show fewer") : tx("Show all {{n}}", { n: items.length })}
         </Button>
       ) : null}
       {note && (expanded || items.length <= PREVIEW_COUNT) ? <p className="text-xs text-muted-foreground">{note}</p> : null}
@@ -148,6 +151,7 @@ export function LooseWorkSection({
   areas: readonly AreaRef[];
   now: Date;
 }) {
+  const tx = useUiText();
   const [notice, setNotice] = useState<string | null>(null);
   if (loose.projectCount + loose.openTaskCount + loose.routineCount === 0) return null;
   const fileUnder = (target: FileTarget) =>
@@ -155,14 +159,14 @@ export function LooseWorkSection({
       <FileUnderMenu target={target} responsibilities={responsibilities} areas={areas} onFiled={setNotice} />
     ) : null;
   const taskNote = loose.openTaskCount > loose.tasks.length
-    ? `Showing the ${loose.tasks.length} most recently updated of ${loose.openTaskCount} open tasks.`
+    ? tx("Showing the {{n}} most recently updated of {{openTaskCount}} open tasks.", { n: loose.tasks.length, openTaskCount: loose.openTaskCount })
     : null;
 
   return (
     <section aria-labelledby="loose-work-heading" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 id="loose-work-heading" className="text-base font-semibold text-foreground">
-          Outside your responsibilities
+          {tx("Outside your responsibilities")}
         </h2>
         <p className="text-sm text-muted-foreground">
           Work in the company that is not filed under a responsibility. Not everything needs to be: a daily standup
@@ -172,7 +176,7 @@ export function LooseWorkSection({
       {notice ? <p role="status" className="text-sm text-muted-foreground">{notice}</p> : null}
       {loose.projectCount > 0 ? (
         <LooseList
-          title="Projects"
+          title={tx("Projects")}
           count={loose.projectCount}
           items={loose.projects}
           render={(project) => {
@@ -198,7 +202,7 @@ export function LooseWorkSection({
       ) : null}
       {loose.openTaskCount > 0 ? (
         <LooseList
-          title="Open tasks"
+          title={tx("Open tasks")}
           count={loose.openTaskCount}
           items={loose.tasks}
           note={taskNote}
@@ -221,7 +225,7 @@ export function LooseWorkSection({
       ) : null}
       {loose.routineCount > 0 ? (
         <LooseList
-          title="Routines"
+          title={tx("Routines")}
           count={loose.routineCount}
           items={loose.routines}
           render={(routine) => (

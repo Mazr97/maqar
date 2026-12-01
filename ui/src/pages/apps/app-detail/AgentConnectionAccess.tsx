@@ -4,6 +4,7 @@ import { AgentAvatar } from "@/components/AgentAvatar";
 import { Button } from "@/components/ui/button";
 import { describeError } from "@/api/errors";
 import { actionLabel } from "./action-permissions";
+import { useUiText } from "../../../i18n/ui-text";
 
 export function AgentConnectionAccess({ connectionId, profiles, policies, catalog, agents, canManage, onRemove }: {
   connectionId: string;
@@ -14,6 +15,7 @@ export function AgentConnectionAccess({ connectionId, profiles, policies, catalo
   canManage: boolean;
   onRemove: (profileId: string) => Promise<unknown>;
 }) {
+  const tx = useUiText();
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const grants = useMemo(() => profiles.filter(profile => {
@@ -63,8 +65,8 @@ export function AgentConnectionAccess({ connectionId, profiles, policies, catalo
 
   return <section className="space-y-4 border-t border-border pt-8">
     <div className="space-y-2">
-      <h2 className="text-sm font-semibold">Additional agent access</h2>
-      <p className="text-sm text-muted-foreground">These agents can use the listed actions in addition to the permissions above. Removing a grant restores their other permissions.</p>
+      <h2 className="text-sm font-semibold">{tx("Additional agent access")}</h2>
+      <p className="text-sm text-muted-foreground">{tx("These agents can use the listed actions in addition to the permissions above. Removing a grant restores their other permissions.")}</p>
     </div>
     {grants.map(profile => {
       const agentId = profile.metadata!.agentId as string;
@@ -73,11 +75,11 @@ export function AgentConnectionAccess({ connectionId, profiles, policies, catalo
       return <div key={profile.id} className="space-y-3 rounded-lg border border-border p-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <AgentAvatar agent={agent ?? { id: agentId, name: "Agent" }} size={32} />
+            <AgentAvatar agent={agent ?? { id: agentId, name: tx("Agent") }} size={32} />
             <span className="text-sm font-medium">{agent?.name ?? "Agent"}</span>
           </div>
           {canManage && <Button variant="outline" size="sm" disabled={pending !== null} onClick={() => void remove(profile.id)}>
-            {pending === profile.id ? "Removing…" : "Remove grant"}
+            {pending === profile.id ? tx("Removing…") : tx("Remove grant")}
           </Button>}
         </div>
         <ul className="space-y-2">

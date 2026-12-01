@@ -4,12 +4,14 @@ import { pullRequestHref, pullRequestIdentity, pullRequestLabel, pullRequestNeed
 import type { ExternalObjectPillData } from "./ExternalObjectPill";
 import { ExternalObjectStatusIcon } from "./ExternalObjectStatusIcon";
 import { externalObjectDisplayStatusLabel, externalObjectLivenessLabel } from "@/lib/external-objects";
+import { useUiText } from "../i18n/ui-text";
 
 /** Saved PRs remain inspectable even when the provider lookup is unavailable. */
 export function IssuePullRequestLinks({ products, externalObjects = [] }: {
   products: IssueWorkProduct[];
   externalObjects?: ExternalObjectPillData[];
 }) {
+  const tx = useUiText();
   return (
     <ul className="flex min-w-0 flex-col gap-2">
       {products.map((product) => {
@@ -38,7 +40,7 @@ export function IssuePullRequestLinks({ products, externalObjects = [] }: {
               </span>
             ) : null}
             {pullRequestNeedsReview(product) && !providerTerminal ? (
-              <Badge variant="outline">Review requested</Badge>
+              <Badge variant="outline">{tx("Review requested")}</Badge>
             ) : ["merged", "closed", "archived", "draft", "changes_requested"].includes(state)
               && providerStatus?.toLowerCase() !== state ? (
               <span className="text-xs text-muted-foreground">{provider ? "Saved: " : ""}{state.replaceAll("_", " ")}</span>

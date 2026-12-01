@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import type { ActivityEvent } from "@paperclipai/shared";
 import { cn } from "@/lib/utils";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { uiText } from "../i18n/ui-text";
 
 export type RoutineActivityEvent = Pick<ActivityEvent, "id" | "action" | "details" | "createdAt">;
 
@@ -22,7 +23,7 @@ function summarizeEvent(event: RoutineActivityEvent): string {
   if (event.action === "routine.webhook_rejected") return "Check the key in your sending app";
   if (!details) return "";
   if (typeof details.changeSummary === "string") return details.changeSummary;
-  if (event.action === "routine.run_triggered") return `${details.source === "webhook" ? "Webhook" : details.source === "schedule" ? "Schedule" : "Manual"} · ${details.status === "issue_created" ? "Task created" : String(details.status ?? "").replaceAll("_", " ")}`;
+  if (event.action === "routine.run_triggered") return `${details.source === "webhook" ? uiText("Webhook") : details.source === "schedule" ? uiText("Schedule") : uiText("Manual")} · ${details.status === "issue_created" ? uiText("Task created") : String(details.status ?? "").replaceAll("_", " ")}`;
   return Object.entries(details).filter(([key]) => !/id$/i.test(key)).slice(0, 3)
     .map(([key, value]) => `${key.replace(/([a-z])([A-Z])/g, "$1 $2").replaceAll("_", " ").toLowerCase()}: ${formatDetailValue(value)}`)
     .join(" · ");
@@ -41,14 +42,14 @@ function formatDetailValue(value: unknown): string {
 }
 
 const actionLabels: Record<string, string> = {
-  "routine.webhook_test_received": "Connection test passed",
-  "routine.webhook_test_rejected": "Connection test rejected",
-  "routine.webhook_received": "Webhook event received",
-  "routine.webhook_rejected": "Webhook authentication failed",
-  "routine.created": "Routine created", "routine.updated": "Routine updated",
-  "routine.trigger_created": "Trigger added", "routine.trigger_updated": "Trigger updated",
-  "routine.trigger_deleted": "Trigger removed", "routine.trigger_removed": "Trigger removed", "routine.trigger_restored": "Trigger restored", "routine.trigger_setup_finished": "Webhook setup finished", "routine.trigger_test_started": "Started testing a webhook", "routine.trigger_secret_rotated": "Webhook key replaced",
-  "routine.run_triggered": "Routine started", "routine.run_created": "Run created",
+  "routine.webhook_test_received": uiText("Connection test passed"),
+  "routine.webhook_test_rejected": uiText("Connection test rejected"),
+  "routine.webhook_received": uiText("Webhook event received"),
+  "routine.webhook_rejected": uiText("Webhook authentication failed"),
+  "routine.created": uiText("Routine created"), "routine.updated": uiText("Routine updated"),
+  "routine.trigger_created": uiText("Trigger added"), "routine.trigger_updated": uiText("Trigger updated"),
+  "routine.trigger_deleted": uiText("Trigger removed"), "routine.trigger_removed": uiText("Trigger removed"), "routine.trigger_restored": uiText("Trigger restored"), "routine.trigger_setup_finished": uiText("Webhook setup finished"), "routine.trigger_test_started": uiText("Started testing a webhook"), "routine.trigger_secret_rotated": uiText("Webhook key replaced"),
+  "routine.run_triggered": uiText("Routine started"), "routine.run_created": uiText("Run created"),
 };
 function actionLabel(action: string) {
   return actionLabels[action] ?? action.replace(/^routine[._]/, "").replaceAll("_", " ").replaceAll(".", " ").replace(/^./, (char) => char.toUpperCase());

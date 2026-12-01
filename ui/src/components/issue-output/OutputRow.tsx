@@ -4,6 +4,7 @@ import { cn, relativeTime } from "@/lib/utils";
 import { formatBytes, outputFilename, type IssueOutputItem } from "@/lib/issue-output";
 import { OutputFileTile } from "./OutputFileTile";
 import { Card } from "@/components/ui/card";
+import { useUiText } from "../../i18n/ui-text";
 
 interface OutputRowProps {
   item: IssueOutputItem;
@@ -12,6 +13,7 @@ interface OutputRowProps {
 
 /** Compact row for a non-primary output ("ALSO PRODUCED"). */
 export function OutputRow({ item, creatorName }: OutputRowProps) {
+  const tx = useUiText();
   const filename = outputFilename(item);
   const meta = item.metadata;
 
@@ -36,17 +38,17 @@ export function OutputRow({ item, creatorName }: OutputRowProps) {
             item.degraded ? "text-destructive" : "text-muted-foreground",
           )}
         >
-          {item.degraded ? "File details unavailable" : metaBits.join(" · ")}
+          {item.degraded ? tx("File details unavailable") : metaBits.join(" · ")}
         </p>
       </div>
       {meta ? (
         <div className="flex shrink-0 items-center gap-1">
-          <Button asChild variant="ghost" size="icon-sm" title="Open in new tab">
+          <Button asChild variant="ghost" size="icon-sm" title={tx("Open in new tab")}>
             <a href={meta.openPath} target="_blank" rel="noreferrer" aria-label={`Open ${filename}`}>
               <ExternalLink className="h-4 w-4" />
             </a>
           </Button>
-          <Button asChild variant="ghost" size="icon-sm" title="Download">
+          <Button asChild variant="ghost" size="icon-sm" title={tx("Download")}>
             <a href={meta.downloadPath} aria-label={`Download ${filename}`}>
               <Download className="h-4 w-4" />
             </a>

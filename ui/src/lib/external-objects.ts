@@ -23,6 +23,7 @@ import type {
   ExternalObjectSummary,
   ExternalObjectSummaryItem,
 } from "@paperclipai/shared";
+import { uiText } from "../i18n/ui-text";
 
 /**
  * Lucide icon for each status category. The mapping is host-owned per the
@@ -77,7 +78,7 @@ export function externalObjectIconForLiveness(liveness: string): LucideIcon | nu
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
-  unknown: "Not yet resolved",
+  unknown: uiText("Not yet resolved"),
   open: "Open",
   waiting: "Waiting",
   running: "Running",
@@ -86,8 +87,8 @@ const CATEGORY_LABELS: Record<string, string> = {
   blocked: "Blocked",
   closed: "Closed",
   archived: "Archived",
-  auth_required: "Authorization required",
-  rate_limited: "Rate limited",
+  auth_required: uiText("Authorization required"),
+  rate_limited: uiText("Rate limited"),
   unreachable: "Unreachable",
 };
 
@@ -96,11 +97,11 @@ export function externalObjectCategoryLabel(category: string): string {
 }
 
 const LIVENESS_LABELS: Record<string, string> = {
-  unknown: "Not yet refreshed",
+  unknown: uiText("Not yet refreshed"),
   fresh: "Fresh",
   stale: "Stale",
-  auth_required: "Requires auth",
-  rate_limited: "Rate limited",
+  auth_required: uiText("Requires auth"),
+  rate_limited: uiText("Rate limited"),
   unreachable: "Unreachable",
 };
 

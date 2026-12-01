@@ -66,6 +66,8 @@ import {
 import { cn } from "../lib/utils";
 import { NotFoundPage } from "../pages/NotFound";
 import { PluginSlotMount, resolveRouteSidebarSlot, usePluginSlots } from "../plugins/slots";
+import { useUiText } from "../i18n/ui-text";
+import { useLanguage } from "../context/LanguageContext";
 
 function getCompanyRouteSegment(pathname: string, companyPrefix: string | undefined): string | null {
   return getCompanyPathSegments(pathname, companyPrefix)[0]?.toLowerCase() ?? null;
@@ -88,6 +90,11 @@ const RESERVED_APP_SUBPATHS = new Set([
 ]);
 
 export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
+  const tx = useUiText();
+  // Paperclip AR: Arabic renders right-to-left (document dir), which already mirrors the
+  // flex layout; the sidebar shell and mobile drawer still need their physical edge.
+  const { language } = useLanguage();
+  const sidebarOnRight = language === "ar";
   const designSandbox = useDesignSandbox();
   const {
     sidebarOpen,
@@ -330,7 +337,7 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
     if (bounce) {
       pushToast?.({
         title: `${matchedCompany.name} is archived`,
-        body: `Switched to ${bounce.name}.`,
+        body: tx("Switched to {{name}}.", { name: bounce.name }),
         tone: "info",
         dedupeKey: `archived-company-bounce:${matchedCompany.id}`,
       });
@@ -516,7 +523,7 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-(--z-200) focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        Skip to Main Content
+        {tx("Skip to Main Content")}
       </a>
       <WorktreeBanner />
       <DevRestartBanner devServer={health?.devServer} />
@@ -526,15 +533,16 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
             type="button"
             className="fixed inset-0 z-40 bg-black/50"
             onClick={() => setSidebarOpen(false)}
-            aria-label="Close sidebar"
+            aria-label={tx("Close sidebar")}
           />
         )}
 
         {isMobile ? (
           <div
             className={cn(
-              "fixed inset-y-0 left-0 z-50 flex flex-col overflow-hidden pt-(--sz-safe-top) transition-transform duration-100 ease-out",
-              sidebarOpen ? "translate-x-0" : "-translate-x-full"
+              "fixed inset-y-0 z-50 flex flex-col overflow-hidden pt-(--sz-safe-top) transition-transform duration-100 ease-out",
+              sidebarOnRight ? "right-0" : "left-0",
+              sidebarOpen ? "translate-x-0" : sidebarOnRight ? "translate-x-full" : "-translate-x-full"
             )}
           >
             <div className="flex flex-1 min-h-0 overflow-hidden">
@@ -554,6 +562,7 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
           <SidebarShell
             open={sidebarOpen}
             resizable
+            side={sidebarOnRight ? "right" : "left"}
             storageKey={designSandbox ? "paperclip.design-proposals.sandbox.sidebar-width" : coordinatorWorkspaceEnabled ? "paperclip.coordinator.sidebar-width" : undefined}
           >
             {designSandbox ? <DesignSandboxSidebar /> : <>

@@ -7,6 +7,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { skillStudioRoute } from "@/lib/company-skill-routes";
 import { formatLineageLabel } from "@/lib/skill-fork";
 import { Button } from "@/components/ui/button";
+import { useUiText } from "../../i18n/ui-text";
 
 /**
  * Lineage chip for forked skills (PAP-13112, plan §3.1): "Forked from
@@ -21,6 +22,7 @@ export function SkillLineageChip({
   companyId: string;
   forkedFromSkillId: string | null;
 }) {
+  const tx = useUiText();
   const originalQuery = useQuery({
     queryKey: queryKeys.companySkills.detail(companyId, forkedFromSkillId ?? ""),
     queryFn: () => companySkillsApi.detail(companyId, forkedFromSkillId!),
@@ -37,7 +39,7 @@ export function SkillLineageChip({
     <Link
       to={skillStudioRoute(forkedFromSkillId)}
       className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-      title={`Forked from ${label}`}
+      title={tx("Forked from {{label}}", { label })}
     >
       <GitFork className="h-3 w-3 shrink-0" />
       <span className="truncate">
@@ -60,6 +62,7 @@ export function ProjectScanNotice({
   skill: CompanySkillDetail;
   onEditACopy: () => void;
 }) {
+  const tx = useUiText();
   const location = skill.sourcePath ?? skill.sourceLabel ?? "the project working tree";
 
   return (
@@ -77,7 +80,7 @@ export function ProjectScanNotice({
           className="h-auto p-0 text-xs"
           onClick={onEditACopy}
         >
-          Edit a copy instead
+          {tx("Edit a copy instead")}
         </Button>
       </div>
     </div>

@@ -26,6 +26,7 @@ import {
   type IssueThreadInteractionResolverPolicyProvenance,
 } from "@paperclipai/shared";
 import type { IssueThreadInteraction } from "./issue-thread-interactions";
+import { uiText } from "../i18n/ui-text";
 
 /**
  * The open default. Creation surfaces present this first and requesters omit
@@ -36,8 +37,8 @@ export const DEFAULT_RESOLVER_POLICY: IssueThreadInteractionCanonicalResolverPol
 /** Short label for a resolver audience — badges, select options, table cells. */
 const RESOLVER_POLICY_LABELS: Record<IssueThreadInteractionCanonicalResolverPolicy, string> = {
   anyone: "Anyone",
-  not_creator: "Anyone except creator",
-  human_only: "Human only",
+  not_creator: uiText("Anyone except creator"),
+  human_only: uiText("Human only"),
 };
 
 /**
@@ -48,10 +49,10 @@ const RESOLVER_POLICY_LABELS: Record<IssueThreadInteractionCanonicalResolverPoli
  */
 const RESOLVER_POLICY_EFFECTS: Record<IssueThreadInteractionCanonicalResolverPolicy, string> = {
   anyone:
-    "Anyone in the organization can respond — the board or any agent, including the one that asked.",
+    uiText("Anyone in the organization can respond — the board or any agent, including the one that asked."),
   not_creator:
-    "Anyone in the organization except the agent that created the card, and its run. Use this when the answer has to come from someone else.",
-  human_only: "Only a person on the board can respond. Agents are turned away.",
+    uiText("Anyone in the organization except the agent that created the card, and its run. Use this when the answer has to come from someone else."),
+  human_only: uiText("Only a person on the board can respond. Agents are turned away."),
 };
 
 /** Accepts canonical values and the deprecated `board_*` compatibility aliases. */
@@ -187,27 +188,27 @@ export function describeResolverAudience({
   const creator = midSentence(creatorLabel?.trim() || "the agent that created it");
 
   const summary = isUserAddressee
-    ? `Only ${addressee} can respond.`
+    ? uiText("Only {{addressee}} can respond.", { addressee })
     : policy === "human_only"
-    ? `${hasAddressee ? `Assigned to ${addressee}. ` : ""}Only a person on the board can respond — agents cannot resolve this card.`
+    ? `${hasAddressee ? `${uiText("Assigned to {{addressee}}.", { addressee })} ` : ""}Only a person on the board can respond — agents cannot resolve this card.`
     : hasAddressee
-      ? `Only ${addressee} or a person on the board can respond.`
+      ? uiText("Only {{addressee}} or a person on the board can respond.", { addressee })
       : policy === "not_creator"
-        ? `Anyone in the organization except ${creator} can respond.`
+        ? uiText("Anyone in the organization except {{creator}} can respond.", { creator })
         : "Anyone in the organization can respond — the board or any agent, including the one that asked.";
 
   // Same fact, fewer words: a collapsed row has to answer "is this mine to
   // decide?" in one glance, next to the buttons that act on the answer.
   const shortSummary = isUserAddressee
-    ? `Only ${addressee} can respond`
+    ? uiText("Only {{addressee}} can respond", { addressee })
     : policy === "human_only"
     ? hasAddressee
-      ? `Assigned to ${addressee} · board only`
+      ? uiText("Assigned to {{addressee}} · board only", { addressee })
       : "Only the board can respond"
     : hasAddressee
-      ? `Only ${addressee} or the board can respond`
+      ? uiText("Only {{addressee}} or the board can respond", { addressee })
       : policy === "not_creator"
-        ? `Anyone except ${creator} can respond`
+        ? uiText("Anyone except {{creator}} can respond", { creator })
         : "Anyone can respond";
 
   const source = facts.effectiveResolverPolicySource;
@@ -220,7 +221,7 @@ export function describeResolverAudience({
   const narrowedNote = source === "governed_action"
     ? "This card runs a governed action, so it stays human-only whatever audience was requested."
     : source === "company_cap"
-      ? `Organization interaction governance narrowed this from ${RESOLVER_POLICY_LABELS[requestedPolicy]} to ${RESOLVER_POLICY_LABELS[policy]}.`
+      ? uiText("Organization interaction governance narrowed this from {{requestedPolicy}} to {{policy}}.", { requestedPolicy: RESOLVER_POLICY_LABELS[requestedPolicy], policy: RESOLVER_POLICY_LABELS[policy] })
       : provenance === "legacy_inherited_restriction"
         ? "Created before Anyone became the default, so it stays restricted. A new card would be open."
         : null;

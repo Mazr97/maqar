@@ -2,6 +2,7 @@ import { UserCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "../lib/utils";
+import { useUiText } from "../i18n/ui-text";
 
 /**
  * "for {user}" chip on an agent comment posted to a task the agent does not own
@@ -39,9 +40,10 @@ export function CommentAttributionChip({
   userName?: string | null;
   className?: string;
 }) {
+  const tx = useUiText();
   const user = userName?.trim();
   if (!user) return null;
-  const agent = agentName?.trim() || "This agent";
+  const agent = agentName?.trim() || tx("This agent");
 
   return (
     <Tooltip>
@@ -49,7 +51,7 @@ export function CommentAttributionChip({
         <Badge
           variant="outline"
           data-testid="comment-attribution-chip"
-          aria-label={`Posted on behalf of ${user}`}
+          aria-label={tx("Posted on behalf of {{user}}", { user })}
           // `Badge` renders a span, which is not focusable — without this a
           // sighted keyboard user can never open the explanation. Radix opens
           // the tooltip on focus as well as hover.

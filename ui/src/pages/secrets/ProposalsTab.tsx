@@ -25,6 +25,7 @@ import {
   bindingSecretLabel,
   useProposalDecision,
 } from "./proposal-review";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 const DECIDED_STATUSES = ["approved", "rejected", "expired"] as const satisfies readonly SecretProposalStatus[];
 const DECIDED_LIMIT = 10;
@@ -33,11 +34,11 @@ const DECIDED_LIMIT = 10;
 function expiryLabel(expiresAt: string): { text: string; urgent: boolean } | null {
   const ms = new Date(expiresAt).getTime() - Date.now();
   if (Number.isNaN(ms)) return null;
-  if (ms <= 0) return { text: "Expired", urgent: true };
+  if (ms <= 0) return { text: uiText("Expired"), urgent: true };
   const hours = Math.floor(ms / 3_600_000);
-  if (hours < 24) return { text: `Expires in ${hours}h`, urgent: true };
+  if (hours < 24) return { text: uiText("Expires in {{hours}}h", { hours }), urgent: true };
   const days = Math.floor(hours / 24);
-  return { text: `Expires in ${days}d`, urgent: days <= 2 };
+  return { text: uiText("Expires in {{days}}d", { days }), urgent: days <= 2 };
 }
 
 /** Trim a typed secret name and drop stray leading/trailing slashes. */
@@ -104,6 +105,7 @@ function PendingProposal({
   /** Environment variable names that pending access requests would expose this new secret as. */
   readAs: string[];
 }) {
+  const tx = useUiText();
   const fieldId = useId();
   const isSecret = proposal.kind === "secret";
   const canDecide = proposal.viewerCanApprove;
@@ -181,7 +183,7 @@ function PendingProposal({
               htmlFor={`${fieldId}-name`}
               className="flex min-w-48 flex-1 flex-col gap-1.5 text-sm font-medium"
             >
-              Name
+              {tx("Name")}
               <Input
                 id={`${fieldId}-name`}
                 value={name}
@@ -196,7 +198,7 @@ function PendingProposal({
                 htmlFor={`${fieldId}-vault`}
                 className="flex flex-col gap-1.5 text-sm font-medium"
               >
-                Stored in
+                {tx("Stored in")}
                 <NativeSelect
                   id={`${fieldId}-vault`}
                   value={vaultId}
@@ -204,7 +206,7 @@ function PendingProposal({
                   disabled={!canDecide || decision.isBusy}
                   className="font-normal"
                 >
-                  {defaultVaultId ? null : <option value="">Paperclip</option>}
+                  {defaultVaultId ? null : <option value="">{tx("Paperclip")}</option>}
                   {vaults.map((vault) => (
                     <option key={vault.id} value={vault.id}>
                       {vault.displayName}
@@ -220,13 +222,13 @@ function PendingProposal({
               htmlFor={`${fieldId}-description`}
               className="flex flex-col gap-1.5 text-sm font-medium"
             >
-              Description
+              {tx("Description")}
               <Input
                 id={`${fieldId}-description`}
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
                 disabled={!canDecide || decision.isBusy}
-                placeholder="Optional"
+                placeholder={tx("Optional")}
                 className="font-normal"
               />
             </label>
@@ -238,7 +240,7 @@ function PendingProposal({
               className="h-auto self-start p-0 text-xs text-muted-foreground"
               onClick={() => setEditingDescription(true)}
             >
-              Add a description
+              {tx("Add a description")}
             </Button>
           ) : null}
 
@@ -273,7 +275,7 @@ function PendingProposal({
                 checked={alsoSaveSecret}
                 onCheckedChange={(checked) => setAlsoSaveSecret(checked === true)}
                 disabled={!canDecide || decision.isBusy}
-                aria-label="Also save the new secret"
+                aria-label={tx("Also save the new secret")}
               />
               <span>
                 <span className="font-medium text-foreground">{secretLabel}</span> is a new secret
@@ -294,8 +296,8 @@ function PendingProposal({
       {!canDecide ? (
         <p className="text-sm text-muted-foreground">
           {isSecret
-            ? "Only organization admins can approve or reject this."
-            : `Only people who can change ${proposal.target?.name ?? "this agent"}’s settings can approve or reject this.`}
+            ? tx("Only organization admins can approve or reject this.")
+            : tx("Only people who can change {{name}}’s settings can approve or reject this.", { name: proposal.target?.name ?? "this agent" })}
         </p>
       ) : rejecting ? (
         <form
@@ -309,11 +311,11 @@ function PendingProposal({
         >
           <div className="flex flex-wrap items-center gap-2">
             <Input
-              aria-label="Reason for rejecting"
+              aria-label={tx("Reason for rejecting")}
               autoFocus
               required
               className="min-w-48 flex-1"
-              placeholder="Tell the agent why"
+              placeholder={tx("Tell the agent why")}
               value={reason}
               onChange={(event) => setReason(event.target.value)}
               disabled={decision.isBusy}
@@ -329,7 +331,7 @@ function PendingProposal({
                 decision.clearError();
               }}
             >
-              Cancel
+              {tx("Cancel")}
             </Button>
             <Button
               type="submit"
@@ -337,7 +339,7 @@ function PendingProposal({
               size="sm"
               disabled={decision.isBusy || !reason.trim()}
             >
-              {decision.rejecting ? "Rejecting…" : "Reject"}
+              {decision.rejecting ? tx("Rejecting…") : tx("Reject")}
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">
@@ -356,16 +358,16 @@ function PendingProposal({
               setRejecting(true);
             }}
           >
-            Reject
+            {tx("Reject")}
           </Button>
           <Button size="sm" disabled={decision.isBusy || (isSecret && !secretName)} onClick={approve}>
             {decision.approving
-              ? "Approving…"
+              ? tx("Approving…")
               : isSecret
-                ? "Approve and save secret"
+                ? tx("Approve and save secret")
                 : alsoSaveSecret
-                  ? "Approve access and save secret"
-                  : "Approve access"}
+                  ? tx("Approve access and save secret")
+                  : tx("Approve access")}
           </Button>
         </div>
       )}
@@ -375,7 +377,7 @@ function PendingProposal({
 
 function decidedLabel(proposal: SecretProposalView): string {
   const outcome =
-    proposal.status === "approved" ? "Approved" : proposal.status === "rejected" ? "Rejected" : "Expired";
+    proposal.status === "approved" ? uiText("Approved") : proposal.status === "rejected" ? uiText("Rejected") : uiText("Expired");
   const at = proposal.resolvedAt ?? proposal.createdAt;
   return `${outcome} · ${relativeTime(at)}`;
 }
@@ -387,6 +389,7 @@ export function ProposalsTab({
   companyId: string;
   providerConfigs: CompanySecretProviderConfig[];
 }) {
+  const tx = useUiText();
   const proposalsQuery = useQuery({
     queryKey: queryKeys.secrets.proposals(companyId, "pending"),
     queryFn: () => secretsApi.listProposals(companyId, "pending"),
@@ -463,15 +466,15 @@ export function ProposalsTab({
     return (
       <EmptyState placement="upper"
         icon={Inbox}
-        title="Nothing to review"
-        message="When an agent asks to save a secret or to use one, the request appears here."
+        title={tx("Nothing to review")}
+        message={tx("When an agent asks to save a secret or to use one, the request appears here.")}
       />
     );
   }
 
   return (
     <div className="flex flex-col gap-6">
-      <section aria-label="Waiting for a decision" className="flex flex-col gap-2">
+      <section aria-label={tx("Waiting for a decision")} className="flex flex-col gap-2">
         <p className="max-w-xl text-sm text-muted-foreground">
           Agents ask here before they save a secret or use one they don’t have. Nothing changes
           until you approve.
@@ -505,14 +508,14 @@ export function ProposalsTab({
           </ul>
         ) : (
           <p className="border-y border-border px-3 py-4 text-sm text-muted-foreground">
-            You’re caught up. No requests are waiting.
+            {tx("You’re caught up. No requests are waiting.")}
           </p>
         )}
       </section>
 
       {decided.length > 0 || decidedFailed ? (
-        <section aria-label="Recently decided" className="flex flex-col gap-2">
-          <h2 className="text-xs font-medium text-muted-foreground">Recently decided</h2>
+        <section aria-label={tx("Recently decided")} className="flex flex-col gap-2">
+          <h2 className="text-xs font-medium text-muted-foreground">{tx("Recently decided")}</h2>
           {decided.length > 0 ? (
             <ul className="divide-y divide-border border-y border-border">
               {decided.map((proposal) => (
@@ -532,7 +535,7 @@ export function ProposalsTab({
           ) : null}
           {decidedFailed ? (
             <p className="text-xs text-muted-foreground">
-              Some earlier decisions couldn’t be loaded. Reload the page to try again.
+              {tx("Some earlier decisions couldn’t be loaded. Reload the page to try again.")}
             </p>
           ) : null}
         </section>

@@ -4,10 +4,11 @@ import {
   buildCursorCloudConfig,
   parseCursorCloudStdoutLine,
 } from "@paperclipai/adapter-cursor-cloud/ui";
+import { uiText } from "../../i18n/ui-text";
 
 export const cursorCloudUIAdapter: UIAdapterModule = {
   type: "cursor_cloud",
-  label: "Cursor Cloud",
+  label: uiText("Cursor Cloud"),
   parseStdoutLine: parseCursorCloudStdoutLine,
   ConfigFields: SchemaConfigFields,
   buildAdapterConfig: buildCursorCloudConfig,

@@ -1,6 +1,7 @@
 import type { ProviderTraceMetadata } from "@paperclipai/shared";
 import { Bug, CircleOff } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useUiText } from "../i18n/ui-text";
 
 export function runRequestedProviderTrace(
   contextSnapshot: Record<string, unknown> | null | undefined,
@@ -26,28 +27,29 @@ export function ProviderTraceStatusBadge({
   showOff?: boolean;
   className?: string;
 }) {
+  const tx = useUiText();
   const status = trace?.status;
   const expired = trace
     ? new Date(trace.expiresAt).getTime() <= Date.now()
     : false;
   const label = expired
-    ? "Trace expired"
+    ? tx("Trace expired")
     : status === "capturing"
-      ? "Raw tracing enabled"
+      ? tx("Raw tracing enabled")
       : status === "complete"
-        ? "Trace captured"
+        ? tx("Trace captured")
         : status === "incomplete"
-          ? "Trace incomplete"
+          ? tx("Trace incomplete")
           : status === "truncated"
-            ? "Trace truncated"
+            ? tx("Trace truncated")
             : status === "expired"
-              ? "Trace expired"
+              ? tx("Trace expired")
               : status === "deleted"
-                ? "Trace deleted"
+                ? tx("Trace deleted")
                 : requested
-                  ? "Trace requested"
+                  ? tx("Trace requested")
                   : showOff
-                    ? "Trace off"
+                    ? tx("Trace off")
                     : null;
   if (!label) return null;
   const warning =
@@ -72,8 +74,8 @@ export function ProviderTraceStatusBadge({
         trace
           ? `${trace.frameCount} frames · ${trace.byteCount} bytes · expires ${new Date(trace.expiresAt).toLocaleString()}`
           : requested
-            ? "This run requested sensitive provider-frame capture."
-            : "Raw provider-frame capture was disabled for this run."
+            ? tx("This run requested sensitive provider-frame capture.")
+            : tx("Raw provider-frame capture was disabled for this run.")
       }
     >
       <Icon className="h-3 w-3" />

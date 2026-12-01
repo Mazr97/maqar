@@ -1,5 +1,6 @@
 import type { TaskChatDiffLine } from "./task-chat-model";
 import { createUnifiedDiffClassifier } from "@/lib/patch";
+import { uiText } from "../../i18n/ui-text";
 
 /** Display cap for one diff in the task chat. */
 export const TASK_CHAT_DIFF_LINE_LIMIT = 400;
@@ -38,5 +39,5 @@ export function hunkLabel(text: string): string {
   const match = text.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@ ?(.*)$/);
   if (!match) return text;
   const context = match[2]?.trim();
-  return context ? `Line ${match[1]} · ${context}` : `Line ${match[1]}`;
+  return context ? uiText("Line {{value}} · {{context}}", { value: match[1], context }) : uiText("Line {{value}}", { value: match[1] });
 }

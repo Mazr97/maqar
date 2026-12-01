@@ -14,6 +14,7 @@ import { asObject, cn } from "../lib/utils";
 import { createUuid } from "../lib/uuid";
 import { Button } from "./ui/button";
 import { Textarea } from "./ui/textarea";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 /** Reports whether this surface owns the task's next recovery action. The task's
  * generic Retry stays hidden only while this surface offers its own control. */
@@ -30,16 +31,16 @@ const OWNER_UNPROVABLE = "ownership_owner_unprovable";
 
 /** What the stuck record is, by ownership kind, for the board's confirmation. */
 const OWNER_GONE_RESOURCE: Record<string, { what: string; releasing: string }> = {
-  environment_run_lease_active: { what: "A sandbox lease from this task’s earlier run", releasing: "Releasing the sandbox lease…" },
-  legacy_controller_lease: { what: "This task’s earlier run", releasing: "Recovering the run…" },
-  environment_teardown_claim: { what: "A sandbox cleanup from this task’s earlier run", releasing: "Resuming the sandbox cleanup…" },
-  sandbox_creation_intent: { what: "A sandbox this task’s earlier run was creating", releasing: "Reconciling the sandbox…" },
-  workspace_runtime_control_operation: { what: "A workspace service change from this task’s earlier run", releasing: "Releasing the workspace…" },
-  native_workspace_finalize_attempt: { what: "A workspace save from this task’s earlier run", releasing: "Releasing the workspace save…" },
-  native_finalizer_lease: { what: "The result handling of this task’s earlier run", releasing: "Resuming the result handling…" },
-  native_cleanup_lease: { what: "The cleanup of this task’s earlier run", releasing: "Resuming the cleanup…" },
+  environment_run_lease_active: { what: uiText("A sandbox lease from this task’s earlier run"), releasing: uiText("Releasing the sandbox lease…") },
+  legacy_controller_lease: { what: uiText("This task’s earlier run"), releasing: uiText("Recovering the run…") },
+  environment_teardown_claim: { what: uiText("A sandbox cleanup from this task’s earlier run"), releasing: uiText("Resuming the sandbox cleanup…") },
+  sandbox_creation_intent: { what: uiText("A sandbox this task’s earlier run was creating"), releasing: uiText("Reconciling the sandbox…") },
+  workspace_runtime_control_operation: { what: uiText("A workspace service change from this task’s earlier run"), releasing: uiText("Releasing the workspace…") },
+  native_workspace_finalize_attempt: { what: uiText("A workspace save from this task’s earlier run"), releasing: uiText("Releasing the workspace save…") },
+  native_finalizer_lease: { what: uiText("The result handling of this task’s earlier run"), releasing: uiText("Resuming the result handling…") },
+  native_cleanup_lease: { what: uiText("The cleanup of this task’s earlier run"), releasing: uiText("Resuming the cleanup…") },
 };
-const OWNER_GONE_DEFAULT = { what: "A resource from this task’s earlier run", releasing: "Releasing the resource…" };
+const OWNER_GONE_DEFAULT = { what: uiText("A resource from this task’s earlier run"), releasing: uiText("Releasing the resource…") };
 
 /** Causes whose one action is the board's previous-server stop confirmation;
  * the generic recovery card must not offer other resolutions for them. */
@@ -53,6 +54,7 @@ export function WorkspaceExportRecovery({ action, className, issueId, companyId,
   className?: string; action: IssueRecoveryAction | null; issueId?: string; companyId?: string; showStatus?: boolean;
   onRecoveryControlChange?: (owns: boolean) => void;
 }) {
+  const tx = useUiText();
   // A restart killed the copyback owner of retained saved-work recovery. Recovery
   // and any accepted Retry wait on its receipt; the confirmation is the one action.
   const retainedOwnerToken = action && issueId && companyId && isRetainedExport(action, issueId, companyId)
@@ -75,10 +77,10 @@ export function WorkspaceExportRecovery({ action, className, issueId, companyId,
         action={action} issueId={issueId} companyId={companyId} className={className}
         confirmStop={stopEvidence => issuesApi.confirmControllerStopped(issueId, {
           actionId: action.id, runId: action.evidence.runId as string, stopEvidence })}
-        copy={{ waiting: "This run’s previous server was recorded before Paperclip stored which host it ran on, so Paperclip can’t verify that it stopped. The run’s saved state is kept.",
-          question: "How did you confirm that the previous server stopped?",
-          placeholder: "For example: the old server container was replaced and is no longer running.",
-          resuming: "Controller stop recorded. Checking recovery…" }} /></>;
+        copy={{ waiting: tx("This run’s previous server was recorded before Paperclip stored which host it ran on, so Paperclip can’t verify that it stopped. The run’s saved state is kept."),
+          question: tx("How did you confirm that the previous server stopped?"),
+          placeholder: tx("For example: the old server container was replaced and is no longer running."),
+          resuming: tx("Controller stop recorded. Checking recovery…") }} /></>;
   }
   // A resource held by a server recorded before Paperclip stored which server held it.
   if (action?.cause === OWNER_UNPROVABLE && issueId && companyId && isOwnerGoneRequired(action, issueId, companyId)) {
@@ -93,8 +95,8 @@ export function WorkspaceExportRecovery({ action, className, issueId, companyId,
           // The version shown here: a request refreshed since must be confirmed again.
           ...(typeof action.evidence.recordUpdatedAt === "string" ? { recordVersion: action.evidence.recordUpdatedAt } : {}) })}
         copy={{ waiting: `${resource.what} was recorded before Paperclip stored which server held it, so Paperclip can’t verify that the server stopped. It stays reserved until then.`,
-          question: "How did you confirm that the previous server stopped?",
-          placeholder: "For example: the old server container was replaced and is no longer running.",
+          question: tx("How did you confirm that the previous server stopped?"),
+          placeholder: tx("For example: the old server container was replaced and is no longer running."),
           resuming: resource.releasing }} /></>;
   }
   const ownerRecovery = action?.cause === "native_workspace_finalization_owner_unverified";
@@ -113,7 +115,7 @@ export function WorkspaceExportRecovery({ action, className, issueId, companyId,
   const automatic = queued || (ownerRecovery && asObject(action.evidence.workspaceOwnerRecovery).state === "resuming");
   return <><ReportRecoveryControl owns={false} onChange={onRecoveryControlChange} />
     <p role="status" className={cn("text-sm text-muted-foreground", className)}>
-      {automatic ? "Restoring saved work…" : "Saved work is not recovered yet. The agent’s result is saved."}
+      {automatic ? tx("Restoring saved work…") : tx("Saved work is not recovered yet. The agent’s result is saved.")}
     </p></>;
 }
 
@@ -170,6 +172,7 @@ export function PreviousServerStopConfirmation({ action, runId: givenRunId, form
   confirmStop?: (stopEvidence: string) => Promise<unknown>;
   copy?: { waiting: string; question: string; placeholder: string; resuming: string; confirm?: string };
 }) {
+  const tx = useUiText();
   const runId = givenRunId ?? action!.evidence.runId as string;
   const formId = givenFormId ?? action!.id;
   const client = useQueryClient();
@@ -191,26 +194,26 @@ export function PreviousServerStopConfirmation({ action, runId: givenRunId, form
     } });
   const ready = evidence.trim().length >= 20;
   return <div className={cn("flex flex-col gap-2 text-sm", className)} data-testid="previous-server-stop">
-    <p role="status">{confirm.isSuccess ? copy?.resuming ?? "Restoring saved work…"
-      : copy?.waiting ?? "The previous server stopped while it was saving this task’s files, and Paperclip can’t verify that it stopped. The agent’s result is saved."}</p>
+    <p role="status">{confirm.isSuccess ? copy?.resuming ?? tx("Restoring saved work…")
+      : copy?.waiting ?? tx("The previous server stopped while it was saving this task’s files, and Paperclip can’t verify that it stopped. The agent’s result is saved.")}</p>
     {confirm.isSuccess ? null : !canConfirm
       ? <p className="text-xs text-muted-foreground">{accessView.kind === "loading" || accessView.kind === "reconnecting"
-        ? "Checking access…" : "Paperclip is waiting to confirm that the previous server stopped."}</p>
+        ? tx("Checking access…") : tx("Paperclip is waiting to confirm that the previous server stopped.")}</p>
       : !open ? <Button variant="outline" size="sm" className="self-start" onClick={() => setOpen(true)}>
-        {copy?.confirm ?? "Confirm the previous server stopped"}</Button>
+        {copy?.confirm ?? tx("Confirm the previous server stopped")}</Button>
       : <form className="flex flex-col gap-2" onSubmit={event => { event.preventDefault(); if (ready && !confirm.isPending) confirm.mutate(); }}>
         <label htmlFor={`previous-server-stop-${formId}`} className="text-xs text-muted-foreground">
-          {copy?.question ?? "How did you confirm that the previous server and its file copy stopped?"}</label>
+          {copy?.question ?? tx("How did you confirm that the previous server and its file copy stopped?")}</label>
         <Textarea id={`previous-server-stop-${formId}`} value={evidence} onChange={event => setEvidence(event.target.value)}
-          placeholder={copy?.placeholder ?? "For example: the old server process exited and was not restarted."} maxLength={12000} rows={3} />
+          placeholder={copy?.placeholder ?? tx("For example: the old server process exited and was not restarted.")} maxLength={12000} rows={3} />
         <div className="flex items-center justify-between gap-2">
-          <Button type="button" variant="ghost" size="sm" disabled={confirm.isPending} onClick={() => setOpen(false)}>Cancel</Button>
+          <Button type="button" variant="ghost" size="sm" disabled={confirm.isPending} onClick={() => setOpen(false)}>{tx("Cancel")}</Button>
           <Button type="submit" size="sm" disabled={!ready || confirm.isPending}>
-            {confirm.isPending ? "Confirming…" : "Confirm and resume"}</Button>
+            {confirm.isPending ? tx("Confirming…") : tx("Confirm and resume")}</Button>
         </div>
       </form>}
     {confirm.error ? <p role="alert" className="text-sm text-destructive">
-      {confirm.error instanceof Error ? confirm.error.message : "The confirmation was not accepted. Refresh the task and try again."}</p> : null}
+      {confirm.error instanceof Error ? confirm.error.message : tx("The confirmation was not accepted. Refresh the task and try again.")}</p> : null}
   </div>;
 }
 
@@ -223,14 +226,15 @@ function unverifiedSourceText(inspected: WorkspaceSourceInspection | undefined):
     return "Paperclip can’t check the saved files’ source here because the run recorded too many sources.";
   const code = inspected.sourceVerification?.reason ?? inspected.failureCode;
   return code === "allocation_ownership_ambiguous"
-    ? "Paperclip can’t confirm that this run alone used the sandbox that holds the saved files."
-    : `Paperclip can’t verify the saved files’ recorded source (${code}).`;
+    ? uiText("Paperclip can’t confirm that this run alone used the sandbox that holds the saved files.")
+    : uiText("Paperclip can’t verify the saved files’ recorded source ({{code}}).", { code });
 }
 
 function RetainedFilesRecovery({ action, issueId, companyId, className, onRecoveryControlChange }: {
   action: IssueRecoveryAction; issueId: string; companyId: string; className?: string;
   onRecoveryControlChange?: (owns: boolean) => void;
 }) {
+  const tx = useUiText();
   const runId = action.evidence.runId as string;
   const owner = useDraftOwner();
   const readOwner = useDraftOwnerReader();
@@ -322,11 +326,11 @@ function RetainedFilesRecovery({ action, issueId, companyId, className, onRecove
         await source.refetch();
       } catch (error) {
         setNotice(classifySendFailure(error) === "rejected"
-          ? `Recovery request was not confirmed: ${error instanceof Error ? error.message : "Inspect its status."}`
-          : "The recovery request could not be confirmed. Check its status before trying again; the saved request will be reused.");
+          ? tx("Recovery request was not confirmed: {{value}}", { value: error instanceof Error ? error.message : "Inspect its status." })
+          : tx("The recovery request could not be confirmed. Check its status before trying again; the saved request will be reused."));
       }
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Unable to inspect file recovery.");
+      setNotice(error instanceof Error ? error.message : tx("Unable to inspect file recovery."));
     } finally { busy.current = false; }
   } });
   const check = useMutation({ retry: false, mutationFn: async () => { // query-error-ok: operator checks run once; the source read uses the shared query retry policy.
@@ -343,7 +347,7 @@ function RetainedFilesRecovery({ action, issueId, companyId, className, onRecove
     const ids = state.requestIds;
     const unconfirmed = Boolean(pending && Array.isArray(ids) && !ids.includes(pending.idempotencyKey));
     setCheckedUnconfirmed(unconfirmed);
-    setNotice(unconfirmed ? "No recovery request is confirmed yet. Trying again will reuse the saved request." : null);
+    setNotice(unconfirmed ? tx("No recovery request is confirmed yet. Trying again will reuse the saved request.") : null);
     invalidate();
   } });
   const checkError = isTransientError(check.error) ? null : check.error;
@@ -365,36 +369,36 @@ function RetainedFilesRecovery({ action, issueId, companyId, className, onRecove
   const unverified = Boolean(current && !verified && !saved && !waiting);
   return <div className={cn("flex flex-col gap-2 text-sm", className)} data-testid="retained-file-recovery">
     <ReportRecoveryControl owns={ownsRecoveryControl} onChange={onRecoveryControlChange} />
-    <p role="status">{saved ? "Saved files recovered. Task recovery is still being checked."
+    <p role="status">{saved ? tx("Saved files recovered. Task recovery is still being checked.")
       : userActionSaveRest === "sandbox_disk_full" && !waiting
-        ? "The sandbox disk was full when Paperclip saved the files. Free space, then use Retry to save them and finish the task."
+        ? tx("The sandbox disk was full when Paperclip saved the files. Free space, then use Retry to save them and finish the task.")
       : userActionSaveRest === "git_operation_in_progress" && !waiting
-        ? "A Git operation was still in progress when Paperclip saved the files. Finish or abort it, then use Retry to save them and finish the task."
-      : failedReceipt ? "File recovery has not finished. The saved source remains protected."
-      : restoring ? "Recovering saved files. Work remains paused until recovery is verified."
-        : waiting ? "File recovery is queued. Waiting for verified saved files."
-          : "The saved files need recovery before work can continue."}</p>
+        ? tx("A Git operation was still in progress when Paperclip saved the files. Finish or abort it, then use Retry to save them and finish the task.")
+      : failedReceipt ? tx("File recovery has not finished. The saved source remains protected.")
+      : restoring ? tx("Recovering saved files. Work remains paused until recovery is verified.")
+        : waiting ? tx("File recovery is queued. Waiting for verified saved files.")
+          : tx("The saved files need recovery before work can continue.")}</p>
     {canMutate ? <>
       {current && verified && retryable && !waiting && !userActionSaveRest && (!pending || unconfirmed && checkedUnconfirmed || confirmedFailedAttempt) ? <Button variant="outline" size="sm"
         className="self-start" disabled={request.isPending || check.isPending}
-        onClick={() => request.mutate(confirmedFailedAttempt)}>{request.isPending ? "Requesting file recovery…"
-          : confirmedFailedAttempt ? "Try file recovery again" : "Recover saved files"}</Button> : null}
+        onClick={() => request.mutate(confirmedFailedAttempt)}>{request.isPending ? tx("Requesting file recovery…")
+          : confirmedFailedAttempt ? tx("Try file recovery again") : tx("Recover saved files")}</Button> : null}
       {waiting || unconfirmed || failedReceipt || source.error || sourceReady && !current ? <Button variant="ghost" size="sm" className="self-start"
         disabled={request.isPending || check.isPending} onClick={() => check.mutate()}>
-        {check.isPending ? "Checking file recovery…" : "Check file recovery status"}
+        {check.isPending ? tx("Checking file recovery…") : tx("Check file recovery status")}
       </Button> : null}
-      {sourceView.kind === "loading" || sourceView.kind === "reconnecting" ? <p className="text-xs text-muted-foreground">Inspecting the recorded file source…</p> : null}
+      {sourceView.kind === "loading" || sourceView.kind === "reconnecting" ? <p className="text-xs text-muted-foreground">{tx("Inspecting the recorded file source…")}</p> : null}
       {sourceView.kind === "error" || checkError || notice ? <p role="alert" className="text-sm text-destructive">
-        {notice ?? (checkError instanceof Error ? checkError.message : "File recovery could not be inspected. Check its status again.")}
+        {notice ?? (checkError instanceof Error ? checkError.message : tx("File recovery could not be inspected. Check its status again."))}
       </p> : null}
       {current && recovery.status === "blocked" && (serverAcknowledged || recovery.retryable !== true)
-        ? <p role="alert">File recovery has not finished. The saved files remain protected and are not applied.</p> : null}
+        ? <p role="alert">{tx("File recovery has not finished. The saved files remain protected and are not applied.")}</p> : null}
       {unverified ? <p role="status" className="text-muted-foreground">
         {unverifiedSourceText(source.data?.sourceInspection)} Paperclip does not apply files it can’t verify.
       </p> : null}
-      {sourceReady && !current ? <p role="alert">This file recovery was replaced. Check its status to show the task’s current recovery.</p> : null}
-    </> : accessView.kind === "error" ? <p role="alert" className="text-sm text-destructive">Task access could not be checked. Refresh before requesting file recovery.</p>
-      : accessView.kind === "loading" || accessView.kind === "reconnecting" || !owner ? <p role="status" className="text-xs text-muted-foreground">Checking file recovery access…</p>
-        : <p className="text-xs text-muted-foreground">A board member with task access can request file recovery.</p>}
+      {sourceReady && !current ? <p role="alert">{tx("This file recovery was replaced. Check its status to show the task’s current recovery.")}</p> : null}
+    </> : accessView.kind === "error" ? <p role="alert" className="text-sm text-destructive">{tx("Task access could not be checked. Refresh before requesting file recovery.")}</p>
+      : accessView.kind === "loading" || accessView.kind === "reconnecting" || !owner ? <p role="status" className="text-xs text-muted-foreground">{tx("Checking file recovery access…")}</p>
+        : <p className="text-xs text-muted-foreground">{tx("A board member with task access can request file recovery.")}</p>}
   </div>;
 }

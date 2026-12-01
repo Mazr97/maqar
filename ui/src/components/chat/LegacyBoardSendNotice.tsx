@@ -4,23 +4,25 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useUiText } from "../../i18n/ui-text";
 
 export function LegacyBoardSendNotice({ onDiscard }: { onDiscard: () => void }) {
+  const tx = useUiText();
   return <AlertDialog>
     <AlertDialogTrigger asChild>
-      <Button size="sm" variant="outline">Discard saved delivery record</Button>
+      <Button size="sm" variant="outline">{tx("Discard saved delivery record")}</Button>
     </AlertDialogTrigger>
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>Discard saved delivery record?</AlertDialogTitle>
+        <AlertDialogTitle>{tx("Discard saved delivery record?")}</AlertDialogTitle>
         <AlertDialogDescription>
           First check Activity. Discarding this browser record does not cancel an update
           that was already accepted. It lets you start a new update.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel>Keep record</AlertDialogCancel>
-        <AlertDialogAction onClick={onDiscard}>Discard record</AlertDialogAction>
+        <AlertDialogCancel>{tx("Keep record")}</AlertDialogCancel>
+        <AlertDialogAction onClick={onDiscard}>{tx("Discard record")}</AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
   </AlertDialog>;

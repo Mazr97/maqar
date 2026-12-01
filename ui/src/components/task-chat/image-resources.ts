@@ -3,6 +3,7 @@ import { isImageLikeOutput } from "@/lib/issue-output";
 import type { TaskChatItem, TaskChatMaterializedResourceItem } from "./task-chat-model";
 import type { IssueAttachment, IssueWorkProduct } from "@paperclipai/shared";
 import type { IssueChatComment } from "@/lib/issue-chat-messages";
+import { uiText } from "../../i18n/ui-text";
 
 /**
  * Generated "Prepared <file> for this response." receipts whose file already
@@ -28,7 +29,7 @@ export function preparationReceiptIds(
     // Older image receipts predate the marker. Keep their exact historical
     // format as a compatibility fallback; new receipts do not depend on wording or title.
     const isPreparation = receiptAttachmentId === attachment.id ||
-      (receiptAttachmentId == null && file?.image && comment?.body === `Prepared ${file.product.title} for this response.`);
+      (receiptAttachmentId == null && file?.image && comment?.body === uiText("Prepared {{title}} for this response.", { title: file.product.title }));
     if (comment && comment.authorType === "agent" && attachment.originatingRunId &&
       file?.product.createdByRunId === attachment.originatingRunId && isPreparation &&
       (comment.runId ?? comment.createdByRunId) === attachment.originatingRunId &&

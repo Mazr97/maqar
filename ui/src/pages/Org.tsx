@@ -12,6 +12,7 @@ import { QueryErrorState, useQueryView } from "../components/QueryView";
 import { ChevronRight, GitBranch } from "lucide-react";
 import { cn } from "../lib/utils";
 import { agentStatusDot, agentStatusDotDefault } from "../lib/status-colors";
+import { useUiText } from "../i18n/ui-text";
 
 function OrgTree({
   nodes,
@@ -88,10 +89,11 @@ function OrgTreeNode({
 export function Org() {
   const { selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
+  const tx = useUiText();
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Org Chart" }]);
-  }, [setBreadcrumbs]);
+    setBreadcrumbs([{ label: tx("Org Chart") }]);
+  }, [setBreadcrumbs, tx]);
 
   const orgQuery = useQuery({
     queryKey: queryKeys.org(selectedCompanyId!),
@@ -102,7 +104,7 @@ export function Org() {
   const orgView = useQueryView(orgQuery);
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={GitBranch} message="Select an organization to view org chart." />;
+    return <EmptyState icon={GitBranch} message={tx("Select an organization to view org chart.")} />;
   }
 
   // Keep a loaded chart on screen through a failed refetch; only a real
@@ -127,7 +129,7 @@ export function Org() {
       {data && data.length === 0 && (
         <EmptyState
           icon={GitBranch}
-          message="No agents in the organization. Create agents to build your org chart."
+          message={tx("No agents in the organization. Create agents to build your org chart.")}
         />
       )}
 

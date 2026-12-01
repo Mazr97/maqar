@@ -1,3 +1,4 @@
+import { uiText } from "../i18n/ui-text";
 /**
  * Prosumer copy for the Apps surface (PAP-10856).
  *
@@ -51,114 +52,114 @@ export interface AppCopy {
  */
 const APP_COPY: Record<string, AppCopy> = {
   zapier: {
-    tagline: "Reach 9,000+ apps your team already uses.",
-    short: "Reach 9,000+ apps from your agents.",
+    tagline: uiText("Reach 9,000+ apps your team already uses."),
+    short: uiText("Reach 9,000+ apps from your agents."),
   },
   github: {
-    tagline: "Read code and pull requests, comment on issues.",
-    short: "Read code and pull requests, comment on issues.",
+    tagline: uiText("Read code and pull requests, comment on issues."),
+    short: uiText("Read code and pull requests, comment on issues."),
   },
   slack: {
-    tagline: "Send and read messages in your team's channels.",
-    short: "Send and read messages in your channels.",
+    tagline: uiText("Send and read messages in your team's channels."),
+    short: uiText("Send and read messages in your channels."),
   },
   notion: {
-    tagline: "Read and update pages in your workspace.",
-    short: "Read and update pages in your workspace.",
+    tagline: uiText("Read and update pages in your workspace."),
+    short: uiText("Read and update pages in your workspace."),
   },
   railway: {
-    tagline: "Inspect services, read logs, and manage deployments.",
-    short: "Connect Railway for deployments, logs, and container access.",
+    tagline: uiText("Inspect services, read logs, and manage deployments."),
+    short: uiText("Connect Railway for deployments, logs, and container access."),
   },
   posthog: {
-    tagline: "Explore product usage, errors, flags, and experiments.",
-    short: "Sign in with PostHog. Project pinning and access controls are optional.",
+    tagline: uiText("Explore product usage, errors, flags, and experiments."),
+    short: uiText("Sign in with PostHog. Project pinning and access controls are optional."),
   },
   ditto: {
-    tagline: "Reuse approved product copy and follow your style guide.",
-    short: "Sign in with Ditto. API keys are optional.",
+    tagline: uiText("Reuse approved product copy and follow your style guide."),
+    short: uiText("Sign in with Ditto. API keys are optional."),
   },
   circleback: {
-    tagline: "Search meeting notes, transcripts, and action items.",
-    short: "Sign in with Circleback. Meetings appear as cards in chat.",
+    tagline: uiText("Search meeting notes, transcripts, and action items."),
+    short: uiText("Sign in with Circleback. Meetings appear as cards in chat."),
   },
   gauge: {
-    tagline: "Track your brand in AI answers and run content workflows.",
-    short: "Sign in with Gauge and pick an organization. API keys are optional.",
+    tagline: uiText("Track your brand in AI answers and run content workflows."),
+    short: uiText("Sign in with Gauge and pick an organization. API keys are optional."),
   },
   neon: {
-    tagline: "Manage Postgres projects, branches, and queries.",
-    short: "Sign in with Neon. Project pinning and read-only mode are optional.",
+    tagline: uiText("Manage Postgres projects, branches, and queries."),
+    short: uiText("Sign in with Neon. Project pinning and read-only mode are optional."),
   },
   superagent: {
-    tagline: "Review security findings and run red-team checks.",
-    short: "Connect with a Superagent API key. Billable and destructive tools stay under action policies.",
+    tagline: uiText("Review security findings and run red-team checks."),
+    short: uiText("Connect with a Superagent API key. Billable and destructive tools stay under action policies."),
   },
   linear: {
-    tagline: "Create, update and read tickets.",
-    short: "Create, update and read tickets.",
+    tagline: uiText("Create, update and read tickets."),
+    short: uiText("Create, update and read tickets."),
   },
   "google-sheets": {
-    tagline: "Read and update selected spreadsheets.",
-    short: "Read spreadsheets or update the files you choose.",
+    tagline: uiText("Read and update selected spreadsheets."),
+    short: uiText("Read spreadsheets or update the files you choose."),
   },
   gmail: {
-    tagline: "Read mail and create drafts for your review.",
-    short: "Read mail and create drafts for your review.",
+    tagline: uiText("Read mail and create drafts for your review."),
+    short: uiText("Read mail and create drafts for your review."),
   },
   "google-drive": {
-    tagline: "Find, read, and create files in Drive.",
-    short: "Find, read, and create files in Drive.",
+    tagline: uiText("Find, read, and create files in Drive."),
+    short: uiText("Find, read, and create files in Drive."),
   },
   "google-docs": {
-    tagline: "Read and update documents.",
-    short: "Read and update documents.",
+    tagline: uiText("Read and update documents."),
+    short: uiText("Read and update documents."),
   },
   "google-slides": {
-    tagline: "Read and update presentations.",
-    short: "Read and update presentations.",
+    tagline: uiText("Read and update presentations."),
+    short: uiText("Read and update presentations."),
   },
   "google-calendar": {
-    tagline: "Review calendars and manage events.",
-    short: "Review calendars and manage events.",
+    tagline: uiText("Review calendars and manage events."),
+    short: uiText("Review calendars and manage events."),
   },
   "google-chat": {
-    tagline: "Read conversations and send messages.",
-    short: "Read conversations and send messages.",
+    tagline: uiText("Read conversations and send messages."),
+    short: uiText("Read conversations and send messages."),
   },
   "google-people": {
-    tagline: "Look up contacts and people in your directory.",
-    short: "Look up contacts and people in your directory.",
+    tagline: uiText("Look up contacts and people in your directory."),
+    short: uiText("Look up contacts and people in your directory."),
   },
   "google-workspace-search": {
-    tagline: "Search across your Google workspace.",
-    short: "Search across your Google workspace.",
+    tagline: uiText("Search across your Google workspace."),
+    short: uiText("Search across your Google workspace."),
   },
   hubspot: {
-    tagline: "Look up contacts and update deal stages.",
-    short: "Look up contacts and update deal stages.",
+    tagline: uiText("Look up contacts and update deal stages."),
+    short: uiText("Look up contacts and update deal stages."),
   },
   intercom: {
-    tagline: "Read and reply to customer conversations.",
-    short: "Read and reply to customer conversations.",
+    tagline: uiText("Read and reply to customer conversations."),
+    short: uiText("Read and reply to customer conversations."),
   },
   figma: {
-    tagline: "Read files and post comments on frames.",
-    short: "Read files and post comments on frames.",
+    tagline: uiText("Read files and post comments on frames."),
+    short: uiText("Read files and post comments on frames."),
   },
   stripe: {
-    tagline: "Read customers, invoices, and payouts.",
-    short: "Read customers, invoices, and payouts.",
+    tagline: uiText("Read customers, invoices, and payouts."),
+    short: uiText("Read customers, invoices, and payouts."),
   },
   context7: {
-    tagline: "Look up up-to-date docs for your libraries.",
-    short: "Look up up-to-date docs for your libraries.",
+    tagline: uiText("Look up up-to-date docs for your libraries."),
+    short: uiText("Look up up-to-date docs for your libraries."),
   },
 };
 
 const GENERIC: AppCopy = {
-  tagline: "Give your agents access to this app.",
-  short: "Give your agents access to this app.",
+  tagline: uiText("Give your agents access to this app."),
+  short: uiText("Give your agents access to this app."),
 };
 
 /** Curated, gate-safe copy for a gallery app. */
@@ -184,7 +185,7 @@ export function credentialFieldLabel(
   fieldCount: number,
 ): string {
   if (/^Paste your\b/.test(rawLabel)) return sanitizeProsumerCopy(rawLabel);
-  if (fieldCount <= 1) return `Your ${appName} key`;
+  if (fieldCount <= 1) return uiText("Your {{appName}} key", { appName });
   const cleaned = sanitizeProsumerCopy(rawLabel);
-  return cleaned || `Your ${appName} key`;
+  return cleaned || uiText("Your {{appName}} key", { appName });
 }

@@ -1,3 +1,4 @@
+import { uiText } from "../i18n/ui-text";
 type TranscriptDensity = "comfortable" | "compact";
 
 type TranscriptActivity = {
@@ -135,7 +136,7 @@ export function summarizeToolInput(
   const record = asRecord(input);
   if (!record) {
     const serialized = compactWhitespace(formatUnknown(input));
-    return serialized ? truncate(serialized, compactMax) : `Inspect ${name} input`;
+    return serialized ? truncate(serialized, compactMax) : uiText("Inspect {{name}} input", { name });
   }
 
   const command = typeof record.command === "string"
@@ -167,7 +168,7 @@ export function summarizeToolInput(
   }
 
   const keys = Object.keys(record);
-  if (keys.length === 0) return `No ${name} input`;
+  if (keys.length === 0) return uiText("No {{name}} input", { name });
   if (keys.length === 1) return truncate(`${keys[0]} payload`, compactMax);
   return truncate(`${keys.length} fields: ${keys.slice(0, 3).join(", ")}`, compactMax);
 }
@@ -250,7 +251,7 @@ export function summarizeToolResult(
     }
     if (structured.status === "completed") return "Completed";
     if (structured.status === "failed" || structured.status === "error") {
-      return structured.exitCode ? `Failed with exit code ${structured.exitCode}` : "Failed";
+      return structured.exitCode ? uiText("Failed with exit code {{exitCode}}", { exitCode: structured.exitCode }) : "Failed";
     }
   }
   const lines = result

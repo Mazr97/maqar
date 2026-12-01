@@ -8,42 +8,43 @@ import {
 import type { AdapterEnvironmentTestResult } from "@paperclipai/shared";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useUiText, uiText } from "../i18n/ui-text";
 export type TestState = "idle" | "running" | "pass" | "fail";
 
 const copy = {
   idle: {
-    title: "Test your agent",
-    description: "Check that your runtime and model can respond.",
-    action: "Run test",
+    title: uiText("Test your agent"),
+    description: uiText("Check that your runtime and model can respond."),
+    action: uiText("Run test"),
   },
   running: {
-    title: "Testing connection",
-    description: "Checking the runtime and waiting for a model response…",
-    action: "Testing…",
+    title: uiText("Testing connection"),
+    description: uiText("Checking the runtime and waiting for a model response…"),
+    action: uiText("Testing…"),
   },
   pass: {
-    title: "Connection successful",
-    description: "Your runtime checks passed. Review the details below.",
-    action: "Test again",
+    title: uiText("Connection successful"),
+    description: uiText("Your runtime checks passed. Review the details below."),
+    action: uiText("Test again"),
   },
   warn: {
-    title: "Connection needs attention",
-    description: "Review the test details before running your agent.",
-    action: "Test again",
+    title: uiText("Connection needs attention"),
+    description: uiText("Review the test details before running your agent."),
+    action: uiText("Test again"),
   },
   fail: {
-    title: "Couldn't connect",
-    description: "Check your model and provider connection, then try again.",
-    action: "Retry test",
+    title: uiText("Couldn't connect"),
+    description: uiText("Check your model and provider connection, then try again."),
+    action: uiText("Retry test"),
   },
 } as const;
 
 const prerequisiteCopy = {
-  idle: { title: "Check prerequisites", description: "Check instance settings and public connection configuration.", action: "Check setup" },
-  running: { title: "Checking prerequisites", description: "Checking instance settings and public connection configuration…", action: "Checking…" },
-  pass: { title: "Setup checks passed", description: "Review the setup details before assigning work.", action: "Check again" },
-  warn: { title: "Pairing required", description: "Create this agent, then pair it and verify event delivery.", action: "Check again" },
-  fail: { title: "Prerequisite check failed", description: "Review the setup details and retry.", action: "Retry check" },
+  idle: { title: uiText("Check prerequisites"), description: uiText("Check instance settings and public connection configuration."), action: uiText("Check setup") },
+  running: { title: uiText("Checking prerequisites"), description: uiText("Checking instance settings and public connection configuration…"), action: uiText("Checking…") },
+  pass: { title: uiText("Setup checks passed"), description: uiText("Review the setup details before assigning work."), action: uiText("Check again") },
+  warn: { title: uiText("Pairing required"), description: uiText("Create this agent, then pair it and verify event delivery."), action: uiText("Check again") },
+  fail: { title: uiText("Prerequisite check failed"), description: uiText("Review the setup details and retry."), action: uiText("Retry check") },
 } as const;
 
 export function RuntimeTestCard({
@@ -65,16 +66,17 @@ export function RuntimeTestCard({
   metadataOnly?: boolean;
   tone?: "card" | "tile";
 }) {
+  const tx = useUiText();
   const missingRuntime = state === "fail"
     ? result?.checks.find(check => check.code === "acpx_runtime_package_missing")
     : undefined;
   const content = missingRuntime
-    ? { ...copy.fail, title: "Runtime missing", description: missingRuntime.message }
+    ? { ...copy.fail, title: tx("Runtime missing"), description: missingRuntime.message }
     : (variant === "prerequisites" ? prerequisiteCopy : copy)[state];
   const description = metadataOnly && state === "idle"
-    ? "Verify your saved token, runtime installation, and selected model without sending a model prompt."
+    ? tx("Verify your saved token, runtime installation, and selected model without sending a model prompt.")
     : metadataOnly && state === "running"
-      ? "Checking the saved token, runtime, and selected model…"
+      ? tx("Checking the saved token, runtime, and selected model…")
       : content.description;
   const Icon =
     state === "running"
@@ -86,7 +88,7 @@ export function RuntimeTestCard({
           : Play;
   return (
     <section
-      aria-label="Runtime test"
+      aria-label={tx("Runtime test")}
       data-agent-tile={tone === "tile" ? "" : undefined}
       className={tone === "tile" ? "rounded-lg bg-(--agent-detail-tile)" : "rounded-lg border border-border bg-card"}
     >
@@ -142,7 +144,7 @@ export function RuntimeTestCard({
               aria-hidden="true"
               className="size-3 transition-transform group-open:rotate-90"
             />
-            Test details
+            {tx("Test details")}
           </summary>
           <ul className="space-y-3 px-4 pb-4">
             {result.checks.map((check) => (

@@ -11,9 +11,11 @@ import { MetricMeter } from "./MetricGlance";
 import { ResponsibilityHealthBadge, StaleFlag } from "./ResponsibilityHealthBadge";
 import { ProposalsNotice, ResponsibilityViewHeader } from "./ResponsibilityViewParts";
 import type { ResponsibilityViewProps } from "./view-props";
+import { useUiText } from "../../i18n/ui-text";
 
 /** The number against its target, large, with the status and its sentence. */
 export function ScoreHero({ responsibility, now, className }: { responsibility: ResponsibilityDetail; now: Date; className?: string }) {
+  const tx = useUiText();
   const { rollup } = responsibility;
   const metric = rollup.metric;
   const reading = metric ? describeMetricReading(metric) : null;
@@ -30,7 +32,7 @@ export function ScoreHero({ responsibility, now, className }: { responsibility: 
               </>
             ) : (
               <>
-                <span className="text-2xl font-semibold text-muted-foreground">No reading yet</span>
+                <span className="text-2xl font-semibold text-muted-foreground">{tx("No reading yet")}</span>
                 <span className="text-lg text-muted-foreground">{reading.targetLabel}</span>
               </>
             )}
@@ -38,7 +40,7 @@ export function ScoreHero({ responsibility, now, className }: { responsibility: 
           <MetricMeter reading={reading} health={rollup.health} label={`${metric.name}, toward its bar`} className="h-2" />
         </div>
       ) : (
-        <p className="text-2xl font-semibold text-muted-foreground">No number to track yet</p>
+        <p className="text-2xl font-semibold text-muted-foreground">{tx("No number to track yet")}</p>
       )}
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
@@ -78,6 +80,7 @@ function CompactCount({ label, value, children }: { label: string; value: string
  * exception each; skills and artifacts as two compact counts.
  */
 export function ResponsibilityScorecard({ responsibility, now, notices, onReviewProposal }: ResponsibilityViewProps) {
+  const tx = useUiText();
   const counts = useMemo(() => responsibilityWorkCounts(responsibility), [responsibility]);
   const { skills, artifacts, artifactsTotal } = responsibility;
   const newest = artifacts[0] ?? null;
@@ -90,17 +93,17 @@ export function ResponsibilityScorecard({ responsibility, now, notices, onReview
         <ScoreHero responsibility={responsibility} now={now} />
 
         <Card elevation="low" className="gap-0 py-0">
-          <dl className="grid grid-cols-1 divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0" aria-label="The work">
-            <CountCell label="Routines" count={counts.routines} />
-            <CountCell label="Projects" count={counts.projects} />
-            <CountCell label="Tasks" count={counts.tasks} />
+          <dl className="grid grid-cols-1 divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0" aria-label={tx("The work")}>
+            <CountCell label={tx("Routines")} count={counts.routines} />
+            <CountCell label={tx("Projects")} count={counts.projects} />
+            <CountCell label={tx("Tasks")} count={counts.tasks} />
           </dl>
         </Card>
 
         <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <CompactCount label="Skills" value={String(skills.length)}>
+          <CompactCount label={tx("Skills")} value={String(skills.length)}>
             {skills.length === 0
-              ? "None yet"
+              ? tx("None yet")
               : skills.slice(0, 3).map((skill, index) => (
                   <Fragment key={skill.id}>
                     {index > 0 ? ", " : null}
@@ -110,7 +113,7 @@ export function ResponsibilityScorecard({ responsibility, now, notices, onReview
             {skills.length > 3 ? ` and ${skills.length - 3} more` : null}
           </CompactCount>
           <CompactCount
-            label="Artifacts"
+            label={tx("Artifacts")}
             value={artifactsTotal >= RESPONSIBILITY_ARTIFACT_COUNT_LIMIT ? `${RESPONSIBILITY_ARTIFACT_COUNT_LIMIT.toLocaleString("en-US")}+` : artifactsTotal.toLocaleString("en-US")}
           >
             {newest ? (

@@ -3,13 +3,15 @@ import { Link } from "@/lib/router";
 import { IssueStatusBadge } from "@/components/StatusBadge";
 import type { TaskChatTaskCreatedItem } from "./task-chat-model";
 import { taskStatusIconProps } from "@/lib/task-status-presentation";
+import { useUiText } from "../../i18n/ui-text";
 
 export function TaskChatTaskCreatedCard({ item }: { item: TaskChatTaskCreatedItem }) {
+  const tx = useUiText();
   const { task } = item;
   return (
     <Link
       to={`/issues/${task.identifier ?? task.id}`}
-      aria-label={`Open ${task.identifier ?? "task"}: ${task.title}`}
+      aria-label={tx("Open {{identifier}}: {{title}}", { identifier: task.identifier ?? "task", title: task.title })}
       data-testid="task-chat-created-task"
       className="flex items-start gap-3 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >

@@ -1,5 +1,6 @@
 /** Redacted presentation contracts shared with the production API. */
 import { isAiConnectionCompatible, type AiConnectionMetadata, type AiProvider, type AiAuthMethod, type AiManagedConnectionSummary, type AiConnectionBinding } from "@paperclipai/shared";
+import { uiText } from "../../i18n/ui-text";
 export type { AiProvider, AiAuthMethod, AiConnectionBinding } from "@paperclipai/shared";
 export type AiConnectionStatus = AiManagedConnectionSummary["status"];
 
@@ -7,22 +8,22 @@ export const AI_PROVIDERS: Record<
   AiProvider,
   { name: string; subscriptionName?: string; logo?: string }
 > = {
-  github: { name: "GitHub Copilot", logo: "/brands/apps/github-copilot.svg" },
-  google: { name: "Google", subscriptionName: "Google Antigravity account", logo: "/brands/apps/google.svg" },
+  github: { name: uiText("GitHub Copilot"), logo: "/brands/apps/github-copilot.svg" },
+  google: { name: "Google", subscriptionName: uiText("Google Antigravity account"), logo: "/brands/apps/google.svg" },
   anthropic: {
     name: "Claude",
-    subscriptionName: "Claude subscription",
+    subscriptionName: uiText("Claude subscription"),
     logo: "/brands/claude-color.svg",
   },
   openai: {
     name: "OpenAI",
-    subscriptionName: "ChatGPT subscription",
+    subscriptionName: uiText("ChatGPT subscription"),
     logo: "/brands/codex-color.svg",
   },
   openrouter: { name: "OpenRouter", logo: "/brands/apps/openrouter.svg" },
   xai: {
     name: "Grok",
-    subscriptionName: "Grok subscription",
+    subscriptionName: uiText("Grok subscription"),
     logo: "/brands/adapters/grok.svg",
   },
 };
@@ -46,7 +47,7 @@ export interface AiConnectionRequirement {
 
 export const AI_CONNECTION_STATUS: Record<AiConnectionStatus, string> = {
   connected: "Connected",
-  needs_attention: "Needs attention",
+  needs_attention: uiText("Needs attention"),
   expired: "Expired",
   revoked: "Revoked",
 };
@@ -71,7 +72,7 @@ export function aiConnectionDisplayLabel(connection: AiConnectionSummary) {
   return [
     connection.name,
     aiMethodLabel(connection.provider, connection.method),
-    personal ? "Personal" : "Company shared",
+    personal ? "Personal" : uiText("Company shared"),
     connection.accountLabel || connection.ownerName,
   ].filter(Boolean).join(" · ");
 }

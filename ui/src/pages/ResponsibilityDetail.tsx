@@ -42,6 +42,7 @@ import {
   RESPONSIBILITY_PAGE_DEFAULT_VIEW,
   RESPONSIBILITY_PAGE_VIEW_OPTIONS,
 } from "@/lib/responsibility-views";
+import { useUiText } from "../i18n/ui-text";
 
 interface NewTaskLaunch {
   defaultTitle: string;
@@ -95,6 +96,7 @@ function useResponsibilityPage(responsibility: ResponsibilityDetailData, company
 }
 
 function ResponsibilityView({ responsibility, companyId }: { responsibility: ResponsibilityDetailData; companyId: string }) {
+  const tx = useUiText();
   const page = useResponsibilityPage(responsibility, companyId);
   const { update, remove, unlink, relink, removed, navigate } = page;
   const [newTask, setNewTask] = useState<NewTaskLaunch | null>(null);
@@ -148,7 +150,7 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
         <div role="status" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <span>Removed “{removed.label}” from this responsibility. It still exists, and stays under any other responsibility it is filed under.</span>
           <Button size="xs" variant="ghost" disabled={relink.isPending} onClick={() => relink.mutate(removed.relink)}>
-            Undo
+            {tx("Undo")}
           </Button>
         </div>
       ) : null}
@@ -187,7 +189,7 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
         {visiting ? (
           <div className="mx-auto flex w-full max-w-5xl justify-end">
             <Button variant="ghost" onClick={leave} data-responsibility-back="">
-              Back
+              {tx("Back")}
             </Button>
           </div>
         ) : null}
@@ -232,9 +234,9 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
             </p>
           ) : null}
           <AlertDialogFooter className="items-center sm:justify-between">
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogCancel>{tx("Keep it")}</AlertDialogCancel>
             <Button variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate()}>
-              {remove.isPending ? "Deleting…" : "Delete responsibility"}
+              {remove.isPending ? tx("Deleting…") : tx("Delete responsibility")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -245,6 +247,7 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
 
 /** One responsibility: loads it and hands it to the page layout. */
 export function ResponsibilityDetail() {
+  const tx = useUiText();
   const { responsibilityId } = useParams<{ responsibilityId: string }>();
   const { selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
@@ -258,7 +261,7 @@ export function ResponsibilityDetail() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Dashboard", href: "/responsibilities" },
+      { label: tx("Dashboard"), href: "/responsibilities" },
       ...(title ? [{ label: title }] : []),
     ]);
   }, [setBreadcrumbs, title]);
@@ -273,10 +276,10 @@ export function ResponsibilityDetail() {
       loading={<PageSkeleton variant="detail" />}
       notFound={
         <div className="mx-auto flex max-w-xl flex-col items-start gap-3 py-10">
-          <h1 className="text-xl font-semibold text-foreground">This responsibility is not available</h1>
-          <p className="text-sm text-muted-foreground">It may have been deleted, or it belongs to someone else.</p>
+          <h1 className="text-xl font-semibold text-foreground">{tx("This responsibility is not available")}</h1>
+          <p className="text-sm text-muted-foreground">{tx("It may have been deleted, or it belongs to someone else.")}</p>
           <Button asChild variant="outline">
-            <Link to="/responsibilities">Back to the dashboard</Link>
+            <Link to="/responsibilities">{tx("Back to the dashboard")}</Link>
           </Button>
         </div>
       }
@@ -286,9 +289,9 @@ export function ResponsibilityDetail() {
           <ResponsibilityView responsibility={responsibility} companyId={selectedCompanyId} />
         ) : (
           <div className="mx-auto flex max-w-xl flex-col items-start gap-3 py-10">
-            <h1 className="text-xl font-semibold text-foreground">This responsibility belongs to another organization</h1>
+            <h1 className="text-xl font-semibold text-foreground">{tx("This responsibility belongs to another organization")}</h1>
             <Button asChild variant="outline">
-              <Link to="/responsibilities">Back to the dashboard</Link>
+              <Link to="/responsibilities">{tx("Back to the dashboard")}</Link>
             </Button>
           </div>
         )

@@ -26,6 +26,7 @@ import { endpointHost } from "@/pages/apps/generic-mcp-connect";
 import { withoutUnavailableActions } from "@/pages/apps/app-detail/action-permissions";
 import { McpConfigHelpDialog } from "./McpConfigHelpDialog";
 import { describeError } from "@/api/errors";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 const SAMPLE_CONFIG = `{
   "mcpServers": {
@@ -45,7 +46,7 @@ function humanizeKey(raw: string): string {
 
 function draftSummary(draft: McpJsonImportDraft): string {
   const keyCount = draft.credentialFields.length || draft.credentialRefs.length;
-  const where = draft.transport === "local_stdio" ? "Runs in your workspace" : "Connects over the web";
+  const where = draft.transport === "local_stdio" ? uiText("Runs in your workspace") : uiText("Connects over the web");
   if (keyCount === 0) return `${where}  ·  no keys needed`;
   return `${where}  ·  needs ${keyCount} ${keyCount === 1 ? "key" : "keys"}`;
 }
@@ -103,6 +104,7 @@ function askFirstLevelsFrom(result: ConnectToolAppResult): string[] {
  * of the two M8 screens where "MCP" vocabulary is allowed (PAP-10827 vocab map).
  */
 export function PasteConfigTab({ companyId }: { companyId: string }) {
+  const tx = useUiText();
   const navigate = useNavigate();
   const [draftText, setDraftText] = useState("");
   const [preview, setPreview] = useState<McpJsonImportPreview | null>(null);
@@ -153,9 +155,9 @@ export function PasteConfigTab({ companyId }: { companyId: string }) {
       if (outcome !== "connected") {
         closeAuthorization();
         setOAuthPhase("error");
-        setOAuthError(outcome === "closed" ? "The sign-in window closed. Try again to finish connecting."
-          : outcome === "denied" ? "Sign-in was cancelled. Try again when you’re ready."
-            : "Sign-in failed. Try again to finish connecting.");
+        setOAuthError(outcome === "closed" ? tx("The sign-in window closed. Try again to finish connecting.")
+          : outcome === "denied" ? tx("Sign-in was cancelled. Try again when you’re ready.")
+            : tx("Sign-in failed. Try again to finish connecting."));
         return;
       }
       checking = true;
@@ -207,7 +209,7 @@ export function PasteConfigTab({ companyId }: { companyId: string }) {
           setOAuthPhase("error");
           setOAuthError(
             result.auth.manualClientReason
-              ?? "This server requires OAuth client details from its provider settings. Continue in setup to add them.",
+              ?? tx("This server requires OAuth client details from its provider settings. Continue in setup to add them."),
           );
           return;
         }
@@ -246,7 +248,7 @@ export function PasteConfigTab({ companyId }: { companyId: string }) {
         access: "all_agents",
       });
     },
-    onSuccess: () => setActivatedName(connectResult?.application.name ?? "Imported app"),
+    onSuccess: () => setActivatedName(connectResult?.application.name ?? tx("Imported app")),
   });
 
   const drafts = preview?.drafts ?? [];
@@ -296,14 +298,14 @@ export function PasteConfigTab({ companyId }: { companyId: string }) {
     <div className="space-y-5">
       <div className="flex max-w-2xl items-start gap-1.5">
         <p className="text-sm text-muted-foreground">
-          Paste the MCP config snippet from the tool's README and we'll turn it into a friendly setup.
+          {tx("Paste the MCP config snippet from the tool's README and we'll turn it into a friendly setup.")}
         </p>
         <McpConfigHelpDialog />
       </div>
       <p className="text-xs text-muted-foreground">
         Just a URL?{" "}
         <Link to="/apps" className="text-primary hover:underline">
-          Browse planned app connections
+          {tx("Browse planned app connections")}
         </Link>{" "}
         instead.
       </p>
@@ -326,7 +328,7 @@ export function PasteConfigTab({ companyId }: { companyId: string }) {
           <p className="text-xs text-amber-600">{localParseError}</p>
         ) : (
           <p className="text-xs text-muted-foreground">
-            Paste an MCP config — the snippet a README tells you to copy.
+            {tx("Paste an MCP config — the snippet a README tells you to copy.")}
           </p>
         )}
       </div>
@@ -336,10 +338,10 @@ export function PasteConfigTab({ companyId }: { companyId: string }) {
           onClick={() => importMutation.mutate(draftText)}
           disabled={!canSubmit || Boolean(localParseError)}
         >
-          {importMutation.isPending ? "Checking…" : "Check config"}
+          {importMutation.isPending ? tx("Checking…") : tx("Check config")}
         </Button>
         <span className="text-xs text-muted-foreground">
-          We'll read it and show what we found before anything is saved.
+          {tx("We'll read it and show what we found before anything is saved.")}
         </span>
       </div>
 
@@ -348,7 +350,7 @@ export function PasteConfigTab({ companyId }: { companyId: string }) {
       {preview ? (
         drafts.length === 0 ? (
           <div className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
-            We couldn't find an app in that config. Double-check you pasted the whole snippet.
+            {tx("We couldn't find an app in that config. Double-check you pasted the whole snippet.")}
           </div>
         ) : (
           <div className="space-y-3">
@@ -434,6 +436,7 @@ function DraftCard({
   canCheck: boolean;
   onCheck?: () => void;
 }) {
+  const tx = useUiText();
   return (
     <div className="rounded-lg border border-border bg-card p-4">
       <div className="flex items-center justify-between gap-3">
@@ -451,7 +454,7 @@ function DraftCard({
 
       {onCheck ? (
         <label className="mt-4 block max-w-sm space-y-1 text-xs font-medium text-foreground">
-          Connection name
+          {tx("Connection name")}
           <Input
             value={connectionName}
             onChange={(event) => onConnectionNameChange(event.target.value)}
@@ -477,7 +480,7 @@ function DraftCard({
                   type="password"
                   value={credentialValues[credentialValueKey(draft, field.configPath)] ?? ""}
                   onChange={(event) => onCredentialChange(field.configPath, event.target.value)}
-                  placeholder="Paste replacement value"
+                  placeholder={tx("Paste replacement value")}
                   className="h-8 max-w-sm text-xs"
                 />
               </div>
@@ -486,10 +489,10 @@ function DraftCard({
         </div>
       ) : draft.credentialRefs.length > 0 ? (
         <p className="mt-3 text-xs text-muted-foreground">
-          Keys from this config stay draft-only until an admin maps them to an approved template.
+          {tx("Keys from this config stay draft-only until an admin maps them to an approved template.")}
         </p>
       ) : (
-        <p className="mt-3 text-xs text-muted-foreground">No keys needed for this one.</p>
+        <p className="mt-3 text-xs text-muted-foreground">{tx("No keys needed for this one.")}</p>
       )}
 
       {draft.warnings.length > 0 ? (
@@ -522,6 +525,7 @@ function CatalogReview({
   activatedName: string | null;
   onFinish: () => void;
 }) {
+  const tx = useUiText();
   const askFirstLevels = askFirstLevelsFrom(result);
   const enabledCount = Object.values(enabled).filter(Boolean).length;
   const total = result.actions.readOnly.length + result.actions.canMakeChanges.length;
@@ -534,7 +538,7 @@ function CatalogReview({
             Review actions for {result.application.name}
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            Health and catalog checks passed. Every discovered action starts allowed; you can narrow access after activation.
+            {tx("Health and catalog checks passed. Every discovered action starts allowed; you can narrow access after activation.")}
           </p>
         </div>
         <Button size="sm" onClick={onFinish} disabled={finishing || enabledCount === 0 || Boolean(activatedName)}>
@@ -543,7 +547,7 @@ function CatalogReview({
         </Button>
       </div>
       <ActionGroup
-        title="Read-only"
+        title={tx("Read-only")}
         actions={result.actions.readOnly}
         enabled={enabled}
         onToggle={onToggle}
@@ -551,7 +555,7 @@ function CatalogReview({
         askFirstLevels={askFirstLevels}
       />
       <ActionGroup
-        title="Can make changes"
+        title={tx("Can make changes")}
         actions={result.actions.canMakeChanges}
         enabled={enabled}
         onToggle={onToggle}
@@ -580,6 +584,7 @@ function ActionGroup({
   onBulk: (on: boolean) => void;
   askFirstLevels: string[];
 }) {
+  const tx = useUiText();
   if (actions.length === 0) return null;
   return (
     <div className="space-y-1">
@@ -587,10 +592,10 @@ function ActionGroup({
         <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</div>
         <div className="flex gap-2">
           <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => onBulk(true)}>
-            Turn all on
+            {tx("Turn all on")}
           </Button>
           <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => onBulk(false)}>
-            Turn all off
+            {tx("Turn all off")}
           </Button>
         </div>
       </div>
@@ -602,7 +607,7 @@ function ActionGroup({
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-medium text-foreground">{action.title || action.toolName}</div>
                 <div className="truncate text-xs text-muted-foreground">
-                  {askFirstLevels.includes(action.riskLevel) ? "Ask first when enabled" : action.riskLevel}
+                  {askFirstLevels.includes(action.riskLevel) ? tx("Ask first when enabled") : action.riskLevel}
                 </div>
               </div>
               <ToggleSwitch checked={on} onCheckedChange={(next) => onToggle(action.catalogEntryId, next)} />

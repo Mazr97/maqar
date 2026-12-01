@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/dialog";
 import { queryKeys } from "@/lib/queryKeys";
 import { cn } from "@/lib/utils";
+import { useUiText } from "../i18n/ui-text";
 
 export interface CloudTrialExhaustedModalProps {
   open: boolean;
@@ -54,6 +55,7 @@ export function CloudTrialExhaustedModal({
   onMigrationStart,
   onMigrated,
 }: CloudTrialExhaustedModalProps) {
+  const tx = useUiText();
   const queryClient = useQueryClient();
   const [phase, setPhase] = useState<"connect" | "migrating" | "done" | "error">(initialPhase);
   const [migrationResult, setMigrationResult] = useState<MigrateCloudTrialAgentsResult | null>(initialResult);
@@ -156,15 +158,15 @@ export function CloudTrialExhaustedModal({
               <DialogHeader className="text-left">
                 <DialogTitle className="text-base font-semibold">
                   {phase === "done"
-                    ? "Model provider connected"
-                    : "Connect a model provider to continue"}
+                    ? tx("Model provider connected")
+                    : tx("Connect a model provider to continue")}
                 </DialogTitle>
               </DialogHeader>
               <DialogDescription className="text-sm text-muted-foreground">
                 {phase === "done"
-                  ? "Your agents have been updated to use your connected model provider."
+                  ? tx("Your agents have been updated to use your connected model provider.")
                   : !canMigrate
-                    ? "A company administrator needs to connect a model provider before these agents can continue running."
+                    ? tx("A company administrator needs to connect a model provider before these agents can continue running.")
                     : `You need to connect a model provider to continue. We’ll automatically update ${
                         agentCount === 1
                           ? status.trialAgents[0]?.name || "your agent"
@@ -176,7 +178,7 @@ export function CloudTrialExhaustedModal({
               {phase !== "done" && status.trialAgents.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 pt-2">
                   <span className="text-xs text-muted-foreground mr-1">
-                    {canMigrate ? "Will update:" : "Waiting on provider:"}
+                    {canMigrate ? tx("Will update:") : tx("Waiting on provider:")}
                   </span>
                   {status.trialAgents.map((agent) => (
                     <span
@@ -201,11 +203,11 @@ export function CloudTrialExhaustedModal({
           {phase === "connect" && !canMigrate && (
             <div className="space-y-4 py-2">
               <p className="text-sm text-muted-foreground">
-                You have read-only access to agent model settings in this company. Ask an administrator to connect a model provider so paused agent work can resume.
+                {tx("You have read-only access to agent model settings in this company. Ask an administrator to connect a model provider so paused agent work can resume.")}
               </p>
               <div className="flex justify-end">
                 <Button variant="outline" onClick={() => onOpenChange?.(false)}>
-                  Dismiss
+                  {tx("Dismiss")}
                 </Button>
               </div>
             </div>
@@ -216,7 +218,7 @@ export function CloudTrialExhaustedModal({
               companyId={companyId}
               hideCancel={!canClose}
               hideProviderHeading
-              submitLabel="Connect & update agents"
+              submitLabel={tx("Connect & update agents")}
               onCancel={() => {
                 if (canClose) onOpenChange?.(false);
               }}
@@ -231,10 +233,10 @@ export function CloudTrialExhaustedModal({
               <Loader2 className="size-6 animate-spin text-primary" />
               <div className="space-y-1">
                 <p className="text-sm font-medium text-foreground">
-                  Updating your agents to your model provider…
+                  {tx("Updating your agents to your model provider…")}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Switching harnesses and resuming paused work.
+                  {tx("Switching harnesses and resuming paused work.")}
                 </p>
               </div>
             </div>
@@ -246,9 +248,9 @@ export function CloudTrialExhaustedModal({
                 role="alert"
                 className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
               >
-                <p className="font-medium">Could not finish updating your agents</p>
+                <p className="font-medium">{tx("Could not finish updating your agents")}</p>
                 <p className="mt-1 text-xs opacity-90">
-                  {errorMessage ?? "An unexpected error occurred while updating your agents."}
+                  {errorMessage ?? tx("An unexpected error occurred while updating your agents.")}
                 </p>
               </div>
               <div className="flex items-center justify-between gap-2">
@@ -259,12 +261,12 @@ export function CloudTrialExhaustedModal({
                     setPhase("connect");
                   }}
                 >
-                  Choose another provider
+                  {tx("Choose another provider")}
                 </Button>
                 {lastBinding && (
                   <Button onClick={() => migrateMutation.mutate(lastBinding)}>
                     <RotateCcw className="size-3.5 mr-1.5" />
-                    Retry update
+                    {tx("Retry update")}
                   </Button>
                 )}
               </div>
@@ -296,13 +298,13 @@ export function CloudTrialExhaustedModal({
               {migrationResult && migrationResult.resumedRunIds.length > 0 && (
                 <div className="flex items-center gap-2 rounded-lg border border-(--status-task-icon-done)/30 bg-(--diff-add-bg) px-3.5 py-2.5 text-xs text-(--diff-add-fg)">
                   <Sparkles className="size-3.5 shrink-0" />
-                  <span>Your paused work has been automatically resumed.</span>
+                  <span>{tx("Your paused work has been automatically resumed.")}</span>
                 </div>
               )}
 
               <div className="flex justify-end">
                 <Button onClick={() => onOpenChange?.(false)}>
-                  Continue to workspace
+                  {tx("Continue to workspace")}
                   <ArrowRight className="size-3.5 ml-1.5" />
                 </Button>
               </div>
