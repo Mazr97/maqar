@@ -383,11 +383,11 @@ import {
   FileCode2,
   ListTree,
   MessageSquare,
-  MoreHorizontal,
   MoreVertical,
   Paperclip,
   Plus,
   Repeat,
+  Settings as SettingsIcon,
   SlidersHorizontal,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -7772,7 +7772,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       )}
     >
       {streamlinedTaskDetailEnabled ? (
-        <div className="flex min-w-0 items-start gap-2 md:items-center md:pr-8">
+        <div className="flex min-w-0 items-start gap-2 md:items-center md:pe-8">
           {!proposedTaskHeader ? (
             <div className="hidden md:block">{issueStatusControl}</div>
           ) : null}
@@ -8058,7 +8058,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
             data-slot="task-title-actions"
             className={cn(
               streamlinedTaskDetailEnabled &&
-                "absolute right-0 top-0 flex h-7 items-center",
+                "absolute end-0 top-0 flex h-7 items-center",
             )}
           >
             <IssuePrivacyActions
@@ -8072,7 +8072,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
             <Popover open={moreOpen} onOpenChange={setMoreOpen}>
               <PopoverTrigger asChild>
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="icon-xs"
                   className="shrink-0"
                   aria-label={tx("More task actions")}
@@ -8084,7 +8084,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                     }
                   }}
                 >
-                  <MoreHorizontal className={proposedTaskHeader ? "h-3 w-3" : "h-4 w-4"} />
+                  <SettingsIcon className={proposedTaskHeader ? "h-3 w-3" : "h-4 w-4"} />
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-52 p-1" align="end">
