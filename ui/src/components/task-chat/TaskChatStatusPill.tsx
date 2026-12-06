@@ -5,6 +5,7 @@ import type { TaskChatStatusItem } from "./task-chat-model";
 import { statusLabelIcon, toolTaxonomy } from "./tool-taxonomy";
 import { isGenericStatusLabel, whimsyWord } from "./status-whimsy";
 import { parseCssTimeMs } from "./motion-tokens";
+import { uiText } from "../../i18n/ui-text";
 
 function elapsedLabel(ms?: number): string | null {
   if (ms == null) return null;
@@ -355,9 +356,7 @@ export function TaskChatStatusPill({
             <span className="min-w-0 truncate font-mono text-(length:--text-micro)">{item.detail}</span>
           ) : null}
           {item.tokens ? (
-            <span className="ml-auto shrink-0 font-mono text-(length:--text-micro)">
-              {item.tokens.used.toLocaleString()}/{item.tokens.size.toLocaleString()} ctx
-            </span>
+            <span className="ml-auto shrink-0 font-mono text-(length:--text-micro)">{uiText("{{used}}/{{size}} ctx", { used: item.tokens.used.toLocaleString(), size: item.tokens.size.toLocaleString() })}</span>
           ) : null}
         </span>
       </div>
@@ -421,9 +420,7 @@ export function TaskChatStatusPill({
         <span className="ml-auto flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
           {elapsed ? <span>{elapsed}</span> : null}
           {item.tokens ? (
-            <span>
-              {item.tokens.used.toLocaleString()}/{item.tokens.size.toLocaleString()} ctx
-            </span>
+            <span>{uiText("{{used}}/{{size}} ctx", { used: item.tokens.used.toLocaleString(), size: item.tokens.size.toLocaleString() })}</span>
           ) : null}
         </span>
       </div>

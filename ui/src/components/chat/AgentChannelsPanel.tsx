@@ -84,7 +84,7 @@ export function AgentChannelsPanel({
                     tx("Provider identity")}
                 </p>
               </div>
-              <Badge variant="outline">{endpoint.status.replace(/[_-]/g, " ")}</Badge>
+              <Badge variant="outline">{uiText(endpoint.status.replace(/[_-]/g, " "))}</Badge>
               <Button asChild size="sm" variant="outline">
                 <Link to={`/apps/chat/${endpoint.id}/settings`}>
                   {tx("Open connection")} <ExternalLink />

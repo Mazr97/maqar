@@ -2128,7 +2128,7 @@ export function InstallPreviewDialog({
             {defaultAction === "update" ? tx("Update") : defaultAction === "replace" ? tx("Replace") : tx("Install")} · {skill.name}
           </DialogTitle>
           <DialogDescription>
-            <span className="capitalize">{skill.kind}</span> · {skill.category}
+            <span className="capitalize">{uiText(skill.kind)}</span> · {uiText(skill.category)}
             {packageName ? <> · {packageName}{packageVersion ? ` v${packageVersion}` : ""}</> : null}
           </DialogDescription>
         </DialogHeader>

@@ -109,16 +109,16 @@ export async function syncRoutineResponsibility(routineId: string, from: string,
 export type RoutineSavePart = "details" | "schedule" | "responsibility";
 
 const SAVE_PART_LABELS: Record<RoutineSavePart, string> = {
-  details: "the routine’s details",
-  schedule: "the schedule",
-  responsibility: "the responsibility",
+  details: uiText("the routine’s details"),
+  schedule: uiText("the schedule"),
+  responsibility: uiText("the responsibility"),
 };
 
 /** A save that partly went through: says what was saved, what was not, and that saving again finishes it. */
 export class PartialRoutineSaveError extends Error {
   constructor(saved: readonly RoutineSavePart[], failed: RoutineSavePart, cause: unknown) {
     const detail = cause instanceof Error && cause.message ? ` (${cause.message})` : "";
-    const savedText = saved.map((part) => SAVE_PART_LABELS[part]).join(" and ");
+    const savedText = saved.map((part) => SAVE_PART_LABELS[part]).join(" " + uiText("and") + " ");
     super(uiText("Saved {{savedText}}, but {{failed}} couldn’t be updated{{detail}}. Save again to finish.", { savedText, failed: SAVE_PART_LABELS[failed], detail }));
     this.name = "PartialRoutineSaveError";
   }

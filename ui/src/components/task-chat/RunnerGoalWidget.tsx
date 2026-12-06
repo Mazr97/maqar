@@ -212,7 +212,7 @@ export function RunnerGoalWidget({ control }: { control: RunnerGoalControl }) {
             <span className="text-xs font-semibold">{tx("Session goal")}</span>
             {goal ? (
               <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium capitalize" role="status">
-                {goal.status.replaceAll("_", " ")}
+                {uiText(goal.status.replaceAll("_", " "))}
               </span>
             ) : null}
             {goal?.workingNow ? (

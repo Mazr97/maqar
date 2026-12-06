@@ -166,17 +166,17 @@ export function readIssueChangeReceipt(
 
 /** Authorization reasons, as recorded by the server's write-policy decision. */
 const AUTHORIZATION_REASON_LABELS: Record<string, string> = {
-  allow_visible_issue_write: "default-open write on a visible task",
-  allow_scoped_agent_write: "scoped agent write",
-  allow_board_actor: "board actor",
-  allow_self: "own task",
-  allow_issue_mention_grant: "mention grant",
-  allow_direct_parent_report: "direct parent report",
-  allow_low_trust_boundary: "low-trust boundary allowance",
-  allow_explicit_grant: "explicit permission grant",
-  allow_instance_admin: "instance admin",
-  allow_local_board: "local board",
-  internal_agent_write: "internal agent write",
+  allow_visible_issue_write: uiText("default-open write on a visible task"),
+  allow_scoped_agent_write: uiText("scoped agent write"),
+  allow_board_actor: uiText("board actor"),
+  allow_self: uiText("own task"),
+  allow_issue_mention_grant: uiText("mention grant"),
+  allow_direct_parent_report: uiText("direct parent report"),
+  allow_low_trust_boundary: uiText("low-trust boundary allowance"),
+  allow_explicit_grant: uiText("explicit permission grant"),
+  allow_instance_admin: uiText("instance admin"),
+  allow_local_board: uiText("local board"),
+  internal_agent_write: uiText("internal agent write"),
 };
 
 /**

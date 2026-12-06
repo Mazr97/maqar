@@ -3,6 +3,7 @@ import type {
   CompanyPortabilityIssueManifestEntry,
 } from "@paperclipai/shared";
 
+import { uiText } from "../i18n/ui-text";
 /**
  * Export selection is category-driven: instead of per-file checkboxes the
  * export page exposes a small set of toggles, and the checked-file set is
@@ -39,12 +40,12 @@ export const EXPORT_CATEGORY_ORDER: ExportCategoryKey[] = [
 ];
 
 export const EXPORT_CATEGORY_LABELS: Record<ExportCategoryKey, string> = {
-  agents: "Agents",
-  projects: "Projects",
-  skills: "Skills",
-  routines: "Routines",
-  tasks: "Tasks",
-  attachments: "Attachments",
+  agents: uiText("Agents"),
+  projects: uiText("Projects"),
+  skills: uiText("Skills"),
+  routines: uiText("Routines"),
+  tasks: uiText("Tasks"),
+  attachments: uiText("Attachments"),
 };
 
 /** Everything exports by default. */

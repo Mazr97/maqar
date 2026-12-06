@@ -290,10 +290,7 @@ export function PluginSettings() {
               ) : environmentDrivers.length > 0 ? (
                 <div className="rounded-md border border-border/60 bg-muted/20 px-4 py-3 text-sm">
                   <p className="font-medium text-foreground">{tx("Configure this plugin from Settings → Environments.")}</p>
-                  <p className="mt-1 text-muted-foreground">
-                    {driverLabel || tx("This plugin")} registers environment runtime settings there so the execution target
-                    stays instance-scoped while secret bindings still resolve through the selected organization context.
-                  </p>
+                  <p className="mt-1 text-muted-foreground">{tx("{{driverLabel}} registers environment runtime settings there so the execution target stays instance-scoped while secret bindings still resolve through the selected organization context.", { driverLabel: driverLabel || tx("This plugin") })}</p>
                   <div className="mt-3">
                     <Link to="/company/settings/instance/environments">
                       <Button variant="outline" size="sm">{tx("Open Environments")}</Button>

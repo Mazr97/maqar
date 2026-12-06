@@ -10,7 +10,7 @@ import { useBreadcrumbs } from "@/context/BreadcrumbContext";
 import { useCompany } from "@/context/CompanyContext";
 import { useToast } from "@/context/ToastContext";
 import { queryKeys } from "@/lib/queryKeys";
-import { useUiText } from "../i18n/ui-text";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 export function JoinRequestQueue() {
   const tx = useUiText();
@@ -141,7 +141,7 @@ export function JoinRequestQueue() {
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={request.status === "pending_approval" ? "secondary" : request.status === "approved" ? "outline" : "destructive"}>
-                      {request.status.replace("_", " ")}
+                      {uiText(request.status.replace("_", " "))}
                     </Badge>
                     <Badge variant="outline">{request.requestType}</Badge>
                     {request.adapterType ? <Badge variant="outline">{request.adapterType}</Badge> : null}

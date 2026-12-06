@@ -188,13 +188,13 @@ export function externalObjectProviderLabel(providerKey: string | null | undefin
 }
 
 const OBJECT_TYPE_LABELS: Record<string, string> = {
-  pull_request: "pull request",
-  issue: "issue",
-  deployment: "deployment",
-  workflow_run: "workflow run",
-  ticket: "ticket",
-  lead: "lead",
-  url_link: "URL",
+  pull_request: uiText("pull request"),
+  issue: uiText("issue"),
+  deployment: uiText("deployment"),
+  workflow_run: uiText("workflow run"),
+  ticket: uiText("ticket"),
+  lead: uiText("lead"),
+  url_link: uiText("URL"),
 };
 
 export function externalObjectTypeLabel(objectType: string | null | undefined): string {

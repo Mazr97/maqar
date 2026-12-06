@@ -49,7 +49,7 @@ export function ApprovalCardPanel({ item, companyId, artifactRow, onViewDetails 
     const manager = reportsTo ? agents.data?.find((agent) => agent.id === reportsTo)?.name : null;
     const meta = [
       manager ? tx("Reports to {{manager}}", { manager }) : null,
-      payloadString(payload, "title") ?? (role ? `${AGENT_ROLE_LABELS[role as AgentRole] ?? role} role` : null),
+      payloadString(payload, "title") ?? (role ? uiText("{{role}} role", { role: uiText(AGENT_ROLE_LABELS[role as AgentRole] ?? role) }) : null),
       adapter ? getAdapterLabel(adapter) : null,
     ].filter(Boolean).join(" · ");
     return <NeedsYouPanel>

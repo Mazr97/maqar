@@ -696,7 +696,7 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
                               : "text-muted-foreground",
                           )}
                         >
-                          HTTPS {service.exposure.state.replace("_", " ")}
+                          HTTPS {uiText(service.exposure.state.replace("_", " "))}
                         </div>
                       ) : null}
                     </div>

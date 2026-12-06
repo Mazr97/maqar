@@ -12,10 +12,10 @@ export function routineAutomationState(routine: Pick<RoutineDetail, "status" | "
 }
 
 export const ROUTINE_STATE_LABELS: Record<RoutineAutomationState, string> = {
-  active: "Active",
-  paused: "Paused",
-  draft: "Draft",
-  archived: "Archived",
+  active: uiText("Active"),
+  paused: uiText("Paused"),
+  draft: uiText("Draft"),
+  archived: uiText("Archived"),
 };
 
 /** What a paused or draft routine skips; null when it would not run on its own anyway. */

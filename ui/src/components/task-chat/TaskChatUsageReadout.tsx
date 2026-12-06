@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { Gauge } from "lucide-react";
 import type { TaskChatUsageItem } from "./task-chat-model";
+import { uiText } from "../../i18n/ui-text";
 
 /**
  * Second-tier live token/cost readout (ACP UsageUpdate). Concrete progress —
@@ -17,9 +18,7 @@ export function TaskChatUsageReadout({ item }: { item: TaskChatUsageItem }) {
         <Gauge className="h-3 w-3" />
         {item.label ? <span className="font-medium">{item.label}</span> : null}
         {contextWindowSize ? (
-          <span>
-            {used.toLocaleString()}/{contextWindowSize.toLocaleString()} ctx ({pct}%)
-          </span>
+          <span>{uiText("{{used}}/{{contextWindowSize}} ctx ({{pct}}%)", { used: used.toLocaleString(), contextWindowSize: contextWindowSize.toLocaleString(), pct })}</span>
         ) : null}
         {inputTokens != null || outputTokens != null ? (
           <span>

@@ -47,9 +47,9 @@ const BADGES: Partial<Record<IssueReviewPolicy, IssueReviewPolicyBadge>> = {
 
 /** Mid-sentence wording for activity lines and field-change receipts. */
 const VALUE_LABELS: Record<IssueReviewPolicy, string> = {
-  anyone: "anyone",
-  not_creator: "anyone else",
-  human_only: "human only",
+  anyone: uiText("anyone"),
+  not_creator: uiText("anyone else"),
+  human_only: uiText("human only"),
 };
 
 /**

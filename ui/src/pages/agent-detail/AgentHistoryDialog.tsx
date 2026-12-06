@@ -24,17 +24,17 @@ import { syncAgentRouteAfterRename } from "./agent-route";
 import { useUiText, uiText } from "../../i18n/ui-text";
 
 const KEY_LABELS: Record<string, string> = {
-  name: "name",
-  title: "title",
-  role: "role",
-  reportsTo: "reporting line",
-  capabilities: "capabilities",
-  adapterType: "harness",
-  adapterConfig: "harness settings",
-  runtimeConfig: "runtime settings",
-  budgetMonthlyCents: "budget",
-  permissions: "permissions",
-  metadata: "metadata",
+  name: uiText("name"),
+  title: uiText("title"),
+  role: uiText("role"),
+  reportsTo: uiText("reporting line"),
+  capabilities: uiText("capabilities"),
+  adapterType: uiText("harness"),
+  adapterConfig: uiText("harness settings"),
+  runtimeConfig: uiText("runtime settings"),
+  budgetMonthlyCents: uiText("budget"),
+  permissions: uiText("permissions"),
+  metadata: uiText("metadata"),
 };
 
 export function revisionSummary(revision: Pick<AgentConfigRevision, "changedKeys" | "rolledBackFromRevisionId">): string {

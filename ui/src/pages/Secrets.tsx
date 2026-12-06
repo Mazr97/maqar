@@ -4855,7 +4855,7 @@ export function SecretUsageTab({ loading, bindings }: { loading: boolean; bindin
         return (
           <li key={binding.id} className="flex flex-col gap-0.5 py-1.5 text-sm">
             <span className="flex min-w-0 items-center gap-1.5">
-              <span className="shrink-0 capitalize text-muted-foreground">{binding.target.type.replaceAll("_", " ")}</span>
+              <span className="shrink-0 capitalize text-muted-foreground">{uiText(binding.target.type.replaceAll("_", " "))}</span>
               {binding.target.href ? (
                 <Link to={binding.target.href} className="truncate font-medium hover:underline">
                   {binding.target.label}
@@ -4864,7 +4864,7 @@ export function SecretUsageTab({ loading, bindings }: { loading: boolean; bindin
                 <span className="truncate font-medium">{binding.target.label}</span>
               )}
               {binding.target.status ? (
-                <span className="shrink-0 text-xs text-muted-foreground">· {binding.target.status.replaceAll("_", " ")}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">· {uiText(binding.target.status.replaceAll("_", " "))}</span>
               ) : null}
             </span>
             <span className="break-all text-xs text-muted-foreground">

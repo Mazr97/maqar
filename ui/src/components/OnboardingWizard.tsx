@@ -3060,7 +3060,7 @@ function OnboardingWizardInner({
                         <motion.span key={step} {...titleSwapMotion} className="inline-block">
                           {step === 4
                             ? tx("Paperclip works with your subscription or API keys.")
-                            : `${agentName.trim() || tx("Your first agent")} is ready to work!`}
+                            : tx("{{agentName}} is ready to work!", { agentName: agentName.trim() || tx("Your first agent") })}
                         </motion.span>
                       </p>
                     </motion.div>

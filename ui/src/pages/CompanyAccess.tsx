@@ -404,12 +404,12 @@ export function CompanyAccess() {
                     </td>
                     <td className="px-3 py-3">
                       {member.membershipRole
-                        ? HUMAN_COMPANY_MEMBERSHIP_ROLE_LABELS[member.membershipRole]
+                        ? tx(HUMAN_COMPANY_MEMBERSHIP_ROLE_LABELS[member.membershipRole])
                         : tx("Unset")}
                     </td>
                     <td className="px-3 py-3">
                       <Badge variant={member.status === "active" ? "secondary" : member.status === "suspended" ? "destructive" : "outline"}>
-                        {member.status.replace("_", " ")}
+                        {tx(member.status.replace("_", " "))}
                       </Badge>
                     </td>
                     <td className="px-3 py-3 text-right">
