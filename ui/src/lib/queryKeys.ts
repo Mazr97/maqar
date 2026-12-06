@@ -335,8 +335,6 @@ export const queryKeys = {
     listIndex: (companyId: string) => ["issues", companyId, "list-index"] as const,
     onboardingFirstTask: (companyId: string) =>
       ["issues", companyId, "onboarding-first-task"] as const,
-    starPromptDone: (companyId: string) =>
-      ["issues", companyId, "star-prompt-done"] as const,
     mentionPool: (companyId: string) =>
       ["issues", companyId, "mention-pool"] as const,
     search: (
