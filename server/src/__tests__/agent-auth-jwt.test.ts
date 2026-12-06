@@ -1,6 +1,11 @@
 import { createHmac } from "node:crypto";
+import { existsSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createLocalAgentJwt, verifyLocalAgentJwt } from "../agent-auth-jwt.js";
+import { createLocalAgentJwt, ensureAgentJwtSecret, resetAgentJwtSecretCacheForTests, verifyLocalAgentJwt } from "../agent-auth-jwt.js";
+import { resolveDefaultSecretsKeyFilePath } from "../home-paths.js";
 
 describe("agent local JWT", () => {
   const secretEnv = "PAPERCLIP_AGENT_JWT_SECRET";
@@ -85,11 +90,75 @@ describe("agent local JWT", () => {
     expect(claims?.key_scope).toEqual({ kind: "skill_test", issueId });
   });
 
-  it("returns null when secret is missing", () => {
-    process.env[secretEnv] = "";
-    const token = createLocalAgentJwt("agent-1", "company-1", "claude_local", "run-1");
-    expect(token).toBeNull();
-    expect(verifyLocalAgentJwt("abc.def.ghi")).toBeNull();
+  it("returns null when secret is missing", async () => {
+    // No env secret and no instance key: point the instance home at an empty directory.
+    const home = await mkdtemp(path.join(tmpdir(), "agent-jwt-no-secret-"));
+    vi.stubEnv("PAPERCLIP_HOME", home);
+    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "");
+    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY_FILE", "");
+    resetAgentJwtSecretCacheForTests();
+    try {
+      process.env[secretEnv] = "";
+      const token = createLocalAgentJwt("agent-1", "company-1", "claude_local", "run-1");
+      expect(token).toBeNull();
+      expect(verifyLocalAgentJwt("abc.def.ghi")).toBeNull();
+      expect(ensureAgentJwtSecret()).toBe("instance_key");
+    } finally {
+      vi.unstubAllEnvs();
+      resetAgentJwtSecretCacheForTests();
+      await rm(home, { recursive: true, force: true });
+    }
+  });
+
+  describe("instance secrets key fallback", () => {
+    let home: string;
+    beforeEach(async () => {
+      home = await mkdtemp(path.join(tmpdir(), "agent-jwt-home-"));
+      vi.stubEnv("PAPERCLIP_HOME", home);
+      vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "");
+      vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY_FILE", "");
+      process.env[secretEnv] = "";
+      resetAgentJwtSecretCacheForTests();
+    });
+    afterEach(async () => {
+      vi.unstubAllEnvs();
+      resetAgentJwtSecretCacheForTests();
+      await rm(home, { recursive: true, force: true });
+    });
+
+    it("reports a configured env secret and leaves the instance key alone", () => {
+      process.env[secretEnv] = "test-secret";
+      expect(ensureAgentJwtSecret()).toBe("env");
+      expect(existsSync(resolveDefaultSecretsKeyFilePath())).toBe(false);
+    });
+
+    it("derives a stable signing secret from the instance secrets key when no env secret is set", () => {
+      expect(ensureAgentJwtSecret()).toBe("instance_key");
+      expect(existsSync(resolveDefaultSecretsKeyFilePath())).toBe(true);
+      const token = createLocalAgentJwt("agent-1", "company-1", "paperclip_runner", "run-1");
+      expect(token).not.toBeNull();
+      expect(verifyLocalAgentJwt(token!)).toMatchObject({ sub: "agent-1", company_id: "company-1", run_id: "run-1" });
+      // Another process reading the same key (empty cache) still verifies the token.
+      resetAgentJwtSecretCacheForTests();
+      expect(verifyLocalAgentJwt(token!)).toMatchObject({ sub: "agent-1" });
+    });
+
+    it("only startup materializes the instance key; request paths read it", () => {
+      expect(createLocalAgentJwt("agent-1", "company-1", "paperclip_runner", "run-1")).toBeNull();
+      expect(existsSync(resolveDefaultSecretsKeyFilePath())).toBe(false);
+      expect(ensureAgentJwtSecret()).toBe("instance_key");
+      resetAgentJwtSecretCacheForTests();
+      expect(createLocalAgentJwt("agent-1", "company-1", "paperclip_runner", "run-1")).not.toBeNull();
+    });
+
+    it("prefers an env secret over the instance key", () => {
+      expect(ensureAgentJwtSecret()).toBe("instance_key");
+      const derived = createLocalAgentJwt("agent-1", "company-1", "paperclip_runner", "run-1")!;
+      process.env[secretEnv] = "test-secret";
+      expect(ensureAgentJwtSecret()).toBe("env");
+      expect(verifyLocalAgentJwt(derived)).toBeNull();
+      expect(verifyLocalAgentJwt(createLocalAgentJwt("agent-1", "company-1", "paperclip_runner", "run-1")!)).not.toBeNull();
+    });
   });
 
   it("falls back to BETTER_AUTH_SECRET when PAPERCLIP_AGENT_JWT_SECRET is absent", () => {

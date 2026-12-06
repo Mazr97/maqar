@@ -219,6 +219,7 @@ import { maybePersistWorktreeRuntimePorts } from "./worktree-config.js";
 import { initTelemetry, getTelemetryClient, shutdownTelemetry } from "./telemetry.js";
 import { conflict } from "./errors.js";
 import { ensureDecisionSigningSecret } from "./services/decision-signing.js";
+import { ensureAgentJwtSecret } from "./agent-auth-jwt.js";
 import { createDecisionRetentionNotifyOriginAgent, createDecisionWakeOriginAgent } from "./services/decision-wakeup.js";
 import {
   afterStalledShutdownStep,
@@ -342,6 +343,14 @@ async function startServerWithDatabaseTeardown(
   if ("deploymentMode" in startupConfig) {
     assertEphemeralServerConfig(startupConfig);
     ensureDecisionSigningSecret();
+    // Native agent tools mint run JWTs per call; a local_trusted install has
+    // no Better Auth to demand the secret, so surface its source here.
+    const agentJwtSecretSource = ensureAgentJwtSecret();
+    if (agentJwtSecretSource === "instance_key") {
+      logger.info("Agent JWT signing secret derived from the instance secrets master key (PAPERCLIP_AGENT_JWT_SECRET and BETTER_AUTH_SECRET are unset)");
+    } else if (agentJwtSecretSource === "unavailable") {
+      logger.error("No agent JWT signing secret is available: native agent tools that call the Paperclip API (list_projects, list_workspaces, call_api, ...) will fail. Set PAPERCLIP_AGENT_JWT_SECRET or BETTER_AUTH_SECRET, or restore the instance secrets master key.");
+    }
     initializeRuntimeConfigConsumers(startupConfig);
   }
   

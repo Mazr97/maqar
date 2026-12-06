@@ -2,6 +2,12 @@ import * as connectorRuntime from "../connector-runtime.js";
 import * as cloudIdentity from "../cloud-runtime-identity.js";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { resetAgentJwtSecretCacheForTests } from "../../agent-auth-jwt.js";
+import { resolveDefaultSecretsKeyFilePath } from "../../home-paths.js";
 import { RESPONSIBILITY_TOOL_NAMES } from "../responsibility-tools.js";
 import { createServer } from "node:http";
 import { createPaperclipHttpServer } from "../../http/server.js";
@@ -2094,6 +2100,35 @@ describe("PaperclipRunnerToolAuthority", () => {
       }),
     ).rejects.toThrow("paperclip_runner_tool_binding_not_authorized");
   });
+  it("names a missing agent JWT signing secret with a stable code instead of a generic failure", async () => {
+    // A local_trusted install without PAPERCLIP_AGENT_JWT_SECRET/BETTER_AUTH_SECRET
+    // and without an instance secrets key cannot mint the run JWT that loopback
+    // tools authenticate with. The runner keeps only the code prefix for the agent.
+    const home = await mkdtemp(path.join(tmpdir(), "runner-tools-no-jwt-secret-"));
+    vi.stubEnv("PAPERCLIP_AGENT_JWT_SECRET", "");
+    vi.stubEnv("BETTER_AUTH_SECRET", "");
+    vi.stubEnv("PAPERCLIP_HOME", home);
+    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "");
+    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY_FILE", "");
+    resetAgentJwtSecretCacheForTests();
+    // Earlier tests leave the fixture run stopped; the binding must be live so
+    // the failure under test is the missing secret, not run authorization.
+    const [runBefore] = await db.select({ status: heartbeatRuns.status }).from(heartbeatRuns).where(eq(heartbeatRuns.id, runId));
+    await db.update(heartbeatRuns).set({ status: "running" }).where(eq(heartbeatRuns.id, runId));
+    await db.update(issues).set({ executionRunId: runId, assigneeAgentId: agentId }).where(eq(issues.id, issueId));
+    try {
+      const authority = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId, runId, apiUrl: "http://127.0.0.1:9" });
+      await expect(authority.execute({ tool: "list_projects", callId: "no-jwt-secret", arguments: {} }))
+        .rejects.toThrow("paperclip_runner_api_auth_unavailable");
+      // A request path never creates the instance key; only startup does.
+      expect(existsSync(resolveDefaultSecretsKeyFilePath())).toBe(false);
+    } finally {
+      resetAgentJwtSecretCacheForTests();
+      if (runBefore) await db.update(heartbeatRuns).set({ status: runBefore.status }).where(eq(heartbeatRuns.id, runId));
+      await rm(home, { recursive: true, force: true });
+    }
+  });
+
 });
 
 describe("deliverable tool location guidance", () => {

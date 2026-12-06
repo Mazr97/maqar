@@ -305,6 +305,19 @@ async function withInstructionCallLock<T>(db: Db, key: string, work: () => Promi
   }
 }
 
+/**
+ * Loopback API tools fail closed without the run JWT or the local API origin.
+ * The message starts with a stable code because the runner's provider-facing
+ * failure filter (acpx_tool_failure_feedback) keeps only such codes; without
+ * one the agent sees "Paperclip semantic operation failed" and nothing else.
+ */
+export const RUNNER_API_AUTH_UNAVAILABLE_CODE = "paperclip_runner_api_auth_unavailable";
+export const RUNNER_API_ORIGIN_UNAVAILABLE_CODE = "paperclip_runner_api_origin_unavailable";
+
+function runnerApiOriginUnavailable(scope: string): Error {
+  return new Error(`${RUNNER_API_ORIGIN_UNAVAILABLE_CODE}: ${scope} needs the local Paperclip API origin, but none is configured`);
+}
+
 function record(value: unknown): Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
     ? value as Record<string, unknown>
@@ -525,7 +538,7 @@ export class PaperclipRunnerToolAuthority {
     if (call.tool === "create_project") {
       const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
       const token = this.#apiToken(context);
-      if (!apiUrl || !token) throw new Error("Project tool authentication is unavailable");
+      if (!apiUrl) throw runnerApiOriginUnavailable("Project tool");
       const result = await callProjectTool({ name: call.tool, arguments: input, apiUrl, token,
         companyId: this.binding.companyId, issueId: this.binding.issueId, agentId: this.binding.agentId,
         conversation: Boolean(context.issue.conversationAgentId), receiptOnly: true });
@@ -934,19 +947,19 @@ export class PaperclipRunnerToolAuthority {
       case "create_skill": {
         const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
         const token = this.#apiToken(context);
-        if (!apiUrl || !token) throw new Error("Skill tool authentication is unavailable");
+        if (!apiUrl) throw runnerApiOriginUnavailable("Skill tool");
         return callCreateSkillTool({ arguments: input, apiUrl, token, companyId: this.binding.companyId });
       }
       case "update_skill": {
         const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
         const token = this.#apiToken(context);
-        if (!apiUrl || !token) throw new Error("Skill tool authentication is unavailable");
+        if (!apiUrl) throw runnerApiOriginUnavailable("Skill tool");
         return callUpdateSkillTool({ arguments: input, apiUrl, token, companyId: this.binding.companyId });
       }
       case "update_skill_details": {
         const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
         const token = this.#apiToken(context);
-        if (!apiUrl || !token) throw new Error("Skill tool authentication is unavailable");
+        if (!apiUrl) throw runnerApiOriginUnavailable("Skill tool");
         return callUpdateSkillDetailsTool({ arguments: input, apiUrl, token, companyId: this.binding.companyId });
       }
       case "get_workspace":
@@ -955,7 +968,7 @@ export class PaperclipRunnerToolAuthority {
       case "prepare_repository": {
         const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
         const token = this.#apiToken(context);
-        if (!apiUrl || !token) throw new Error("Workspace tool authentication is unavailable");
+        if (!apiUrl) throw runnerApiOriginUnavailable("Workspace tool");
         return callTaskWorkspaceTool({ name: call.tool, arguments: input, apiUrl, token, companyId: this.binding.companyId, issueId: this.binding.issueId, workspaceRoot: this.binding.workspaceRoot,
           workspacePagePrefix: ["get_workspace", "list_workspaces"].includes(call.tool) ? await this.#workspacePagePrefix() : null });
       }
@@ -964,7 +977,7 @@ export class PaperclipRunnerToolAuthority {
       case "list_projects": {
         const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
         const token = this.#apiToken(context);
-        if (!apiUrl || !token) throw new Error("Project tool authentication is unavailable");
+        if (!apiUrl) throw runnerApiOriginUnavailable("Project tool");
         return callProjectTool({ name: call.tool, arguments: input, apiUrl, token,
           companyId: this.binding.companyId, issueId: this.binding.issueId, agentId: this.binding.agentId,
           conversation: Boolean(context.issue.conversationAgentId),
@@ -985,7 +998,7 @@ export class PaperclipRunnerToolAuthority {
         if (this.binding.responsibilitiesEnabled !== true) throw responsibilityToolsDisabledError();
         const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
         const token = this.#apiToken(context);
-        if (!apiUrl || !token) throw new Error("Responsibility tool authentication is unavailable");
+        if (!apiUrl) throw runnerApiOriginUnavailable("Responsibility tool");
         return callResponsibilityTool({ name: call.tool, arguments: input, apiUrl, token,
           companyId: this.binding.companyId, issueId: this.binding.issueId, agentId: this.binding.agentId,
           companyPrefix: await this.#companyPagePrefix() });
@@ -994,7 +1007,7 @@ export class PaperclipRunnerToolAuthority {
       case "update_routine": {
         const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
         const token = this.#apiToken(context);
-        if (!apiUrl || !token) throw new Error("Routine tool authentication is unavailable");
+        if (!apiUrl) throw runnerApiOriginUnavailable("Routine tool");
         return callRoutineTool({ name: call.tool, arguments: input, apiUrl, token,
           companyId: this.binding.companyId, companyPrefix: await this.#companyPagePrefix() });
       }
@@ -1246,9 +1259,15 @@ export class PaperclipRunnerToolAuthority {
     actor: { adapterType: string };
     issue: { workMode: string };
     run: { responsibleUserId: string | null; contextSnapshot: unknown };
-  }) {
-    return createLocalAgentJwt(this.binding.agentId, this.binding.companyId, context.actor.adapterType,
+  }): string {
+    const token = createLocalAgentJwt(this.binding.agentId, this.binding.companyId, context.actor.adapterType,
       this.binding.runId, context.run.responsibleUserId, this.#apiScope(context), this.binding.externalAuthorizingUserId);
+    if (!token) {
+      logger.error({ runId: this.binding.runId, agentId: this.binding.agentId, companyId: this.binding.companyId },
+        "native tool cannot mint a run JWT: no agent JWT signing secret (set PAPERCLIP_AGENT_JWT_SECRET or BETTER_AUTH_SECRET, or restore the instance secrets master key)");
+      throw new Error(`${RUNNER_API_AUTH_UNAVAILABLE_CODE}: the server has no agent JWT signing secret, so run-authenticated API calls are unavailable`);
+    }
+    return token;
   }
 
   async #callApi(callId: string, value: unknown, options?: { dedicatedCaseTool: string; caseId?: string; receiptOnly?: true }): Promise<unknown> {
@@ -1277,9 +1296,8 @@ export class PaperclipRunnerToolAuthority {
       return this.#completedApiReceipt(bound.run.resultJson?.apiToolReceipts, callId, input);
     }
     const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
-    if (!apiUrl) throw new Error("Paperclip API origin is unavailable");
+    if (!apiUrl) throw runnerApiOriginUnavailable("call_api");
     const token = this.#apiToken(bound);
-    if (!token) throw new Error("Paperclip run authentication is unavailable");
     const execute = async (callKey?: string) => {
       const current = await this.#boundContext();
       assertAvailable(current.issue.workMode);
@@ -1576,7 +1594,7 @@ export class PaperclipRunnerToolAuthority {
     await authorize();
     const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
     const token = this.#apiToken(context);
-    if (!apiUrl || !token) throw new Error("Paperclip run authentication is unavailable");
+    if (!apiUrl) throw runnerApiOriginUnavailable("Saved API result read");
     // This dedicated read grants only a saved result from this task. It remains
     // available without generic call_api and uses the same authenticated asset
     // route, range/UTF-8 decoding, and responsible-user checks as API reads.
@@ -1972,7 +1990,7 @@ export class PaperclipRunnerToolAuthority {
     }
     const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
     const token = this.#apiToken(context);
-    if (!apiUrl || !token) throw new Error("Review tool authentication is unavailable");
+    if (!apiUrl) throw runnerApiOriginUnavailable("Review tool");
     // Use the existing resolution route so authorization, activity, dependency
     // wakes and request-changes continuation have one implementation.
     const response = await fetch(`${apiUrl.replace(/\/$/, "")}/api/issues/${this.binding.issueId}/interactions/${review.interaction.id}/${input.decision}`, {

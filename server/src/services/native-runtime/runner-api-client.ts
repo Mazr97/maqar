@@ -271,7 +271,7 @@ export async function executeRunnerApi(input: RunnerApiCall, context: RunnerApiC
   input = validated;
   const sensitiveResponse = runnerApiSensitiveResponse(operation.method, operation.path);
   const url = runnerApiUrl(operation, input, context, io.apiUrl);
-  if (!io.token) throw new Error("Paperclip run authentication is unavailable");
+  if (!io.token) throw new Error("paperclip_runner_api_auth_unavailable: Paperclip run authentication is unavailable");
   const headers = new Headers({ Authorization: `Bearer ${io.token}`, "X-Paperclip-Run-Id": context.runId });
   if (io.callKey && !["GET", "HEAD", "OPTIONS"].includes(operation.method)) headers.set(RUNNER_API_CALL_HEADER, io.callKey);
   const textOffset = input.responseText?.offsetBytes ?? 0;

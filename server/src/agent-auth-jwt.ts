@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { normalizeAgentApiKeyScope, type AgentApiKeyScope } from "@paperclipai/shared";
 import { resolvePaperclipInstanceId } from "./home-paths.js";
+import { deriveLocalEncryptedInstanceSecret } from "./secrets/local-encrypted-provider.js";
 
 interface JwtHeader {
   alg: string;
@@ -37,8 +38,53 @@ function parseBooleanEnv(value: string | undefined): boolean {
   return normalized === "1" || normalized === "true" || normalized === "yes" || normalized === "on";
 }
 
+// HKDF purpose label for the instance-key fallback below; changing it rotates
+// every token minted without an explicit env secret.
+const INSTANCE_KEY_SIGNING_PURPOSE = "agent-jwt-signing";
+let instanceKeySecret: string | null = null;
+
+export type AgentJwtSecretSource = "env" | "instance_key" | "unavailable";
+
+function configuredAgentJwtSecret(): string | null {
+  return process.env.PAPERCLIP_AGENT_JWT_SECRET?.trim() || process.env.BETTER_AUTH_SECRET?.trim() || null;
+}
+
+/**
+ * A local_trusted install never boots Better Auth, so nothing forces
+ * PAPERCLIP_AGENT_JWT_SECRET or BETTER_AUTH_SECRET to exist there. Native
+ * agent tools that reach the Paperclip API over loopback (list_projects,
+ * list_workspaces, call_api, ...) mint a run JWT per call, so a missing secret
+ * fails every one of them. Derive the secret from the instance's persisted
+ * secrets master key instead, as tool-action signing already does. Only
+ * startup may materialize that key (allowCreate); every later lookup reads it,
+ * so request paths and tests never create files.
+ */
+function instanceKeyAgentJwtSecret(options: { allowCreate: boolean }): string | null {
+  if (instanceKeySecret) return instanceKeySecret;
+  try {
+    instanceKeySecret = deriveLocalEncryptedInstanceSecret(INSTANCE_KEY_SIGNING_PURPOSE, process.env, { allowCreate: options.allowCreate });
+  } catch {
+    return null;
+  }
+  return instanceKeySecret;
+}
+
+/**
+ * Startup guard: resolves the signing secret once so the instance key exists
+ * before the first native run mints a token, and reports where the secret
+ * comes from so startup can log a missing one instead of every tool failing.
+ */
+export function ensureAgentJwtSecret(): AgentJwtSecretSource {
+  if (configuredAgentJwtSecret()) return "env";
+  return instanceKeyAgentJwtSecret({ allowCreate: true }) ? "instance_key" : "unavailable";
+}
+
+export function resetAgentJwtSecretCacheForTests() {
+  instanceKeySecret = null;
+}
+
 function jwtConfig() {
-  const secret = process.env.PAPERCLIP_AGENT_JWT_SECRET?.trim() || process.env.BETTER_AUTH_SECRET?.trim();
+  const secret = configuredAgentJwtSecret() ?? instanceKeyAgentJwtSecret({ allowCreate: false });
   if (!secret) return null;
 
   return {
