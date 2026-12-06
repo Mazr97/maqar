@@ -40,7 +40,13 @@ export function projectGitAuthorizationService(db: Db) {
     if (!row || (!allowArchived && row.archivedAt)) throw notFound("Active project not found");
     return row;
   }
-  async function eligible(companyId: string, userId: string) {
+  /**
+   * The member's active GitHub user grants on this company's connections. A
+   * grant is selectable only when its connection is installed for the whole
+   * company; the connect flow can leave a connection installed for specific
+   * agents, and callers surface those so the member extends the install.
+   */
+  async function candidates(companyId: string, userId: string) {
     const [member] = await db
       .select()
       .from(companyMemberships)
@@ -54,13 +60,13 @@ export function projectGitAuthorizationService(db: Db) {
       );
     if (!member || member.membershipRole === "viewer") return [];
     const rows = await db
-      .select({ grant: connectionGrants, connection: toolConnections })
+      .select({ grant: connectionGrants, connection: toolConnections, companyInstallId: toolConnectionInstalls.id })
       .from(connectionGrants)
       .innerJoin(
         toolConnections,
         and(eq(toolConnections.id, connectionGrants.connectionId), eq(toolConnections.companyId, companyId)),
       )
-      .innerJoin(
+      .leftJoin(
         toolConnectionInstalls,
         and(
           eq(toolConnectionInstalls.connectionId, toolConnections.id),
@@ -79,24 +85,42 @@ export function projectGitAuthorizationService(db: Db) {
           eq(toolConnections.status, "active"),
         ),
       );
-    return rows.filter(
-      ({ grant, connection }) =>
-        (connection.config?.sourceTemplateKey === "github" ||
-          connection.transportConfig?.sourceTemplateKey === "github") &&
-        grant.providerTenant?.github?.repositoryCount &&
-        grant.providerTenant.github.installationCount > 0,
-    );
+    return rows
+      .filter(
+        ({ grant, connection }) =>
+          (connection.config?.sourceTemplateKey === "github" ||
+            connection.transportConfig?.sourceTemplateKey === "github") &&
+          grant.providerTenant?.github?.repositoryCount &&
+          grant.providerTenant.github.installationCount > 0,
+      )
+      .map(({ grant, connection, companyInstallId }) => ({ grant, connection, installedForCompany: companyInstallId !== null }));
+  }
+  async function eligible(companyId: string, userId: string) {
+    return (await candidates(companyId, userId)).filter((candidate) => candidate.installedForCompany);
   }
   async function read(companyId: string, projectId: string, userId: string): Promise<ProjectGitAuthorization> {
     const row = await project(companyId, projectId, true);
+    const all = await candidates(companyId, userId);
+    const unavailable = new Map<string, NonNullable<ProjectGitAuthorization["unavailable"]>[number]>();
+    for (const { grant, connection } of all.filter((candidate) => !candidate.installedForCompany)) {
+      unavailable.set(connection.id, {
+        connectionId: connection.id,
+        connectionName: connection.name,
+        login: grant.providerTenant!.github!.login,
+        reason: "not_installed_for_company",
+      });
+    }
     return {
       grantId: row.gitAuthorizationGrantId,
       authorizedByUserId: row.gitAuthorizedByUserId,
-      options: (await eligible(companyId, userId)).map(({ grant, connection }) => ({
-        grantId: grant.id,
-        connectionName: connection.name,
-        login: grant.providerTenant!.github!.login,
-      })),
+      options: all
+        .filter((candidate) => candidate.installedForCompany)
+        .map(({ grant, connection }) => ({
+          grantId: grant.id,
+          connectionName: connection.name,
+          login: grant.providerTenant!.github!.login,
+        })),
+      unavailable: [...unavailable.values()],
     };
   }
   return {

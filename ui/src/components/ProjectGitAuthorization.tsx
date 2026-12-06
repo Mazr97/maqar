@@ -2,16 +2,22 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Project } from "@paperclipai/shared";
 import { projectsApi } from "@/api/projects";
+import { Link } from "@/lib/router";
 import { Button } from "./ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
 import { useUiText } from "../i18n/ui-text";
 
+/** Shared with the repository editor, which invalidates it after a GitHub connection is finished. */
+export function projectGitAuthorizationQueryKey(companyId: string, projectId: string) {
+  return ["project-git-authorization", companyId, projectId] as const;
+}
+
 export function ProjectGitAuthorization({ project }: { project: Project }) {
   const tx = useUiText();
   const client = useQueryClient();
-  const key = ["project-git-authorization", project.companyId, project.id];
+  const key = projectGitAuthorizationQueryKey(project.companyId, project.id);
   const authorization = useQuery({
     queryKey: key,
     queryFn: () => projectsApi.gitAuthorization(project.id),
@@ -59,7 +65,16 @@ export function ProjectGitAuthorization({ project }: { project: Project }) {
           )}
         </div>
       )}
-      {data && !data.options.length && (
+      {data && !data.options.length && data.unavailable?.map((entry) => (
+        // The member already connected GitHub; only the install scope blocks it. Name the
+        // connection so they extend its install instead of connecting GitHub again.
+        <p key={entry.connectionId} role="status" className={cn("text-sm text-muted-foreground", ANALYTICS_MASK_CLASS)}>
+          {tx("Your GitHub connection {{connection}} ({{login}}) is installed only for specific agents. Install it for the whole company to authorize this project.", {
+            connection: entry.connectionName, login: entry.login })}{" "}
+          <Link to={`/apps/${entry.connectionId}/permissions`} className="underline">{tx("Open connection")}</Link>
+        </p>
+      ))}
+      {data && !data.options.length && !data.unavailable?.length && (
         <p className="text-sm text-muted-foreground">
           {tx("Connect your GitHub account and install the Connector for this company to authorize it.")}
         </p>

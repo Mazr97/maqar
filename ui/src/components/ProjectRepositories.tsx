@@ -9,6 +9,7 @@ import { ConnectionSetupFlow } from "@/features/connections/ConnectionSetupFlow"
 import { ProjectRepositoryInput, repositoryOptionsKey } from "./ProjectRepositoryInput";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { Button } from "./ui/button";
+import { projectGitAuthorizationQueryKey } from "./ProjectGitAuthorization";
 import { useUiText } from "../i18n/ui-text";
 
 export function ProjectRepositories({ project }: { project: Project }) {
@@ -45,6 +46,8 @@ export function ProjectRepositories({ project }: { project: Project }) {
       <DialogTitle className="sr-only">{tx("Connect GitHub")}</DialogTitle>
       <ConnectionSetupFlow host="dialog" serviceSlug="github" forceNewConnection onCancel={() => setConnecting(false)} onComplete={() => {
         void client.invalidateQueries({ queryKey: repositoryOptionsKey(project.companyId) });
+        // The authorization section below lists this member's grants; a freshly finished connection must show up without a reload.
+        void client.invalidateQueries({ queryKey: projectGitAuthorizationQueryKey(project.companyId, project.id) });
         setConnecting(false);
       }} />
     </DialogContent></Dialog>

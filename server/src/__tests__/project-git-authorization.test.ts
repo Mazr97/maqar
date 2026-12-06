@@ -104,6 +104,20 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
       expect(credentialProvider).not.toHaveBeenCalled();
       expect(vault.resolveUserSecretValue).not.toHaveBeenCalled();
     });
+    it("names a GitHub connection installed only for specific agents instead of hiding it", async () => {
+      const input = await seed();
+      // The fixture installs the connection for one agent, as the connect flow does when a member picks specific agents.
+      const agentOnly = await grant(input, "A");
+      const [project] = await db.insert(projects).values({ companyId: input.companyId, name: "Agent-only install" }).returning();
+      const service = projectGitAuthorizationService(db);
+      expect(await service.read(input.companyId, project.id, "A")).toMatchObject({ options: [],
+        unavailable: [{ connectionId: agentOnly.connectionId, connectionName: agentOnly.connectionId, login: "A", reason: "not_installed_for_company" }] });
+      await expect(service.set(input.companyId, project.id, "A", agentOnly.id)).rejects.toThrow("company-installed");
+      // Another member never learns about this member's personal grants.
+      expect(await service.read(input.companyId, project.id, "B")).toMatchObject({ options: [], unavailable: [] });
+      await db.insert(toolConnectionInstalls).values({ companyId: input.companyId, connectionId: agentOnly.connectionId, targetType: "company", targetId: input.companyId });
+      expect(await service.read(input.companyId, project.id, "A")).toMatchObject({ options: [{ grantId: agentOnly.id, login: "A" }], unavailable: [] });
+    });
     it("uses explicit project consent without a task and journals consent changes", async () => {
       const f = await projectAuthorizationFixture();
       await expect(f.service.resolve(f.request, f.scope)).rejects.toThrow("Authorize this project");

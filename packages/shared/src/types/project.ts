@@ -10,6 +10,13 @@ export interface ProjectGitAuthorization {
   grantId: string | null;
   authorizedByUserId: string | null;
   options: Array<{ grantId: string; connectionName: string; login: string }>;
+  /**
+   * The member's own GitHub grants that cannot be selected yet, with why. Today
+   * the only reason is a connection the connect flow installed for specific
+   * agents instead of the whole company; naming it lets the member extend that
+   * install rather than connect GitHub again.
+   */
+  unavailable?: Array<{ connectionId: string; connectionName: string; login: string; reason: "not_installed_for_company" }>;
 }
 
 export type ProjectWorkspaceSourceType = "local_path" | "git_repo" | "remote_managed" | "non_git_path";
