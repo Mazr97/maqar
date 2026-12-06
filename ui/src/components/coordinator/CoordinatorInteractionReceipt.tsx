@@ -25,7 +25,7 @@ export function CoordinatorInteractionReceipt({ interaction }: { interaction: Is
     <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
     <span className="min-w-0 flex-1">
       <span className="block truncate text-sm font-medium">{label}{target?.type === "issue_document" && target.revisionNumber ? ` · v${target.revisionNumber}` : ""}</span>
-      <span className="block truncate text-xs text-muted-foreground">{interaction.title ?? target?.label ?? "View decision in task"}</span>
+      <span className="block truncate text-xs text-muted-foreground">{interaction.title ?? target?.label ?? tx("View decision in task")}</span>
     </span>
     {interaction.resolvedAt ? <CoordinatorRelativeTime value={interaction.resolvedAt} className="shrink-0 text-xs text-muted-foreground" /> : null}
     <ArrowUpRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

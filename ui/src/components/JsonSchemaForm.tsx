@@ -736,7 +736,7 @@ const SecretField = React.memo(({
       label={label}
       description={
         description ||
-        "Pick an existing organization secret, or paste a raw value (Paperclip will store it as a secret on save)."
+        tx("Pick an existing organization secret, or paste a raw value (Paperclip will store it as a secret on save).")
       }
       required={isRequired}
       error={error}
@@ -979,7 +979,7 @@ const ArrayField = React.memo(({
           }}
         >
           <Plus className="mr-2 h-4 w-4" />
-          {isComplex ? tx("Add item") : "Add"}
+          {isComplex ? tx("Add item") : tx("Add")}
         </Button>
       </div>
 
@@ -991,7 +991,7 @@ const ArrayField = React.memo(({
           >
             <div className="flex-1">
               <div className="mb-2 text-xs font-medium text-muted-foreground">
-                Item {index + 1}
+                {tx("Item")} {index + 1}
               </div>
               <FormField
                 propSchema={itemSchema}

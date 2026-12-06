@@ -103,7 +103,7 @@ export function ComposerFileDropTarget({
         <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-primary bg-primary/5 text-foreground">
           <Upload className="h-10 w-10 text-primary" aria-hidden />
           <p className="text-xl font-semibold">{tx("Drop files to attach")}</p>
-          <p className="text-sm text-muted-foreground">{newTask ? "Add images and files to your new task" : "Add images and files to your message"}</p>
+          <p className="text-sm text-muted-foreground">{newTask ? tx("Add images and files to your new task") : tx("Add images and files to your message")}</p>
         </div>
       </div>, document.body,
     ) : null}

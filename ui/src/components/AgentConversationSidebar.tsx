@@ -89,7 +89,7 @@ export function AgentConversationSidebar({ agents, compact = false, existingChat
       </div>
     </div>
     <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 pb-3 scrollbar-auto-hide">
-      <span role="status" className="sr-only">{loading ? "Loading agents" : `${visible.length} ${visible.length === 1 ? "agent" : "agents"}`}</span>
+      <span role="status" className="sr-only">{loading ? tx("Loading agents") : `${visible.length} ${visible.length === 1 ? "agent" : "agents"}`}</span>
       {historyLoading && <p role="status" className="px-2 text-xs text-muted-foreground">{tx("Loading chat history…")}</p>}
       {historyError && <div role="alert" className="flex flex-col items-start gap-2 px-2 py-3">
         <p className="text-xs text-muted-foreground">{tx("Some chat history couldn’t load.")}</p>
@@ -114,10 +114,10 @@ export function AgentConversationSidebar({ agents, compact = false, existingChat
           <AgentAvatar agent={agent} size={40} />
           <span className="agent-pin-text flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="truncate text-sm font-medium">{agent.name}</span>
-            <span className="truncate text-xs text-muted-foreground">{agent.status === "terminated" ? "Terminated" : agent.title ?? agent.role}</span>
+            <span className="truncate text-xs text-muted-foreground">{agent.status === "terminated" ? tx("Terminated") : agent.title ?? agent.role}</span>
           </span>
-          {unreadCount > 0 ? <Badge variant="ghost" aria-label={`${unreadCount} unread ${unreadCount === 1 ? "message" : "messages"} from ${agent.name}`} className="shrink-0 bg-primary font-mono tabular-nums text-primary-foreground">{unreadCount}</Badge>
-            : unreadIds.has(agent.id) && <span role="img" aria-label={`Unread messages from ${agent.name}`} className="size-2 shrink-0 rounded-full bg-primary" />}
+          {unreadCount > 0 ? <Badge variant="ghost" aria-label={(unreadCount === 1) ? tx("{{unreadCount}} unread message from {{name}}", { unreadCount, name: agent.name }) : tx("{{unreadCount}} unread messages from {{name}}", { unreadCount, name: agent.name })} className="shrink-0 bg-primary font-mono tabular-nums text-primary-foreground">{unreadCount}</Badge>
+            : unreadIds.has(agent.id) && <span role="img" aria-label={tx("Unread messages from {{name}}", { name: agent.name })} className="size-2 shrink-0 rounded-full bg-primary" />}
         </Link>{renderAgentAction?.(agent)}</>;
           return <SortablePinnedRow key={agent.id} id={agent.id} label={agent.name} disabled={!canReorder} className={contactRowClassName}
             data-selected={activeId === agent.id || undefined} data-has-unread={hasUnread || undefined}
@@ -125,8 +125,8 @@ export function AgentConversationSidebar({ agents, compact = false, existingChat
         })}
         </SortablePinnedList>
       </nav> : !agents.length && (historyLoading || historyError) ? null : <div className="flex flex-col items-start gap-2 px-2 py-6">
-        <p className="text-sm font-medium">{agents.length ? "No agents found" : "No chats yet"}</p>
-        <p className="text-xs leading-relaxed text-muted-foreground">{agents.length ? "Try another name or role." : "Choose an agent to start a conversation."}</p>
+        <p className="text-sm font-medium">{agents.length ? tx("No agents found") : tx("No chats yet")}</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">{agents.length ? tx("Try another name or role.") : tx("Choose an agent to start a conversation.")}</p>
         {!agents.length && <Button variant="outline" size="sm" onClick={() => setPickerOpen(true)}>{tx("Choose an agent")}</Button>}
         {agents.length > 0 && <Button variant="outline" size="sm" onClick={focusSearch}>{tx("Clear search")}</Button>}
       </div>}
@@ -138,7 +138,7 @@ export function AgentConversationSidebar({ agents, compact = false, existingChat
     </div>
     {onBrowse && <div className="shrink-0 px-3 py-4">
       <Button variant="ghost" size="sm" className="w-full justify-start gap-2 px-2 text-muted-foreground" onClick={onBrowse}>
-        <Users className="size-4" />Browse all agents
+        <Users className="size-4" />{tx("Browse all agents")}
       </Button>
     </div>}
     {picker}

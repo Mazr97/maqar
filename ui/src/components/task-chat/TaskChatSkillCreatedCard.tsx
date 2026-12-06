@@ -5,7 +5,7 @@ import { useUiText } from "../../i18n/ui-text";
 export function TaskChatSkillCreatedCard({ item, onOpen }: { item: TaskChatSkillCreatedItem; onOpen?: (skillId: string, name: string) => void }) {
   const tx = useUiText();
   return (
-    <article className="rounded-lg border border-border bg-card p-3" aria-label={`Skill created: ${item.name}`}>
+    <article className="rounded-lg border border-border bg-card p-3" aria-label={tx("Skill created: {{name}}", { name: item.name })}>
       <button type="button" className="flex w-full items-start gap-3 text-left" onClick={() => onOpen?.(item.skillId, item.name)}>
         <Wrench className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
         <span className="min-w-0 flex-1 space-y-1">

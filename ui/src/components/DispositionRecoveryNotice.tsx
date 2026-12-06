@@ -122,7 +122,7 @@ export function DispositionRecoveryNotice({ snapshot, createdAt, defaultExpanded
             {!historical && <span className="font-medium text-foreground">{tx("Retry unavailable.")}{" "}</span>}{unavailableReason}
           </p>
         ) : null}
-        {error ? <p role="alert" className="text-sm text-destructive">Couldn’t confirm the retry. {error}</p> : null}
+        {error ? <p role="alert" className="text-sm text-destructive">{tx("Couldn’t confirm the retry. {{error}}", { error })}</p> : null}
         <div className="flex flex-wrap items-center gap-2">
           {!requested && !historical ? (
             <Button size="xs" variant="outline" disabled={pending || Boolean(unavailableReason)} aria-describedby={unavailableReason ? unavailableId : undefined} onClick={() => void retry()}>
@@ -140,7 +140,7 @@ export function DispositionRecoveryNotice({ snapshot, createdAt, defaultExpanded
           <div id={detailsId} className="flex flex-col gap-3 rounded-lg border border-border bg-muted/20 p-3">
             <dl className="flex flex-col gap-2 text-xs">
               <div className="flex flex-wrap justify-between gap-1"><dt className="text-muted-foreground">{tx("Assigned when recovery stopped")}</dt><dd>{agentName}</dd></div>
-              <div className="flex flex-wrap justify-between gap-1"><dt className="text-muted-foreground">{tx("Automatic attempts")}</dt><dd className="font-mono">{snapshot.attemptCount} of {snapshot.maxAttempts}</dd></div>
+              <div className="flex flex-wrap justify-between gap-1"><dt className="text-muted-foreground">{tx("Automatic attempts")}</dt><dd className="font-mono">{tx("{{attemptCount}} of {{maxAttempts}}", { attemptCount: snapshot.attemptCount, maxAttempts: snapshot.maxAttempts })}</dd></div>
               <div className="flex flex-wrap justify-between gap-1"><dt className="text-muted-foreground">{tx("Automatic retries for this recovery")}</dt><dd>{tx("Stopped")}</dd></div>
             </dl>
             <p className="text-xs leading-relaxed text-muted-foreground">{tx("Recovery asked the assigned agent to record an outcome or a next step. Retrying keeps the same task and agent, and checks the task’s current controls before continuing.")}</p>

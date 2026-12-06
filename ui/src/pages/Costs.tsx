@@ -146,7 +146,7 @@ function FinanceSummaryCard({
         <MetricTile
           label={tx("Debits")}
           value={formatCents(debitCents)}
-          subtitle={`${eventCount} total event${eventCount === 1 ? "" : "s"} in range`}
+          subtitle={(eventCount === 1) ? tx("{{eventCount}} total event in range", { eventCount }) : tx("{{eventCount}} total events in range", { eventCount })}
           icon={ArrowUpRight}
         />
         <MetricTile
@@ -613,9 +613,7 @@ export function Costs({
         <p role="alert" className="text-sm text-destructive">{tx("Could not load agent details. Totals below show recorded organization costs.")}</p>
       )}
       {museUsageUnavailable && (
-        <p role="status" className="text-sm text-muted-foreground">
-          {scopedAgent.name}'s Muse activity has no reported usage or cost. Totals below show recorded organization charges only. Paperclip cannot enforce a Muse spend ceiling.
-        </p>
+        <p role="status" className="text-sm text-muted-foreground">{tx("{{name}}'s Muse activity has no reported usage or cost. Totals below show recorded organization charges only. Paperclip cannot enforce a Muse spend ceiling.", { name: scopedAgent.name })}</p>
       )}
       {showSummaryChrome ? (
         <div className="space-y-5">
@@ -698,8 +696,8 @@ export function Costs({
               value={financeData ? formatCents(financeData.summary.netCents) : "—"}
               subtitle={financeData ? (
                 <>
-                  <span className="block whitespace-nowrap">{formatCents(financeData.summary.debitCents)} debits</span>
-                  <span className="block whitespace-nowrap">{formatCents(financeData.summary.creditCents)} credits</span>
+                  <span className="block whitespace-nowrap">{tx("{{debitCents}} debits", { debitCents: formatCents(financeData.summary.debitCents) })}</span>
+                  <span className="block whitespace-nowrap">{tx("{{creditCents}} credits", { creditCents: formatCents(financeData.summary.creditCents) })}</span>
                 </>
               ) : tx("Financial data unavailable")}
               icon={ReceiptText}
@@ -711,8 +709,8 @@ export function Costs({
               icon={ArrowUpRight}
             />
           </div>
-          {subscriptions && Number(subscriptions.subscription.costCents) > 0 && <p className="text-sm text-muted-foreground">Subscription accounts also have {formatCents(Number(subscriptions.subscription.costCents))} in recorded usage charges for this period, separate from monthly fees.</p>}
-          {subscriptions && subscriptions.unknown.eventCount > 0 && <p className="text-sm text-muted-foreground">Other billing usage: {formatTokens(subscriptions.unknown.inputTokens + subscriptions.unknown.cachedInputTokens + subscriptions.unknown.outputTokens)} tokens{Number(subscriptions.unknown.costCents) > 0 ? ` · ${formatCents(Number(subscriptions.unknown.costCents))} in recorded charges` : ""}, included in the inference ledger.</p>}
+          {subscriptions && Number(subscriptions.subscription.costCents) > 0 && <p className="text-sm text-muted-foreground">{tx("Subscription accounts also have {{cents}} in recorded usage charges for this period, separate from monthly fees.", { cents: formatCents(Number(subscriptions.subscription.costCents)) })}</p>}
+          {subscriptions && subscriptions.unknown.eventCount > 0 && <p className="text-sm text-muted-foreground">{tx("Other billing usage:")} {formatTokens(subscriptions.unknown.inputTokens + subscriptions.unknown.cachedInputTokens + subscriptions.unknown.outputTokens)} {tx("tokens")}{Number(subscriptions.unknown.costCents) > 0 ? tx("· {{cents}} in recorded charges", { cents: formatCents(Number(subscriptions.unknown.costCents)) }) : ""}{tx(", included in the inference ledger.")}</p>}
           {subscriptionError && subscriptions && <p role="status" className="text-sm text-muted-foreground">{tx("Showing the last loaded API and subscription usage. Updates will resume automatically.")}</p>}
           {discoverSubscriptions.error && <div role="status" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <p>{tx("Connected accounts could not be checked. Existing subscription estimates are still shown.")}</p>
@@ -799,9 +797,7 @@ export function Costs({
                                 </div>
                                 <div className="text-right text-sm tabular-nums">
                                   <CostAmount costCents={row.costCents} eventCount={row.eventCount} estimatedEventCount={row.estimatedEventCount} />
-                                  <div className="text-xs text-muted-foreground">
-                                    in {formatTokens(row.inputTokens + row.cachedInputTokens)} ({formatTokens(row.cachedInputTokens)} cached) · out {formatTokens(row.outputTokens)}
-                                  </div>
+                                  <div className="text-xs text-muted-foreground">{tx("in {{tokens}} ({{tokens2}} cached) · out {{tokens3}}", { tokens: formatTokens(row.inputTokens + row.cachedInputTokens), tokens2: formatTokens(row.cachedInputTokens), tokens3: formatTokens(row.outputTokens) })}</div>
                                   {(row.apiRunCount > 0 || row.subscriptionRunCount > 0) ? (
                                     <div className="text-xs text-muted-foreground">
                                       {"runs: "}
@@ -841,9 +837,7 @@ export function Costs({
                                             estimatedEventCount={modelRow.estimatedEventCount}
                                             suffix={<span className="ml-1 font-normal text-muted-foreground">({sharePct}%)</span>}
                                           />
-                                          <div className="text-muted-foreground">
-                                            {formatTokens(modelRow.inputTokens + modelRow.cachedInputTokens + modelRow.outputTokens)} tok
-                                          </div>
+                                          <div className="text-muted-foreground">{tx("{{tokens}} tok", { tokens: formatTokens(modelRow.inputTokens + modelRow.cachedInputTokens + modelRow.outputTokens) })}</div>
                                         </div>
                                       </div>
                                     );
@@ -878,7 +872,7 @@ export function Costs({
                             key={row.projectId ?? `unattributed-${index}`}
                             className="flex items-center justify-between gap-3 border border-border px-3 py-2 text-sm"
                           >
-                            <span className="truncate">{row.projectName ?? row.projectId ?? "Unattributed"}</span>
+                            <span className="truncate">{row.projectName ?? row.projectId ?? tx("Unattributed")}</span>
                             <CostAmount costCents={row.costCents} eventCount={row.eventCount} estimatedEventCount={row.estimatedEventCount} />
                           </div>
                         ))
@@ -1000,7 +994,7 @@ export function Costs({
                   return (
                     <section key={scopeType} className="space-y-3">
                       <div>
-                        <h2 className="text-lg font-semibold capitalize">{scopeType === "company" ? "organization" : scopeType} budgets</h2>
+                        <h2 className="text-lg font-semibold capitalize">{scopeType === "company" ? "organization" : scopeType} {tx("budgets")}</h2>
                         <p className="text-sm text-muted-foreground">
                           {scopeType === "company"
                             ? tx("Organization-wide monthly policy.")
@@ -1155,7 +1149,7 @@ export function Costs({
         </TabsContent>
 
         <TabsContent value="finance" className="mt-4 space-y-4">
-          {financeData?.summary.providerReportedCentsExact !== undefined && <p className="text-sm text-muted-foreground">Provider API cost reports: {formatCents(financeData.summary.providerReportedCents ?? 0)}. Report totals overlap invoices and run estimates and are shown separately from recorded charges.</p>}
+          {financeData?.summary.providerReportedCentsExact !== undefined && <p className="text-sm text-muted-foreground">{tx("Provider API cost reports: {{cents}}. Report totals overlap invoices and run estimates and are shown separately from recorded charges.", { cents: formatCents(financeData.summary.providerReportedCents ?? 0) })}</p>}
 
           {showCustomPrompt ? (
             <p className="text-sm text-muted-foreground">{tx("Select a start and end date to load data.")}</p>

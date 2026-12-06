@@ -51,7 +51,9 @@ export function webhookAgentInstructions(
       : [
           uiText("Secret key: {{webhookSecret}}", { webhookSecret }),
           ...(signingMode === "bearer" ? [] : [
-            uiText("If the app asks for a signing secret, paste the secret key above. Paperclip accepts HMAC-SHA256 over the exact request body in {{value}}, formatted sha256=<hex digest>.", { value: signingMode === "fireflies_hmac" ? "X-Hub-Signature" : "X-Hub-Signature or X-Hub-Signature-256" }),
+            signingMode === "fireflies_hmac"
+              ? uiText("If the app asks for a signing secret, paste the secret key above. Paperclip accepts HMAC-SHA256 over the exact request body in X-Hub-Signature, formatted sha256=<hex digest>.")
+              : uiText("If the app asks for a signing secret, paste the secret key above. Paperclip accepts HMAC-SHA256 over the exact request body in X-Hub-Signature or X-Hub-Signature-256, formatted sha256=<hex digest>."),
           ]),
           ...(signingMode === "fireflies_hmac" ? [] : [
             uiText("For apps with custom headers, use Authorization: Bearer {{webhookSecret}}", { webhookSecret }),

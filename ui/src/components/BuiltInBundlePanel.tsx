@@ -77,7 +77,7 @@ function resourceActionCopy(
   if (resource.stockStatus === "stock_update_available") {
     return {
       title: uiText("Update {{label}} to the newest default?", { label }),
-      body: `You haven't edited this, so Paperclip will replace it with the newer shipped version. Nothing you customized is affected, and your adapter credentials and settings are not touched.`,
+      body: uiText("You haven't edited this, so Paperclip will replace it with the newer shipped version. Nothing you customized is affected, and your adapter credentials and settings are not touched."),
       confirmLabel: uiText("Update"),
       triggerLabel: uiText("Update"),
     };
@@ -85,7 +85,7 @@ function resourceActionCopy(
   if (resource.stockStatus === "operator_modified") {
     return {
       title: uiText("Reset {{label}} to the shipped default?", { label }),
-      body: `This replaces your edited version with Paperclip's current default. Your edits can't be recovered. Adapter credentials and settings are not touched.`,
+      body: uiText("This replaces your edited version with Paperclip's current default. Your edits can't be recovered. Adapter credentials and settings are not touched."),
       confirmLabel: uiText("Reset {{label}}", { label }),
       triggerLabel: uiText("Reset"),
     };
@@ -93,7 +93,7 @@ function resourceActionCopy(
   if (resource.stockStatus === "missing") {
     return {
       title: uiText("Recreate {{label}}?", { label }),
-      body: `This resource is missing. Paperclip will recreate it from the shipped default. Adapter credentials and settings are not touched.`,
+      body: uiText("This resource is missing. Paperclip will recreate it from the shipped default. Adapter credentials and settings are not touched."),
       confirmLabel: uiText("Recreate"),
       triggerLabel: uiText("Recreate"),
     };

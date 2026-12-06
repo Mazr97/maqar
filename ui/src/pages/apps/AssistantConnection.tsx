@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
-import { useUiText } from "../../i18n/ui-text";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 export const ASSISTANT_CONNECTION_PATH = "/apps/assistant-connection";
 const connectionsKey = ["mcp-connections"];
@@ -60,7 +60,7 @@ export function AssistantConnectionCard({ onNavigate }: { onNavigate: (href: str
         <h2 className="text-sm font-semibold text-foreground">{tx("Assistant Connection (MCP)")}</h2>
         <p className="mt-0.5 text-xs text-muted-foreground">{tx("Use your Paperclip organization from Codex, Claude, OpenCode, or another assistant.")}</p>
       </div>
-      <Button type="button" size="sm" variant="outline" onClick={() => onNavigate(ASSISTANT_CONNECTION_PATH)} aria-label={`${action} Assistant Connection (MCP)`}>{action}</Button>
+      <Button type="button" size="sm" variant="outline" onClick={() => onNavigate(ASSISTANT_CONNECTION_PATH)} aria-label={tx("{{action}} Assistant Connection (MCP)", { action })}>{action}</Button>
     </div>
     {(connections.isPending || connections.view.kind === "reconnecting") && <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">{tx("Checking your connection status…")}</p>}
     {connections.view.kind === "error" && <div className="border-t border-border px-4 py-3">
@@ -80,12 +80,12 @@ function CopyValue({ value, label }: { value: string; label: string }) {
   return <div className="space-y-2">
     <div className="flex items-start gap-3 rounded-md border border-border bg-muted/30 p-3">
       <pre className={cn("min-w-0 flex-1 overflow-x-auto whitespace-pre-wrap break-words font-mono text-xs leading-relaxed", ANALYTICS_MASK_CLASS)}>{value}</pre>
-      <Button type="button" variant="ghost" size="icon" className="size-8 shrink-0" aria-label={`Copy ${label}`} onClick={async () => {
+      <Button type="button" variant="ghost" size="icon" className="size-8 shrink-0" aria-label={uiText("Copy {{label}}", { label })} onClick={async () => {
         try { await copyTextToClipboard(value); setCopied(true); setError(false); }
         catch { setError(true); }
       }}>{copied ? <Check className="size-4" /> : <Copy className="size-4" />}</Button>
     </div>
-    <p role="status" className="text-xs text-muted-foreground">{error ? "Couldn’t copy. Select and copy the text above." : copied ? "Copied" : null}</p>
+    <p role="status" className="text-xs text-muted-foreground">{error ? uiText("Couldn’t copy. Select and copy the text above.") : copied ? uiText("Copied") : null}</p>
   </div>;
 }
 
@@ -137,10 +137,10 @@ export function AssistantConnection({ initialAssistant = "codex" }: { initialAss
       <details className="space-y-4 text-sm">
         <summary className="cursor-pointer text-muted-foreground">{tx("Set up manually")}</summary>
         <Tabs value={assistant} onValueChange={value => setAssistant(value as Assistant)} className="min-w-0"><div className="overflow-x-auto overflow-y-hidden scrollbar-none border-b border-border"><TabsList variant="line" className="min-w-full justify-start" aria-label={tx("Assistant setup instructions")}>{Object.entries(assistants).map(([value, name]) => <TabsTrigger key={value} value={value} className="flex-none"><AssistantIcon assistant={value as Assistant} />{name}</TabsTrigger>)}</TabsList></div></Tabs>
-        <section className="space-y-4" aria-label={`Set up ${assistants[assistant]}`}>
-          {mcpSetupSteps(serverUrl, assistant).map((step, index) => <div key={`${assistant}-${index}`} className="space-y-2"><p className="text-sm text-muted-foreground">{step.text}</p>{step.code && <CopyValue value={step.code} label={`${assistants[assistant]} setup step ${index + 1}`} />}</div>)}
+        <section className="space-y-4" aria-label={tx("Set up {{assistants}}", { assistants: assistants[assistant] })}>
+          {mcpSetupSteps(serverUrl, assistant).map((step, index) => <div key={`${assistant}-${index}`} className="space-y-2"><p className="text-sm text-muted-foreground">{step.text}</p>{step.code && <CopyValue value={step.code} label={tx("{{assistants}} setup step {{index}}", { assistants: assistants[assistant], index: index + 1 })} />}</div>)}
           {assistant !== "browser" && <p className="text-sm text-muted-foreground">{mcpAuthorizationHandoffInstructions}</p>}
-          <p className="text-sm">{tx("Choose")}{" "}<strong>{selectedCompany.name}</strong>, review access, then click <strong>{tx("Connect organization")}</strong>.</p>
+          <p className="text-sm">{tx("Choose")}{" "}<strong>{selectedCompany.name}</strong>{tx(", review access, then click")} <strong>{tx("Connect organization")}</strong>.</p>
           <p className="text-xs text-muted-foreground">{tx("Creating tasks and adding comments may start agent work using the organization’s configured execution budget.")}</p>
         </section>
         <CopyValue value={serverUrl} label={tx("MCP server URL")} />
@@ -151,9 +151,9 @@ export function AssistantConnection({ initialAssistant = "codex" }: { initialAss
       {(connections.isPending || connections.view.kind === "reconnecting") && <p className="text-sm text-muted-foreground">{tx("Loading connections…")}</p>}
       {revoke.error && <p role="alert" className="text-sm text-destructive">{tx("Couldn’t revoke this connection. Try again.")}{" "}<button type="button" className="underline" onClick={() => void connections.refetch()}>{tx("Refresh")}</button></p>}
       {connections.view.kind === "error" && <QueryErrorState error={connections.error} action="load your connections" onRetry={connections.view.retry} retrying={connections.view.isFetching} />}
-      {connections.loaded && connections.rows.length === 0 && <p className="text-sm text-muted-foreground">No assistants connected to {selectedCompany.name} yet.</p>}
+      {connections.loaded && connections.rows.length === 0 && <p className="text-sm text-muted-foreground">{tx("No assistants connected to {{name}} yet.", { name: selectedCompany.name })}</p>}
       <div className="divide-y divide-border">{connections.rows.map(row => <div key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-        <div className="min-w-0 flex-1 space-y-1"><Identity name={assistantConnectionDisplayName(row)} avatarUrl={row.user?.image} initials={deriveInitials(row.user?.name ?? "You")} className="font-medium" /><p className="text-xs text-muted-foreground">{`Connected as you · ${row.scopes.includes("paperclip:write") ? "Read and write" : "Read only"}${row.scopes.includes("paperclip:configure") ? " · Configure agents, projects and skills" : ""}`}</p></div>
+        <div className="min-w-0 flex-1 space-y-1"><Identity name={assistantConnectionDisplayName(row)} avatarUrl={row.user?.image} initials={deriveInitials(row.user?.name ?? "You")} className="font-medium" /><p className="text-xs text-muted-foreground">{(row.scopes.includes("paperclip:write")) ? ((row.scopes.includes("paperclip:configure")) ? tx("Connected as you · Read and write · Configure agents, projects and skills") : tx("Connected as you · Read and write")) : ((row.scopes.includes("paperclip:configure")) ? tx("Connected as you · Read only · Configure agents, projects and skills") : tx("Connected as you · Read only"))}</p></div>
         <Button variant="outline" size="sm" disabled={revoke.isPending} onClick={() => revoke.mutate(row.id)} aria-label={tx("Revoke {{row}}", { row: assistantConnectionDisplayName(row) })}>{tx("Revoke")}</Button>
       </div>)}</div>
     </section>

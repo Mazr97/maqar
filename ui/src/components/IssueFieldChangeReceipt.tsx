@@ -5,6 +5,7 @@ import {
   readIssueChangeReceipt,
 } from "../lib/issue-change-receipt";
 import { cn } from "../lib/utils";
+import { uiText } from "../i18n/ui-text";
 
 /**
  * Field-level audit receipt under an `issue.updated` row in the activity stream
@@ -85,11 +86,11 @@ export function IssueFieldChangeReceipt({
           />
           {responsibleUserName ? (
             <>
-              for <span className="text-foreground">{responsibleUserName}</span>
+              {uiText("for")} <span className="text-foreground">{responsibleUserName}</span>
               {" · "}
             </>
           ) : null}
-          authorized by {reason}
+          {uiText("authorized by")} {reason}
         </p>
       ) : null}
     </div>

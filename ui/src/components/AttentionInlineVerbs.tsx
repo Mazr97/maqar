@@ -121,7 +121,7 @@ export function FailedRunActions({
         {issueId && (
           <Button type="button" size="sm" disabled={retry.isPending} onClick={() => retry.mutate()}>
             {retry.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            Retry run
+            {tx("Retry run")}
           </Button>
         )}
       </DecisionCardFooter>
@@ -143,7 +143,7 @@ export function FailedRunActions({
       {issueId && (
         <Button type="button" size="sm" disabled={retry.isPending} onClick={() => retry.mutate()}>
           {retry.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
-          Retry
+          {tx("Retry")}
         </Button>
       )}
     </ActionsFooter>
@@ -234,8 +234,8 @@ export function BudgetAlertActions({
     return <>
       <NeedsYouPanel>
         <div className="flex items-baseline justify-between gap-3">
-          <span className="truncate text-(length:--text-compact) font-medium text-foreground">{`${formatCents(observed)} spent of ${formatCents(limit)}`}</span>
-          <span className="shrink-0 text-xs text-muted-foreground">{`${percent}% used`}</span>
+          <span className="truncate text-(length:--text-compact) font-medium text-foreground">{tx("{{cents}} spent of {{cents2}}", { cents: formatCents(observed), cents2: formatCents(limit) })}</span>
+          <span className="shrink-0 text-xs text-muted-foreground">{tx("{{percent}}% used", { percent })}</span>
         </div>
         <div className="h-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={tx("Budget used")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(percent, 100)}>
           <div className={cn("h-full rounded-full", !isWarning || percent >= 100 ? "bg-destructive" : "bg-amber-500")} style={{ width: `${Math.min(percent, 100)}%` }} />
@@ -266,7 +266,7 @@ export function BudgetAlertActions({
     <div className="space-y-3" data-attention-budget-actions>
       <p className="text-sm text-muted-foreground">
         {tx("Spend is {{observed}} of a {{limit}} limit.", { observed: formatCents(observed), limit: formatCents(limit) })}
-        {isWarning ? " This warning does not pause work." : " Work in this scope is paused."}
+        {isWarning ? tx("This warning does not pause work.") : tx("Work in this scope is paused.")}
       </p>
       {limitInput}
       {tooLow && <p className="text-xs text-destructive">{tx("The new limit must be more than the current spend.")}</p>}

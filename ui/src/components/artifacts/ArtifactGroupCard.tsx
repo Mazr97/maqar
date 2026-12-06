@@ -5,6 +5,7 @@ import { Link } from "@/lib/router";
 import { ArtifactPreview } from "@/components/artifacts/ArtifactCard";
 import { formatDate } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { uiText } from "../../i18n/ui-text";
 
 interface ArtifactGroupCardProps {
   group: CompanyArtifactGroup;
@@ -80,7 +81,7 @@ export function ArtifactGroupCard({ group, to }: ArtifactGroupCardProps) {
           <div className="mt-0.5 flex items-center gap-1.5 text-(length:--text-micro) text-muted-foreground/65">
             <span>{countLabel}</span>
             <span className="text-muted-foreground/50">·</span>
-            <span>Updated {formatDate(group.updatedAt)}</span>
+            <span>{uiText("Updated {{date}}", { date: formatDate(group.updatedAt) })}</span>
           </div>
         </div>
       </Link>

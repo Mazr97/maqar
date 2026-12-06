@@ -60,7 +60,7 @@ export function BudgetPolicyCard({
   let reservationCents: string | null = null;
   try { if (!reservation.trim().startsWith("-")) reservationCents = usdToCents(reservation.trim()); } catch { /* Shown as invalid input below. */ }
   const reservationSection = onReservationChange ? <div className="space-y-2">
-    <label className="text-sm">Reserve per run (USD)
+    <label className="text-sm">{tx("Reserve per run (USD)")}
       <Input aria-label={tx("Reserve per run (USD)")} aria-invalid={reservationCents === null} aria-describedby={reservationCents === null ? reservationErrorId : undefined}
         value={reservation} onChange={event => setReservation(event.target.value)} inputMode="decimal" />
     </label>
@@ -98,7 +98,7 @@ export function BudgetPolicyCard({
         <div className="text-(length:--text-micro) uppercase tracking-(--tracking-caps) text-muted-foreground">{tx("Observed")}</div>
         <div className="mt-2 text-xl font-semibold tabular-nums">{formatCents(summary.observedAmount)}</div>
         <div className="mt-1 text-xs text-muted-foreground">
-          {summary.amount > 0 ? `${summary.utilizationPercent}% of limit` : tx("No cap configured")}
+          {summary.amount > 0 ? tx("{{utilizationPercent}}% of limit", { utilizationPercent: summary.utilizationPercent }) : tx("No cap configured")}
         </div>
       </div>
       <div>
@@ -107,7 +107,7 @@ export function BudgetPolicyCard({
           {summary.amount > 0 ? formatCents(summary.amount) : tx("Disabled")}
         </div>
         <div className="mt-1 text-xs text-muted-foreground">
-          Soft alert at {summary.warnPercent}%{summary.paused && summary.pauseReason ? ` · ${summary.pauseReason} pause` : ""}
+          {tx("Soft alert at")} {summary.warnPercent}%{summary.paused && summary.pauseReason ? tx("· {{pauseReason}} pause", { pauseReason: summary.pauseReason }) : ""}
         </div>
       </div>
     </div>
@@ -117,7 +117,7 @@ export function BudgetPolicyCard({
         <div className="text-(length:--text-micro) uppercase tracking-(--tracking-caps) text-muted-foreground">{tx("Observed")}</div>
         <div className="mt-2 text-xl font-semibold tabular-nums">{formatCents(summary.observedAmount)}</div>
         <div className="mt-1 text-xs text-muted-foreground">
-          {summary.amount > 0 ? `${summary.utilizationPercent}% of limit` : tx("No cap configured")}
+          {summary.amount > 0 ? tx("{{utilizationPercent}}% of limit", { utilizationPercent: summary.utilizationPercent }) : tx("No cap configured")}
         </div>
       </div>
       <div className="rounded-xl border border-border/70 bg-black/[0.18] px-4 py-3">
@@ -126,7 +126,7 @@ export function BudgetPolicyCard({
           {summary.amount > 0 ? formatCents(summary.amount) : tx("Disabled")}
         </div>
         <div className="mt-1 text-xs text-muted-foreground">
-          Soft alert at {summary.warnPercent}%{summary.paused && summary.pauseReason ? ` · ${summary.pauseReason} pause` : ""}
+          {tx("Soft alert at")} {summary.warnPercent}%{summary.paused && summary.pauseReason ? tx("· {{pauseReason}} pause", { pauseReason: summary.pauseReason }) : ""}
         </div>
       </div>
     </div>
@@ -134,9 +134,9 @@ export function BudgetPolicyCard({
 
   const progressSection = (
     <div className="space-y-2">
-      {summary.pendingRunCount > 0 && <p className="text-sm text-destructive">{summary.pendingRunCount} completed runs await accounting.</p>}
+      {summary.pendingRunCount > 0 && <p className="text-sm text-destructive">{tx("{{pendingRunCount}} completed runs await accounting.", { pendingRunCount: summary.pendingRunCount })}</p>}
       {summary.unpricedEventCount > 0 && (
-        <p className="text-sm text-destructive">{summary.unpricedEventCount} usage events are unpriced. Known spend excludes their unknown cost.</p>
+        <p className="text-sm text-destructive">{tx("{{unpricedEventCount}} usage events are unpriced. Known spend excludes their unknown cost.", { unpricedEventCount: summary.unpricedEventCount })}</p>
       )}
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>{tx("Remaining")}</span>
@@ -194,7 +194,7 @@ export function BudgetPolicyCard({
         }}
         disabled={!canSave || isSaving || parsedDraft === null}
       >
-        {isSaving ? "Saving..." : summary.amount > 0 ? tx("Update budget") : tx("Set budget")}
+        {isSaving ? tx("Saving...") : summary.amount > 0 ? tx("Update budget") : tx("Set budget")}
       </Button>
     </div>
   ) : null;

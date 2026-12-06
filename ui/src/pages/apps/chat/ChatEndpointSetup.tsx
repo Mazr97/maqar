@@ -132,9 +132,7 @@ export function ChatConnectionPurpose({ provider, onChat, onTools, slackLabels }
         <ChatSetupNavigation labels={provider === "slack" ? slackLabels ?? ["Choose agent", "Connect"] : undefined} step={0} availableStep={0} onSelect={onChat} />
         <div>
           <h1 className="text-xl font-bold">{tx("Choose how to connect")}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            What should this {providerNames[provider]} connection do?
-          </p>
+          <p className="mt-1 text-sm text-muted-foreground">{tx("What should this {{providerNames}} connection do?", { providerNames: providerNames[provider] })}</p>
         </div>
         <div className="grid gap-3">
           <button
@@ -147,10 +145,7 @@ export function ChatConnectionPurpose({ provider, onChat, onTools, slackLabels }
               <span className="block text-sm font-semibold">
                 {tx("Chat with an agent")}
               </span>
-              <span className="mt-1 block text-sm text-muted-foreground">
-                People in {providerNames[provider]} can start and continue
-                Paperclip tasks.
-              </span>
+              <span className="mt-1 block text-sm text-muted-foreground">{tx("People in {{providerNames}} can start and continue Paperclip tasks.", { providerNames: providerNames[provider] })}</span>
             </span>
           </button>
           <button
@@ -165,10 +160,7 @@ export function ChatConnectionPurpose({ provider, onChat, onTools, slackLabels }
               <span className="block text-sm font-semibold">
                 {tx("Use this connection as an agent tool")}
               </span>
-              <span className="mt-1 block text-sm text-muted-foreground">
-                Let agents use {providerNames[provider]} actions and data while
-                they work.
-              </span>
+              <span className="mt-1 block text-sm text-muted-foreground">{tx("Let agents use {{providerNames}} actions and data while they work.", { providerNames: providerNames[provider] })}</span>
             </span>
           </button>
         </div>
@@ -561,8 +553,7 @@ function ChatSdkEndpointSetup() {
                 {tx("Which agent do you want to chat with?")}
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                This agent is permanent for the connection. Connect another
-                channel to represent a different agent.
+                {tx("This agent is permanent for the connection. Connect another channel to represent a different agent.")}
               </p>
             </div>
             {endpoint ? (
@@ -597,7 +588,7 @@ function ChatSdkEndpointSetup() {
                 {createEndpoint.isPending && (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 )}
-                Continue
+                {tx("Continue")}
               </Button>
             </SetupWizardFooter>
           </>
@@ -679,13 +670,13 @@ function ChatSdkEndpointSetup() {
                 {tx("Success")}
               </h1>
               <p className="flex flex-wrap items-center justify-center gap-2 text-base text-muted-foreground">
-                <span>You can now talk to {selectedAgent?.name ?? endpoint.assignedAgentName} in Slack</span>
+                <span>{tx("You can now talk to {{name}} in Slack", { name: selectedAgent?.name ?? endpoint.assignedAgentName })}</span>
                 <img src="/brands/apps/slack.svg" alt="" aria-hidden="true" className="size-6" />
               </p>
               <Button asChild variant="link"><a href={slackConversationUrl(endpoint, identitySettled ? userId : null)} target="_blank" rel="noopener noreferrer">{tx("Open Slack")}{" "}<ExternalLink className="size-4" /></a></Button>
             </div>
             <Button disabled={testConnection.isPending} onClick={finishSetup}>
-              {testConnection.isPending && <Loader2 className="size-4 animate-spin" />}Done
+              {testConnection.isPending && <Loader2 className="size-4 animate-spin" />}{tx("Done")}
             </Button>
           </div> : <TryStep
             endpointId={endpoint.id}
@@ -809,7 +800,7 @@ function ProviderConnectStep({
       <p className="text-sm font-medium">{label}</p>
       <div className="rounded-lg border border-border bg-muted p-3 font-mono text-xs break-all">
         {value ??
-          "This endpoint is unavailable. Check the server's public URL."}
+          tx("This endpoint is unavailable. Check the server's public URL.")}
       </div>
     </div>
   );
@@ -953,29 +944,25 @@ function ProviderConnectStep({
     return (
       <div className="space-y-5">
         <div>
-          <h1 className="text-xl font-bold">Connect {agentName} to Discord</h1>
+          <h1 className="text-xl font-bold">{tx("Connect {{agentName}} to Discord", { agentName })}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {repairing
-              ? "Reconnect verifies this same Discord application and server installation. It does not add or remove the bot from the server. Leave fields blank to reuse saved credentials."
+              ? tx("Reconnect verifies this same Discord application and server installation. It does not add or remove the bot from the server. Leave fields blank to reuse saved credentials.")
               : tx("Create one dedicated Discord application and bot for this Paperclip agent.")}
           </p>
         </div>
       <ol className="list-decimal space-y-2 pl-5 text-sm">
           <li>
-            In Discord Developer Portal, create an application. Copy its
-            Application ID from General Information.
+            {tx("In Discord Developer Portal, create an application. Copy its Application ID from General Information.")}
           </li>
           <li>
-            Open Bot, create the bot, enable Message Content Intent, then reset
-            and copy its token.
+            {tx("Open Bot, create the bot, enable Message Content Intent, then reset and copy its token.")}
           </li>
           <li>
-            Enable Developer Mode in Discord, right-click the target server, and
-            copy its Server ID.
+            {tx("Enable Developer Mode in Discord, right-click the target server, and copy its Server ID.")}
           </li>
           <li>
-            Enter those values below, then use the generated install link to add
-            the bot to that server.
+            {tx("Enter those values below, then use the generated install link to add the bot to that server.")}
           </li>
         </ol>
         <Button
@@ -984,7 +971,7 @@ function ProviderConnectStep({
             openProviderSetup("https://discord.com/developers/applications")
           }
         >
-          Open Discord Developer Portal <ExternalLink />
+          {tx("Open Discord Developer Portal")} <ExternalLink />
         </Button>
         {field("applicationId", "Application ID", "text")}
         {field("guildId", "Server ID", "text")}
@@ -992,15 +979,12 @@ function ProviderConnectStep({
         {installUrl && (
           <Button asChild variant="outline">
             <a href={installUrl} target="_blank" rel="noreferrer">
-              Install bot in this server <ExternalLink />
+              {tx("Install bot in this server")} <ExternalLink />
             </a>
           </Button>
         )}
         <p className="text-sm text-muted-foreground">
-          The install link grants only View Channels, Send Messages, Create
-          Public Threads, Send Messages in Threads, Read Message History, Add
-          Reactions, Embed Links, and Attach Files. Paperclip still requires
-          each discovered channel to be enabled in Access.
+          {tx("The install link grants only View Channels, Send Messages, Create Public Threads, Send Messages in Threads, Read Message History, Add Reactions, Embed Links, and Attach Files. Paperclip still requires each discovered channel to be enabled in Access.")}
         </p>
         <Button
           disabled={
@@ -1024,20 +1008,20 @@ function ProviderConnectStep({
     return (
       <div className="space-y-5">
         <div>
-          <h1 className="text-xl font-bold">Create {agentName} in Telegram</h1>
+          <h1 className="text-xl font-bold">{tx("Create {{agentName}} in Telegram", { agentName })}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {repairing
-              ? "Reconnect verifies this same BotFather bot and automatically refreshes its Paperclip webhook and command menu. It does not recreate the bot or change its chat memberships. Leave the token blank to reuse the saved credential."
+              ? tx("Reconnect verifies this same BotFather bot and automatically refreshes its Paperclip webhook and command menu. It does not recreate the bot or change its chat memberships. Leave the token blank to reuse the saved credential.")
               : tx("Create a bot with BotFather, then paste the token it gives you.")}
           </p>
         </div>
         <ol className="list-decimal space-y-2 pl-5 text-sm">
           <li>
-            Open BotFather and send <code>/newbot</code>.
+            {tx("Open BotFather and send")} <code>/newbot</code>.
           </li>
           <li>{tx("Enter the bot display name.")}</li>
           <li>
-            Choose an available username ending in <code>bot</code>.
+            {tx("Choose an available username ending in")} <code>bot</code>.
           </li>
         </ol>
         <p className="rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
@@ -1051,13 +1035,12 @@ function ProviderConnectStep({
           variant="outline"
           onClick={() => openProviderSetup("https://t.me/BotFather")}
         >
-          Open BotFather <ExternalLink />
+          {tx("Open BotFather")} <ExternalLink />
         </Button>
         {field("botToken", "Bot token")}
         {(!endpoint.setup?.webhookUrl || automaticSlack && !endpoint.setup?.slackOAuthCallbackUri?.startsWith("https://")) && (
           <p className="text-sm text-destructive">
-            Configure a public HTTPS URL for this Paperclip instance before
-            connecting Telegram.
+            {tx("Configure a public HTTPS URL for this Paperclip instance before connecting Telegram.")}
           </p>
         )}
         <Button
@@ -1079,43 +1062,25 @@ function ProviderConnectStep({
     return (
       <div className="space-y-5">
         <div>
-          <h1 className="text-xl font-bold">
-            Connect {agentName} to Microsoft Teams
-          </h1>
+          <h1 className="text-xl font-bold">{tx("Connect {{agentName}} to Microsoft Teams", { agentName })}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {repairing
-              ? "Reconnect verifies this same Microsoft app, tenant, and bot identity. It does not upload or reinstall the Teams app. Leave fields blank to reuse saved credentials."
+              ? tx("Reconnect verifies this same Microsoft app, tenant, and bot identity. It does not upload or reinstall the Teams app. Leave fields blank to reuse saved credentials.")
               : tx("Use your own Microsoft app credentials for this bot.")}
           </p>
         </div>
         <p className="rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
-          This setup requires a Microsoft 365 work or school organization where
-          you can register an Entra app, create an Azure Bot, and upload or
-          install a Teams app. Personal or free Teams accounts at teams.live.com
-          cannot complete this setup. This release supports Microsoft 365
-          commercial cloud tenants only; GCC, GCC High, DoD, and Microsoft 365
-          operated by 21Vianet are not supported yet.
+          {tx("This setup requires a Microsoft 365 work or school organization where you can register an Entra app, create an Azure Bot, and upload or install a Teams app. Personal or free Teams accounts at teams.live.com cannot complete this setup. This release supports Microsoft 365 commercial cloud tenants only; GCC, GCC High, DoD, and Microsoft 365 operated by 21Vianet are not supported yet.")}
         </p>
         <ol className="list-decimal space-y-2 pl-5 text-sm">
           <li>
-            In Microsoft Entra, create a single-tenant app registration. Copy
-            its Application (client) ID and Directory (tenant) ID, then create a
-            client secret and copy its value.
+            {tx("In Microsoft Entra, create a single-tenant app registration. Copy its Application (client) ID and Directory (tenant) ID, then create a client secret and copy its value.")}
           </li>
           <li>
-            In Azure, create an Azure Bot. Choose Single Tenant, use that
-            Application ID, set its messaging endpoint to the Paperclip URL
-            below, and add the Microsoft Teams channel.
+            {tx("In Azure, create an Azure Bot. Choose Single Tenant, use that Application ID, set its messaging endpoint to the Paperclip URL below, and add the Microsoft Teams channel.")}
           </li>
           <li>
-            In Teams Developer Portal, create an app, add a bot with the same
-            Application ID, then apply the manifest settings shown below. The
-            block binds the Teams resource-specific consent permissions to that
-            Entra app; these are not Microsoft Graph permissions in Entra. These
-            permissions let the installed app receive every message in a team or
-            group chat without an @mention, so describe that access to
-            installers. Download the package and install it in the target team
-            or group chat.
+            {tx("In Teams Developer Portal, create an app, add a bot with the same Application ID, then apply the manifest settings shown below. The block binds the Teams resource-specific consent permissions to that Entra app; these are not Microsoft Graph permissions in Entra. These permissions let the installed app receive every message in a team or group chat without an @mention, so describe that access to installers. Download the package and install it in the target team or group chat.")}
           </li>
         </ol>
         <div className="flex flex-wrap gap-2">
@@ -1125,7 +1090,7 @@ function ProviderConnectStep({
               target="_blank"
               rel="noreferrer"
             >
-              Open Microsoft Entra <ExternalLink />
+              {tx("Open Microsoft Entra")} <ExternalLink />
             </a>
           </Button>
           <Button asChild variant="outline">
@@ -1134,7 +1099,7 @@ function ProviderConnectStep({
               target="_blank"
               rel="noreferrer"
             >
-              Create Azure Bot <ExternalLink />
+              {tx("Create Azure Bot")} <ExternalLink />
             </a>
           </Button>
           <Button asChild variant="outline">
@@ -1143,7 +1108,7 @@ function ProviderConnectStep({
               target="_blank"
               rel="noreferrer"
             >
-              Open Teams Developer Portal <ExternalLink />
+              {tx("Open Teams Developer Portal")} <ExternalLink />
             </a>
           </Button>
         </div>
@@ -1160,57 +1125,43 @@ function ProviderConnectStep({
               {tx("Microsoft portal field map")}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Use these exact portal sections and reuse the same Application ID
-              in all three places.
+              {tx("Use these exact portal sections and reuse the same Application ID in all three places.")}
             </p>
           </div>
           <ol className="list-decimal space-y-3 pl-5 text-sm">
             <li>
-              <strong>{tx("Microsoft Entra admin center · App registrations")}</strong>:
-              select <strong>{tx("New registration")}</strong>, choose{" "}
+              <strong>{tx("Microsoft Entra admin center · App registrations")}</strong>{tx(": select")} <strong>{tx("New registration")}</strong>{tx(", choose")}{" "}
               <strong>
                 {tx("Accounts in this organizational directory only (Single tenant)")}
               </strong>
-              , then select <strong>{tx("Register")}</strong>. Copy{" "}
-              <strong>{tx("Application (client) ID")}</strong> and{" "}
-              <strong>{tx("Directory (tenant) ID")}</strong>. Under{" "}
-              <strong>{tx("Certificates & secrets · Client secrets")}</strong>,
-              select <strong>{tx("New client secret")}</strong> and copy its{" "}
-              <strong>{tx("Value")}</strong>, not its Secret ID.
+              {tx(", then select")} <strong>{tx("Register")}</strong>{tx(". Copy")}{" "}
+              <strong>{tx("Application (client) ID")}</strong> {tx("and")}{" "}
+              <strong>{tx("Directory (tenant) ID")}</strong>{tx(". Under")}{" "}
+              <strong>{tx("Certificates & secrets · Client secrets")}</strong>{tx(", select")} <strong>{tx("New client secret")}</strong> {tx("and copy its")}{" "}
+              <strong>{tx("Value")}</strong>{tx(", not its Secret ID.")}
             </li>
             <li>
-              <strong>{tx("Azure · Create Azure Bot")}</strong>: set{" "}
-              <strong>{tx("Microsoft App ID")}</strong> to{" "}
-              <strong>{tx("Single Tenant")}</strong>, set <strong>{tx("Creation type")}</strong>{" "}
-              to <strong>{tx("Use existing app registration")}</strong>, and enter the
-              Application ID and Tenant ID above. After creation, open{" "}
-              <strong>{tx("Settings · Configuration")}</strong> and paste the Paperclip{" "}
-              <strong>{tx("Messaging endpoint")}</strong>; then open{" "}
-              <strong>{tx("Settings · Channels")}</strong> and enable{" "}
+              <strong>{tx("Azure · Create Azure Bot")}</strong>{tx(": set")}{" "}
+              <strong>{tx("Microsoft App ID")}</strong> {tx("to")}{" "}
+              <strong>{tx("Single Tenant")}</strong>{tx(", set")} <strong>{tx("Creation type")}</strong>{" "}
+              {tx("to")} <strong>{tx("Use existing app registration")}</strong>{tx(", and enter the Application ID and Tenant ID above. After creation, open")}{" "}
+              <strong>{tx("Settings · Configuration")}</strong> {tx("and paste the Paperclip")}{" "}
+              <strong>{tx("Messaging endpoint")}</strong>{tx("; then open")}{" "}
+              <strong>{tx("Settings · Channels")}</strong> {tx("and enable")}{" "}
               <strong>{tx("Microsoft Teams")}</strong>.
             </li>
             <li>
-              <strong>{tx("Teams Developer Portal · Apps")}</strong>: select{" "}
-              <strong>{tx("New app")}</strong>. Under{" "}
-              <strong>{tx("Configure · App features · Bot")}</strong>, add an existing
-              bot using the same Application ID; enable{" "}
-              <strong>{tx("Personal")}</strong>, <strong>{tx("Team")}</strong>, and{" "}
-              <strong>{tx("Group chat")}</strong> scopes plus file support. Under{" "}
-              <strong>{tx("Configure · Permissions")}</strong>, add the two RSC{" "}
-              <strong>{tx("Application")}</strong> permissions shown below. Complete the
-              required app details and icons, explain that the app can receive
-              every message in an installed team or group chat, then download
-              the app package.
+              <strong>{tx("Teams Developer Portal · Apps")}</strong>{tx(": select")}{" "}
+              <strong>{tx("New app")}</strong>{tx(". Under")}{" "}
+              <strong>{tx("Configure · App features · Bot")}</strong>{tx(", add an existing bot using the same Application ID; enable")}{" "}
+              <strong>{tx("Personal")}</strong>, <strong>{tx("Team")}</strong>{tx(", and")}{" "}
+              <strong>{tx("Group chat")}</strong> {tx("scopes plus file support. Under")}{" "}
+              <strong>{tx("Configure · Permissions")}</strong>{tx(", add the two RSC")}{" "}
+              <strong>{tx("Application")}</strong> {tx("permissions shown below. Complete the required app details and icons, explain that the app can receive every message in an installed team or group chat, then download the app package.")}
             </li>
             <li>
-              <strong>{tx("Microsoft Teams · Apps · Manage your apps")}</strong>: select{" "}
-              <strong>{tx("Upload an app · Upload a custom app")}</strong>, choose the
-              downloaded package, and install it in each intended personal chat,
-              group chat, or team. One team install covers its standard
-              channels. Private and shared channels require a separate app
-              installation and are not supported by this release. If upload is
-              unavailable, a Teams administrator must enable or approve custom
-              apps.
+              <strong>{tx("Microsoft Teams · Apps · Manage your apps")}</strong>{tx(": select")}{" "}
+              <strong>{tx("Upload an app · Upload a custom app")}</strong>{tx(", choose the downloaded package, and install it in each intended personal chat, group chat, or team. One team install covers its standard channels. Private and shared channels require a separate app installation and are not supported by this release. If upload is unavailable, a Teams administrator must enable or approve custom apps.")}
             </li>
           </ol>
         </section>
@@ -1239,38 +1190,21 @@ function ProviderConnectStep({
           </Button>
         </div>
         <p className="text-sm text-muted-foreground">
-          Enter the Application / Client ID above before copying so the block
-          contains the real bot identity. This block contains the
-          Paperclip-specific fields to verify in Developer Portal or merge into
-          a complete Teams app manifest. It is not a complete app package;
-          Developer Portal supplies the remaining required metadata and packages
-          the manifest with your app icons.
+          {tx("Enter the Application / Client ID above before copying so the block contains the real bot identity. This block contains the Paperclip-specific fields to verify in Developer Portal or merge into a complete Teams app manifest. It is not a complete app package; Developer Portal supplies the remaining required metadata and packages the manifest with your app icons.")}
         </p>
         <p className="text-sm text-muted-foreground">
-          Paperclip does not use Teams single sign-on in this release. The
-          copied <code>webApplicationInfo</code> entry only associates the RSC
-          permissions with the same Entra Application ID. Its nonempty resource
-          is an RSC placeholder; you do not need to register an Entra
-          Application ID URI or add delegated Microsoft Graph permissions.
+          {tx("Paperclip does not use Teams single sign-on in this release. The copied")} <code>webApplicationInfo</code> {tx("entry only associates the RSC permissions with the same Entra Application ID. Its nonempty resource is an RSC placeholder; you do not need to register an Entra Application ID URI or add delegated Microsoft Graph permissions.")}
         </p>
         <p className="text-sm text-muted-foreground">
-          The two application RSC permissions let the bot receive every message,
-          without an @mention, in each team or group chat where it is installed.
-          Paperclip retains and acts only on messages admitted by your Paperclip
-          reach and access rules. Make this provider access clear in the app
-          description shown to installers.
+          {tx("The two application RSC permissions let the bot receive every message, without an @mention, in each team or group chat where it is installed. Paperclip retains and acts only on messages admitted by your Paperclip reach and access rules. Make this provider access clear in the app description shown to installers.")}
         </p>
         <p className="text-sm text-muted-foreground">
-          This release supports personal chats, group chats, and standard team
-          channels—not private channels. <code>supportsFiles: true</code>{" "}
-          enables native file receipt and consent-based sending in personal
-          chats; channel and group-chat files need a separate Microsoft Graph
-          connection and are not ingested here.
+          {tx("This release supports personal chats, group chats, and standard team channels—not private channels.")} <code>supportsFiles: true</code>{" "}
+          {tx("enables native file receipt and consent-based sending in personal chats; channel and group-chat files need a separate Microsoft Graph connection and are not ingested here.")}
         </p>
         {!endpoint.setup?.messagingEndpoint && (
           <p className="text-sm text-destructive">
-            Configure a public HTTPS URL for this Paperclip instance before
-            connecting Microsoft Teams.
+            {tx("Configure a public HTTPS URL for this Paperclip instance before connecting Microsoft Teams.")}
           </p>
         )}
         <Button
@@ -1304,41 +1238,33 @@ function ProviderConnectStep({
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {repairing
-              ? "Reconnect verifies this same App and installation, then updates its webhook URL, secret, and secure delivery settings. It does not reinstall the App or change repository access. Leave App ID and private key blank to reuse saved credentials. Keep Webhooks · Active enabled in GitHub; send a test conversation after reconnecting."
+              ? tx("Reconnect verifies this same App and installation, then updates its webhook URL, secret, and secure delivery settings. It does not reinstall the App or change repository access. Leave App ID and private key blank to reuse saved credentials. Keep Webhooks · Active enabled in GitHub; send a test conversation after reconnecting.")
               : tx("Configure its webhook and permissions, then verify the App with Paperclip.")}
           </p>
         </div>
         {!repairing && (
           <ol className="list-decimal space-y-2 pl-5 text-sm">
             <li>
-              Under the target user or organization, create a new GitHub App.
-              Give it a globally unique name (34 characters or fewer), use the
-              Paperclip homepage URL below, and leave user authorization off.
+              {tx("Under the target user or organization, create a new GitHub App. Give it a globally unique name (34 characters or fewer), use the Paperclip homepage URL below, and leave user authorization off.")}
             </li>
             <li>
-              Keep <strong>{tx("Webhooks · Active")}</strong> on. Enter the Paperclip
-              webhook URL and the Paperclip-generated webhook secret below, and
-              keep <strong>{tx("Enable SSL verification")}</strong> selected.
+              {tx("Keep")} <strong>{tx("Webhooks · Active")}</strong> {tx("on. Enter the Paperclip webhook URL and the Paperclip-generated webhook secret below, and keep")} <strong>{tx("Enable SSL verification")}</strong> {tx("selected.")}
             </li>
             <li>
-              Under Repository permissions, set <strong>{tx("Issues")}</strong> and{" "}
-              <strong>{tx("Pull requests")}</strong> to{" "}
-              <strong>{tx("Read & write")}</strong>. Leave every other permission at
-              its default; Metadata remains read-only.
+              {tx("Under Repository permissions, set")} <strong>{tx("Issues")}</strong> {tx("and")}{" "}
+              <strong>{tx("Pull requests")}</strong> {tx("to")}{" "}
+              <strong>{tx("Read & write")}</strong>{tx(". Leave every other permission at its default; Metadata remains read-only.")}
             </li>
             <li>
-              Subscribe to <strong>{tx("Issue comment")}</strong> (
+              {tx("Subscribe to")} <strong>{tx("Issue comment")}</strong> (
               <code>issue_comment</code>),{" "}
               <strong>{tx("Pull request review comment")}</strong> (
-              <code>pull_request_review_comment</code>). GitHub sends{" "}
-              <code>installation</code> and{" "}
-              <code>installation_repositories</code> to every GitHub App
-              automatically; they are not selectable here.
+              <code>pull_request_review_comment</code>{tx("). GitHub sends")}{" "}
+              <code>installation</code> {tx("and")}{" "}
+              <code>installation_repositories</code> {tx("to every GitHub App automatically; they are not selectable here.")}
             </li>
             <li>
-              Choose <strong>{tx("Only on this account")}</strong>, create the App, copy
-              its App ID, generate one private key, then install it on the
-              selected repositories.
+              {tx("Choose")} <strong>{tx("Only on this account")}</strong>{tx(", create the App, copy its App ID, generate one private key, then install it on the selected repositories.")}
             </li>
           </ol>
         )}
@@ -1520,8 +1446,7 @@ function ProviderConnectStep({
         </div>
         {(!endpoint.setup?.webhookUrl || automaticSlack && !endpoint.setup?.slackOAuthCallbackUri?.startsWith("https://")) && (
           <p className="text-sm text-destructive">
-            Configure a public HTTPS URL for this Paperclip instance before
-            connecting GitHub.
+            {tx("Configure a public HTTPS URL for this Paperclip instance before connecting GitHub.")}
           </p>
         )}
         <Button
@@ -1544,28 +1469,28 @@ function ProviderConnectStep({
       </div>
     );
   const slackRequestUrlInstructions = <ol className="list-decimal space-y-2 pl-5 text-sm">
-      <li><a className="underline underline-offset-4" href={endpoint.setup?.slackRegistration?.appId ? `https://api.slack.com/apps/${encodeURIComponent(endpoint.setup.slackRegistration.appId)}/event-subscriptions` : "https://api.slack.com/apps"} target="_blank" rel="noopener noreferrer">{tx("Open Slack app Settings")}{" "}<ExternalLink className="inline size-3" /></a> and choose <strong>{slackApp.appName}</strong>.</li>
+      <li><a className="underline underline-offset-4" href={endpoint.setup?.slackRegistration?.appId ? `https://api.slack.com/apps/${encodeURIComponent(endpoint.setup.slackRegistration.appId)}/event-subscriptions` : "https://api.slack.com/apps"} target="_blank" rel="noopener noreferrer">{tx("Open Slack app Settings")}{" "}<ExternalLink className="inline size-3" /></a> {tx("and choose")} <strong>{slackApp.appName}</strong>.</li>
       <li>{tx("Choose")}{" "}<strong>{tx("Event Subscriptions")}</strong>.</li>
-      <li>{tx("Beside the prefilled")}{" "}<strong>{tx("Request URL")}</strong>, click <strong>{tx("Retry")}</strong> if it isn&apos;t verified. Save changes if Slack asks.</li>
+      <li>{tx("Beside the prefilled")}{" "}<strong>{tx("Request URL")}</strong>{tx(", click")} <strong>{tx("Retry")}</strong> {tx("if it isn't verified. Save changes if Slack asks.")}</li>
     </ol>;
   if (slackStage === "finish")
     return (
       <div className="space-y-5">
         <div>
-          <h1 className="text-xl font-bold">{automaticSlack ? "Send a message to your agent" : "Verify Slack connection"}</h1>
+          <h1 className="text-xl font-bold">{automaticSlack ? tx("Send a message to your agent") : tx("Verify Slack connection")}</h1>
           {!automaticSlack && <p className="mt-1 text-sm text-muted-foreground">{tx("Slack needs to confirm that it can reach your Paperclip instance.")}</p>}
         </div>
         {automaticSlack ? <Button asChild variant="outline"><a href={slackConversationUrl(endpoint, identitySettled ? userId : null)} target="_blank" rel="noopener noreferrer">{tx("Open Slack")}{" "}<ExternalLink className="size-4" /></a></Button> : slackRequestUrlInstructions}
         {endpoint.setup?.webhookVerifiedAt ? (
           <p role="status" className="flex items-center gap-2 text-sm">
             <CheckCircle2 className="size-4 text-(--status-task-done)" />
-            Your Slack connection is working.{pending ? automaticSlack ? " Finishing setup…" : " Opening the message test…" : ""}
+            {tx("Your Slack connection is working.")}{pending ? automaticSlack ? tx("Finishing setup…") : tx("Opening the message test…") : ""}
           </p>
         ) : slackVerificationError ? (
           <p role="alert" className="text-sm text-destructive">{tx("Couldn't check verification. We'll keep trying; check your connection if this continues.")}</p>
         ) : (
           <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" /> {automaticSlack ? "Waiting for your message…" : "Waiting for Slack. We’ll continue automatically."}
+            <Loader2 className="size-4 animate-spin" /> {automaticSlack ? tx("Waiting for your message…") : tx("Waiting for Slack. We’ll continue automatically.")}
           </p>
         )}
         <SlackSetupAdvanced label={automaticSlack ? tx("Didn’t work?") : tx("Troubleshooting")}>
@@ -1579,7 +1504,7 @@ function ProviderConnectStep({
             endpoint.setup?.step === "provider_setup" ? onAction("verify") : onSlackVerificationContinue()
           }>
             {pending && <Loader2 className="size-4 animate-spin" />}
-            Continue
+            {tx("Continue")}
           </Button>}
         </div>
       </div>
@@ -1593,8 +1518,7 @@ function ProviderConnectStep({
           <div className="space-y-1">
             <p className="text-sm font-semibold">{tx("Public HTTPS URL required")}</p>
             <p className="text-sm">
-              Slack needs a public HTTPS URL to send messages to Paperclip.
-              Configure one for this instance before creating or connecting your Slack app.
+              {tx("Slack needs a public HTTPS URL to send messages to Paperclip. Configure one for this instance before creating or connecting your Slack app.")}
             </p>
             <a
               href="https://docs.paperclip.ing/reference/deploy/https/"
@@ -1608,7 +1532,7 @@ function ProviderConnectStep({
         </div>
       )}
       <div>
-        <h1 className="text-xl font-bold">{endpoint.setup?.slackSetupMethod === "managed" ? "Connect to Slack" : slackStage === "app" ? automaticSlack ? "App configuration access token" : "Create a Slack app" : automaticSlack ? "Install Slack app" : "Add Slack credentials"}</h1>
+        <h1 className="text-xl font-bold">{endpoint.setup?.slackSetupMethod === "managed" ? tx("Connect to Slack") : slackStage === "app" ? automaticSlack ? tx("App configuration access token") : tx("Create a Slack app") : automaticSlack ? tx("Install Slack app") : tx("Add Slack credentials")}</h1>
         {repairing && !automaticSlack && (
           <p className="mt-1 text-sm text-muted-foreground">
             {tx("Reconnect verifies or replaces credentials for this same Slack app. It does not reinstall the app or change its workspace or channel membership. Leave credentials blank to reuse the saved values.")}
@@ -1677,7 +1601,7 @@ function ProviderConnectStep({
                   }, 1000);
                 }}
               >
-                Create Slack app <ExternalLink />
+                {tx("Create Slack app")} <ExternalLink />
               </Button>
             )}
           </div>
@@ -1708,8 +1632,8 @@ function ProviderConnectStep({
           <ul id="slack-bot-token-help" className="list-disc space-y-1 pl-5 text-sm">
             <li>
               <a href="https://api.slack.com/apps" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-                Open Slack app Settings <ExternalLink className="inline size-3" />
-              </a> and choose <strong>{slackApp.appName}</strong>.
+                {tx("Open Slack app Settings")} <ExternalLink className="inline size-3" />
+              </a> {tx("and choose")} <strong>{slackApp.appName}</strong>.
             </li>
             <li>{tx("Choose")}{" "}<strong>{tx("OAuth & Permissions")}</strong></li>
             <li>{tx("Copy and paste your")}{" "}<strong>{tx("Bot OAuth Token")}</strong></li>
@@ -1725,7 +1649,7 @@ function ProviderConnectStep({
           />
           {slackBotTokenInvalid && (
             <p id="slack-bot-token-warning" role="alert" className="text-sm text-destructive">
-              Your Bot User OAuth Token must start with <code>xoxb-</code>. Copy it from <strong>{tx("OAuth & Permissions")}</strong>.
+              {tx("Your Bot User OAuth Token must start with")} <code>xoxb-</code>{tx(". Copy it from")} <strong>{tx("OAuth & Permissions")}</strong>.
             </p>
           )}
         </section>
@@ -1734,8 +1658,8 @@ function ProviderConnectStep({
           <ul id="slack-signing-secret-help" className="list-disc space-y-1 pl-5 text-sm">
             <li>
               <a href="https://api.slack.com/apps" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-                Open Slack app Settings <ExternalLink className="inline size-3" />
-              </a> and choose <strong>{slackApp.appName}</strong>.
+                {tx("Open Slack app Settings")} <ExternalLink className="inline size-3" />
+              </a> {tx("and choose")} <strong>{slackApp.appName}</strong>.
             </li>
             <li>{tx("Choose")}{" "}<strong>{tx("Basic Information")}</strong></li>
             <li>{tx("Copy and paste your")}{" "}<strong>{tx("Signing Secret")}</strong></li>
@@ -1751,7 +1675,7 @@ function ProviderConnectStep({
           />
           {slackSigningSecretHasTokenPrefix && (
             <p id="slack-signing-secret-warning" role="alert" className="text-sm text-destructive">
-              Use the <strong>{tx("Signing Secret")}</strong>, NOT an app or bot token. The Signing Secret has no token prefix.
+              {tx("Use the")} <strong>{tx("Signing Secret")}</strong>{tx(", NOT an app or bot token. The Signing Secret has no token prefix.")}
             </p>
           )}
         </section>
@@ -1922,9 +1846,7 @@ function TryStep({
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-bold">
-          Try {agentName} in {providerNames[provider]}
-        </h1>
+        <h1 className="text-xl font-bold">{tx("Try {{agentName}} in {{providerNames}}", { agentName, providerNames: providerNames[provider] })}</h1>
         {provider !== "slack" && <p className="mt-1 text-sm text-muted-foreground">
           {tx("Complete this real conversation to finish setup.")}
         </p>}
@@ -1956,17 +1878,17 @@ function TryStep({
           </Button>
         </div>
       ) : null}
-      {provider === "imessage-photon" && botUsername && <div className="space-y-2"><Button variant="outline" onClick={() => { void copyTextToClipboard(botUsername).then(() => { setNumberCopied(true); setCopyError(null); }, () => setCopyError("Could not copy the number. Select it in the instructions below.")); }}>{numberCopied ? "Number copied" : `Copy ${botUsername}`}</Button>{copyError && <p role="alert" className="text-sm text-destructive">{copyError}</p>}</div>}
+      {provider === "imessage-photon" && botUsername && <div className="space-y-2"><Button variant="outline" onClick={() => { void copyTextToClipboard(botUsername).then(() => { setNumberCopied(true); setCopyError(null); }, () => setCopyError("Could not copy the number. Select it in the instructions below.")); }}>{numberCopied ? tx("Number copied") : tx("Copy {{botUsername}}", { botUsername })}</Button>{copyError && <p role="alert" className="text-sm text-destructive">{copyError}</p>}</div>}
       {provider === "slack" ? (
         <>
           <ol className="list-decimal space-y-4 pl-5 text-sm">
-            <li>{slackAccount?.status === "linked" ? <Button asChild variant="outline"><a href={providerUrl ?? "https://app.slack.com"} target="_blank" rel="noopener noreferrer">{slackAccount.dmChannelId ? tx("Open your Slack DM") : tx("Open Slack")}<ExternalLink /></a></Button> : <>Open a channel and invite {botMention} if needed.</>}</li>
+            <li>{slackAccount?.status === "linked" ? <Button asChild variant="outline"><a href={providerUrl ?? "https://app.slack.com"} target="_blank" rel="noopener noreferrer">{slackAccount.dmChannelId ? tx("Open your Slack DM") : tx("Open Slack")}<ExternalLink /></a></Button> : <>{tx("Open a channel and invite {{botMention}} if needed.", { botMention })}</>}</li>
             <li>
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
                 <code>{slackTestMessage}</code>
                 <Button size="sm" variant="ghost" onClick={() => {
                   void copyTextToClipboard(slackTestMessage).then(() => { setCommandCopied(true); setCommandCopyError(false); }, () => setCommandCopyError(true));
-                }}><Copy className="size-4" />{commandCopied ? "Copied" : "Copy message"}</Button>
+                }}><Copy className="size-4" />{commandCopied ? tx("Copied") : tx("Copy message")}</Button>
               </div>
               {slackAccount?.status !== "linked" && <p className="mt-2 text-muted-foreground">{tx("Select the bot from Slack’s @mention suggestions.")}</p>}
             </li>
@@ -1974,7 +1896,7 @@ function TryStep({
           </ol>
           {commandCopyError && <p role="alert" className="text-sm text-destructive">{tx("Couldn't copy. Select and copy the command above.")}</p>}
           <SetupWizardFooter onSaveExit={onSaveExit} disabled={pending}>
-            <Button disabled={pending} onClick={onTest}>{pending && <Loader2 className="size-4 animate-spin" />}Done</Button>
+            <Button disabled={pending} onClick={onTest}>{pending && <Loader2 className="size-4 animate-spin" />}{tx("Done")}</Button>
           </SetupWizardFooter>
         </>
       ) : <>
@@ -1985,13 +1907,13 @@ function TryStep({
         {providerUrl && (
           <Button asChild variant="outline">
             <a href={providerUrl} target="_blank" rel="noopener noreferrer">
-              Open {providerNames[provider]} <ExternalLink />
+              {tx("Open")} {providerNames[provider]} <ExternalLink />
             </a>
           </Button>
         )}
         <Button disabled={pending} onClick={onTest}>
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-          I've sent the test message
+          {tx("I've sent the test message")}
         </Button>
       </div>
       </>}

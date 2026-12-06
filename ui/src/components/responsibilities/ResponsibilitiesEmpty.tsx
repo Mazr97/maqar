@@ -24,7 +24,7 @@ export function ResponsibilitiesEmpty({ companyId, onAdd }: { companyId: string;
         <Button asChild variant="ghost">
           <Link to={`/chats/${encodeURIComponent(agentRouteRef(agent))}`}>
             <Bot aria-hidden="true" />
-            Ask {agent.name} to draft them
+            {tx("Ask")} {agent.name} {tx("to draft them")}
           </Link>
         </Button>
       ) : null}

@@ -13,9 +13,10 @@ export interface ComposerRunSettings {
 }
 
 export const DEFAULT_COMPOSER_RUN_SETTINGS: ComposerRunSettings = { model: null, effort: null, fast: false };
+const effortLabel = (text: string) => uiText(text, { context: "effort" });
 export const EFFORT_LABELS: Record<string, string> = {
-  off: "Off", minimal: "Minimal", low: "Low", medium: "Medium", high: "High",
-  xhigh: uiText("Extra High"), max: "Max", ultra: "Ultra",
+  off: effortLabel("Off"), minimal: effortLabel("Minimal"), low: effortLabel("Low"), medium: effortLabel("Medium"), high: effortLabel("High"),
+  xhigh: effortLabel("Extra High"), max: effortLabel("Max"), ultra: effortLabel("Ultra"),
 };
 
 const MODEL_ADAPTERS = new Set([

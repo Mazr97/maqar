@@ -94,10 +94,9 @@ export function ToolsAccess() {
             </span>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            For tools that aren't in the gallery. You'll need details from the tool's documentation.
-            Most people never need this — if the app you want is in the gallery,{" "}
+            {tx("For tools that aren't in the gallery. You'll need details from the tool's documentation. Most people never need this — if the app you want is in the gallery,")}{" "}
             <Link to="/apps" className="font-medium text-primary hover:underline">
-              connect it there instead
+              {tx("connect it there instead")}
             </Link>
             .
           </p>
@@ -124,7 +123,7 @@ export function ToolsAccess() {
 
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Wrench className="h-3.5 w-3.5" />
-          Looking for the developer surface?{" "}
+          {tx("Looking for the developer surface?")}{" "}
           <Link to={advancedTabHref("profiles")} className="font-medium text-primary hover:underline">
             {tx("Open developer tools")}
           </Link>

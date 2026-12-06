@@ -128,7 +128,7 @@ export function ResponsibilitiesHomeLayout({
             <NeedsYouSection companyId={companyId} responsibilities={active} agents={agents} onNewTask={onNewTask} />
             {healthFilter ? (
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                <span>Showing only {RESPONSIBILITY_HEALTH_LABEL[healthFilter].toLowerCase()}.</span>
+                <span>{tx("Showing only {{lowerCase}}.", { lowerCase: RESPONSIBILITY_HEALTH_LABEL[healthFilter].toLowerCase() })}</span>
                 <Button size="xs" variant="ghost" onClick={() => setHealthFilter(null)}>{tx("Show all")}</Button>
               </div>
             ) : null}

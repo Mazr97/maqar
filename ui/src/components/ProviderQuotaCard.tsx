@@ -150,9 +150,9 @@ export function ProviderQuotaCard({
               {providerDisplayName(provider)}
             </CardTitle>
             <CardDescription className="text-xs mt-0.5">
-              <span className="font-mono">{formatTokens(totalInputTokens)}</span> in
+              <span className="font-mono">{formatTokens(totalInputTokens)}</span> {tx("in")}
               {" · "}
-              <span className="font-mono">{formatTokens(totalOutputTokens)}</span> out
+              <span className="font-mono">{formatTokens(totalOutputTokens)}</span> {tx("out")}
               {(totalApiRuns > 0 || totalSubRuns > 0) && (
                 <span className="ml-1.5">
                   ·{" "}
@@ -178,7 +178,7 @@ export function ProviderQuotaCard({
               label={tx("Period spend")}
               percentUsed={budgetPct}
               leftLabel={formatCents(totalCostCents)}
-              rightLabel={`${Math.round(budgetPct)}% of company budget`}
+              rightLabel={tx("{{budgetPct}}% of company budget", { budgetPct: Math.round(budgetPct) })}
               showDeficitNotch={showDeficitNotch}
             />
             <QuotaBar
@@ -211,9 +211,7 @@ export function ProviderQuotaCard({
                     <div key={w} className="space-y-1">
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <span className="font-mono text-muted-foreground w-6 shrink-0">{w}</span>
-                        <span className="text-muted-foreground font-mono flex-1">
-                          {formatTokens(tokens)} tok
-                        </span>
+                        <span className="text-muted-foreground font-mono flex-1">{tx("{{tokens}} tok", { tokens: formatTokens(tokens) })}</span>
                         <span className="font-medium tabular-nums">{formatCents(cents)}</span>
                       </div>
                       <div className="h-2 w-full border border-border overflow-hidden">
@@ -239,17 +237,17 @@ export function ProviderQuotaCard({
                 {tx("Subscription")}
               </p>
               <p className="text-xs text-muted-foreground">
-                <span className="font-mono text-foreground">{totalSubRuns}</span> runs
+                <span className="font-mono text-foreground">{totalSubRuns}</span> {tx("runs")}
                 {" · "}
                 {totalSubTokens > 0 && (
                   <>
-                    <span className="font-mono text-foreground">{formatTokens(totalSubTokens)}</span> total
+                    <span className="font-mono text-foreground">{formatTokens(totalSubTokens)}</span> {tx("total")}
                     {" · "}
                   </>
                 )}
-                <span className="font-mono text-foreground">{formatTokens(totalSubInputTokens)}</span> in
+                <span className="font-mono text-foreground">{formatTokens(totalSubInputTokens)}</span> {tx("in")}
                 {" · "}
-                <span className="font-mono text-foreground">{formatTokens(totalSubOutputTokens)}</span> out
+                <span className="font-mono text-foreground">{formatTokens(totalSubOutputTokens)}</span> {tx("out")}
               </p>
               {subSharePct > 0 && (
                 <>
@@ -259,9 +257,7 @@ export function ProviderQuotaCard({
                       style={{ width: `${subSharePct}%` }}
                     />
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    {Math.round(subSharePct)}% of token usage via subscription
-                  </p>
+                  <p className="text-xs text-muted-foreground">{tx("{{round}}% of token usage via subscription", { round: Math.round(subSharePct) })}</p>
                 </>
               )}
             </div>
@@ -290,9 +286,7 @@ export function ProviderQuotaCard({
                         </span>
                       </div>
                       <div className="flex items-center gap-3 shrink-0 tabular-nums text-xs">
-                        <span className="text-muted-foreground">
-                          {formatTokens(rowTokens)} tok
-                        </span>
+                        <span className="text-muted-foreground">{tx("{{rowTokens}} tok", { rowTokens: formatTokens(rowTokens) })}</span>
                         <span className="font-medium">{formatCents(row.costCents)}</span>
                       </div>
                     </div>
@@ -301,13 +295,13 @@ export function ProviderQuotaCard({
                       <div
                         className="absolute inset-y-0 left-0 bg-primary/60 transition-(--tp-width) duration-150"
                         style={{ width: `${tokenPct}%` }}
-                        title={`${Math.round(tokenPct)}% of provider tokens`}
+                        title={tx("{{tokenPct}}% of provider tokens", { tokenPct: Math.round(tokenPct) })}
                       />
                       {/* cost share overlay — narrower, opaque, shows relative cost weight */}
                       <div
                         className="absolute inset-y-0 left-0 bg-primary/85 transition-(--tp-width) duration-150"
                         style={{ width: `${costPct}%` }}
-                        title={`${Math.round(costPct)}% of provider cost`}
+                        title={tx("{{costPct}}% of provider cost", { costPct: Math.round(costPct) })}
                       />
                     </div>
                   </div>
@@ -365,7 +359,7 @@ export function ProviderQuotaCard({
                             {qw.valueLabel != null ? (
                               <span className="font-medium tabular-nums">{qw.valueLabel}</span>
                             ) : qw.usedPercent != null ? (
-                              <span className="font-medium tabular-nums">{qw.usedPercent}% used</span>
+                              <span className="font-medium tabular-nums">{tx("{{usedPercent}}% used", { usedPercent: qw.usedPercent })}</span>
                             ) : null}
                           </div>
                           {qw.usedPercent != null && fillColor != null && (
@@ -381,9 +375,7 @@ export function ProviderQuotaCard({
                               {qw.detail}
                             </p>
                           ) : qw.resetsAt ? (
-                            <p className="text-xs text-muted-foreground">
-                              resets {new Date(qw.resetsAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
-                            </p>
+                            <p className="text-xs text-muted-foreground">{tx("resets {{undefined}}", { undefined: new Date(qw.resetsAt).toLocaleDateString(undefined, { month: "short", day: "numeric" }) })}</p>
                           ) : null}
                         </div>
                       );

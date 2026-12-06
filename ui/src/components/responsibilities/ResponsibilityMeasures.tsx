@@ -54,11 +54,11 @@ export function ResponsibilityStandingSummary({
           {tx("Where things stand")}
         </h3>
         <p className="text-xs text-muted-foreground tabular-nums">
-          {total === 1 ? "1 responsibility" : `${total} responsibilities`}
+          {total === 1 ? tx("1 responsibility") : `${total} responsibilities`}
         </p>
       </div>
       <HealthBar counts={counts} />
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role={onSelect ? "group" : undefined} aria-label={onSelect ? "Filter by status" : undefined}>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role={onSelect ? "group" : undefined} aria-label={onSelect ? tx("Filter by status") : undefined}>
         {RESPONSIBILITY_HEALTH_ORDER.map((health) => {
           const content = (
             <>

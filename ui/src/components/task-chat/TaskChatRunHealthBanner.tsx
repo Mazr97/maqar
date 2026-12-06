@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { ChevronRight, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { TaskChatItem } from "./task-chat-model";
-import { useUiText } from "../../i18n/ui-text";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 /** One MCP server that the harness could not start for this run. */
 export interface TaskChatMcpStartupFailure {
@@ -53,7 +53,7 @@ function failureLine(failure: TaskChatMcpStartupFailure) {
   return (
     <>
       <span className="font-medium text-foreground">{failure.serverName}</span>
-      <span> MCP server failed to start</span>
+      <span> {uiText("MCP server failed to start")}</span>
       {failure.reason ? <span className="text-muted-foreground">: {failure.reason}</span> : null}
     </>
   );
@@ -88,8 +88,8 @@ export function TaskChatRunHealthBanner({ failures }: { failures: readonly TaskC
         <span className={cn("min-w-0 flex-1", open ? "whitespace-normal break-words" : "truncate")}>
           {single ? failureLine(single) : (
             <>
-              <span className="font-medium text-foreground">{failures.length} MCP servers</span>
-              <span> failed to start: </span>
+              <span className="font-medium text-foreground">{tx("{{length}} MCP servers", { length: failures.length })}</span>
+              <span> {tx("failed to start:")} </span>
               <span className="text-muted-foreground">{failures.map((failure) => failure.serverName).join(", ")}</span>
             </>
           )}

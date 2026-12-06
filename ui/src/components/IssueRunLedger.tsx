@@ -705,8 +705,8 @@ export function IssueRunLedgerContent({
             <span className="font-medium text-foreground">{tx("Child work")}</span>
             <span className="text-muted-foreground">
               {children.active.length > 0
-                ? `${children.active.length} active, ${children.done} done, ${children.cancelled} cancelled`
-                : `all ${children.total} terminal (${children.done} done, ${children.cancelled} cancelled)`}
+                ? tx("{{length}} active, {{done}} done, {{cancelled}} cancelled", { length: children.active.length, done: children.done, cancelled: children.cancelled })
+                : tx("all {{total}} terminal ({{done}} done, {{cancelled}} cancelled)", { total: children.total, done: children.done, cancelled: children.cancelled })}
             </span>
           </div>
           {children.active.length > 0 ? (
@@ -728,7 +728,7 @@ export function IssueRunLedgerContent({
               ))}
               {children.active.length > 4 ? (
                 <span className="rounded-md border border-border px-2 py-1 text-(length:--text-micro) text-muted-foreground">
-                  +{children.active.length - 4} more
+                  +{children.active.length - 4} {tx("more")}
                 </span>
               ) : null}
             </div>
@@ -751,21 +751,21 @@ export function IssueRunLedgerContent({
               : tx("Output silence watchdog warning")}
           </p>
           <p className="mt-1">
-            Latest active run has been silent for{" "}
+            {tx("Latest active run has been silent for")}{" "}
             {formatSilenceAge(latestSilentRun.outputSilence.silenceAgeMs) ??
-              "an extended period"}
+              tx("an extended period")}
             .
             {latestSilentRun.outputSilence.evaluationIssueIdentifier ? (
               <>
                 {" "}
-                Review{" "}
+                {tx("Review")}{" "}
                 <Link
                   to={`/issues/${latestSilentRun.outputSilence.evaluationIssueIdentifier}`}
                   className="font-medium underline underline-offset-2"
                 >
                   {latestSilentRun.outputSilence.evaluationIssueIdentifier}
                 </Link>{" "}
-                for recovery context.
+                {tx("for recovery context.")}
               </>
             ) : null}
           </p>
@@ -884,14 +884,14 @@ export function IssueRunLedgerContent({
                   >
                     {run.runId.slice(0, 8)}
                   </Link>
-                  <span>by {agentName}</span>
+                  <span>{tx("by {{agentName}}", { agentName })}</span>
                   {onBehalfOfLabel ? (
                     <span
                       data-testid="run-on-behalf-of"
                       className="min-w-0 max-w-full truncate text-muted-foreground"
                       title={tx("Acting on behalf of {{onBehalfOfLabel}}", { onBehalfOfLabel })}
                     >
-                      on behalf of{" "}
+                      {tx("on behalf of")}{" "}
                       <span className="text-foreground">{onBehalfOfLabel}</span>
                     </span>
                   ) : null}
@@ -901,7 +901,7 @@ export function IssueRunLedgerContent({
                   {run.isLive && !isWaitingToStart(run) ? (
                     <span className="inline-flex items-center gap-1 rounded-md border border-blue-500/30 bg-blue-500/10 px-1.5 py-0.5 text-(length:--text-micro) text-blue-700 dark:text-blue-300">
                       <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
-                      live
+                      {tx("live")}
                     </span>
                   ) : null}
                   <ProviderTraceStatusBadge
@@ -985,7 +985,7 @@ export function IssueRunLedgerContent({
                     ) : null}
                     {retryState.retryOfRunId ? (
                       <p>
-                        Retry of{" "}
+                        {tx("Retry of")}{" "}
                         <Link
                           to={`/agents/${run.agentId}/runs/${retryState.retryOfRunId}`}
                           className="font-mono text-foreground hover:underline"
@@ -1019,7 +1019,7 @@ export function IssueRunLedgerContent({
                 ) : nextAction ? (
                   <div className="min-w-0 rounded-md bg-accent/40 px-2 py-1.5 text-xs leading-5">
                     <span className="font-medium text-foreground">
-                      Next action:{" "}
+                      {tx("Next action:")}{" "}
                     </span>
                     <span className="break-words text-muted-foreground">
                       <ProviderLimitMessage>{nextAction}</ProviderLimitMessage>
@@ -1031,7 +1031,7 @@ export function IssueRunLedgerContent({
           })}
           {feedItems.length > 20 ? (
             <div className="px-3 py-2 text-xs text-muted-foreground">
-              {feedItems.length - 20} older items not shown
+              {feedItems.length - 20} {tx("older items not shown")}
             </div>
           ) : null}
         </div>

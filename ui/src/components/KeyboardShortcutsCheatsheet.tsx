@@ -107,7 +107,7 @@ export function KeyboardShortcutsCheatsheetContent() {
       </div>
       <div className="border-t border-border px-5 py-3">
         <p className="text-xs text-muted-foreground">
-          Press <KeyCap>{tx("Esc")}</KeyCap> to close &middot; Shortcuts are disabled in text fields
+          {tx("Press")} <KeyCap>{tx("Esc")}</KeyCap> {tx("to close · Shortcuts are disabled in text fields")}
         </p>
       </div>
     </>

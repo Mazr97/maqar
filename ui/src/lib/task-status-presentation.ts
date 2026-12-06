@@ -25,18 +25,18 @@ export interface TaskStatusPresentation {
 }
 
 export function taskStatusLabel(status: string): string {
-  return status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return uiText(status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()));
 }
 
 function blockedAttentionLabel(blockerAttention: IssueBlockerAttention | null | undefined) {
-  if (!blockerAttention || blockerAttention.state === "none") return "Blocked";
+  if (!blockerAttention || blockerAttention.state === "none") return uiText("Blocked");
 
   if (blockerAttention.reason === "active_child") {
     const count = blockerAttention.coveredBlockerCount;
     if (count === 1 && blockerAttention.sampleBlockerIdentifier) {
       return uiText("Blocked · waiting on active sub-task {{sampleBlockerIdentifier}}", { sampleBlockerIdentifier: blockerAttention.sampleBlockerIdentifier });
     }
-    if (count === 1) return "Blocked · waiting on 1 active sub-task";
+    if (count === 1) return uiText("Blocked · waiting on 1 active sub-task");
     return uiText("Blocked · waiting on {{n}} active sub-tasks", { n: count });
   }
 
@@ -45,7 +45,7 @@ function blockedAttentionLabel(blockerAttention: IssueBlockerAttention | null | 
     if (count === 1 && blockerAttention.sampleBlockerIdentifier) {
       return uiText("Blocked · covered by active dependency {{sampleBlockerIdentifier}}", { sampleBlockerIdentifier: blockerAttention.sampleBlockerIdentifier });
     }
-    if (count === 1) return "Blocked · covered by 1 active dependency";
+    if (count === 1) return uiText("Blocked · covered by 1 active dependency");
     return uiText("Blocked · covered by {{n}} active dependencies", { n: count });
   }
 
@@ -53,7 +53,7 @@ function blockedAttentionLabel(blockerAttention: IssueBlockerAttention | null | 
     const count = blockerAttention.stalledBlockerCount;
     const leaf = blockerAttention.sampleStalledBlockerIdentifier ?? blockerAttention.sampleBlockerIdentifier;
     if (count === 1 && leaf) return uiText("Blocked · review stalled on {{leaf}}", { leaf });
-    if (count === 1) return "Blocked · review stalled with no clear next step";
+    if (count === 1) return uiText("Blocked · review stalled with no clear next step");
     return uiText("Blocked · {{n}} reviews stalled with no clear next step", { n: count });
   }
 
@@ -67,7 +67,7 @@ function blockedAttentionLabel(blockerAttention: IssueBlockerAttention | null | 
     return uiText("Blocked · {{attentionCopy}}", { attentionCopy });
   }
 
-  return "Blocked";
+  return uiText("Blocked");
 }
 
 /**

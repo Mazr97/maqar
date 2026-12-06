@@ -81,8 +81,8 @@ function ConfigurationEditor({ agent, initial, onDirtyChange, onSaved, onSavingC
 
   const save = useMutation({
     mutationFn: async () => {
-      if (!validation.document) throw new Error(validation.error ?? "Invalid YAML");
-      if (reloadRequired) throw new Error("Reload saved before saving again.");
+      if (!validation.document) throw new Error(validation.error ?? tx("Invalid YAML"));
+      if (reloadRequired) throw new Error(tx("Reload saved before saving again."));
       return saveAgentConfiguration(saved, validation.document,
         receipt => { if (active.current) setReceipts(current => [...current, receipt]); },
         label => { if (active.current) setProgress(label); });
@@ -134,13 +134,13 @@ function ConfigurationEditor({ agent, initial, onDirtyChange, onSaved, onSavingC
         <p className="font-medium">{receipt.label}</p>
         {receipt.token ? <>
           <p className="text-muted-foreground">{tx("Copy this key now. It won’t be shown again after leaving this page.")}</p>
-          <input readOnly aria-label={`${receipt.label} token`} value={receipt.token} className="w-full rounded-md border border-border bg-muted p-2 font-mono text-sm" />
+          <input readOnly aria-label={tx("{{label}} token", { label: receipt.label })} value={receipt.token} className="w-full rounded-md border border-border bg-muted p-2 font-mono text-sm" />
         </> : <p className="font-mono text-muted-foreground">{receipt.id}</p>}
       </div>)}
     </div>}
     <AgentYamlEditor value={source} onChange={value => { setSource(value); if (!reloadRequired) setError(null); }} readOnly={busy} />
     {dirty && validation.changes.length > 0 && <details className="rounded-md border border-border p-3 text-sm">
-      <summary className="cursor-pointer font-medium">{validation.changes.length} {validation.changes.length === 1 ? "change" : "changes"} to apply</summary>
+      <summary className="cursor-pointer font-medium">{validation.changes.length === 1 ? tx("1 change to apply") : tx("{{n}} changes to apply", { n: validation.changes.length })}</summary>
       <ul className="mt-2 list-inside list-disc space-y-1">{validation.changes.map((label, index) => <li key={index}>{label}</li>)}</ul>
       <p className="mt-2 text-muted-foreground">{tx("Changes save in this order. If one fails, earlier changes remain saved.")}</p>
     </details>}
@@ -150,7 +150,7 @@ function ConfigurationEditor({ agent, initial, onDirtyChange, onSaved, onSavingC
       <div className="flex items-center gap-3">
         <span role="status" className="flex items-center gap-2 text-xs text-muted-foreground">
           {!save.isPending && !reload.isPending && dirty ? <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-(--agent-detail-dot-unsaved)" /> : null}
-          {save.isPending ? tx("Saving: {{progress}}…", { progress: progress || "configuration" }) : reload.isPending ? tx("Loading configuration…") : dirty ? validation.document && !validation.changes.length ? tx("No configuration changes") : tx("Unsaved changes") : tx("No unsaved changes")}
+          {save.isPending ? tx("Saving: {{progress}}…", { progress: progress || tx("configuration") }) : reload.isPending ? tx("Loading configuration…") : dirty ? validation.document && !validation.changes.length ? tx("No configuration changes") : tx("Unsaved changes") : tx("No unsaved changes")}
         </span>
         <Button disabled={!dirty || busy || reloadRequired || !validation.document || !validation.changes.length} onClick={() => { if (!operationPending.current) { operationPending.current = true; save.mutate(); } }}>{save.isPending ? tx("Saving…") : tx("Save changes")}</Button>
       </div>
@@ -191,5 +191,5 @@ function AgentYamlEditor({ value, onChange, readOnly }: { value: string; onChang
     const view = editor.current;
     if (view && view.state.doc.toString() !== value) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } });
   }, [value]);
-  return <div ref={container} className="agent-yaml-editor overflow-hidden rounded-lg" />;
+  return <div ref={container} dir="ltr" className="agent-yaml-editor overflow-hidden rounded-lg" />;
 }

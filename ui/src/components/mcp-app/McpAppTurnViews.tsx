@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useMcpAppIssueId, useMcpAppViewsForRun, type McpAppViewsFreshness } from "./McpAppIssueContext";
 import { McpAppView } from "./McpAppView";
 import type { McpAppDisplayMode } from "./mcp-app-host";
-import { useUiText } from "../../i18n/ui-text";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 /** "DisplayMeetings" → "Display meetings". */
 export function mcpAppToolDisplayName(toolName: string): string {
@@ -22,7 +22,7 @@ function McpAppRunView({ issueId, view }: { issueId: string; view: McpAppViewSum
   return (
     <section data-testid="mcp-app-turn-view" aria-label={`${view.applicationName}: ${displayName}`} className="flex min-w-0 flex-col gap-2">
       <div className="flex min-w-0 items-center gap-2 text-xs">
-        <span className="shrink-0 text-muted-foreground">Widget from {view.applicationName}</span>
+        <span className="shrink-0 text-muted-foreground">{tx("Widget from {{applicationName}}", { applicationName: view.applicationName })}</span>
         <span className="min-w-0 truncate font-medium text-foreground">{displayName}</span>
         <Button
           type="button"
@@ -65,7 +65,7 @@ function NearViewport({ children, placeholderLabel, near, onNear }: { children: 
     return () => observer.disconnect();
   }, [near, onNear]);
   if (near) return <>{children}</>;
-  return <div ref={ref} role="status" aria-label={`${placeholderLabel} (not loaded yet)`} data-testid="mcp-app-view-placeholder" className="h-24 rounded-lg border border-border bg-muted/30" />;
+  return <div ref={ref} role="status" aria-label={uiText("{{placeholderLabel}} (not loaded yet)", { placeholderLabel })} data-testid="mcp-app-view-placeholder" className="h-24 rounded-lg border border-border bg-muted/30" />;
 }
 
 /**
@@ -107,9 +107,7 @@ function RunViews({ runId, ...freshness }: { runId: string } & McpAppViewsFreshn
     <div className="flex min-w-0 flex-col gap-6 py-4" data-testid="mcp-app-turn-views">
       {shown.map((view) => <McpAppRunView key={view.id} issueId={issueId} view={view} />)}
       {hidden > 0 ? (
-        <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => setShowAll(true)}>
-          Show {hidden} more
-        </Button>
+        <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => setShowAll(true)}>{uiText("Show {{hidden}} more", { hidden })}</Button>
       ) : null}
     </div>
   );

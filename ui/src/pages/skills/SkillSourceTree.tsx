@@ -108,15 +108,15 @@ export function SkillSourceTree({ candidates, selected, excludedFolders, onChang
           checked={candidates.length > 0 && selectedCount === candidates.length}
           ref={element => { if (element) element.indeterminate = selectedCount > 0 && selectedCount < candidates.length; }}
           disabled={disabled || candidates.length === 0} onChange={() => toggleCheck('')} />
-        <span>{selectedCount} of {candidates.length} selected</span>
+        <span>{tx("{{selectedCount}} of {{length}} selected", { selectedCount, length: candidates.length })}</span>
       </label>
-      <Button type="button" variant="ghost" size="xs" className="font-normal text-muted-foreground" disabled={disabled || Boolean(search) || allDirs.size === 0} onClick={() => setExpansion(new Map([...allDirs].map(path => [path, allCollapsed])))}>{allCollapsed ? 'Expand all' : 'Collapse all'}</Button>
+      <Button type="button" variant="ghost" size="xs" className="font-normal text-muted-foreground" disabled={disabled || Boolean(search) || allDirs.size === 0} onClick={() => setExpansion(new Map([...allDirs].map(path => [path, allCollapsed])))}>{allCollapsed ? tx("Expand all") : tx("Collapse all")}</Button>
     </div>
     <div className="min-h-0 max-h-(--sz-480px) overflow-auto py-1">
       <FileTree layout="explorer" wrapLabels={false}
         nodes={nodes} selectedFile={null} expandedDirs={expanded}
-        visiblePaths={visiblePaths} disabled={disabled} ariaLabel="Discovered skills"
-        empty={{ title: 'No matching skills found.', description: 'Try another skill name or path.' }}
+        visiblePaths={visiblePaths} disabled={disabled} ariaLabel={tx("Discovered skills")}
+        empty={{ title: tx("No matching skills found."), description: tx("Try another skill name or path.") }}
         onToggleDir={path => setExpansion(previous => new Map(previous).set(path, !expanded.has(path)))}
         onSelectFile={path => { const file = included.get(path); if (file) onPreview?.(file.skill, file.filePath); }}
         onToggleCheck={toggleCheck}
@@ -145,7 +145,7 @@ export function SkillSourceTree({ candidates, selected, excludedFolders, onChang
           return <>
             {label && <Badge variant="outline" className="hidden font-normal text-muted-foreground sm:inline-flex" title={skill.error ?? skill.note}>{label}</Badge>}
             {count !== undefined && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{count} {count === 1 ? 'file' : 'files'}</span>}
-            {onPreview && <Button type="button" size="icon-xs" variant="ghost" disabled={disabled} aria-label={`Inspect ${skill.name}`} onKeyDown={event => event.stopPropagation()} onClick={event => { event.stopPropagation(); onPreview(skill); }}>{skill.inspection?.references.length ? <AlertTriangle className="size-3.5" /> : <Info className="size-3.5" />}</Button>}
+            {onPreview && <Button type="button" size="icon-xs" variant="ghost" disabled={disabled} aria-label={tx("Inspect {{name}}", { name: skill.name })} onKeyDown={event => event.stopPropagation()} onClick={event => { event.stopPropagation(); onPreview(skill); }}>{skill.inspection?.references.length ? <AlertTriangle className="size-3.5" /> : <Info className="size-3.5" />}</Button>}
           </>;
         }}
       />

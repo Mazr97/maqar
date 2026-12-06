@@ -30,18 +30,13 @@ export function GitHubAgentTrustWarning({
         {agent.name} is not configured for low-trust review
       </p>
       <p>
-        GitHub comments and pull requests can contain malicious instructions. We
-        recommend a low-trust agent with a scoped work boundary and an isolated
-        sandbox runtime.
+        {tx("GitHub comments and pull requests can contain malicious instructions. We recommend a low-trust agent with a scoped work boundary and an isolated sandbox runtime.")}
       </p>
       <p className="text-xs text-muted-foreground">
-        Continuing keeps this agent’s current permissions. A restricted guest
-        profile does not replace the agent’s trust and runtime settings.
+        {tx("Continuing keeps this agent’s current permissions. A restricted guest profile does not replace the agent’s trust and runtime settings.")}
       </p>
       {onChangeToLowTrust && (
-        <Button variant="outline" className="h-auto whitespace-normal" disabled={disabled} onClick={onChangeToLowTrust}>
-          Change {agent.name} to a low trust agent
-        </Button>
+        <Button variant="outline" className="h-auto whitespace-normal" disabled={disabled} onClick={onChangeToLowTrust}>{tx("Change {{name}} to a low trust agent", { name: agent.name })}</Button>
       )}
       <a
         className="inline-flex items-center gap-1 underline underline-offset-4"

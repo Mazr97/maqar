@@ -551,7 +551,7 @@ function StudioNewSkillPanel({
       {draft.forkedFromName ? (
         <div className="flex items-center gap-2 rounded-md border border-border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
           <GitFork className="h-4 w-4" />
-          Forking {draft.forkedFromName}
+          {tx("Forking")} {draft.forkedFromName}
         </div>
       ) : forkError ? (
         <div className="flex items-center gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -629,7 +629,7 @@ function StudioNewSkillPanel({
           <SkillCardIcon card={previewCard} size={48} />
           <div className="min-w-0">
             <div className="truncate text-sm font-medium">{previewCard.name}</div>
-            <div className="truncate text-xs text-muted-foreground">{draft.tagline || "No tagline yet."}</div>
+            <div className="truncate text-xs text-muted-foreground">{draft.tagline || tx("No tagline yet.")}</div>
           </div>
         </div>
         <div className="space-y-2">
@@ -662,7 +662,7 @@ function StudioNewSkillPanel({
             id="skill-categories"
             value={categoryDraft}
             onChange={(event) => setCategoryDraft(event.target.value)}
-            placeholder="engineering, review, memory"
+            placeholder={tx("engineering, review, memory")}
           />
         </div>
       </section>
@@ -683,7 +683,7 @@ function StudioNewSkillPanel({
                 draft.sharingScope === scope ? "border-foreground bg-accent/50" : "border-border",
               )}
             >
-              <span className="block font-medium">{scope === "company" ? "Organization" : "Private"}</span>
+              <span className="block font-medium">{scope === "company" ? tx("Organization") : tx("Private")}</span>
               <span className="mt-1 block text-xs text-muted-foreground">
                 {scope === "company" ? tx("Visible inside this organization.") : tx("Only visible in your library.")}
               </span>
@@ -715,7 +715,7 @@ function StudioNewSkillPanel({
         </Button>
         <Button onClick={() => createSkill.mutate()} disabled={createSkill.isPending || !nameValid}>
           <FilePlus className="h-4 w-4" />
-          {createSkill.isPending ? "Creating..." : draft.forkedFromSkillId ? tx("Create fork") : tx("Create skill")}
+          {createSkill.isPending ? tx("Creating...") : draft.forkedFromSkillId ? tx("Create fork") : tx("Create skill")}
         </Button>
       </div>
     </div>
@@ -904,9 +904,7 @@ function StudioLandingRow({
           <span className="truncate text-xs text-muted-foreground">{skill.tagline}</span>
         ) : null}
       </span>
-      <span className="shrink-0 text-xs text-muted-foreground">
-        updated {relativeTime(skill.updatedAt)}
-      </span>
+      <span className="shrink-0 text-xs text-muted-foreground">{uiText("updated {{relativeTime}}", { relativeTime: relativeTime(skill.updatedAt) })}</span>
       {editor ? (
         <Tooltip>
           <TooltipTrigger asChild>
@@ -1211,7 +1209,7 @@ function StudioHeader({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-52">
             <DropdownMenuItem onClick={copyShareLink}>
-              <Share2 className="mr-2 h-4 w-4" /> Share link
+              <Share2 className="mr-2 h-4 w-4" /> {tx("Share link")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -1549,7 +1547,7 @@ function SkillPane({
             }
             onSelectFile={selectFile}
             showCheckboxes={false}
-            ariaLabel="Skill files"
+            ariaLabel={tx("Skill files")}
           />
         </div>
         <SkillSourceProvenance skill={skill} />
@@ -1559,7 +1557,7 @@ function SkillPane({
             <div className="min-w-0 flex-1">
               <p>
                 {skill.metadata?.skillSourceId ? tx("This skill is synced from GitHub and is read-only.") : skill.editableReason ?? tx("This skill is read-only because it comes from an external source.")}
-                {" "}Make an editable copy to change it — the original stays untouched.
+                {" "}{tx("Make an editable copy to change it — the original stays untouched.")}
               </p>
               <Button
                 type="button"
@@ -2145,7 +2143,7 @@ function InputPane({
                 <>
                   {adHocMode && (
                     <div className="flex items-center gap-2 rounded px-2 py-1.5 text-sm italic text-muted-foreground">
-                      <FilePlus className="h-3.5 w-3.5" /> New input (not saved)
+                      <FilePlus className="h-3.5 w-3.5" /> {tx("New input (not saved)")}
                     </div>
                   )}
                   <FileTree
@@ -2186,20 +2184,20 @@ function InputPane({
                                 if (input) void copyWithToast(input.content, "Input content copied");
                               }}
                             >
-                              <Copy className="mr-2 h-4 w-4" /> Copy content
+                              <Copy className="mr-2 h-4 w-4" /> {tx("Copy content")}
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
                               variant="destructive"
                               onClick={() => deleteMutation.mutate(id)}
                             >
-                              <Trash2 className="mr-2 h-4 w-4" /> Delete
+                              <Trash2 className="mr-2 h-4 w-4" /> {tx("Delete")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       );
                     }}
-                    ariaLabel="Test inputs"
+                    ariaLabel={tx("Test inputs")}
                   />
                 </>
               )}
@@ -2241,7 +2239,7 @@ function InputPane({
                   disabled={!canSaveSelectedInput || updateMutation.isPending}
                   onClick={() => updateMutation.mutate({ content: draft })}
                 >
-                  {updateMutation.isPending ? "Saving..." : tx("Save changes")}
+                  {updateMutation.isPending ? tx("Saving...") : tx("Save changes")}
                 </Button>
               </>
             ) : null}
@@ -2605,7 +2603,7 @@ function RunsPane({
                   disabled={gate.disabled || Boolean(templateGateReason) || createRunMutation.isPending}
                   onClick={() => createRunMutation.mutate()}
                 >
-                  <Play className="mr-1.5 h-3.5 w-3.5" /> Run
+                  <Play className="mr-1.5 h-3.5 w-3.5" /> {tx("Run")}
                 </Button>
               </span>
             </TooltipTrigger>
@@ -2975,7 +2973,7 @@ function RunTemplateDialog({
               className="min-h-(--sz-240px) font-mono text-xs leading-5"
             />
             <p className="text-xs text-muted-foreground">
-              Placeholders: {"{{skillName}}"}, {"{{skillKey}}"}, {"{{skillInvocation}}"}, {"{{skillVersion}}"}, {"{{runId}}"}, {"{{issueId}}"}, {"{{outputDocumentKey}}"}.
+              {tx("Placeholders:")} {"{{skillName}}"}, {"{{skillKey}}"}, {"{{skillInvocation}}"}, {"{{skillVersion}}"}, {"{{runId}}"}, {"{{issueId}}"}, {"{{outputDocumentKey}}"}.
             </p>
           </div>
         </div>
@@ -2993,7 +2991,7 @@ function RunTemplateDialog({
               })
             }
           >
-            {pending ? "Saving..." : tx("Save template")}
+            {pending ? tx("Saving...") : tx("Save template")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -3251,7 +3249,7 @@ function RunDetailView({
           </section>
         ) : outputMode === "pending" ? (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Clock className="h-3.5 w-3.5" /> Working… output will appear here.
+            <Clock className="h-3.5 w-3.5" /> {tx("Working… output will appear here.")}
           </div>
         ) : null}
 
@@ -3311,7 +3309,7 @@ function RunDetailView({
             disabled={reRunMutation.isPending}
             onClick={() => reRunMutation.mutate()}
           >
-            <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Re-run
+            <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> {tx("Re-run")}
           </Button>
           {nonTerminal ? (
             <Button
@@ -3330,7 +3328,7 @@ function RunDetailView({
               disabled={deleteMutation.isPending}
               onClick={() => deleteMutation.mutate()}
             >
-              <Trash2 className="mr-1.5 h-3.5 w-3.5" /> Delete
+              <Trash2 className="mr-1.5 h-3.5 w-3.5" /> {tx("Delete")}
             </Button>
           )}
           {taskLink.enabled && detail.harnessIssue ? (
@@ -3614,7 +3612,7 @@ function VersionHistorySheet({
                         restore.mutate(v);
                       }}
                     >
-                      Restore as v{(skill.currentVersion?.revisionNumber ?? v.revisionNumber) + 1}
+                      {tx("Restore as v")}{(skill.currentVersion?.revisionNumber ?? v.revisionNumber) + 1}
                     </Button>
                   }
                 />
@@ -3631,9 +3629,7 @@ function VersionHistorySheet({
           )}
           {diff && (
             <div className="rounded-md border border-border">
-              <div className="border-b border-border px-3 py-1.5 text-xs text-muted-foreground">
-                Diff v{left?.revisionNumber} → v{right?.revisionNumber}
-              </div>
+              <div className="border-b border-border px-3 py-1.5 text-xs text-muted-foreground">{tx("Diff v{{revisionNumber}} → v{{revisionNumber2}}", { revisionNumber: left?.revisionNumber, revisionNumber2: right?.revisionNumber })}</div>
               <pre className={cn("max-h-64 overflow-auto p-2 text-xs", ANALYTICS_MASK_CLASS)}>
                 {diff.map((row, i) => (
                   <div
@@ -3695,7 +3691,7 @@ function PropRow({ label, value }: { label: string; value: string }) {
 function BackButton({ onBack }: { onBack: () => void }) {
   return (
     <Button variant="ghost" size="sm" onClick={onBack}>
-      <ArrowLeft className="mr-1.5 h-3.5 w-3.5" /> Back
+      <ArrowLeft className="mr-1.5 h-3.5 w-3.5" /> {uiText("Back")}
     </Button>
   );
 }

@@ -76,12 +76,12 @@ export function PromptInjectionPreventionSettingsView({ settings, choices, model
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {!dirty && result && <div role={result.passed ? "status" : "alert"} className={result.passed ? "space-y-2 text-sm" : "space-y-2 text-sm text-destructive"}>
       <p>{result.passed ? tx("Both model checks passed.") : tx("Model checks did not pass. Check the connection and model, then try again.")}</p>
-      {result.samples.map(s => <p key={s.name} className="text-xs">{s.name}: {s.passed ? "Passed" : s.reason ? `Model unavailable (${s.reason}); built-in detection is the fallback.` : "Incorrect verdict"} · {(s.durationMs / 1000).toFixed(2)} seconds</p>)}
+      {result.samples.map(s => <p key={s.name} className="text-xs">{s.name}: {s.passed ? tx("Passed") : s.reason ? tx("Model unavailable ({{reason}}); built-in detection is the fallback.", { reason: s.reason }) : tx("Incorrect verdict")} · {(s.durationMs / 1000).toFixed(2)} {tx("seconds")}</p>)}
     </div>}
     <div className="flex items-center justify-between gap-3">
       <div className="space-y-1">
         <Button variant="outline" size="sm" onClick={onTest} disabled={dirty || !settings.enabled || saving || testing}>{testing ? tx("Testing…") : tx("Test model checks")}</Button>
-        <p className="text-xs text-muted-foreground">{dirty ? "Save changes before testing." : "Tests two fixed samples with an API charge."}</p>
+        <p className="text-xs text-muted-foreground">{dirty ? tx("Save changes before testing.") : tx("Tests two fixed samples with an API charge.")}</p>
       </div>
       {dirty && <Button disabled={saving || testing || !updatePromptInjectionPreventionSchema.safeParse(draft).success || (draft.enabled && selected?.status !== "connected")}
         onClick={() => onSave(draft)}>{saving ? tx("Saving…") : tx("Save prompt injection settings")}</Button>}

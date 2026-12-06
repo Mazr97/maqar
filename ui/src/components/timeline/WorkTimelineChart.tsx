@@ -27,7 +27,7 @@ import {
   type LayoutOptions,
   type PositionedBar,
 } from "@/lib/timeline/layout";
-import { useUiText } from "../../i18n/ui-text";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 export type ZoomLevel = "hour" | "day" | "week";
 
@@ -798,8 +798,8 @@ function Tooltip({ tooltip, now }: { tooltip: TooltipState; now: number }) {
       </div>
       {bar.kickoff && (
         <div className="text-muted-foreground">
-          kicked off by: {(bar.kickoff as WorkTimelineActor).name}
-          {bar.span.retryOfRunId ? " · retry" : ""}
+          {uiText("kicked off by:")} {(bar.kickoff as WorkTimelineActor).name}
+          {bar.span.retryOfRunId ? uiText("· retry") : ""}
         </div>
       )}
       {tooltip.connectorHint && (

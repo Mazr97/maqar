@@ -32,7 +32,7 @@ export function MediaArtifactCard({ id, title, contentPath, contentType, origina
         <span className="flex w-full flex-1 flex-col gap-1 p-2.5">
           <span className="line-clamp-2 break-words text-sm font-medium" title={title}>{title}</span>
           <span className="flex flex-wrap items-center justify-between gap-1.5">
-            <span className="text-xs text-muted-foreground">{detail ?? (mediaKind === "video" ? "Video" : "Image")}</span>
+            <span className="text-xs text-muted-foreground">{detail ?? (mediaKind === "video" ? tx("Video") : tx("Image"))}</span>
             {badge}
           </span>
         </span>

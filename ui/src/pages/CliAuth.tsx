@@ -113,7 +113,7 @@ export function CliAuthPage() {
             {tx("The Paperclip CLI can now finish authentication on the requesting machine.")}
           </p>
           <p className="mt-4 text-sm text-muted-foreground">
-            Command: <span className="font-mono text-foreground">{challenge.command}</span>
+            {tx("Command:")} <span className="font-mono text-foreground">{challenge.command}</span>
           </p>
         </Card>
       </div>
@@ -199,7 +199,7 @@ export function CliAuthPage() {
             onClick={() => approveMutation.mutate()}
             disabled={!challenge.canApprove || approveMutation.isPending || cancelMutation.isPending}
           >
-            {approveMutation.isPending ? "Approving..." : tx("Approve CLI access")}
+            {approveMutation.isPending ? tx("Approving...") : tx("Approve CLI access")}
           </Button>
           <Button
             type="button"
@@ -207,7 +207,7 @@ export function CliAuthPage() {
             onClick={() => cancelMutation.mutate()}
             disabled={approveMutation.isPending || cancelMutation.isPending}
           >
-            {cancelMutation.isPending ? "Cancelling..." : tx("Cancel")}
+            {cancelMutation.isPending ? tx("Cancelling...") : tx("Cancel")}
           </Button>
         </div>
       </Card>

@@ -218,7 +218,7 @@ export function MemberMultiSelect({
           ))}
           {selectedMembers.length > 3 ? (
             <p className="px-1.5 pt-0.5 text-xs text-muted-foreground">
-              and {selectedMembers.length - 3} more
+              {tx("and")} {selectedMembers.length - 3} {tx("more")}
             </p>
           ) : null}
         </div>

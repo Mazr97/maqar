@@ -195,9 +195,7 @@ function ConnectionPermissions({ companyId, connection }: { companyId: string; c
       {reads.length > 0 ? <ActionBlock title={tx("Reads")} entries={reads} enabledIds={enabledIds} askFirstIds={askFirstIds} disabled={!canConfigure || pending} onChange={change} /> : null}
       {writes.length > 0 ? <ActionBlock title={tx("Writes")} entries={writes} enabledIds={enabledIds} askFirstIds={askFirstIds} disabled={!canConfigure || pending} onChange={change} /> : null}
       {saveError ? (
-        <p role="alert" className="px-4 text-sm text-destructive">
-          Couldn’t save that. {saveError}
-        </p>
+        <p role="alert" className="px-4 text-sm text-destructive">{tx("Couldn’t save that. {{saveError}}", { saveError })}</p>
       ) : null}
     </>
   );
@@ -229,7 +227,7 @@ export function PluginPermissions({
         {tools.length > 1 ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button type="button" variant="ghost" size="sm" className="-mr-2 h-8 max-w-64 text-muted-foreground" aria-label={`Account: ${accountName(selected)}`}>
+              <Button type="button" variant="ghost" size="sm" className="-mr-2 h-8 max-w-64 text-muted-foreground" aria-label={tx("Account: {{accountName}}", { accountName: accountName(selected) })}>
                 <span className="truncate">{accountName(selected)}</span>
                 <ChevronDown aria-hidden />
               </Button>
@@ -248,7 +246,7 @@ export function PluginPermissions({
       </div>
       <ConnectionPermissions key={selected.id} companyId={companyId} connection={selected} />
       <p className="px-4 text-xs text-muted-foreground">
-        Ask first sends the action to Review before it runs.{" "}
+        {tx("Ask first sends the action to Review before it runs.")}{" "}
         <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => onNavigate(`/apps/${selected.id}/permissions`)}>
           {tx("Agent access and more settings")}
         </button>

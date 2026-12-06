@@ -32,7 +32,7 @@ function Holders({ agentIds, agentsById }: { agentIds: readonly string[]; agents
   if (agentIds.length === 0) return null;
   const names = agentIds.map((id) => agentsById.get(id)?.name ?? tx("An agent"));
   return (
-    <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground" aria-label={`Held by ${names.join(", ")}`}>
+    <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground" aria-label={tx("Held by {{join}}", { join: names.join(", ") })}>
       <span className="flex shrink-0 -space-x-1" aria-hidden="true">
         {agentIds.slice(0, 3).map((id) => (
           <AgentAvatar key={id} agent={agentsById.get(id) ?? { id }} name={agentsById.get(id)?.name} size={16} />
@@ -102,8 +102,7 @@ export function ResponsibilitySkills({
         </ul>
       ) : (
         <p className="text-sm text-muted-foreground">
-          No skills yet. Add one this needs, or they appear here from the agents doing the work: the ones
-          assigned its tasks and routines, and the leads of its projects.
+          {tx("No skills yet. Add one this needs, or they appear here from the agents doing the work: the ones assigned its tasks and routines, and the leads of its projects.")}
         </p>
       )}
     </section>

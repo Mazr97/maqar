@@ -33,7 +33,7 @@ export function SkillSourceBranchRepairDialog({ repository, currentBranch, branc
       onCloseAutoFocus={event => { if (onReturnFocus) { event.preventDefault(); onReturnFocus(); } }}>
       <DialogHeader>
         <DialogTitle ref={title} tabIndex={-1} className="outline-none">{tx("Choose a new branch")}</DialogTitle>
-        <DialogDescription className="break-words">{repository} · Currently tracking {currentBranch === 'HEAD' ? 'the default branch' : currentBranch}</DialogDescription>
+        <DialogDescription className="break-words">{repository} {tx("· Currently tracking")} {currentBranch === 'HEAD' ? tx("the default branch") : currentBranch}</DialogDescription>
       </DialogHeader>
       <form className="flex min-w-0 flex-col gap-4" onSubmit={event => { event.preventDefault(); if (branch && !pending) void save(); }}>
         <RepositoryBranchSelect value={branch} branches={branches} loading={loading} error={loadError} disabled={pending}
@@ -41,7 +41,7 @@ export function SkillSourceBranchRepairDialog({ repository, currentBranch, branc
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <div className="flex items-center justify-between gap-3">
           <Button type="button" variant="ghost" disabled={pending} onClick={onClose}>{tx("Cancel")}</Button>
-          <Button type="submit" disabled={!branch || pending}>{pending && <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />}{pending ? 'Changing branch…' : 'Change branch'}</Button>
+          <Button type="submit" disabled={!branch || pending}>{pending && <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />}{pending ? tx("Changing branch…") : tx("Change branch")}</Button>
         </div>
       </form>
     </DialogContent>

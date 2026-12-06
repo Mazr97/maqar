@@ -165,9 +165,7 @@ export function Workspaces() {
                     {group.projectName}
                   </Link> : <h3 className="text-base font-semibold">{group.projectName}</h3>}
                 </div>
-                <span className="text-xs text-muted-foreground">
-                  {group.summaries.length} workspace{group.summaries.length === 1 ? "" : "s"}
-                </span>
+                <span className="text-xs text-muted-foreground">{(group.summaries.length === 1) ? tx("{{length}} workspace", { length: group.summaries.length }) : tx("{{length}} workspaces", { length: group.summaries.length })}</span>
               </div>
               <ProjectWorkspacesContent
                 companyId={selectedCompanyId!}
@@ -179,9 +177,7 @@ export function Workspaces() {
           ))}
           {overviewQuery.hasNextPage ? (
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-              <p className="text-sm text-muted-foreground">
-                Showing {overviewItems.length} of {totalWorkspaceCount} workspaces.
-              </p>
+              <p className="text-sm text-muted-foreground">{tx("Showing {{length}} of {{totalWorkspaceCount}} workspaces.", { length: overviewItems.length, totalWorkspaceCount })}</p>
               <Button
                 type="button"
                 variant="outline"
@@ -189,7 +185,7 @@ export function Workspaces() {
                 onClick={() => void overviewQuery.fetchNextPage()}
                 disabled={overviewQuery.isFetchingNextPage}
               >
-                {overviewQuery.isFetchingNextPage ? "Loading..." : tx("Load more")}
+                {overviewQuery.isFetchingNextPage ? tx("Loading...") : tx("Load more")}
               </Button>
             </div>
           ) : null}

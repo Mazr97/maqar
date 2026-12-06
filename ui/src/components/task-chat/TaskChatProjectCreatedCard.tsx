@@ -6,7 +6,7 @@ import { useUiText } from "../../i18n/ui-text";
 export function TaskChatProjectCreatedCard({ item }: { item: TaskChatProjectCreatedItem }) {
   const tx = useUiText();
   return (
-    <article className="rounded-lg border border-border bg-card p-3" aria-label={`Project created: ${item.name}`}>
+    <article className="rounded-lg border border-border bg-card p-3" aria-label={tx("Project created: {{name}}", { name: item.name })}>
       <div className="flex items-start gap-3">
         <FolderKanban className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
         <div className="min-w-0 flex-1 space-y-1">

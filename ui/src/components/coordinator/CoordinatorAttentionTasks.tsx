@@ -30,9 +30,9 @@ export function CoordinatorAttentionTasks({ toolbar }: { toolbar: ReactNode }) {
     <div className="flex flex-wrap items-center gap-3">{toolbar}<ToolbarSearch query={search} onQueryChange={setSearch} label={tx("Search tasks needing attention")} placeholder={tx("Search tasks…")} /></div>
     {waiting ? <p role="status" className="text-sm text-muted-foreground">{tx("Loading tasks…")}</p> : null}
     {(feedView.kind === "error") ? <div role="alert" className="space-y-2"><p>{tx("Tasks needing attention could not be loaded.")}</p><Button variant="outline" onClick={() => void feed.refetch()}>{tx("Retry")}</Button></div> : null}
-    {!waiting && !(feedView.kind === "error") && !tasks.length ? <p className="py-8 text-sm text-muted-foreground">{search ? "No tasks match this search." : "No tasks need a decision."}</p> : null}
+    {!waiting && !(feedView.kind === "error") && !tasks.length ? <p className="py-8 text-sm text-muted-foreground">{search ? tx("No tasks match this search.") : tx("No tasks need a decision.")}</p> : null}
     <div className="divide-y divide-border">{tasks.map((task) => <button key={task.id} type="button" disabled={!task.href} onClick={() => { if (task.href) navigate(task.href); }} className="flex w-full items-center gap-3 py-4 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      <StatusIcon status={task.status ?? "todo"} /><span className="text-sm text-muted-foreground">{task.identifier}</span><span className="flex-1 text-sm">{task.title}</span><span className="text-sm text-muted-foreground">{items.filter((item) => item.relatedIssue?.id === task.id || item.subject.id === task.id).length} pending</span><ArrowUpRight className="size-4 text-muted-foreground" />
+      <StatusIcon status={task.status ?? "todo"} /><span className="text-sm text-muted-foreground">{task.identifier}</span><span className="flex-1 text-sm">{task.title}</span><span className="text-sm text-muted-foreground">{tx("{{length}} pending", { length: items.filter((item) => item.relatedIssue?.id === task.id || item.subject.id === task.id).length })}</span><ArrowUpRight className="size-4 text-muted-foreground" />
     </button>)}</div>
   </section>;
 }

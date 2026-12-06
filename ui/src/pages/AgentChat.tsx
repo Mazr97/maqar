@@ -120,9 +120,9 @@ export function AgentChat() {
   if (!enabled && !chat.data)
     return (
       <p className="text-sm text-muted-foreground">
-        Agent Chat is disabled for this instance. An administrator can enable it in{" "}
+        {tx("Agent Chat is disabled for this instance. An administrator can enable it in")}{" "}
         <Link className="underline underline-offset-4" to="/company/settings/instance/experimental#experimental-enableAgentChat">{tx("Experimental settings")}</Link>.
-        {" "}Your workspace preference does not change Chat availability. Existing history remains available through task links.
+        {" "}{tx("Your workspace preference does not change Chat availability. Existing history remains available through task links.")}
       </p>
     );
   const failed = [agentsView, chatView, ...(rosterAgent ? [] : [historyView])].find((view) => view.kind === "error");

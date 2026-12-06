@@ -114,8 +114,7 @@ export function GitHubRepositoryAccess({
         </DropdownMenu>
       </div>
       <p className="text-xs text-muted-foreground">
-        Choose where the bot can receive messages and use tools. Repository
-        changes save immediately.
+        {tx("Choose where the bot can receive messages and use tools. Repository changes save immediately.")}
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-0 flex-1 basis-48">
@@ -124,14 +123,12 @@ export function GitHubRepositoryAccess({
             value={search} maxLength={200} onChange={(event) => setSearch(event.target.value)} />
         </div>
         <Button variant="outline" size="sm" disabled={pending || list.isFetching || !summary || !summary.totalCount || (!disableAll && !summary.availableCount)}
-          aria-label={`${disableAll ? tx("Disable") : tx("Enable")} all repositories`}
+          aria-label={disableAll ? tx("Disable all repositories") : tx("Enable all repositories")}
           onClick={() => onToggleAll(!disableAll)}>
           {disableAll ? tx("Disable all") : tx("Enable all")}
         </Button>
       </div>
-      {summary && <p className="text-xs text-muted-foreground">
-        {summary.enabledCount} of {summary.totalCount} repositories enabled. Toggle all applies across the entire connection.
-      </p>}
+      {summary && <p className="text-xs text-muted-foreground">{tx("{{enabledCount}} of {{totalCount}} repositories enabled. Toggle all applies across the entire connection.", { enabledCount: summary.enabledCount, totalCount: summary.totalCount })}</p>}
       {listView.kind === "error" && (
         <QueryErrorState error={list.error} action="load repositories" onRetry={listView.retry} retrying={listView.isFetching} />
       )}
@@ -304,8 +301,7 @@ export function GitHubBotManagement({
             {!config.toolsEnabled && (
               <div className="space-y-2">
                 <p className="text-sm text-muted-foreground">
-                  This saved bot has GitHub tools disabled, so it cannot start
-                  work or respond.
+                  {tx("This saved bot has GitHub tools disabled, so it cannot start work or respond.")}
                 </p>
                 <Button
                   variant="outline"
@@ -428,7 +424,7 @@ function ReviewResult({ review }: { review: GitHubTaskReview }) {
           {gitHubReviewResultLabel(review)}
         </span>
         <span className="text-xs text-muted-foreground">
-          Commit <code>{review.headSha.slice(0, 7)}</code> ·{" "}
+          {tx("Commit")} <code>{review.headSha.slice(0, 7)}</code> ·{" "}
           {formatDateTime(review.updatedAt)}
         </span>
       </div>
@@ -500,10 +496,7 @@ function ReviewResult({ review }: { review: GitHubTaskReview }) {
                 </section>
               )}
               <h3 className="font-medium">{tx("Coverage")}</h3>
-              <p className="text-xs text-muted-foreground">
-                {review.assessment.coverage.reviewedPaths.length} files reviewed
-                · {review.assessment.coverage.omittedPaths.length} omitted
-              </p>
+              <p className="text-xs text-muted-foreground">{tx("{{length}} files reviewed · {{length2}} omitted", { length: review.assessment.coverage.reviewedPaths.length, length2: review.assessment.coverage.omittedPaths.length })}</p>
               {review.assessment.coverage.limitations.map((limit, index) => (
                 <p key={index} className="text-xs text-muted-foreground">
                   {limit}
@@ -583,7 +576,7 @@ export function GitHubReviewDetail({
         className="text-sm text-muted-foreground hover:underline"
         to={`/apps/chat/${endpointId}/reviews`}
       >
-        ← All reviews
+        {tx("← All reviews")}
       </Link>
       <header className="space-y-2">
         <h2 className="text-lg font-semibold">

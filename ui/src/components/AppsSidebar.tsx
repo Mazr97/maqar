@@ -32,7 +32,7 @@ export function AppsSidebar() {
   if (chatDetail) return <ChatDetailSidebar endpointId={chatDetail[1]} />;
 
   return (
-    <aside className="w-full h-full min-h-0 border-r border-border bg-background flex flex-col">
+    <aside className="w-full h-full min-h-0 border-e border-border bg-background flex flex-col">
       <nav
         aria-label={tx("Plugins")}
         data-slot="contextual-sidebar-nav"

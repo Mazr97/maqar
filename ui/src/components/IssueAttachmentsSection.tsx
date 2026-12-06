@@ -22,7 +22,7 @@ import {
 import { queryKeys } from "@/lib/queryKeys";
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
-import { useUiText } from "../i18n/ui-text";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 interface IssueAttachmentsSectionProps {
   attachments: IssueAttachment[];
@@ -79,12 +79,12 @@ function AttachmentActions({
         </Button>
       ) : null}
       <Button asChild variant="ghost" size="icon-sm" title={tx("Open in new tab")}>
-        <a href={attachmentOpenPath(attachment)} onClick={openInPanel} target="_blank" rel="noreferrer" aria-label={`Open ${filename}`}>
+        <a href={attachmentOpenPath(attachment)} onClick={openInPanel} target="_blank" rel="noreferrer" aria-label={tx("Open {{filename}}", { filename })}>
           <ExternalLink className="h-4 w-4" />
         </a>
       </Button>
       <Button asChild variant="ghost" size="icon-sm" title={tx("Download")}>
-        <a href={attachmentDownloadPath(attachment)} aria-label={`Download ${filename}`}>
+        <a href={attachmentDownloadPath(attachment)} aria-label={tx("Download {{filename}}", { filename })}>
           <Download className="h-4 w-4" />
         </a>
       </Button>
@@ -106,9 +106,7 @@ function AttachmentActions({
 
 function AttachmentMeta({ attachment }: { attachment: IssueAttachment }) {
   return (
-    <p className="mt-0.5 text-(length:--text-micro) text-muted-foreground">
-      Attachment · {attachment.contentType} · {formatBytes(attachment.byteSize)}
-    </p>
+    <p className="mt-0.5 text-(length:--text-micro) text-muted-foreground">{uiText("Attachment · {{contentType}} · {{bytes}}", { contentType: attachment.contentType, bytes: formatBytes(attachment.byteSize) })}</p>
   );
 }
 
@@ -219,9 +217,7 @@ function GenericAttachmentRow({
         >
           {filename}
         </a>
-        <p className="truncate text-(length:--text-micro) text-muted-foreground">
-          Attachment · {attachment.contentType} · {formatBytes(attachment.byteSize)}
-        </p>
+        <p className="truncate text-(length:--text-micro) text-muted-foreground">{uiText("Attachment · {{contentType}} · {{bytes}}", { contentType: attachment.contentType, bytes: formatBytes(attachment.byteSize) })}</p>
       </div>
       <AttachmentActions attachment={attachment} onDelete={onDelete} deletePending={deletePending} />
     </Card>
@@ -338,7 +334,7 @@ export function IssueAttachmentsSection({
                         setConfirmDeleteId(null);
                       }}
                     >
-                      No
+                      {tx("No")}
                     </button>
                   </div>
                 </div>
@@ -408,7 +404,7 @@ export function IssueAttachmentsSection({
               {tx("Cancel")}
             </Button>
             <Button variant="destructive" size="sm" onClick={() => confirmDelete(confirmDeleteId)} disabled={deletePending}>
-              {deletePending ? "Deleting..." : tx("Delete")}
+              {deletePending ? tx("Deleting...") : tx("Delete")}
             </Button>
           </div>
         </div>

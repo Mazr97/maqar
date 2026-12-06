@@ -129,9 +129,7 @@ export function StatusCards() {
         </div>
         <div className="flex items-center gap-4">
           {showCostMeter ? (
-            <span className="text-xs text-muted-foreground">
-              Today: {formatTokens(todayTotals.tokens)} · ~{formatCents(todayTotals.cents)}
-            </span>
+            <span className="text-xs text-muted-foreground">{tx("Today: {{tokens}} · ~{{cents}}", { tokens: formatTokens(todayTotals.tokens), cents: formatCents(todayTotals.cents) })}</span>
           ) : null}
           <Button onClick={() => setCreateOpen(true)} disabled={!selectedCompanyId}>
             <Plus className="h-4 w-4" />
@@ -144,7 +142,7 @@ export function StatusCards() {
 
       {activeView.kind === "loading" || activeView.kind === "reconnecting" ? (
         <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Loading cards…
+          <Loader2 className="h-4 w-4 animate-spin" /> {tx("Loading cards…")}
         </div>
       ) : activeView.kind === "error" ? (
         <QueryErrorState

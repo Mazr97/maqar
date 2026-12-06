@@ -287,8 +287,7 @@ export function CompanySettings() {
             />
             {isCloudManaged && (
               <p className="mt-1 text-xs text-muted-foreground">
-                Renaming can change this company's task ID prefix. Existing task IDs are
-                renumbered and old task links stop resolving.
+                {tx("Renaming can change this company's task ID prefix. Existing task IDs are renumbered and old task links stop resolving.")}
               </p>
             )}
           </Field>
@@ -341,7 +340,7 @@ export function CompanySettings() {
                         onClick={handleClearLogo}
                         disabled={clearLogoMutation.isPending}
                       >
-                        {clearLogoMutation.isPending ? "Removing..." : tx("Remove logo")}
+                        {clearLogoMutation.isPending ? tx("Removing...") : tx("Remove logo")}
                       </Button>
                     </div>
                   )}
@@ -373,7 +372,7 @@ export function CompanySettings() {
             onClick={handleSaveGeneral}
             disabled={generalMutation.isPending || !companyName.trim()}
           >
-            {generalMutation.isPending ? "Saving..." : tx("Save changes")}
+            {generalMutation.isPending ? tx("Saving...") : tx("Save changes")}
           </Button>
           {generalMutation.isSuccess && (
             <span className="text-xs text-muted-foreground">{tx("Saved")}</span>
@@ -464,8 +463,7 @@ export function CompanySettings() {
         </div>
         <div className="space-y-3 bg-destructive/5 px-4 py-4">
           <p className="text-sm text-muted-foreground">
-            Archive this organization to hide it from the sidebar. This persists in
-            the database.
+            {tx("Archive this organization to hide it from the sidebar. This persists in the database.")}
           </p>
           <div className="flex items-center gap-2">
             <Button
@@ -485,7 +483,7 @@ export function CompanySettings() {
               }}
             >
               {archiveMutation.isPending
-                ? "Archiving..."
+                ? tx("Archiving...")
                 : selectedCompany.status === "archived"
                 ? tx("Already archived")
                 : tx("Archive organization")}

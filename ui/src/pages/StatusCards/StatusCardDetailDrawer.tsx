@@ -218,7 +218,7 @@ export function StatusCardDetailDrawer({
         <SheetHeader className="border-b border-border p-4">
           <div className="flex items-center gap-2 pr-8">
             <span className={cn("inline-block h-2.5 w-2.5 shrink-0 rounded-full", presentation.dotClassName)} aria-hidden="true" />
-            <SheetTitle className="min-w-0 flex-1 truncate text-lg">{card.title ?? "Untitled card"}</SheetTitle>
+            <SheetTitle className="min-w-0 flex-1 truncate text-lg">{card.title ?? tx("Untitled card")}</SheetTitle>
             <Badge variant="outline">{presentation.label}</Badge>
             {lifecycle === "compiling" ? (
               <Button
@@ -289,9 +289,7 @@ export function StatusCardDetailDrawer({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent align="end" position="popper">
-                        <SelectItem value="__latest__" className="text-xs">
-                          Revision {latestRevisionNumber} · latest
-                        </SelectItem>
+                        <SelectItem value="__latest__" className="text-xs">{tx("Revision {{latestRevisionNumber}} · latest", { latestRevisionNumber })}</SelectItem>
                         <SelectSeparator />
                         {summaryRevisions.slice(0, 30).map((update) => (
                           <SelectItem
@@ -299,14 +297,12 @@ export function StatusCardDetailDrawer({
                             value={update.id}
                             className="text-xs"
                             title={formatDateTime(update.startedAt)}
-                          >
-                            Rev {revisionNumberOf(update)} · {updateKindLabel(update.kind)} · {relativeTime(update.startedAt)}
-                          </SelectItem>
+                          >{tx("Rev {{revisionNumberOf}} · {{updateKindLabel}} · {{relativeTime}}", { revisionNumberOf: revisionNumberOf(update), updateKindLabel: updateKindLabel(update.kind), relativeTime: relativeTime(update.startedAt) })}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                   ) : latestRevisionNumber > 0 ? (
-                    <span className="text-xs text-muted-foreground">Revision {latestRevisionNumber} · latest</span>
+                    <span className="text-xs text-muted-foreground">{tx("Revision {{latestRevisionNumber}} · latest", { latestRevisionNumber })}</span>
                   ) : null}
                 </div>
               ) : null}
@@ -315,18 +311,14 @@ export function StatusCardDetailDrawer({
                 <MarkdownBody className="text-sm leading-7">{draftStream.draft}</MarkdownBody>
               ) : selectedRevision ? (
                 <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3">
-                  <p className="text-xs text-muted-foreground" title={formatDateTime(selectedRevision.startedAt)}>
-                    Revision {revisionNumberOf(selectedRevision)} · {updateKindLabel(selectedRevision.kind)} ·{" "}
-                    {relativeTime(selectedRevision.startedAt)}
-                  </p>
+                  <p className="text-xs text-muted-foreground" title={formatDateTime(selectedRevision.startedAt)}>{tx("Revision {{revisionNumberOf}} · {{updateKindLabel}} · {{relativeTime}}", { revisionNumberOf: revisionNumberOf(selectedRevision), updateKindLabel: updateKindLabel(selectedRevision.kind), relativeTime: relativeTime(selectedRevision.startedAt) })}</p>
                   {selectedRevisionBody ? (
                     <MarkdownBody className="text-sm leading-7">{selectedRevisionBody}</MarkdownBody>
                   ) : selectedRevision.changeSummary ? (
                     <>
                       <MarkdownBody className="text-sm leading-7">{selectedRevision.changeSummary}</MarkdownBody>
                       <p className="text-xs text-muted-foreground/70">
-                        The full summary text for this revision is unavailable — showing its change summary. The
-                        integrated changes below are the live ledger for this revision.
+                        {tx("The full summary text for this revision is unavailable — showing its change summary. The integrated changes below are the live ledger for this revision.")}
                       </p>
                     </>
                   ) : (
@@ -385,17 +377,17 @@ export function StatusCardDetailDrawer({
                   every recorded update (each update is one summary revision). */}
               {updatesQuery.isLoading || updatesView.kind === "reconnecting" ? (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" /> Loading history…
+                  <Loader2 className="h-4 w-4 animate-spin" /> {tx("Loading history…")}
                 </div>
               ) : updates.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{tx("No updates recorded yet.")}</p>
               ) : (
                 <>
                   <div className="text-xs text-muted-foreground">
-                    Today: {todayRollup.updateCount}{" "}
+                    {tx("Today:")} {todayRollup.updateCount}{" "}
                     {todayRollup.updateCount === 1 ? "update" : "updates"} ·{" "}
                     {formatTokens(todayRollup.totalTokens)} · {formatCents(todayRollup.totalCostCents)}
-                    {card.refreshPolicy.dailyTokenCap ? ` · daily cap ${formatTokens(card.refreshPolicy.dailyTokenCap)}` : ""}
+                    {card.refreshPolicy.dailyTokenCap ? tx("· daily cap {{tokens}}", { tokens: formatTokens(card.refreshPolicy.dailyTokenCap) }) : ""}
                   </div>
                   <div className="divide-y divide-border">
                     {updates.map((update) => (
@@ -414,7 +406,7 @@ export function StatusCardDetailDrawer({
                         <p className="mt-1 text-xs text-muted-foreground">
                           {formatTokenSplit(update.inputTokens, update.outputTokens)} · {formatCents(update.costCents)}
                           {update.model ? ` · ${update.model}` : ""}
-                          {update.changes.length > 0 ? ` · ${update.changes.length} changes` : ""}
+                          {update.changes.length > 0 ? tx("· {{length}} changes", { length: update.changes.length }) : ""}
                         </p>
                         {update.error ? <p className="mt-1 text-xs text-destructive">{update.error}</p> : null}
                       </div>
@@ -431,7 +423,7 @@ export function StatusCardDetailDrawer({
                 </div>
               ) : dryRunQuery.isLoading || dryRunView.kind === "reconnecting" ? (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" /> Matching issues…
+                  <Loader2 className="h-4 w-4 animate-spin" /> {tx("Matching issues…")}
                 </div>
               ) : dryRunView.kind === "error" ? (
                 <QueryErrorState
@@ -470,8 +462,7 @@ export function StatusCardDetailDrawer({
                   aria-label={tx("What this card watches & reports")}
                 />
                 <p className="text-xs text-muted-foreground">
-                  This one message drives the whole card: the agent compiles the watch query from it
-                  and follows it as the instructions for every update. Editing it rebuilds the card.
+                  {tx("This one message drives the whole card: the agent compiles the watch query from it and follows it as the instructions for every update. Editing it rebuilds the card.")}
                 </p>
               </section>
 
@@ -492,7 +483,7 @@ export function StatusCardDetailDrawer({
               <div className="flex justify-end border-t border-border pt-4">
                 <Button onClick={() => saveSettingsMutation.mutate()} disabled={saveSettingsMutation.isPending}>
                   {saveSettingsMutation.isPending ? <Loader2 className="animate-spin" /> : null}
-                  Save
+                  {tx("Save")}
                 </Button>
               </div>
             </TabsContent>

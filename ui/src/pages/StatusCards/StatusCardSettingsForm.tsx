@@ -149,9 +149,7 @@ export function StatusCardSettingsForm({
                 </SelectTrigger>
                 <SelectContent>
                   {INTERVAL_OPTIONS.map((minutes) => (
-                    <SelectItem key={minutes} value={String(minutes)}>
-                      {minutes} min
-                    </SelectItem>
+                    <SelectItem key={minutes} value={String(minutes)}>{tx("{{minutes}} min", { minutes })}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -179,7 +177,7 @@ export function StatusCardSettingsForm({
                   ))}
                 </SelectContent>
               </Select>
-              <span className="text-xs">after the last change · max</span>
+              <span className="text-xs">{tx("after the last change · max")}</span>
               <Input
                 type="number"
                 min={1}
@@ -268,7 +266,7 @@ export function StatusCardSettingsForm({
                     setPolicy({ dailyTokenCap: event.target.value === "" || parsed <= 0 ? undefined : parsed });
                   }}
                   className="h-8 w-36"
-                  placeholder="no cap"
+                  placeholder={tx("no cap")}
                   aria-label={tx("Daily token cap")}
                 />
               </div>

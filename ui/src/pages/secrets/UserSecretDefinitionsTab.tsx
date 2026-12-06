@@ -33,7 +33,7 @@ import {
   UserSecretChip,
 } from "./user-secret-presentation";
 import { describeError } from "@/api/errors";
-import { useUiText } from "../../i18n/ui-text";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 function keyFromName(name: string): string {
   return name
@@ -160,15 +160,13 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
       <div className="flex items-start gap-2 rounded-md border border-violet-500/30 bg-violet-500/5 px-4 py-3 text-xs text-violet-800 dark:text-violet-200">
         <UserRound className="h-4 w-4 mt-0.5 shrink-0" />
         <p>
-          Define credentials that <span className="font-medium">each member supplies for
-          themselves</span>. You set the shape here; every user enters their own value under My
-          secrets. Coverage shows how many members have set a value — never the values themselves.
+          {tx("Define credentials that")} <span className="font-medium">{tx("each member supplies for themselves")}</span>{tx(". You set the shape here; every user enters their own value under My secrets. Coverage shows how many members have set a value — never the values themselves.")}
         </p>
       </div>
 
       <div className="flex items-center justify-end">
         <Button size="sm" onClick={openCreate}>
-          <Plus className="mr-1 h-3.5 w-3.5" /> New user secret
+          <Plus className="mr-1 h-3.5 w-3.5" /> {tx("New user secret")}
         </Button>
       </div>
 
@@ -277,7 +275,7 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
                 disabled={Boolean(editing)}
               />
               <p className="text-(length:--text-micro) text-muted-foreground">
-                Stable identifier referenced by env bindings. {editing ? tx("Cannot be changed.") : ""}
+                {tx("Stable identifier referenced by env bindings.")} {editing ? tx("Cannot be changed.") : ""}
               </p>
             </div>
             <div className="space-y-1">
@@ -292,7 +290,7 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
             </div>
             <div className="space-y-1">
               <label className="text-xs font-medium text-foreground">
-                Usage guidance <span className="text-muted-foreground">(optional)</span>
+                {tx("Usage guidance")} <span className="text-muted-foreground">{tx("(optional)")}</span>
               </label>
               <Textarea
                 value={form.usageGuidance}
@@ -343,8 +341,7 @@ export function UserSecretDefinitionsTab({ companyId }: { companyId: string }) {
           <DialogHeader>
             <DialogTitle>{tx("Remove user secret?")}</DialogTitle>
             <DialogDescription>
-              This removes the definition <span className="font-mono">{deleteTarget?.key}</span> for
-              the whole company. Existing member values become unreferenced. This cannot be undone.
+              {tx("This removes the definition")} <span className="font-mono">{deleteTarget?.key}</span> {tx("for the whole company. Existing member values become unreferenced. This cannot be undone.")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -382,9 +379,9 @@ function CoverageBadge({
   return (
     <p className="mt-1 inline-flex items-center gap-1 text-(length:--text-micro) text-muted-foreground">
       <Users className="h-3 w-3" />
-      Coverage: {coverageSummaryLabel(summary)}
+      {uiText("Coverage:")} {coverageSummaryLabel(summary)}
       {summary && missing > 0 ? (
-        <span className="text-amber-600 dark:text-amber-400">· {missing} not set</span>
+        <span className="text-amber-600 dark:text-amber-400">{uiText("· {{missing}} not set", { missing })}</span>
       ) : null}
     </p>
   );

@@ -315,9 +315,7 @@ function ActivityRowContent({
                 exitCode === 0 ? "bg-muted text-muted-foreground" : "bg-destructive/10 text-destructive",
               )}
               data-tool-exit-code={exitCode}
-            >
-              exit {exitCode}
-            </span>
+            >{uiText("exit {{exitCode}}", { exitCode })}</span>
           ) : null}
           {durationMs != null ? (
             <span className="text-muted-foreground" data-tool-duration>{formatToolDuration(durationMs)}</span>
@@ -427,13 +425,13 @@ function ActivityDetailsBody({ item }: { item: Activity }) {
       {item.target ? (
         <p className="break-all font-mono">{item.target}</p>
       ) : null}
-      {item.blockedReason ? <p className="text-destructive">Blocked: {item.blockedReason}</p> : null}
+      {item.blockedReason ? <p className="text-destructive">{uiText("Blocked: {{blockedReason}}", { blockedReason: item.blockedReason })}</p> : null}
       {item.detail ? (
         <pre className={cn("whitespace-pre-wrap break-words font-mono", ANALYTICS_MASK_CLASS)}>
           {item.detail}
         </pre>
       ) : null}
-      {item.decision ? <p>Permission {item.decision}</p> : null}
+      {item.decision ? <p>{uiText("Permission {{decision}}", { decision: item.decision })}</p> : null}
       {item.diff ? (
         <p className="break-all font-mono">
           {item.diff.path} · +{item.diff.added} −{item.diff.removed}
@@ -565,7 +563,7 @@ function ReadRunActivity({ items }: { items: ToolActivity[] }) {
             <BookOpen className="size-3.5" aria-hidden="true" />
           </span>
           <span className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap">
-            <span className="shrink-0 text-xs">Read {items.length} files</span>
+            <span className="shrink-0 text-xs">{tx("Read {{length}} files", { length: items.length })}</span>
             <span className="truncate font-mono text-xs text-muted-foreground">{readRunPreview(items)}</span>
           </span>
         </span>

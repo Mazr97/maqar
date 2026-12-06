@@ -279,19 +279,19 @@ function sourceMeta(sourceBadge: CompanySkillSourceBadge, sourceLabel: string | 
 
   switch (sourceBadge) {
     case "skills_sh":
-      return { icon: VercelMark, label: sourceLabel ?? "skills.sh", managedLabel: "skills.sh managed" };
+      return { icon: VercelMark, label: sourceLabel ? uiText(sourceLabel) : "skills.sh", managedLabel: "skills.sh managed" };
     case "github":
       return isSkillsShManaged
-        ? { icon: VercelMark, label: sourceLabel ?? "skills.sh", managedLabel: "skills.sh managed" }
-        : { icon: GithubIcon, label: sourceLabel ?? uiText("GitHub"), managedLabel: uiText("GitHub managed") };
+        ? { icon: VercelMark, label: sourceLabel ? uiText(sourceLabel) : "skills.sh", managedLabel: "skills.sh managed" }
+        : { icon: GithubIcon, label: sourceLabel ? uiText(sourceLabel) : uiText("GitHub"), managedLabel: uiText("GitHub managed") };
     case "url":
-      return { icon: Link2, label: sourceLabel ?? "URL", managedLabel: uiText("URL managed") };
+      return { icon: Link2, label: sourceLabel ? uiText(sourceLabel) : "URL", managedLabel: uiText("URL managed") };
     case "local":
-      return { icon: Folder, label: sourceLabel ?? uiText("Folder"), managedLabel: uiText("Folder managed") };
+      return { icon: Folder, label: sourceLabel ? uiText(sourceLabel) : uiText("Folder"), managedLabel: uiText("Folder managed") };
     case "paperclip":
-      return { icon: Paperclip, label: sourceLabel ?? uiText("Paperclip"), managedLabel: uiText("Paperclip managed") };
+      return { icon: Paperclip, label: sourceLabel ? uiText(sourceLabel) : uiText("Paperclip"), managedLabel: uiText("Paperclip managed") };
     default:
-      return { icon: Boxes, label: sourceLabel ?? uiText("Catalog"), managedLabel: uiText("Catalog managed") };
+      return { icon: Boxes, label: sourceLabel ? uiText(sourceLabel) : uiText("Catalog"), managedLabel: uiText("Catalog managed") };
   }
 }
 
@@ -338,7 +338,7 @@ function parentDirectoryPaths(filePath: string) {
 type SourceFilter = "all" | "company" | "bundled" | "optional" | "external";
 
 const SOURCE_FILTER_LABELS: Record<SourceFilter, string> = {
-  all: "All",
+  all: uiText("All"),
   company: uiText("Organization"),
   bundled: uiText("Bundled"),
   optional: uiText("Optional"),
@@ -703,7 +703,7 @@ export function buildDiscoveryCards(
       catalogRef: catalogMatch ? catalogMatch.id : null,
       name: skill.name,
       slug: skill.slug,
-      author: skill.authorName ?? skill.sourceLabel ?? "you",
+      author: skill.authorName ?? (skill.sourceLabel ? uiText(skill.sourceLabel) : uiText("you")),
       version: discoveryVersionLabel(skill, required),
       tagline: skill.tagline ?? null,
       description: skill.description ?? null,
@@ -881,12 +881,12 @@ function SkillCard({
         <div className="min-w-0 flex-1">
           <div className="truncate font-mono text-sm font-medium text-foreground">{card.name}</div>
           <div className="truncate text-xs text-muted-foreground">
-            by {card.author}{card.version ? ` · ${card.version}` : ""}
+            {tx("by {{author}}", { author: card.author })}{card.version ? ` · ${card.version}` : ""}
           </div>
           {badgeFolder !== undefined ? (
             <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
               <FolderSwatch color={badgeFolder?.color} className="h-2 w-2" />
-              <span className="truncate">{badgeFolder ? badgeFolder.name : "Unfiled"}</span>
+              <span className="truncate">{badgeFolder ? badgeFolder.name : tx("Unfiled")}</span>
             </div>
           ) : null}
         </div>
@@ -932,7 +932,7 @@ function SkillCard({
       ) : null}
 
       {/* Always reserve two lines so cards line up even without a description. */}
-      <p className="mt-2 line-clamp-2 min-h-8 text-xs text-muted-foreground">
+      <p dir="auto" className="mt-2 line-clamp-2 min-h-8 text-xs text-muted-foreground">
         {resolveSkillSummaryText({
           tagline: card.tagline,
           description: card.description,
@@ -947,7 +947,7 @@ function SkillCard({
           <span>
             {card.installed
               ? card.agentCount > 0
-                ? tx("Enabled for {{agentCount}} {{value}}", { agentCount: card.agentCount, value: card.agentCount === 1 ? "agent" : "agents" })
+                ? (card.agentCount === 1 ? tx("Enabled for 1 agent") : tx("Enabled for {{agentCount}} agents", { agentCount: card.agentCount }))
                 : tx("Not enabled for any agents")
               : tx("Available to install")}
           </span>
@@ -1230,7 +1230,7 @@ export function DiscoveryGrid({
           <div className="border-b border-border px-4 py-4">
             <h2 className="text-sm font-semibold text-foreground">{tx("Browse by category")}</h2>
             <p className="text-xs text-muted-foreground">
-              Filter {installedView ? "installed" : "discoverable"} skills.
+              {installedView ? tx("Filter installed skills.") : tx("Filter discoverable skills.")}
             </p>
           </div>
           <div className="px-4 pb-1 pt-3 text-(length:--text-micro) font-medium uppercase tracking-wide text-muted-foreground">
@@ -1260,7 +1260,7 @@ export function DiscoveryGrid({
           selectMode={selectMode} onToggleSelectMode={onToggleSelectMode}
           folderControl={showBrowseRails && folderResult && onFolderSelect ? (
             <div className="w-full md:hidden">
-              <FolderChip result={folderResult} selection={folderSelection} allLabel="All skills" onClick={onOpenMobileFolders ?? (() => undefined)} />
+              <FolderChip result={folderResult} selection={folderSelection} allLabel={tx("All skills")} onClick={onOpenMobileFolders ?? (() => undefined)} />
             </div>
           ) : undefined}
         />
@@ -1271,7 +1271,7 @@ export function DiscoveryGrid({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="w-full justify-between">
-                  <span className="capitalize">{activeCategory ?? "All categories"}</span>
+                  <span className="capitalize">{activeCategory ?? tx("All categories")}</span>
                   <ChevronDown className="h-3.5 w-3.5" />
                 </Button>
               </DropdownMenuTrigger>
@@ -1280,7 +1280,7 @@ export function DiscoveryGrid({
                   value={activeCategory ?? "__all__"}
                   onValueChange={(value) => onCategoryChange(value === "__all__" ? null : value)}
                 >
-                  <DropdownMenuRadioItem value="__all__">All ({categoryTotal})</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="__all__">{tx("All ({{categoryTotal}})", { categoryTotal })}</DropdownMenuRadioItem>
                   {categories.map((category) => (
                     <DropdownMenuRadioItem key={category.slug} value={category.slug} className="capitalize">
                       {category.slug} ({category.count})
@@ -1316,7 +1316,7 @@ export function DiscoveryGrid({
           {folderNudgeStorageKey && onCreateFolder && folderResult && folderResult.folders.length === 0 && !loading && cards.length > 0 ? (
             <AllUnfiledBanner
               storageKey={folderNudgeStorageKey}
-              itemLabelPlural="skills"
+              itemLabelPlural={uiText("skills")}
               onCreateFolder={onCreateFolder}
             />
           ) : null}
@@ -1334,7 +1334,7 @@ export function DiscoveryGrid({
           ) : null}
           {error ? (
             <div className="py-6">
-              <QueryErrorState error={error} action="load skills" onRetry={onRetry} retrying={retrying} />
+              <QueryErrorState error={error} action={uiText("load skills")} onRetry={onRetry} retrying={retrying} />
             </div>
           ) : loading ? (
             <PageSkeleton variant="list" />
@@ -1356,7 +1356,7 @@ export function DiscoveryGrid({
                 <div className="mt-3 flex flex-col items-center gap-2">
                   {installedView ? (
                     <Button size="sm" onClick={onBrowseDiscover}>
-                      <Compass className="mr-1.5 h-3.5 w-3.5" /> Discover skills
+                      <Compass className="mr-1.5 h-3.5 w-3.5" /> {tx("Discover skills")}
                     </Button>
                   ) : null}
                   <Button size="sm" variant="outline" asChild><Link to="/skills/sources/new">{tx("Import from GitHub")}</Link></Button>
@@ -1383,7 +1383,7 @@ export function DiscoveryGrid({
           ) : (
             <>
               <p className="mb-3 text-xs text-muted-foreground">
-                {sourceFilteredCards.length} {sourceFilteredCards.length === 1 ? "skill" : "skills"}
+                {sourceFilteredCards.length === 1 ? tx("1 skill") : tx("{{n}} skills", { n: sourceFilteredCards.length })}
                 {activeCategory ? <span className="capitalize"> · {activeCategory}</span> : null}
               </p>
               <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(19rem,1fr))]">
@@ -1468,7 +1468,7 @@ function NewSkillWizard({
       {draft.forkedFromName ? (
         <div className="flex items-center gap-2 rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
           <GitFork className="h-3.5 w-3.5" />
-          Forking {draft.forkedFromName}
+          {uiText("Forking {{name}}", { name: draft.forkedFromName })}
         </div>
       ) : null}
 
@@ -1529,8 +1529,8 @@ function NewSkillWizard({
               }}
             />
             <div className="min-w-0">
-              <div className="truncate text-sm font-medium">{draft.name || "New Skill"}</div>
-              <div className="truncate text-xs text-muted-foreground">{draft.tagline || "No tagline yet."}</div>
+              <div className="truncate text-sm font-medium">{draft.name || tx("New Skill")}</div>
+              <div className="truncate text-xs text-muted-foreground">{draft.tagline || tx("No tagline yet.")}</div>
             </div>
           </div>
           <div>
@@ -1561,7 +1561,7 @@ function NewSkillWizard({
             <Input
               value={categoryDraft}
               onChange={(event) => patchDraft({ categories: splitCategoryDraft(event.target.value) })}
-              placeholder="engineering, review, memory"
+              placeholder={tx("engineering, review, memory")}
               className="h-9"
             />
           </div>
@@ -1599,7 +1599,7 @@ function NewSkillWizard({
                     draft.sharingScope === scope ? "border-foreground bg-accent/50" : "border-border",
                   )}
                 >
-                  <span className="block font-medium">{scope === "company" ? "Organization" : "Private"}</span>
+                  <span className="block font-medium">{scope === "company" ? tx("Organization") : tx("Private")}</span>
                   <span className="mt-1 block text-xs text-muted-foreground">
                     {scope === "company" ? tx("Visible inside this organization.") : tx("Only visible in your library.")}
                   </span>
@@ -1638,7 +1638,7 @@ function NewSkillWizard({
             </Button>
           ) : (
             <Button size="sm" onClick={submit} disabled={isPending || !nameValid}>
-              {isPending ? "Creating..." : draft.forkedFromSkillId ? tx("Create fork") : tx("Create skill")}
+              {isPending ? tx("Creating...") : draft.forkedFromSkillId ? tx("Create fork") : tx("Create skill")}
             </Button>
           )}
         </div>
@@ -1765,25 +1765,19 @@ function CatalogList({
     <div>
       {bundled.length > 0 && kindFilter !== "optional" ? (
         <div>
-          <div className="border-b border-border bg-background px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Bundled · {bundled.length}
-          </div>
+          <div className="border-b border-border bg-background px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tx("Bundled · {{length}}", { length: bundled.length })}</div>
           {bundled.map(renderRow)}
         </div>
       ) : null}
       {optional.length > 0 && kindFilter !== "bundled" ? (
         <div>
-          <div className="border-b border-border bg-background px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Optional · {optional.length}
-          </div>
+          <div className="border-b border-border bg-background px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tx("Optional · {{length}}", { length: optional.length })}</div>
           {optional.map(renderRow)}
         </div>
       ) : null}
       {installed.length > 0 ? (
         <div>
-          <div className="border-b border-border bg-background px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Installed · {installed.length}
-          </div>
+          <div className="border-b border-border bg-background px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tx("Installed · {{length}}", { length: installed.length })}</div>
           {installed.map(renderRow)}
         </div>
       ) : null}
@@ -1845,7 +1839,7 @@ function CatalogDetailPane({
     cta = (
       <Button onClick={onInstall} disabled={loadingPrimaryAction}>
         {skill.trustLevel === "scripts_executables" ? <AlertTriangle className="mr-1.5 h-3.5 w-3.5" /> : <Download className="mr-1.5 h-3.5 w-3.5" />}
-        {loadingPrimaryAction ? "Preparing..." : tx("Install skill in this organization")}
+        {loadingPrimaryAction ? tx("Preparing...") : tx("Install skill in this organization")}
       </Button>
     );
   } else if (hashOutOfSync) {
@@ -1902,19 +1896,13 @@ function CatalogDetailPane({
             </Tooltip>
           ) : null}
           {skill.requires.length > 0 ? (
-            <Badge variant="outline" className="border-border bg-muted/40 text-(length:--text-micro) text-muted-foreground">
-              Requires: {skill.requires.join(", ")}
-            </Badge>
+            <Badge variant="outline" className="border-border bg-muted/40 text-(length:--text-micro) text-muted-foreground">{tx("Requires: {{join}}", { join: skill.requires.join(", ") })}</Badge>
           ) : null}
           {skill.recommendedForRoles.length > 0 ? (
-            <Badge variant="outline" className="border-border bg-muted/40 text-(length:--text-micro) text-muted-foreground">
-              Roles: {skill.recommendedForRoles.join(" · ")}
-            </Badge>
+            <Badge variant="outline" className="border-border bg-muted/40 text-(length:--text-micro) text-muted-foreground">{tx("Roles: {{join}}", { join: skill.recommendedForRoles.join(" · ") })}</Badge>
           ) : null}
           {skill.tags.length > 0 ? (
-            <Badge variant="outline" className="border-border bg-muted/40 text-(length:--text-micro) text-muted-foreground">
-              Tags: {skill.tags.join(" · ")}
-            </Badge>
+            <Badge variant="outline" className="border-border bg-muted/40 text-(length:--text-micro) text-muted-foreground">{tx("Tags: {{join}}", { join: skill.tags.join(" · ") })}</Badge>
           ) : null}
         </div>
 
@@ -1927,7 +1915,7 @@ function CatalogDetailPane({
           <CopyText
             text={skill.contentHash}
             copiedLabel="Copied hash"
-            ariaLabel="Copy content hash"
+            ariaLabel={tx("Copy content hash")}
             title={tx("Copy content hash")}
             className="inline-flex h-6 w-6 items-center justify-center rounded-sm border border-border text-muted-foreground hover:bg-accent hover:text-foreground"
           >
@@ -2092,9 +2080,7 @@ export function InstallPreviewDialog({
           </div>
 
           <div className="rounded-md border border-border">
-            <div className="border-b border-border px-3 py-2 text-xs uppercase tracking-wide text-muted-foreground">
-              Files ({skill.files.length})
-            </div>
+            <div className="border-b border-border px-3 py-2 text-xs uppercase tracking-wide text-muted-foreground">{tx("Files ({{length}})", { length: skill.files.length })}</div>
             <div className="max-h-48 overflow-y-auto">
               {skill.files.map((file) => (
                 <div key={file.path} className="grid grid-cols-(--gtc-27) items-center gap-x-3 border-b border-border/50 px-3 py-1.5 text-xs last:border-b-0">
@@ -2108,8 +2094,8 @@ export function InstallPreviewDialog({
 
           {conflict ? (
             <div className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
-              An existing skill with key <span className="font-mono">{conflict.key}</span> is installed (
-              {conflict.sourceLabel ?? conflict.sourceType}). Installing will {defaultAction === "update" ? "overwrite the catalog content" : "replace the existing skill"}.
+              {tx("An existing skill with key")} <span className="font-mono">{conflict.key}</span> {tx("is installed (")}
+              {conflict.sourceLabel ?? conflict.sourceType}{tx("). Installing will")} {defaultAction === "update" ? tx("overwrite the catalog content") : tx("replace the existing skill")}.
             </div>
           ) : null}
 
@@ -2134,7 +2120,7 @@ export function InstallPreviewDialog({
                 }}
                 getDescription={(agent) => {
                   const option = agent as AttachAgentOption;
-                  return `${option.adapterType}${option.required ? " · required" : ""}${!option.supportsSkills ? " · skills not supported" : ""}`;
+                  return `${option.adapterType}${option.required ? ` · ${uiText("required")}` : ""}${!option.supportsSkills ? ` · ${uiText("skills not supported")}` : ""}`;
                 }}
               />
             </div>
@@ -2146,7 +2132,7 @@ export function InstallPreviewDialog({
             className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
           >
             {advancedOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
-            Advanced
+            {tx("Advanced")}
           </button>
           {advancedOpen ? (
             <div className="space-y-3 rounded-md border border-border p-3 text-xs">
@@ -2265,7 +2251,7 @@ function AttachAgentsPopover({
       }}
       getDescription={(agent) => {
         const option = agent as AttachAgentOption;
-        return `${option.adapterType}${option.required ? " · required" : ""}${!option.supportsSkills ? " · skills not supported" : ""}`;
+        return `${option.adapterType}${option.required ? ` · ${uiText("required")}` : ""}${!option.supportsSkills ? ` · ${uiText("skills not supported")}` : ""}`;
       }}
       renderNameSuffix={(agent) => (agent as AttachAgentOption).paused ? (
         <Badge variant="outline" className="[&>svg]:size-2.5 border-amber-500/30 bg-amber-500/10 px-1.5 text-(length:--text-nano) uppercase tracking-wide text-amber-500">
@@ -2408,7 +2394,7 @@ function SkillList({
     if (sourceFilter !== "all" && skills.length > 0) {
       return (
         <div className="px-4 py-6 text-sm text-muted-foreground">
-          No {SOURCE_FILTER_LABELS[sourceFilter].toLowerCase()} skills installed.{" "}
+          {tx("No {{source}} skills installed.", { source: SOURCE_FILTER_LABELS[sourceFilter].toLowerCase() })}{" "}
           <button type="button" className="text-foreground underline" onClick={onClearFilters}>
             {tx("Clear filter")}
           </button>
@@ -3008,13 +2994,13 @@ export function SkillDetailPage({
                     className={cn("px-3 py-1.5 text-sm", viewMode === "preview" ? "text-foreground" : "text-muted-foreground")}
                     onClick={() => setViewMode("preview")}
                   >
-                    <span className="flex items-center gap-1.5"><Eye className="h-3.5 w-3.5" /> View</span>
+                    <span className="flex items-center gap-1.5"><Eye className="h-3.5 w-3.5" /> {tx("View")}</span>
                   </button>
                   <button
                     className={cn("border-l border-border px-3 py-1.5 text-sm", viewMode === "code" ? "text-foreground" : "text-muted-foreground")}
                     onClick={() => setViewMode("code")}
                   >
-                    <span className="flex items-center gap-1.5"><Code2 className="h-3.5 w-3.5" /> Code</span>
+                    <span className="flex items-center gap-1.5"><Code2 className="h-3.5 w-3.5" /> {tx("Code")}</span>
                   </button>
                 </div>
               ) : null}
@@ -3024,12 +3010,12 @@ export function SkillDetailPage({
                     <Button variant="ghost" size="sm" onClick={() => setEditMode(false)} disabled={savePending}>{tx("Cancel")}</Button>
                     <Button size="sm" onClick={onSave} disabled={savePending || !isDirty}>
                       <Save className="mr-1.5 h-3.5 w-3.5" />
-                      {savePending ? "Saving..." : tx("Save")}
+                      {savePending ? tx("Saving...") : tx("Save")}
                     </Button>
                   </>
                 ) : (
                   <Button variant="ghost" size="sm" onClick={() => setEditMode(true)}>
-                    <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit
+                    <Pencil className="mr-1.5 h-3.5 w-3.5" /> {tx("Edit")}
                   </Button>
                 )
               ) : !skill.editable ? (
@@ -3088,7 +3074,7 @@ export function SkillDetailPage({
           ) : file?.markdown ? (
             <MarkdownBody softBreaks={false} linkIssueReferences={false}>{body || skill.description || tx("No overview yet.")}</MarkdownBody>
           ) : (
-            <p className="text-sm text-muted-foreground">{skill.description ?? "No overview yet."}</p>
+            <p className="text-sm text-muted-foreground">{skill.description ?? tx("No overview yet.")}</p>
           )}
         </section>
         <section className="grid min-w-0 gap-3 text-sm sm:grid-cols-2">
@@ -3108,7 +3094,7 @@ export function SkillDetailPage({
             <div className="text-xs text-muted-foreground">{tx("Mode")}</div>
             <div className="mt-1 flex flex-wrap items-center gap-2">
               {skill.editable ? (
-                "Editable"
+                tx("Editable")
               ) : (
                 <>
                   <span>{tx("Read only")}</span>
@@ -3139,7 +3125,7 @@ export function SkillDetailPage({
             onClick={() => openVersionDiff()}
             disabled={sortedVersions.length < 2}
           >
-            <History className="mr-1.5 h-3.5 w-3.5" /> Compare
+            <History className="mr-1.5 h-3.5 w-3.5" /> {tx("Compare")}
           </Button>
         </div>
         <div className="border-y border-border">
@@ -3152,9 +3138,7 @@ export function SkillDetailPage({
               <div key={version.id} className="grid gap-2 border-b border-border px-0 py-3 text-sm last:border-b-0 sm:grid-cols-(--gtc-13)">
                 <div className="min-w-0">
                   <div className="font-medium">{versionLabel(version)}</div>
-                  <div className="mt-1 text-xs text-muted-foreground">
-                    {relativeTime(version.createdAt)} · {version.fileInventory.length} files
-                  </div>
+                  <div className="mt-1 text-xs text-muted-foreground">{tx("{{relativeTime}} · {{length}} files", { relativeTime: relativeTime(version.createdAt), length: version.fileInventory.length })}</div>
                 </div>
                 <Button
                   type="button"
@@ -3189,8 +3173,8 @@ export function SkillDetailPage({
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
-            {attached.length} {attached.length === 1 ? "agent" : "agents"} attached
-            {selectedVersion ? ` · ${versionLabel(selectedVersion)}` : " · Latest"}
+            {attached.length} {attached.length === 1 ? "agent" : "agents"} {tx("attached")}
+            {selectedVersion ? ` · ${versionLabel(selectedVersion)}` : tx("· Latest")}
           </p>
           <AttachAgentsPopover
             agents={attachAgents}
@@ -3277,13 +3261,13 @@ export function SkillDetailPage({
                         <SourceIcon className="h-4 w-4" />
                       </span>
                     </TooltipTrigger>
-                    <TooltipContent>Installed from {source.label}</TooltipContent>
+                    <TooltipContent>{uiText("Installed from {{source}}", { source: source.label })}</TooltipContent>
                   </Tooltip>
                 </div>
                 {/* GitHub-style "by" attribution sits directly under the title. */}
                 {detail.authorName ? (
                   <p className="mt-0.5 text-sm text-muted-foreground">
-                    by <span className="text-foreground">{detail.authorName}</span>
+                    {tx("by")} <span className="text-foreground">{detail.authorName}</span>
                   </p>
                 ) : null}
                 {subtitleText ? (
@@ -3345,7 +3329,7 @@ export function SkillDetailPage({
                 title={detail.starredByCurrentActor ? tx("Unstar this skill") : tx("Star this skill")}
               >
                 <Star className={cn("h-3.5 w-3.5", detail.starredByCurrentActor && "fill-current text-yellow-400")} />
-                <span className="hidden sm:inline">{detail.starredByCurrentActor ? "Starred" : "Star"}</span>
+                <span className="hidden sm:inline">{detail.starredByCurrentActor ? tx("Starred") : tx("Star")}</span>
                 <span className="font-medium text-foreground">{detail.starCount}</span>
               </button>
               <button
@@ -3355,7 +3339,7 @@ export function SkillDetailPage({
                 title={tx("Fork this skill")}
               >
                 <GitFork className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">{skill.sourceType === "github" ? "Make a copy" : "Fork"}</span>
+                <span className="hidden sm:inline">{skill.sourceType === "github" ? tx("Make a copy") : tx("Fork")}</span>
                 <span className="font-medium text-foreground">{detail.forkCount}</span>
               </button>
             </div>
@@ -3430,7 +3414,7 @@ export function SkillDetailPage({
                   })}
                   {detail.usedByAgents.length > 3 ? (
                     <p className="px-1.5 pt-0.5 text-xs text-muted-foreground">
-                      and {detail.usedByAgents.length - 3} more
+                      {tx("and")} {detail.usedByAgents.length - 3} {tx("more")}
                     </p>
                   ) : null}
                 </div>
@@ -3516,7 +3500,7 @@ export function SkillDetailPage({
                 {updateStatus?.supported && updateStatus.hasUpdate ? (
                   <Button size="sm" className="w-full" onClick={onInstallUpdate} disabled={installUpdatePending}>
                     <ArrowUpCircle className={cn("mr-1.5 h-3.5 w-3.5", installUpdatePending && "animate-spin")} />
-                    Install update{latestPin ? ` ${latestPin}` : ""}
+                    {tx("Install update")}{latestPin ? ` ${latestPin}` : ""}
                   </Button>
                 ) : updateStatus?.supported && !updateStatus.hasUpdate && !updateStatusLoading ? (
                   <p className="text-xs text-muted-foreground">{tx("Up to date.")}</p>
@@ -3571,7 +3555,7 @@ export function SkillDetailPage({
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{tx("Skill settings")}</DialogTitle>
-            <DialogDescription>Manage how {detail.name} is grouped and shared.</DialogDescription>
+            <DialogDescription>{tx("Manage how {{name}} is grouped and shared.", { name: detail.name })}</DialogDescription>
           </DialogHeader>
           <div className="space-y-5">
             <div className="space-y-1.5">
@@ -3579,7 +3563,7 @@ export function SkillDetailPage({
               <Input
                 value={settingsCategoryDraft}
                 onChange={(event) => setSettingsCategoryDraft(event.target.value)}
-                placeholder="engineering, review, memory"
+                placeholder={tx("engineering, review, memory")}
                 className="h-9"
                 disabled={updateSettingsPending}
               />
@@ -3751,7 +3735,7 @@ function SkillPane({
               title={removeDisabledReason ?? undefined}
             >
               <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-              {deletePending ? "Removing..." : tx("Remove")}
+              {deletePending ? tx("Removing...") : tx("Remove")}
             </Button>
             {detail.editable ? (
               <button
@@ -3784,7 +3768,7 @@ function SkillPane({
                     <CopyText
                       text={detail.sourcePath}
                       copiedLabel="Copied path"
-                      ariaLabel="Copy source path"
+                      ariaLabel={tx("Copy source path")}
                       title={tx("Copy source path")}
                       className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                     >
@@ -3801,7 +3785,7 @@ function SkillPane({
                 <span className="text-(length:--text-micro) uppercase tracking-(--tracking-caps) text-muted-foreground">{tx("Pin")}</span>
                 <span className="font-mono text-xs">{currentPin ?? "untracked"}</span>
                 {updateStatus?.trackingRef && (
-                  <span className="text-xs text-muted-foreground">tracking {updateStatus.trackingRef}</span>
+                  <span className="text-xs text-muted-foreground">{tx("tracking {{trackingRef}}", { trackingRef: updateStatus.trackingRef })}</span>
                 )}
                 <Button
                   variant="ghost"
@@ -3819,7 +3803,7 @@ function SkillPane({
                     disabled={installUpdatePending}
                   >
                     <RefreshCw className={cn("mr-1.5 h-3.5 w-3.5", installUpdatePending && "animate-spin")} />
-                    Install update{latestPin ? ` ${latestPin}` : ""}
+                    {tx("Install update")}{latestPin ? ` ${latestPin}` : ""}
                   </Button>
                 )}
                 {updateStatus?.supported && !updateStatus.hasUpdate && !updateStatusLoading && (
@@ -3926,7 +3910,7 @@ function SkillPane({
                 </Button>
                 <Button size="sm" onClick={onSave} disabled={savePending}>
                   <Save className="mr-1.5 h-3.5 w-3.5" />
-                  {savePending ? "Saving..." : tx("Save")}
+                  {savePending ? tx("Saving...") : tx("Save")}
                 </Button>
               </>
             )}
@@ -4430,7 +4414,7 @@ export function CompanySkills({ collectionView }: { collectionView?: "authored" 
       pushToast({
         tone: "success",
         title: skill.forkedFromSkillId ? tx("Skill fork created") : tx("Skill created"),
-        body: `${skill.name} is now editable in the Paperclip workspace.`,
+        body: tx("{{name}} is now editable in the Paperclip workspace.", { name: skill.name }),
       });
     },
     onError: (error) => {
@@ -4472,7 +4456,7 @@ export function CompanySkills({ collectionView }: { collectionView?: "authored" 
 
   const toggleStar = useMutation({
     mutationFn: () => {
-      if (!activeDetail) throw new Error("Select a skill first.");
+      if (!activeDetail) throw new Error(uiText("Select a skill first."));
       return activeDetail.starredByCurrentActor
         ? companySkillsApi.unstar(selectedCompanyId!, activeDetail.id)
         : companySkillsApi.star(selectedCompanyId!, activeDetail.id);
@@ -4698,15 +4682,15 @@ export function CompanySkills({ collectionView }: { collectionView?: "authored" 
         title: result.action === "created" ? tx("Skill installed") : result.action === "updated" ? tx("Skill updated") : tx("Skill is up to date"),
         body: result.action === "created"
           ? enabledCount > 0
-            ? `${result.skill.name} — enabled for ${enabledCount} agent${enabledCount === 1 ? "" : "s"}.`
-            : `${result.skill.name} is in the library but not enabled for any agent yet. Use "Add to agent" to enable it.`
+            ? (enabledCount === 1 ? tx("{{name}} — enabled for 1 agent.", { name: result.skill.name }) : tx("{{name}} — enabled for {{n}} agents.", { name: result.skill.name, n: enabledCount }))
+            : tx("{{name}} is in the library but not enabled for any agent yet. Use \"Add to agent\" to enable it.", { name: result.skill.name })
           : result.skill.name,
       });
       if (enableFailures > 0) {
         pushToast({
           tone: "warn",
           title: tx("Skill installed, but enabling failed"),
-          body: tx("Could not enable {{name}} for {{enableFailures}} agent{{value}}. Use \"Add to agent\" on the skill page.", { name: result.skill.name, enableFailures, value: enableFailures === 1 ? "" : "s" }),
+          body: enableFailures === 1 ? tx("Could not enable {{name}} for 1 agent. Use \"Add to agent\" on the skill page.", { name: result.skill.name }) : tx("Could not enable {{name}} for {{enableFailures}} agents. Use \"Add to agent\" on the skill page.", { name: result.skill.name, enableFailures }),
         });
       }
       if (result.warnings[0]) {
@@ -5081,7 +5065,7 @@ export function CompanySkills({ collectionView }: { collectionView?: "authored" 
       pushToast({
         tone: "success",
         title: tx("Skill removed"),
-        body: `${skill.name} was removed from the organization skill library.`,
+        body: tx("{{name}} was removed from the organization skill library.", { name: skill.name }),
       });
     },
     onError: (error) => {
@@ -5190,9 +5174,7 @@ export function CompanySkills({ collectionView }: { collectionView?: "authored" 
                 : tx("You are about to remove this skill.")}
             </p>
             {deleteTargetDetail?.usedByAgents?.length ? (
-              <div className="rounded-md border border-border px-3 py-3 text-muted-foreground">
-                Currently used by {deleteTargetDetail.usedByAgents.map((agent) => agent.name).join(", ")}.
-              </div>
+              <div className="rounded-md border border-border px-3 py-3 text-muted-foreground">{tx("Currently used by {{join}}.", { join: deleteTargetDetail.usedByAgents.map((agent) => agent.name).join(", ") })}</div>
             ) : null}
             {(deleteTargetDetail?.usedByAgents.length ?? 0) > 0 ? (
               <p className="text-muted-foreground">
@@ -5215,7 +5197,7 @@ export function CompanySkills({ collectionView }: { collectionView?: "authored" 
                   onClick={() => deleteSkill.mutate()}
                   disabled={deleteSkill.isPending || !deleteTargetSkillId}
                 >
-                  {deleteSkill.isPending ? "Removing..." : tx("Remove skill")}
+                  {deleteSkill.isPending ? tx("Removing...") : tx("Remove skill")}
                 </Button>
               </>
             )}
@@ -5306,7 +5288,7 @@ export function CompanySkills({ collectionView }: { collectionView?: "authored" 
                 className="h-9 rounded-none border-0 px-0 shadow-none focus-visible:ring-0"
               />
               <Button size="sm" onClick={handleAddSkillSource} disabled={importSkill.isPending}>
-                {importSkill.isPending ? <RefreshCw className="h-4 w-4 animate-spin" /> : "Import"}
+                {importSkill.isPending ? <RefreshCw className="h-4 w-4 animate-spin" /> : tx("Import")}
               </Button>
             </div>
             <a
@@ -5365,7 +5347,7 @@ export function CompanySkills({ collectionView }: { collectionView?: "authored" 
       <DeleteFolderDialog
         open={deleteFolderTarget !== null}
         folder={deleteFolderTarget}
-        itemLabelPlural="skills"
+        itemLabelPlural={uiText("skills")}
         pending={deleteFolder.isPending}
         onOpenChange={(open) => {
           if (!open) setDeleteFolderTarget(null);
@@ -5379,7 +5361,7 @@ export function CompanySkills({ collectionView }: { collectionView?: "authored" 
         onOpenChange={setMobileFoldersOpen}
         result={railSkillFolderResult}
         selection={folderSelection}
-        allLabel="All skills"
+        allLabel={tx("All skills")}
         itemLabelPlural="Skills"
         onSelect={setFolderSelection}
         onCreate={() => openCreateFolder()}

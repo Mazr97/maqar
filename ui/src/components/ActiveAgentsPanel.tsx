@@ -212,7 +212,7 @@ export const AgentRunCard = memo(function AgentRunCard({
         <Link
           to={runUrl}
           title={`${run.agentName} — ${statusLabel} · ${timestamp}`}
-          aria-label={`${run.agentName} — ${statusLabel}. View run`}
+          aria-label={tx("{{name}} — {{status}}. View run", { name: run.agentName, status: statusLabel })}
           className="flex min-w-0 items-center gap-2 rounded-md text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <AgentIdentity agent={{ id: run.agentId, name: run.agentName, appearance: run.agentAppearance }} size="sm" className="gap-2 font-medium" />
@@ -222,7 +222,7 @@ export const AgentRunCard = memo(function AgentRunCard({
           <Link
             to={`/issues/${issue?.identifier ?? run.issueId}`}
             className="min-w-0 rounded-lg border border-border/60 bg-background/60 px-2.5 py-2 text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            title={issue ? `${issue.title} · ${issue.identifier}` : taskTitle}
+            title={issue ? `${issue.title}${issue.identifier ? ` · ${issue.identifier}` : ""}` : taskTitle}
           >
             <span className="flex min-w-0 items-baseline gap-2">
               <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
@@ -230,7 +230,7 @@ export const AgentRunCard = memo(function AgentRunCard({
                   status={taskStatus}
                   size="md"
                   className="self-center"
-                  title={issue ? tx("Task {{value}}", { value: taskStatus.replace(/_/g, " ") }) : undefined}
+                  title={issue ? tx("Task {{value}}", { value: tx(taskStatus.replace(/_/g, " ")) }) : undefined}
                 />
                 <span className="truncate">{taskTitle}</span>
               </span>

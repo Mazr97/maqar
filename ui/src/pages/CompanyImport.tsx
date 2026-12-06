@@ -467,9 +467,7 @@ function ConflictResolutionList({
           <h3 className="text-sm font-medium">
             {tx("Renames")}
           </h3>
-          <span className="text-xs text-muted-foreground">
-            {conflicts.length} item{conflicts.length === 1 ? "" : "s"}
-          </span>
+          <span className="text-xs text-muted-foreground">{(conflicts.length === 1) ? tx("{{length}} item", { length: conflicts.length }) : tx("{{length}} items", { length: conflicts.length })}</span>
         </div>
         <div className="divide-y divide-border">
           {conflicts.map((item) => {
@@ -549,10 +547,10 @@ function ConflictResolutionList({
                     {isConfirmed ? (
                       <>
                         <Check className="h-3 w-3" />
-                        confirmed
+                        {tx("confirmed")}
                       </>
                     ) : (
-                      "confirm rename"
+                      tx("confirm rename")
                     )}
                   </button>
                 )}
@@ -678,9 +676,7 @@ function AdapterPickerList({
       <div className="rounded-md border border-border">
         <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
           <h3 className="text-sm font-medium">{tx("Adapters")}</h3>
-          <span className="text-xs text-muted-foreground">
-            {agents.length} agent{agents.length === 1 ? "" : "s"}
-          </span>
+          <span className="text-xs text-muted-foreground">{(agents.length === 1) ? tx("{{length}} agent", { length: agents.length }) : tx("{{length}} agents", { length: agents.length })}</span>
         </div>
         <div className="divide-y divide-border">
           {agents.map((agent) => {
@@ -735,14 +731,13 @@ function AdapterPickerList({
                     disabled={!allowed}
                   >
                     <ChevronRight className={cn("h-3 w-3 transition-transform", isExpanded && "rotate-90")} />
-                    configure adapter
+                    {tx("configure adapter")}
                   </button>
                 </div>
                 {agent.fallbackAdapterType && (
                   <div className="mx-4 mb-2.5 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2">
                     <p className="text-xs text-amber-500">
-                      source adapter {agent.adapterChoice === "openai_dot" ? tx("OpenAI Dot") : agent.adapterChoice === "muse" ? tx("Muse — Personal agent") : agent.adapterType} is not installed here — this agent
-                      will use {adapterLabels[selectedType] ?? getAdapterLabel(selectedType)}
+                      {tx("source adapter")} {agent.adapterChoice === "openai_dot" ? tx("OpenAI Dot") : agent.adapterChoice === "muse" ? tx("Muse — Personal agent") : agent.adapterType} {tx("is not installed here — this agent will use")} {adapterLabels[selectedType] ?? getAdapterLabel(selectedType)}
                     </p>
                   </div>
                 )}
@@ -1862,8 +1857,8 @@ export function CompanyImport() {
           <h2 className="text-base font-semibold">{tx("Import completed")}</h2>
           <p className="text-xs text-muted-foreground mt-1">
             {importOutcome.companyName
-              ? <>{tx("The import finished and")}{" "}<span className="font-medium text-foreground">{importOutcome.companyName}</span> is ready. Its detailed summary is no longer available.</>
-              : "The import finished and your organization is ready. Its detailed summary is no longer available, but the organization has been added — select it from the organization switcher to view it."}
+              ? <>{tx("The import finished and")}{" "}<span className="font-medium text-foreground">{importOutcome.companyName}</span> {tx("is ready. Its detailed summary is no longer available.")}</>
+              : tx("The import finished and your organization is ready. Its detailed summary is no longer available, but the organization has been added — select it from the organization switcher to view it.")}
           </p>
           {importOutcome.pausedAutomations ? (
             <p className="text-xs text-muted-foreground mt-1">
@@ -1901,10 +1896,10 @@ export function CompanyImport() {
         <div>
           <h2 className="text-base font-semibold">{tx("Import complete")}</h2>
           <p className="text-xs text-muted-foreground mt-1">
-            {result.company.name}: {result.agents.length} agent{result.agents.length === 1 ? "" : "s"},{" "}
-            {skillResults.length} skill{skillResults.length === 1 ? "" : "s"},{" "}
-            {result.projects.length} project{result.projects.length === 1 ? "" : "s"}, and{" "}
-            {result.routines.length} routine{result.routines.length === 1 ? "" : "s"} processed.
+            {result.company.name}: {result.agents.length} {tx("agent")}{result.agents.length === 1 ? "" : "s"},{" "}
+            {skillResults.length} {tx("skill")}{skillResults.length === 1 ? "" : "s"},{" "}
+            {result.projects.length} {tx("project")}{result.projects.length === 1 ? "" : "s"}{tx(", and")}{" "}
+            {result.routines.length} {tx("routine")}{result.routines.length === 1 ? "" : "s"} {tx("processed.")}
           </p>
         </div>
 
@@ -1919,7 +1914,7 @@ export function CompanyImport() {
                   <span className="min-w-0 flex-1 truncate">{skill.originalSlug}</span>
                   <span className="shrink-0 text-xs text-muted-foreground">{skill.action}</span>
                   {skill.slug !== skill.originalSlug && (
-                    <span className="shrink-0 text-xs text-muted-foreground">as {skill.slug}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">{tx("as {{slug}}", { slug: skill.slug })}</span>
                   )}
                 </div>
               ))}
@@ -1939,7 +1934,7 @@ export function CompanyImport() {
           <div className="rounded-md border border-border">
             <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
               <h3 className="text-sm font-medium">{tx("Activate imported agents and routines")}</h3>
-              <span className="text-xs text-muted-foreground">imported paused</span>
+              <span className="text-xs text-muted-foreground">{tx("imported paused")}</span>
             </div>
             <div className="divide-y divide-border">
               {activationItems.map((item) => {
@@ -1966,7 +1961,7 @@ export function CompanyImport() {
                     {isActivated ? (
                       <span className="shrink-0 text-xs text-emerald-500">activated</span>
                     ) : failure ? (
-                      <span className="shrink-0 text-xs text-destructive">failed: {failure}</span>
+                      <span className="shrink-0 text-xs text-destructive">{tx("failed: {{failure}}", { failure })}</span>
                     ) : (
                       <span className="shrink-0 text-xs text-muted-foreground">paused</span>
                     )}
@@ -1980,7 +1975,7 @@ export function CompanyImport() {
                 onClick={() => void handleActivateSelected()}
                 disabled={isActivating || pendingCount === 0}
               >
-                {isActivating ? "Activating..." : tx("Activate selected ({{pendingCount}})", { pendingCount })}
+                {isActivating ? tx("Activating...") : tx("Activate selected ({{pendingCount}})", { pendingCount })}
               </Button>
             </div>
           </div>
@@ -2094,10 +2089,10 @@ export function CompanyImport() {
               </Button>
               {localPackage && (
                 <span className="text-xs text-muted-foreground">
-                  {localPackage.name} with{" "}
-                  {Object.keys(localPackage.files).length} file
+                  {localPackage.name} {tx("with")}{" "}
+                  {Object.keys(localPackage.files).length} {tx("file")}
                   {Object.keys(localPackage.files).length === 1 ? "" : "s"}
-                  {localCompressedBytes !== null ? ` (${formatMegabytes(localCompressedBytes)} zip)` : ""}
+                  {localCompressedBytes !== null ? tx("({{megabytes}} zip)", { megabytes: formatMegabytes(localCompressedBytes) }) : ""}
                 </span>
               )}
             </div>
@@ -2137,9 +2132,7 @@ export function CompanyImport() {
             }}
           >
             <option value="new">{tx("Create new organization")}</option>
-            <option value="existing">
-              Existing company: {selectedCompany?.name}
-            </option>
+            <option value="existing">{tx("Existing company: {{name}}", { name: selectedCompany?.name })}</option>
           </select>
         </Field>
 
@@ -2189,7 +2182,7 @@ export function CompanyImport() {
               previewMutation.isPending || importMutation.isPending || !hasSource
             }
           >
-            {previewMutation.isPending ? "Previewing..." : tx("Preview import")}
+            {previewMutation.isPending ? tx("Previewing...") : tx("Preview import")}
           </Button>
           {!hasSource && !previewMutation.isPending && (
             <span className="text-xs text-muted-foreground">
@@ -2207,7 +2200,7 @@ export function CompanyImport() {
             <Loader2 className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin text-muted-foreground" />
             <p className="text-xs text-muted-foreground">
               {transferProgress
-                ? `${formatTransferProgress(transferProgress)} An interrupted upload resumes from the finished parts.`
+                ? tx("{{transferProgress}} An interrupted upload resumes from the finished parts.", { transferProgress: formatTransferProgress(transferProgress) })
                 : `Uploading and analyzing your package${
                     localCompressedBytes !== null ? ` (${formatMegabytes(localCompressedBytes)} zip)` : ""
                   } — large packages can take a few minutes. Keep this page open.`}
@@ -2218,11 +2211,7 @@ export function CompanyImport() {
           !previewMutation.isPending &&
           previewMutation.variables === previewGenerationRef.current && (
           <div className="mt-3 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2.5">
-            <p className="text-xs text-destructive">
-              Preview failed:{" "}
-              {describeError(previewMutation.error).body}{" "}
-              Retry, or re-export the package without large attachments to shrink it.
-            </p>
+            <p className="text-xs text-destructive">{tx("Preview failed: {{body}} Retry, or re-export the package without large attachments to shrink it.", { body: describeError(previewMutation.error).body })}</p>
           </div>
         )}
       </div>
@@ -2236,18 +2225,12 @@ export function CompanyImport() {
               <span className="font-medium">
                 {tx("Import preview")}
               </span>
-              <span className="text-muted-foreground">
-                {selectedCount} / {totalFiles} file{totalFiles === 1 ? "" : "s"} selected
-              </span>
+              <span className="text-muted-foreground">{(totalFiles === 1) ? tx("{{selectedCount}} / {{totalFiles}} file selected", { selectedCount, totalFiles }) : tx("{{selectedCount}} / {{totalFiles}} files selected", { selectedCount, totalFiles })}</span>
               {conflicts.length > 0 && (
-                <span className="text-amber-500">
-                  {conflicts.length} conflict{conflicts.length === 1 ? "" : "s"}
-                </span>
+                <span className="text-amber-500">{(conflicts.length === 1) ? tx("{{length}} conflict", { length: conflicts.length }) : tx("{{length}} conflicts", { length: conflicts.length })}</span>
               )}
               {importPreview.errors.length > 0 && (
-                <span className="text-destructive">
-                  {importPreview.errors.length} error{importPreview.errors.length === 1 ? "" : "s"}
-                </span>
+                <span className="text-destructive">{(importPreview.errors.length === 1) ? tx("{{length}} error", { length: importPreview.errors.length }) : tx("{{length}} errors", { length: importPreview.errors.length })}</span>
               )}
             </div>
           </div>
@@ -2296,8 +2279,8 @@ export function CompanyImport() {
             >
               <Download className="mr-1.5 h-3.5 w-3.5" />
               {importMutation.isPending
-                ? "Importing..."
-                : tx("Import {{selectedCount}} file{{value}}", { selectedCount, value: selectedCount === 1 ? "" : "s" })}
+                ? tx("Importing...")
+                : selectedCount === 1 ? tx("Import 1 file") : tx("Import {{selectedCount}} files", { selectedCount })}
             </Button>
           </div>
           {importMutation.isPending && (
@@ -2305,19 +2288,14 @@ export function CompanyImport() {
               <Loader2 className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin text-muted-foreground" />
               <p className="text-xs text-muted-foreground">
                 {transferProgress
-                  ? `${formatTransferProgress(transferProgress)} An interrupted upload resumes from the finished parts.`
+                  ? tx("{{transferProgress}} An interrupted upload resumes from the finished parts.", { transferProgress: formatTransferProgress(transferProgress) })
                   : tx("Import running on the server — safe to keep waiting; reconnecting won't lose it. Large packages can take several minutes.")}
               </p>
             </div>
           )}
           {importMutation.isError && !importMutation.isPending && ( // query-error-ok: mutation outcome for the import the user just started, not a read
             <div className="mx-5 mt-3 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2.5">
-              <p className="text-xs text-destructive">
-                Import failed:{" "}
-                {describeError(importMutation.error).body}{" "}
-                Nothing may have been created, or the import stopped partway — check the target company
-                before retrying.
-              </p>
+              <p className="text-xs text-destructive">{tx("Import failed: {{body}} Nothing may have been created, or the import stopped partway — check the target company before retrying.", { body: describeError(importMutation.error).body })}</p>
             </div>
           )}
 

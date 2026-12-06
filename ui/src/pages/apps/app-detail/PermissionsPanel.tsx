@@ -146,7 +146,7 @@ function AgentAccessSection({
       {canManage ? (
         <div className="space-y-3">
           <RadioCardGroup
-            ariaLabel="Which agents can use this connection"
+            ariaLabel={tx("Which agents can use this connection")}
             value={access.mode}
             disabled={disabled}
             className="sm:grid-cols-2"
@@ -277,7 +277,7 @@ export function ActionsSection({
               ) : (
                 <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
               )}
-              Refresh actions
+              {tx("Refresh actions")}
             </Button>
           </div>
         ) : null}
@@ -313,13 +313,11 @@ export function ActionsSection({
           <FilterChip label={tx("Read {{n}}", { n: readOnly.length })} active={kindFilter === "read"} onClick={() => setKindFilter("read")} />
           <FilterChip label={tx("Write {{n}}", { n: canChange.length })} active={kindFilter === "write"} onClick={() => setKindFilter("write")} />
         </div>
-        <p className="text-xs text-muted-foreground">{visibleCount} matches · sorted A–Z</p>
+        <p className="text-xs text-muted-foreground">{tx("{{visibleCount}} matches · sorted A–Z", { visibleCount })}</p>
       </div>
 
       {visibleCount === 0 ? (
-        <div className="py-6 text-center text-sm text-muted-foreground">
-          No actions match “{query}”. Clear the search to see them all.
-        </div>
+        <div className="py-6 text-center text-sm text-muted-foreground">{tx("No actions match “{{query}}”. Clear the search to see them all.", { query })}</div>
       ) : (
         <div className="space-y-6">
           <ActionGroup
@@ -431,7 +429,7 @@ function ActionGroup({
           // connection's writes is one choice rather than one per action;
           // per-row overrides stay underneath.
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="sr-only">{`Set every action in ${title}`}</span>
+            <span className="sr-only">{tx("Set every action in {{title}}", { title })}</span>
             <select
               aria-label={tx("Set every action in {{title}}", { title })}
               value={groupValue}
@@ -446,7 +444,7 @@ function ActionGroup({
             >
               {groupValue === "" ? <option value="">{tx("Mixed")}</option> : null}
               {PERMISSION_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>{`Set all: ${option.label}`}</option>
+                <option key={option.value} value={option.value}>{tx("Set all: {{label}}", { label: option.label })}</option>
               ))}
             </select>
           </label>
@@ -468,9 +466,7 @@ function ActionGroup({
         ))}
       </div>
       {visibleLimit < actions.length ? (
-        <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => setVisibleLimit(limit => limit + ACTION_PAGE_SIZE)}>
-          Show more {kind} actions
-        </Button>
+        <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => setVisibleLimit(limit => limit + ACTION_PAGE_SIZE)}>{tx("Show more {{kind}} actions", { kind })}</Button>
       ) : null}
     </div>
   );

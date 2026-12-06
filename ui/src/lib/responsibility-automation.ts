@@ -177,7 +177,7 @@ export function automationStartWords(item: Pick<ResponsibilityAutomationItem, "s
       return {
         kind: start.kind,
         label: AUTOMATION_TRIGGER_LABEL.webhook,
-        detail: "when another system calls it",
+        detail: uiText("when another system calls it"),
         status: start.lastDeliveryAt ? uiText("Last called {{now}}", { now: describeCheckAge(start.lastDeliveryAt, now) }) : "Not called yet",
       };
     case "standing_check": {
@@ -192,7 +192,7 @@ export function automationStartWords(item: Pick<ResponsibilityAutomationItem, "s
       };
     }
     case "on_request":
-      return { kind: start.kind, label: uiText("On request"), detail: "when someone runs it", status: null };
+      return { kind: start.kind, label: uiText("On request"), detail: uiText("when someone runs it"), status: null };
   }
 }
 

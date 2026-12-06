@@ -192,8 +192,7 @@ export function ConnectClientDialog({
                 </button>
               </TooltipTrigger>
               <TooltipContent className={cn("max-w-xs text-xs", ANALYTICS_MASK_CLASS)}>
-                Give this MCP gateway configuration to your tool. It does not give it access to Paperclip or
-                skills; it only gateways calls between the client and the tools exposed here.
+                {tx("Give this MCP gateway configuration to your tool. It does not give it access to Paperclip or skills; it only gateways calls between the client and the tools exposed here.")}
               </TooltipContent>
             </Tooltip>
           </DialogTitle>
@@ -224,7 +223,7 @@ export function ConnectClientDialog({
                 </span>
               )}
               createItem={{
-                render: () => <span>+ Issue a new token</span>,
+                render: () => <span>{tx("+ Issue a new token")}</span>,
                 onSelect: issueToken,
               }}
             />
@@ -255,9 +254,7 @@ export function ConnectClientDialog({
 
         {!selectedToken ? (
           <p className="text-xs text-muted-foreground">
-            Issue a token before copying a snippet; the full <code>{tx("Authorization: Bearer …")}</code> header is
-            required. Existing token secrets cannot be retrieved again, so only tokens issued in this page
-            session can fill a snippet.
+            {tx("Issue a token before copying a snippet; the full")} <code>{tx("Authorization: Bearer …")}</code> {tx("header is required. Existing token secrets cannot be retrieved again, so only tokens issued in this page session can fill a snippet.")}
           </p>
         ) : null}
 
@@ -347,8 +344,7 @@ export function ConnectClientDialog({
             )}
 
             <p className="text-xs text-muted-foreground">
-              Treat the token like a password. Anyone holding it can call the tools this gateway allows. Revoke
-              it if it leaks.
+              {tx("Treat the token like a password. Anyone holding it can call the tools this gateway allows. Revoke it if it leaks.")}
             </p>
           </div>
         </div>

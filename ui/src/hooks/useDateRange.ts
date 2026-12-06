@@ -5,11 +5,11 @@ export type DatePreset = "mtd" | "7d" | "30d" | "ytd" | "all" | "custom";
 
 export const PRESET_LABELS: Record<DatePreset, string> = {
   mtd: uiText("Month to Date"),
-  "7d": "7 Days",
-  "30d": "30 Days",
+  "7d": uiText("7 Days"),
+  "30d": uiText("30 Days"),
   ytd: uiText("Year to Date"),
   all: uiText("All Time"),
-  custom: "Custom",
+  custom: uiText("Custom"),
 };
 
 export const PRESET_KEYS: DatePreset[] = ["mtd", "7d", "30d", "ytd", "all", "custom"];

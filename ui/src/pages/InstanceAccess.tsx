@@ -177,9 +177,7 @@ export function InstanceAccess() {
                     <ShieldCheck className="h-4 w-4 text-emerald-600" />
                   ) : null}
                 </div>
-                <div className="mt-2 text-xs text-muted-foreground">
-                  {user.activeCompanyMembershipCount} active organization memberships
-                </div>
+                <div className="mt-2 text-xs text-muted-foreground">{tx("{{activeCompanyMembershipCount}} active organization memberships", { activeCompanyMembershipCount: user.activeCompanyMembershipCount })}</div>
               </button>
             ))}
           </div>

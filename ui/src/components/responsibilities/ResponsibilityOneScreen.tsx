@@ -173,7 +173,7 @@ function CappedList({
         ) : (
           <p className="px-4 py-2 text-sm text-muted-foreground">{EMPTY[kind]}</p>
         )}
-        {more > 0 ? <p className="border-t border-border px-4 py-1.5 text-xs text-muted-foreground">and {more} more</p> : null}
+        {more > 0 ? <p className="border-t border-border px-4 py-1.5 text-xs text-muted-foreground">{uiText("and {{more}} more", { more })}</p> : null}
       </Card>
     </section>
   );
@@ -337,7 +337,7 @@ export function ResponsibilityOneScreen({
             automateFor={automateFor}
           />
           {conversation.error ? (
-            <p role="alert" className="text-xs text-destructive">Couldn’t open the conversation. {describeError(conversation.error).body}</p>
+            <p role="alert" className="text-xs text-destructive">{tx("Couldn’t open the conversation. {{body}}", { body: describeError(conversation.error).body })}</p>
           ) : null}
           <ArtifactCards artifacts={responsibility.artifacts} total={responsibility.artifactsTotal} />
         </div>

@@ -647,7 +647,7 @@ export function ConnectionSetupFlow(props: ConnectionSetupFlowProps = {}) {
     if (!availability.loaded) return <p role="status" className="p-6 text-sm text-muted-foreground">{tx("Loading connection settings…")}</p>;
     if (availability.failed) return <p role="alert" className="p-6 text-destructive text-sm">{tx("Could not load connector availability. Refresh to try again.")}</p>;
     const disabled = gatedDefinitions.find(app => !availability.enabled(app));
-    if (disabled) return <p role="status" className="p-6 text-sm text-muted-foreground">{disabled.name} is not available on this instance.</p>;
+    if (disabled) return <p role="status" className="p-6 text-sm text-muted-foreground">{tx("{{name}} is not available on this instance.", { name: disabled.name })}</p>;
   }
   if (isMemoryConnectorId(provider) && !(existing.data && existing.data.status !== "draft" && existing.data.config?.sourceTemplateKey === provider)) {
     if (!memory.loaded) return <p className="p-6 text-sm text-muted-foreground">{tx("Loading connection settings…")}</p>;
@@ -2159,7 +2159,7 @@ function StandardConnectionSetupFlow({
     && [connectionsView, applicationsView, galleryView].some((view) => view.kind === "reconnecting")
   ) {
     return (
-      <div className="mx-auto max-w-xl space-y-4" aria-label={resumeConnectionId ? "Loading saved connection setup" : "Loading retained connection setup"}>
+      <div className="mx-auto max-w-xl space-y-4" aria-label={resumeConnectionId ? tx("Loading saved connection setup") : tx("Loading retained connection setup")}>
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-40 w-full rounded-xl" />
       </div>
@@ -2287,7 +2287,7 @@ function StandardConnectionSetupFlow({
       <div className="max-w-5xl" data-testid="connection-existing-choice">
         <div className="mb-6">
           <h1 className="text-2xl font-bold tracking-tight">
-            Use an existing {requestedAppKey ? "connection" : "app connection"}
+            {tx("Use an existing")} {requestedAppKey ? "connection" : tx("app connection")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {tx("Reuse a connection without changing who already has access, or connect a new one.")}
@@ -2688,7 +2688,7 @@ function StandardConnectionSetupFlow({
     defaults={reconnectConnection ? undefined : connectionDefaults}
     companyId={selectedCompanyId} provider={aiMethod.provider} fixedMethod={Boolean(aiConnection && aiConnection.mode !== "responsible_user")} initialMethod={reconnectConnection?.connectionPurpose === "ai" ? (reconnectConnection.config?.ai as { method: "subscription" | "api_key" }).method : aiMethod.method}
     connectionId={reconnectConnection?.connectionPurpose === "ai" ? reconnectConnection.id : undefined}
-    name={reconnectConnection?.connectionPurpose === "ai" ? reconnectConnection.name : galleryName || tx("My {{name}} {{value}}", { name: entry.name, value: aiMethod.method === "subscription" ? "subscription" : "API" })}
+    name={reconnectConnection?.connectionPurpose === "ai" ? reconnectConnection.name : galleryName || tx(aiMethod.method === "subscription" ? "My {{name}} subscription" : "My {{name}} API", { name: entry.name })}
     ownership={(reconnectConnection?.connectionPurpose === "ai" ? reconnectConnection.credentialPolicy === "shared" : effectiveGrantKind === "organization") ? "shared" : "personal"}
     agentIds={[...installAgentIds]} allAgents={installChoice === "all"}
     onCancel={() => onCancel ? onCancel() : navigate("/apps")}
@@ -2779,18 +2779,16 @@ function StandardConnectionSetupFlow({
 
       {managedConnectorUnavailable && entry ? (
         <div className="mx-auto max-w-xl rounded-xl border border-border bg-card p-6">
-          <h2 className="text-lg font-semibold text-foreground">{entry.name} sign-in is unavailable</h2>
+          <h2 className="text-lg font-semibold text-foreground">{tx("{{name}} sign-in is unavailable", { name: entry.name })}</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             {cloudConnectorUnreachable
               ? tx("Paperclip couldn’t reach Paperclip Cloud to start {{name}} sign-in. Try again in a moment.", { name: entry.name })
               : cloudConnectorMisconfigured
-              ? `${entry.name} sign-in through Paperclip Cloud isn’t set up on this instance. Ask your instance administrator to finish the Paperclip Cloud settings.`
+              ? tx("{{name}} sign-in through Paperclip Cloud isn’t set up on this instance. Ask your instance administrator to finish the Paperclip Cloud settings.", { name: entry.name })
               : tx("This instance is connected to Paperclip, but {{name}} sign-in is not currently available. Try again shortly or contact your instance administrator.", { name: entry.name })}
           </p>
           {customOAuthMethod ? (
-            <Button type="button" variant="link" className="mt-4 h-auto p-0 text-xs" onClick={() => setConnectionMethodKey(customOAuthMethod.key)}>
-              Use your own {entry.name} OAuth app
-            </Button>
+            <Button type="button" variant="link" className="mt-4 h-auto p-0 text-xs" onClick={() => setConnectionMethodKey(customOAuthMethod.key)}>{tx("Use your own {{name}} OAuth app", { name: entry.name })}</Button>
           ) : null}
           <div className="mt-6 flex items-center justify-between gap-3">
             <Button type="button" variant="ghost" onClick={backToGallery}>{tx("Back")}</Button>
@@ -2803,7 +2801,7 @@ function StandardConnectionSetupFlow({
               }}
             >
               {galleryQuery.isFetching || connectorEnrollmentQuery.isFetching ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              Try again
+              {tx("Try again")}
             </Button>
           </div>
         </div>
@@ -2818,16 +2816,12 @@ function StandardConnectionSetupFlow({
                 <h2 className="text-lg font-semibold text-foreground">
                   {tx("Connect with Paperclip")}
                 </h2>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  You must connect this instance to Paperclip to connect to {entry.name} (you only need to do this once).
-                </p>
+                <p className="mt-2 text-sm text-muted-foreground">{tx("You must connect this instance to Paperclip to connect to {{name}} (you only need to do this once).", { name: entry.name })}</p>
               </div>
             </div>
 
             {customOAuthMethod ? (
-              <Button type="button" variant="link" className="mt-4 h-auto p-0 text-xs" onClick={() => setConnectionMethodKey(customOAuthMethod.key)}>
-                Use your own {entry.name} OAuth app
-              </Button>
+              <Button type="button" variant="link" className="mt-4 h-auto p-0 text-xs" onClick={() => setConnectionMethodKey(customOAuthMethod.key)}>{tx("Use your own {{name}} OAuth app", { name: entry.name })}</Button>
             ) : null}
 
             {connectorEnrollmentView.kind === "error" || connectorEnrollmentError ? (
@@ -2838,7 +2832,7 @@ function StandardConnectionSetupFlow({
 
             {enrollmentAuthorizationUrl ? (
               <p className="mt-4 text-sm text-muted-foreground">
-                Finish authorization in the opened window.{' '}
+                {tx("Finish authorization in the opened window.")}{' '}
                 <a className="underline" href={enrollmentAuthorizationUrl} target="_blank" rel="noopener noreferrer">
                   {tx("Open authorization in a new tab")}
                 </a>
@@ -2978,7 +2972,7 @@ function StandardConnectionSetupFlow({
           The Access step used to carry that wait; without it the connect screen
           has to show the wait itself rather than render nothing. */}
       {step === "key" && !entry && !linkUrl && !zapierSource && requestedAppKey && (
-        <div className="mx-auto max-w-xl" aria-busy="true" aria-label={`Loading ${requestedAppKey} setup`}>
+        <div className="mx-auto max-w-xl" aria-busy="true" aria-label={tx("Loading {{requestedAppKey}} setup", { requestedAppKey })}>
           <Skeleton className="h-6 w-2/3 rounded-md" />
           <Skeleton className="mt-3 h-4 w-full rounded-md" />
           <Skeleton className="mt-8 h-11 w-40 rounded-md" />
@@ -3451,7 +3445,7 @@ function GalleryStep({
           </div>
 
           {filtered.length === 0 && (
-            <div className="py-10 text-center text-sm text-muted-foreground">No apps match “{search}”.</div>
+            <div className="py-10 text-center text-sm text-muted-foreground">{tx("No apps match “{{search}}”.", { search })}</div>
           )}
         </>
       )}
@@ -3477,7 +3471,7 @@ function GalleryStep({
           </p>
           {!zapierSource && (
             <p className="mt-1 text-xs text-muted-foreground">
-              Any remote tool URL works here — including a local MCP server like{" "}
+              {tx("Any remote tool URL works here — including a local MCP server like")}{" "}
               <code className="rounded bg-muted px-1 py-0.5 text-xs">http://127.0.0.1:8848/mcp</code>.
             </p>
           )}
@@ -3485,7 +3479,7 @@ function GalleryStep({
             <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-3 py-2">
               <div className="flex min-w-0 items-center gap-2 text-sm">
                 <AppLogo name={matchedEntry.name} logoUrl={matchedEntry.branding.logoUrl} darkLogoUrl={matchedEntry.branding.darkLogoUrl} size={24} />
-                <span className="truncate">This looks like {matchedEntry.name}.</span>
+                <span className="truncate">{tx("This looks like {{name}}.", { name: matchedEntry.name })}</span>
               </div>
               <Button
                 type="button"
@@ -3768,7 +3762,7 @@ function KeyStep({
       disabled={submitting}
       onClick={() => onMethodChange(usingCustomOAuth ? managedOAuthMethod : customerOAuthMethod)}
     >
-      {usingCustomOAuth ? tx("Use Paperclip instead") : tx("Use your own {{connectorProfile}} OAuth app", { connectorProfile: isGoogleWorkspaceConnectorProfileId(managedOAuthMethod.connectorProfile ?? "") ? "Google" : entry.name })}
+      {usingCustomOAuth ? tx("Use Paperclip instead") : isGoogleWorkspaceConnectorProfileId(managedOAuthMethod.connectorProfile ?? "") ? tx("Use your own Google OAuth app") : tx("Use your own {{connectorProfile}} OAuth app", { connectorProfile: entry.name })}
     </Button>
   ) : capabilityMethods.length > 1 ? (
     // PAP-659 C1: the ranked default is already selected. This stays as the
@@ -3844,7 +3838,7 @@ function KeyStep({
                 >
                   {robotEmail}
                 </div>
-                <CopyValueButton value={robotEmail} ariaLabel="Copy sharing email" />
+                <CopyValueButton value={robotEmail} ariaLabel={tx("Copy sharing email")} />
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
                 {tx("In Google Sheets, click Share and add this email as an Editor. Then paste the sheet links below.")}
@@ -3866,7 +3860,7 @@ function KeyStep({
             />
             <div className="mt-2 text-xs text-muted-foreground">
               {parsed.ids.length > 0
-                ? `${parsed.ids.length} ${parsed.ids.length === 1 ? "sheet" : "sheets"} ready to connect.`
+                ? (parsed.ids.length === 1) ? tx("{{length}} sheet ready to connect.", { length: parsed.ids.length }) : tx("{{length}} sheets ready to connect.", { length: parsed.ids.length })
                 : tx("Paste one link per line. Both .../edit and .../edit#gid=... links work.")}
             </div>
             {googleSheetsError && <div className="mt-2 text-xs text-destructive">{googleSheetsError}</div>}
@@ -3963,7 +3957,7 @@ function KeyStep({
                 value={vercelConnector}
                 onChange={(event) => onVercelConnectorChange(event.target.value)}
                 autoComplete="off"
-                placeholder="service/my-connector or scl_…"
+                placeholder={tx("service/my-connector or scl_…")}
                 className="mt-2 h-11 font-mono"
               />
               <p className="mt-2 text-xs text-muted-foreground">
@@ -4125,7 +4119,7 @@ function OAuthClientFields({
     <div className="space-y-4 rounded-lg border border-border p-4">
       <div>
         <div className="text-sm font-medium text-foreground">
-          {required ? method.oauthClientSecretRequired ? tx("Your OAuth app") : `${entry.name} needs its own OAuth app` : tx("Use your own OAuth app")}
+          {required ? method.oauthClientSecretRequired ? tx("Your OAuth app") : tx("{{name}} needs its own OAuth app", { name: entry.name }) : tx("Use your own OAuth app")}
         </div>
         {/*
           When these fields are required it is a provider limitation, not a step
@@ -4134,7 +4128,7 @@ function OAuthClientFields({
         */}
         <p className="mt-1 text-xs text-muted-foreground">
           {method.oauthClientSecretRequired ? method.guidanceMd : required
-            ? `${entry.name} does not let Paperclip register itself automatically, so this connector needs an OAuth app you create. Add the callback URL below in ${entry.name}, then paste the client details back here.`
+            ? tx("{{name}} does not let Paperclip register itself automatically, so this connector needs an OAuth app you create. Add the callback URL below in {{name}}, then paste the client details back here.", { name: entry.name })
             : tx("Register Paperclip's callback URI in {{name}}, then enter the customer-owned client details.", { name: entry.name })}
         </p>
         {required && !method.oauthClientSecretRequired && method.guidanceMd ? (
@@ -4147,7 +4141,7 @@ function OAuthClientFields({
             rel="noreferrer"
             className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-foreground underline underline-offset-2"
           >
-            Open {entry.name} app settings
+            {tx("Open")} {entry.name} {tx("app settings")}
             <ArrowUpRight className="h-3 w-3" />
           </a>
         ) : null}
@@ -4162,11 +4156,9 @@ function OAuthClientFields({
             >
               {callbackUrl}
             </div>
-            <CopyValueButton value={callbackUrl} ariaLabel="Copy callback URL" />
+            <CopyValueButton value={callbackUrl} ariaLabel={tx("Copy callback URL")} />
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Add this exact URL to {entry.name} before continuing. It must match the authorization request.
-          </p>
+          <p className="mt-2 text-xs text-muted-foreground">{tx("Add this exact URL to {{name}} before continuing. It must match the authorization request.", { name: entry.name })}</p>
         </div>
       ) : null}
       <div>
@@ -4250,7 +4242,7 @@ function MethodConfigField({
           className="mt-2 h-11"
         />
       )}
-      {field.required && (typeof value !== "string" || !value.trim()) && <p className="mt-2 text-xs text-muted-foreground">{field.label} is required.</p>}
+      {field.required && (typeof value !== "string" || !value.trim()) && <p className="mt-2 text-xs text-muted-foreground">{tx("{{label}} is required.", { label: field.label })}</p>}
       {field.helperMd && <p className="mt-2 text-xs text-muted-foreground">{field.helperMd}</p>}
     </div>
   );
@@ -4488,8 +4480,7 @@ export function AccessStepContent({
               </div>
             ) : lockedAgentId ? (
               <p className="mt-2 text-sm text-muted-foreground">
-                This task grants access only to <span className="font-medium text-foreground">{lockedAgentName}</span>.
-                Existing connection access is left unchanged.
+                {tx("This task grants access only to")} <span className="font-medium text-foreground">{lockedAgentName}</span>{tx(". Existing connection access is left unchanged.")}
               </p>
             ) : (
               grantKind === "agent" ? (
@@ -4758,7 +4749,7 @@ export function ConnectionSetupCompletionScreen({
       </div>
       <div className="mt-6 flex items-center justify-center gap-2">
         <AppLogo name={appName} logoUrl={logoUrl} darkLogoUrl={darkLogoUrl} size={28} />
-        <h2 className="text-2xl font-bold tracking-tight">{appName} is ready.</h2>
+        <h2 className="text-2xl font-bold tracking-tight">{tx("{{appName}} is ready.", { appName })}</h2>
       </div>
       {statedDefault ? (
         <p className="mt-3 text-sm text-muted-foreground">

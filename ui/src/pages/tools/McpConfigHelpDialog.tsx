@@ -40,8 +40,7 @@ export function McpConfigHelpDialog() {
         <DialogHeader>
           <DialogTitle>{tx("Ask an agent for an MCP config")}</DialogTitle>
           <DialogDescription>
-            Don't know the URL or headers a tool needs? Hand this request to an agent and paste back what it
-            gives you.
+            {tx("Don't know the URL or headers a tool needs? Hand this request to an agent and paste back what it gives you.")}
           </DialogDescription>
         </DialogHeader>
 

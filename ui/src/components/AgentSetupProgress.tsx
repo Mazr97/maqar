@@ -269,11 +269,11 @@ export function AgentSetupProgressPanel({
       ) : null}
 
       {progress && status !== "waiting" ? (
-        <p className="text-xs text-muted-foreground">Last update {timeAgo(progress.updatedAt)}</p>
+        <p className="text-xs text-muted-foreground">{tx("Last update {{timeAgo}}", { timeAgo: timeAgo(progress.updatedAt) })}</p>
       ) : null}
       {refreshError ? (
         <p className="flex flex-wrap items-center gap-2 text-xs text-destructive" role="alert">
-          Couldn’t refresh your agent’s progress: {refreshError}
+          {tx("Couldn’t refresh your agent’s progress:")} {refreshError}
           {onRetryRefresh ? <Button type="button" variant="outline" size="sm" onClick={onRetryRefresh}>{tx("Retry")}</Button> : null}
         </p>
       ) : null}

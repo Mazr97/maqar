@@ -122,7 +122,7 @@ export function ResponsibilityStatusBlock({
               {requested ? tx("Asked {{reporterName}} for an update", { reporterName }) : tx("Ask {{reporterName}} for an update", { reporterName })}
             </Button>
             {ask.error ? (
-              <p role="alert" className="text-xs text-destructive">Couldn’t ask. {describeError(ask.error).body}</p>
+              <p role="alert" className="text-xs text-destructive">{tx("Couldn’t ask. {{body}}", { body: describeError(ask.error).body })}</p>
             ) : null}
           </div>
         ) : null}

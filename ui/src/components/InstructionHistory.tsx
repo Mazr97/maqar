@@ -116,7 +116,7 @@ export function InstructionHistory({
                 <span className="text-sm text-muted-foreground">
                   {revision.source} ·{" "}
                   {new Date(revision.createdAt).toLocaleString()}
-                  {revision.id === currentRevisionId ? " · Current" : ""}
+                  {revision.id === currentRevisionId ? tx("· Current") : ""}
                 </span>
               </div>
             ))}
@@ -140,11 +140,11 @@ export function InstructionHistory({
                 {tx("Changes from selected revision to current")}
               </p>
               <pre className={cn("whitespace-pre-wrap break-words rounded-md border border-border p-3 font-mono text-sm", ANALYTICS_MASK_CLASS)}>
-                {diff.data.removed && `Removed:\n${diff.data.removed}\n`}
-                {diff.data.added && `Added:\n${diff.data.added}`}
+                {diff.data.removed && tx("Removed: {{removed}}", { removed: diff.data.removed })}
+                {diff.data.added && tx("Added: {{added}}", { added: diff.data.added })}
                 {!diff.data.removed &&
                   !diff.data.added &&
-                  "No content changes."}
+                  tx("No content changes.")}
               </pre>
               <Button
                 type="button"

@@ -119,7 +119,7 @@ export function DocumentFrameHeader({
                     revisionMenu.historicalPreview && "text-amber-700 hover:text-amber-800 dark:text-amber-300 dark:hover:text-amber-200",
                   )}
                 >
-                  rev {revisionMenu.displayedRevisionNumber}
+                  {tx("rev")} {revisionMenu.displayedRevisionNumber}
                   <ChevronDown className="h-3 w-3" />
                 </Button>
               </DropdownMenuTrigger>
@@ -140,7 +140,7 @@ export function DocumentFrameHeader({
                         >
                           <div className="flex min-w-0 flex-col">
                             <div className="flex items-center gap-2">
-                              <span className="font-medium">rev {revision.revisionNumber}</span>
+                              <span className="font-medium">{tx("rev {{revisionNumber}}", { revisionNumber: revision.revisionNumber })}</span>
                               {isCurrentRevision ? (
                                 <Badge variant="outline" className="border-border px-1.5 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
                                   {tx("Current")}
@@ -168,9 +168,7 @@ export function DocumentFrameHeader({
             <a
               href={updatedHref ?? `#document-${encodeURIComponent(documentKey)}`}
               className="truncate text-(length:--text-micro) text-muted-foreground transition-colors hover:text-foreground hover:underline"
-            >
-              updated {relativeTime(updatedAt)}
-            </a>
+            >{tx("updated {{relativeTime}}", { relativeTime: relativeTime(updatedAt) })}</a>
           ) : null}
           {annotationSlot}
         </div>

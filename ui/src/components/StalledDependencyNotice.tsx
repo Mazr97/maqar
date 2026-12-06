@@ -46,7 +46,7 @@ function StalledDependencyList({ entries }: { entries: IssueBlockerStalledWakeCo
     >
       <div className="flex items-center gap-1.5 font-medium">
         <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden />
-        {rows.length === 1 ? tx("A dependency needs the board") : `${rows.length} dependencies need the board`}
+        {rows.length === 1 ? tx("A dependency needs the board") : tx("{{length}} dependencies need the board", { length: rows.length })}
       </div>
       <ul className="mt-1.5 space-y-1.5">
         {rows.map(({ entry, child }) => <StalledDependencyRow key={entry.recoveryAction.id} entry={entry}
@@ -81,7 +81,7 @@ function StalledDependencyRow({ entry, child, readError, isFetching, refetch }: 
       ) : null}
       {readError && !child ? (
         <span role="alert" className="flex basis-full items-center gap-2 text-xs text-destructive">
-          Could not load this task's state: {describeError(readError).body}
+          {tx("Could not load this task's state:")} {describeError(readError).body}
           <Button size="sm" variant="outline" className="h-6 px-2" disabled={isFetching} onClick={refetch}>
             {tx("Reload")}
           </Button>

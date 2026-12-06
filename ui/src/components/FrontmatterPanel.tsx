@@ -375,9 +375,7 @@ export function FrontmatterPanel({
                       </span>
                     </TooltipTrigger>
                     <TooltipContent className="max-w-60">
-                      Switch to YAML to edit. This frontmatter uses YAML features the form can't safely
-                      round-trip (e.g. comments, anchors, or custom ordering). Editing here keeps it
-                      byte-for-byte.
+                      {tx("Switch to YAML to edit. This frontmatter uses YAML features the form can't safely round-trip (e.g. comments, anchors, or custom ordering). Editing here keeps it byte-for-byte.")}
                     </TooltipContent>
                   </Tooltip>
                 )}
@@ -609,7 +607,7 @@ function MetadataRows({
             className="h-8 flex-1 font-mono text-xs"
           />
           <Input
-            aria-label={`Value for ${row.key || `field ${index + 1}`}`}
+            aria-label={uiText("Value for {{key}}", { key: row.key || uiText("field {{n}}", { n: index + 1 }) })}
             value={row.text}
             readOnly={readOnly}
             placeholder="value"
@@ -632,7 +630,7 @@ function MetadataRows({
       {!readOnly ? (
         <Button variant="ghost" size="sm" onClick={add} className="text-xs">
           <Plus className="mr-1 h-3.5 w-3.5" />
-          add field
+          {tx("add field")}
         </Button>
       ) : null}
     </div>

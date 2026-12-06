@@ -2,20 +2,21 @@ import {
   codexLocalReasoningEffortsForModel,
   type CodexLocalReasoningEffort,
 } from "@paperclipai/adapter-codex-local";
+import { uiText } from "../i18n/ui-text";
 
 const CODEX_REASONING_EFFORT_LABELS: Record<CodexLocalReasoningEffort, string> = {
-  minimal: "Minimal",
-  low: "Low",
-  medium: "Medium",
-  high: "High",
-  xhigh: "X-High",
-  max: "Max",
-  ultra: "Ultra",
+  minimal: uiText("Minimal"),
+  low: uiText("Low"),
+  medium: uiText("Medium"),
+  high: uiText("High"),
+  xhigh: uiText("X-High"),
+  max: uiText("Max"),
+  ultra: uiText("Ultra"),
 };
 
 export function codexReasoningEffortOptions(
   model: string | null | undefined,
-  defaultLabel = "Default",
+  defaultLabel = uiText("Default"),
 ) {
   return [
     { value: "", label: defaultLabel },

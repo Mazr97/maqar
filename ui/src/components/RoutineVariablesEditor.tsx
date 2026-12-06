@@ -99,7 +99,7 @@ export function RoutineVariablesEditor({
         <div>
           <p className="text-sm font-medium">{tx("Variables")}</p>
           <p className="text-xs text-muted-foreground">
-            Detected from `{"{{name}}"}` placeholders in the title and instructions.
+            {tx("Detected from {{code}} placeholders in the title and instructions.", { code: "`{{name}}`" })}
           </p>
         </div>
         {open ? <ChevronDown className="h-4 w-4 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 text-muted-foreground" />}
@@ -210,7 +210,7 @@ export function RoutineVariablesEditor({
                                 : null,
                           })));
                         }}
-                        placeholder="high, medium, low"
+                        placeholder={tx("high, medium, low")}
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -306,7 +306,7 @@ function CompactVariableRows({
                   options: type === "select" ? current.options : [],
                 }))}
               >
-                <SelectTrigger className={compactColumns.type} aria-label={`Type of ${variable.name}`}>
+                <SelectTrigger className={compactColumns.type} aria-label={tx("Type of {{name}}", { name: variable.name })}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -321,7 +321,7 @@ function CompactVariableRows({
                     value={variable.defaultValue === true ? "true" : variable.defaultValue === false ? "false" : "__unset__"}
                     onValueChange={(next) => patch({ defaultValue: next === "__unset__" ? null : next === "true" })}
                   >
-                    <SelectTrigger className="w-full" aria-label={`Default for ${variable.name}`}>
+                    <SelectTrigger className="w-full" aria-label={tx("Default for {{name}}", { name: variable.name })}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -335,7 +335,7 @@ function CompactVariableRows({
                     value={typeof variable.defaultValue === "string" ? variable.defaultValue : "__unset__"}
                     onValueChange={(next) => patch({ defaultValue: next === "__unset__" ? null : next })}
                   >
-                    <SelectTrigger className="w-full" aria-label={`Default for ${variable.name}`}>
+                    <SelectTrigger className="w-full" aria-label={tx("Default for {{name}}", { name: variable.name })}>
                       <SelectValue placeholder={tx("No default")} />
                     </SelectTrigger>
                     <SelectContent>
@@ -367,7 +367,7 @@ function CompactVariableRows({
                 <input
                   type="checkbox"
                   checked={variable.required}
-                  aria-label={`${variable.name} is required`}
+                  aria-label={tx("{{name}} is required", { name: variable.name })}
                   onChange={(event) => patch({ required: event.target.checked })}
                 />
                 <span className="sm:hidden">{tx("Required")}</span>
@@ -430,7 +430,7 @@ export function RoutineVariablesHint() {
     <>
       <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-border/70 px-3 py-2 text-xs text-muted-foreground">
         <span>
-          Use `{"{{variable_name}}"}` placeholders in the title or instructions to prompt for inputs when the routine runs.
+          {tx("Use {{code}} placeholders in the title or instructions to prompt for inputs when the routine runs.", { code: "`{{variable_name}}`" })}
         </span>
         <button
           type="button"
@@ -457,13 +457,11 @@ export function RoutineVariablesHint() {
                 {tx("Custom variables")}
               </h3>
               <p className="text-muted-foreground">
-                Type{" "}
+                {tx("Type")}{" "}
                 <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs text-foreground">
                   {"{{variable_name}}"}
                 </code>{" "}
-                anywhere in the title or instructions. Paperclip detects each placeholder, lists it
-                under <span className="font-medium text-foreground">{tx("Variables")}</span>, and prompts
-                for a value before each run.
+                {tx("anywhere in the title or instructions. Paperclip detects each placeholder, lists it under")} <span className="font-medium text-foreground">{tx("Variables")}</span>{tx(", and prompts for a value before each run.")}
               </p>
               <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
                 <li>{tx("Names must start with a letter and may use letters, numbers, and underscores.")}</li>
@@ -478,8 +476,7 @@ export function RoutineVariablesHint() {
                 {tx("Built-in variables")}
               </h3>
               <p className="text-muted-foreground">
-                These are filled in automatically — no setup needed and they will not appear in the
-                Variables list.
+                {tx("These are filled in automatically — no setup needed and they will not appear in the Variables list.")}
               </p>
               <div className="overflow-hidden rounded-lg border border-border/70">
                 <table className="w-full text-left text-xs">

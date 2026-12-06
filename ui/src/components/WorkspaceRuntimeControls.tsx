@@ -479,7 +479,7 @@ function CommandSection({
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   ) : null}
-                  {item.port ? <div>Port {item.port}</div> : null}
+                  {item.port ? <div>{uiText("Port {{port}}", { port: item.port })}</div> : null}
                   {item.command ? <div className="break-all font-mono">{item.command}</div> : null}
                   {item.cwd && !hideHostPaths ? <div className="break-all font-mono">{item.cwd}</div> : null}
                   {item.disabledReason ? <div>{item.disabledReason}</div> : null}
@@ -540,11 +540,11 @@ export function WorkspaceRuntimeControls({
               )}
             >
               <Activity className="h-3.5 w-3.5" />
-              {runningCount > 0 ? `${runningCount} services running` : tx("No services running")}
+              {runningCount > 0 ? tx("{{runningCount}} services running", { runningCount }) : tx("No services running")}
             </Badge>
             <span className="text-xs text-muted-foreground">
               {sections.jobs.length > 0
-                ? `${sections.jobs.length} job${sections.jobs.length === 1 ? "" : "s"} available to run on demand.`
+                ? (sections.jobs.length === 1) ? tx("{{length}} job available to run on demand.", { length: sections.jobs.length }) : tx("{{length}} jobs available to run on demand.", { length: sections.jobs.length })
                 : tx("Each command can be controlled independently.")}
             </span>
           </div>

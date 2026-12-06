@@ -1288,7 +1288,7 @@ export function TaskChatComposer({
       {takeoverBusy ? (
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
       ) : null}
-      Skip
+      {tx("Skip")}
     </Button>
   ) : null;
 
@@ -1319,7 +1319,7 @@ export function TaskChatComposer({
             className={cn(
               "flex min-w-0 items-center gap-2",
               takeover.hideLabel && takeover.pendingCount === 1
-                ? "absolute right-0 top-0 z-10"
+                ? "absolute end-0 top-0 z-10"
                 : "mb-3",
             )}
             data-testid="task-chat-composer-takeover-header"
@@ -1336,11 +1336,9 @@ export function TaskChatComposer({
                 data-testid="task-chat-composer-takeover-title-slot"
               />
             </div>
-            <div className="ml-auto flex shrink-0 items-center gap-1">
+            <div className="ms-auto flex shrink-0 items-center gap-1">
               {takeover.pendingCount > 1 ? (
-                <Button type="button" size="sm" variant="ghost" className="h-7 px-2" onClick={takeover.onShowNext}>
-                  {takeover.pendingCount} pending
-                </Button>
+                <Button type="button" size="sm" variant="ghost" className="h-7 px-2" onClick={takeover.onShowNext}>{tx("{{pendingCount}} pending", { pendingCount: takeover.pendingCount })}</Button>
               ) : null}
               <div ref={setTakeoverControlsSlot} className="flex shrink-0 items-center" data-testid="task-chat-composer-takeover-controls-slot" />
               <Button type="button" size="icon-xs" variant="ghost" className="text-muted-foreground hover:text-foreground"
@@ -1349,7 +1347,7 @@ export function TaskChatComposer({
               </Button>
             </div>
           </div>
-          <div className={takeover.hideLabel && takeover.pendingCount === 1 ? "pr-8" : "pr-1"}
+          <div className={takeover.hideLabel && takeover.pendingCount === 1 ? "pe-8" : "pe-1"}
             data-testid="task-chat-composer-takeover-body">
             <TaskChatComposerTakeoverActionsContext.Provider
               value={{
@@ -1415,7 +1413,7 @@ export function TaskChatComposer({
       {!takeoverVisible && (pendingTakeover || takeover) ? (
         <button
           type="button"
-          className="mb-2 flex w-full items-center gap-2 rounded-md bg-muted/50 px-2.5 py-2 text-left text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="mb-2 flex w-full items-center gap-2 rounded-md bg-muted/50 px-2.5 py-2 text-start text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           onClick={pendingTakeover?.onOpen}
           data-testid="task-chat-pending-input-indicator"
         >
@@ -1423,9 +1421,7 @@ export function TaskChatComposer({
           <span className="min-w-0 flex-1 truncate">
             {pendingTakeover?.label ?? takeover?.label ?? tx("Pending input")}
           </span>
-          <span className="shrink-0 font-medium">
-            {pendingTakeover?.count ?? takeover?.pendingCount ?? 1} pending
-          </span>
+          <span className="shrink-0 font-medium">{tx("{{count}} pending", { count: pendingTakeover?.count ?? takeover?.pendingCount ?? 1 })}</span>
         </button>
       ) : null}
           {pause && conversationMode ? (
@@ -1611,7 +1607,7 @@ export function TaskChatComposer({
             )}
             </div>
 
-            <div className={cn("ml-auto flex min-w-0 max-w-full items-center gap-2", mobile && !queuedEdit && "flex-1 justify-end")}>
+            <div className={cn("ms-auto flex min-w-0 max-w-full items-center gap-2", mobile && !queuedEdit && "flex-1 justify-end")}>
 
             {(showAssignee || showConversationModel) && !queuedEdit && companyId && modelAgents ? (
               <ComposerRunSettingsPicker

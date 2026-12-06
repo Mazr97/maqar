@@ -81,13 +81,13 @@ export function AgentChannelsPanel({
                 <p className={cn("truncate text-xs text-muted-foreground", ANALYTICS_MASK_CLASS)}>
                   {endpoint.botLabel ??
                     endpoint.providerAccountLabel ??
-                    "Provider identity"}
+                    tx("Provider identity")}
                 </p>
               </div>
               <Badge variant="outline">{endpoint.status.replace(/[_-]/g, " ")}</Badge>
               <Button asChild size="sm" variant="outline">
                 <Link to={`/apps/chat/${endpoint.id}/settings`}>
-                  Open connection <ExternalLink />
+                  {tx("Open connection")} <ExternalLink />
                 </Link>
               </Button>
             </div>

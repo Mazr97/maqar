@@ -173,18 +173,18 @@ function ScheduleRow({
       }}
     >
       <PopoverTrigger asChild>
-        <button type="button" className={rowButtonClass} aria-label={`Change schedule: ${describeScheduleTrigger(trigger)}`}>
+        <button type="button" className={rowButtonClass} aria-label={tx("Change schedule: {{trigger}}", { trigger: describeScheduleTrigger(trigger) })}>
           <CalendarClock className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <span className={cn("min-w-0 flex-1 truncate font-medium", dimmed && "text-muted-foreground")}>
             {describeScheduleTrigger(trigger)}
           </span>
-          <span className="shrink-0 text-xs text-muted-foreground">{trigger.enabled ? timezone : "Paused"}</span>
+          <span className="shrink-0 text-xs text-muted-foreground">{trigger.enabled ? timezone : tx("Paused")}</span>
         </button>
       </PopoverTrigger>
       {/* Wider when Pause/Resume joins Remove and Save, so the footer stays on one row. */}
       <PopoverContent align="start" className={cn("flex flex-col gap-4", onSetPaused ? "w-96" : "w-80")}>
         <ScheduleEditor value={cron} onChange={setCron} onValidityChange={setValid} />
-        <p className="text-xs text-muted-foreground">Times are in {timezone}.</p>
+        <p className="text-xs text-muted-foreground">{tx("Times are in {{timezone}}.", { timezone })}</p>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1">
             <Button
@@ -242,7 +242,7 @@ function WebhookRow({
   const ignored = !routineActive && health !== "setup" && health !== "testing";
   const Icon = trigger.signingMode === "github_hmac" ? GitBranch : Webhook;
   return (
-    <button type="button" className={rowButtonClass} onClick={onOpen} aria-label={`Open ${webhookTitle(trigger)}`}>
+    <button type="button" className={rowButtonClass} onClick={onOpen} aria-label={tx("Open {{webhookTitle}}", { webhookTitle: webhookTitle(trigger) })}>
       <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <span className={cn("min-w-0 flex-1 truncate font-medium", (ignored || health === "paused") && "text-muted-foreground")}>
         {webhookTitle(trigger)}
@@ -281,7 +281,7 @@ function StaticTriggerRow({
     <>
       <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <span className={cn("min-w-0 flex-1 truncate font-medium", dimmed && "text-muted-foreground")}>{title}</span>
-      <span className="shrink-0 text-xs text-muted-foreground">{trigger.enabled ? detail : "Paused"}</span>
+      <span className="shrink-0 text-xs text-muted-foreground">{trigger.enabled ? detail : tx("Paused")}</span>
     </>
   );
   if (!onSetPaused && !onRemove) {
@@ -290,7 +290,7 @@ function StaticTriggerRow({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" className={rowButtonClass} aria-label={`Change ${title}`}>
+        <button type="button" className={rowButtonClass} aria-label={tx("Change {{title}}", { title })}>
           {content}
         </button>
       </PopoverTrigger>
@@ -475,7 +475,7 @@ export function RoutinePage({
           {routine.managedByPlugin ? (
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              Managed by {routine.managedByPlugin.pluginDisplayName}
+              {tx("Managed by")} {routine.managedByPlugin.pluginDisplayName}
             </p>
           ) : null}
         </div>
@@ -499,7 +499,7 @@ export function RoutinePage({
               <button type="button" className="font-medium text-foreground underline-offset-4 hover:underline" onClick={onEdit}>
                 {tx("Choose a default agent")}
               </button>{" "}
-              to turn this routine on.
+              {tx("to turn this routine on.")}
             </p>
           ) : null}
         </Field>
@@ -545,7 +545,7 @@ export function RoutinePage({
             ) : null}
             {removedTriggers.map((trigger) => (
               <p key={trigger.id} role="status" className="flex min-w-0 items-center gap-2 py-1.5 text-sm text-muted-foreground">
-                <span className="min-w-0 flex-1 truncate">{triggerTitle(trigger)} removed.</span>
+                <span className="min-w-0 flex-1 truncate">{tx("{{triggerTitle}} removed.", { triggerTitle: triggerTitle(trigger) })}</span>
                 {onRestoreTrigger ? (
                   <Button type="button" variant="ghost" size="xs" onClick={() => onRestoreTrigger(trigger)}>{tx("Undo")}</Button>
                 ) : null}
@@ -701,8 +701,7 @@ export function RoutinePage({
           ) : null}
           {skippedRunCount > 0 ? (
             <p className="text-xs text-muted-foreground">
-              {skippedRunCount === 1 ? "1 run was" : `${skippedRunCount} runs were`} folded into a task that was still in
-              progress.
+              {skippedRunCount === 1 ? tx("1 run was") : tx("{{skippedRunCount}} runs were", { skippedRunCount })} {tx("folded into a task that was still in progress.")}
             </p>
           ) : null}
         </Field>

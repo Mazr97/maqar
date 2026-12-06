@@ -123,14 +123,14 @@ export function AiConnectionPicker({
             selectedId={value?.mode === "responsible_user" ? "responsible_user" : value?.connectionId}
             choices={[
               { id: "responsible_user", name: tx("Responsible user’s connection"), disabled: !defaultCompatible, description: <>
-                <span className="block">{tx("For you:")}{" "}<span className={ANALYTICS_MASK_CLASS}>{personalDefault?.name ?? "Not connected"}</span></span>
-                <span className="block">Other users’ tasks use their own {AI_PROVIDERS[requirement.provider].name} connection.</span>
+                <span className="block">{tx("For you:")}{" "}<span className={ANALYTICS_MASK_CLASS}>{personalDefault?.name ?? tx("Not connected")}</span></span>
+                <span className="block">{tx("Other users’ tasks use their own {{name}} connection.", { name: AI_PROVIDERS[requirement.provider].name })}</span>
                 {!defaultCompatible && <span className="block">{tx("Incompatible with this harness and model.")}</span>}
               </> },
               ...compatible.filter((connection) => connection.ownership === "shared").map((connection) => ({
                 id: connection.id, name: connection.name,
                 disabled: Boolean(aiConnectionProblem(connection)),
-                description: <>Company shared · {aiMethodLabel(connection.provider, connection.method)}{connection.accountLabel ? <span className={ANALYTICS_MASK_CLASS}>{` · ${connection.accountLabel}`}</span> : ""}{aiConnectionProblem(connection) ? ` · ${aiConnectionProblem(connection)}` : ""}</>,
+                description: <>{tx("Company shared ·")} {aiMethodLabel(connection.provider, connection.method)}{connection.accountLabel ? <span className={ANALYTICS_MASK_CLASS}>{` · ${connection.accountLabel}`}</span> : ""}{aiConnectionProblem(connection) ? ` · ${aiConnectionProblem(connection)}` : ""}</>,
               })),
             ]}
             onSelect={(id) => {

@@ -200,13 +200,13 @@ export function AgentBasicsDialog({
           <span
             className={cn(step === "name" && "font-medium text-foreground")}
           >
-            1. Name
+            {tx("1. Name")}
           </span>
-          <ChevronRight className="size-3" />
+          <ChevronRight className="size-3 rtl:-scale-x-100" />
           <span
             className={cn(step === "adapter" && "font-medium text-foreground")}
           >
-            2. Adapter
+            {tx("2. Adapter")}
           </span>
         </div>
         <form
@@ -242,7 +242,7 @@ export function AgentBasicsDialog({
                   autoFocus
                   disabled={saving}
                   maxLength={100}
-                  placeholder="e.g. Darnold"
+                  placeholder={tx("e.g. Darnold")}
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   className="h-12 text-base"
@@ -305,10 +305,10 @@ export function AgentBasicsDialog({
                             {display.label}
                           </span>
                           {adapter.type === "antigravity_runtime" && !antigravityQualified && (
-                            <span className="text-xs text-muted-foreground">{antigravityCandidate ? "Candidate" : "Not available yet"}</span>
+                            <span className="text-xs text-muted-foreground">{antigravityCandidate ? tx("Candidate") : tx("Not available yet")}</span>
                           )}
                           {adapterType === adapter.type && (
-                            <Check className="absolute right-2 top-2 size-3.5" />
+                            <Check className="absolute end-2 top-2 size-3.5" />
                           )}
                         </span>
                       </label>
@@ -327,10 +327,10 @@ export function AgentBasicsDialog({
               onClick={() => (step === "name" ? onClose() : setStep("name"))}
             >
               {step === "name" ? (
-                "Cancel"
+                tx("Cancel")
               ) : (
                 <>
-                  <ArrowLeft className="size-4" />
+                  <ArrowLeft className="size-4 rtl:-scale-x-100" />
                   {tx("Back")}
                 </>
               )}
@@ -340,7 +340,7 @@ export function AgentBasicsDialog({
               disabled={saving || !name.trim() || (step === "adapter" && !validAdapter)}
             >
               {saving ? tx("Saving…") : step === "name" ? tx("Choose adapter") : tx("Configure agent")}
-              <ArrowRight className="size-4" />
+              <ArrowRight className="size-4 rtl:-scale-x-100" />
             </Button>
           </div>
         </form>

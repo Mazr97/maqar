@@ -148,9 +148,9 @@ export function OwnSlackAppSetup({ endpoint, stage, disabled, saveDetails, onSav
         </Button>
         <div id="slack-configuration-token-help" className="space-y-3 pb-3 text-sm">
           <ol className="list-decimal space-y-2 pl-5">
-            <li>{tx("In Slack app settings, find")}{" "}<strong>{tx("Your App Configuration Tokens")}</strong> and choose <strong>{tx("Generate Token")}</strong>.</li>
+            <li>{tx("In Slack app settings, find")}{" "}<strong>{tx("Your App Configuration Tokens")}</strong> {tx("and choose")} <strong>{tx("Generate Token")}</strong>.</li>
             <li>{tx("Select the workspace where you want to install your bot.")}</li>
-            <li>{tx("Copy the")}{" "}<strong>{tx("Access Token")}</strong> and paste it below.</li>
+            <li>{tx("Copy the")}{" "}<strong>{tx("Access Token")}</strong> {tx("and paste it below.")}</li>
           </ol>
           <p className="text-muted-foreground">{tx("Paperclip uses this token to create your app")}</p>
         </div>
@@ -160,10 +160,10 @@ export function OwnSlackAppSetup({ endpoint, stage, disabled, saveDetails, onSav
           aria-describedby="slack-configuration-token-help" />
       </div>}
     </>}
-    {creating && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Creating your Slack app. You can return to this saved setup.</p>}
+    {creating && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> {tx("Creating your Slack app. You can return to this saved setup.")}</p>}
     {created && <p className="text-sm">
-      <strong>{endpoint.setup?.slackApp?.appName ?? tx("Your Slack app")}</strong> is created.
-      {stage === "credentials" && " Approve installation with your Slack account. Paperclip will link it to your signed-in Paperclip account and send you a welcome DM."}
+      <strong>{endpoint.setup?.slackApp?.appName ?? tx("Your Slack app")}</strong> {tx("is created.")}
+      {stage === "credentials" && tx("Approve installation with your Slack account. Paperclip will link it to your signed-in Paperclip account and send you a welcome DM.")}
     </p>}
     {stage === "credentials" && registration?.status === "credentials_saved" && <div className="space-y-2">
       <p className="text-sm text-muted-foreground">{tx("Your installation credentials are saved. Retry connecting to finish setup. If Slack access has changed, authorize the same app again.")}</p>
@@ -176,14 +176,14 @@ export function OwnSlackAppSetup({ endpoint, stage, disabled, saveDetails, onSav
     </div></SlackSetupAdvanced>}
     <SetupWizardFooter onSaveExit={onSaveExit} disabled={busy}>
       {configurationPending ? <Button disabled={busy || disabled || !configurationToken.trim()} onClick={() => void run(create)}>
-        {busy && <Loader2 className="size-4 animate-spin" />}Retry app configuration
+        {busy && <Loader2 className="size-4 animate-spin" />}{tx("Retry app configuration")}
       </Button> : stage === "app" ? <Button disabled={busy || disabled || creating || (!created && (!configurationToken.trim() || uncertain && !checkedNoApp))}
         onClick={() => created ? onContinue() : void run(create)}>
-        {busy && <Loader2 className="size-4 animate-spin" />}{created ? "Continue to installation" : "Create Slack app"}
+        {busy && <Loader2 className="size-4 animate-spin" />}{created ? tx("Continue to installation") : tx("Create Slack app")}
       </Button> : registration?.status === "credentials_saved" ? <Button disabled={busy} onClick={() => void run(async () => onSaved(await chatEndpointsApi.resumeSlackInstallation(endpoint.id)))}>
-        {busy && <Loader2 className="size-4 animate-spin" />}Retry connecting
+        {busy && <Loader2 className="size-4 animate-spin" />}{tx("Retry connecting")}
       </Button> : <Button disabled={busy || !created || disabled} onClick={() => void run(authorize)}>
-        {busy ? <Loader2 className="size-4 animate-spin" /> : <ExternalLink className="size-4" />}Install in Slack
+        {busy ? <Loader2 className="size-4 animate-spin" /> : <ExternalLink className="size-4" />}{tx("Install in Slack")}
       </Button>}
     </SetupWizardFooter>
   </div>;

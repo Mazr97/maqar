@@ -13,7 +13,7 @@ const warnings = {
   },
   tailscale: {
     title: uiText("This Tailscale URL may not be public"),
-    message: "Tailscale Serve is private to your tailnet, even with HTTPS. Apps outside your tailnet need Tailscale Funnel or another public HTTPS address. If Funnel is already enabled for this URL, you can continue.",
+    message: uiText("Tailscale Serve is private to your tailnet, even with HTTPS. Apps outside your tailnet need Tailscale Funnel or another public HTTPS address. If Funnel is already enabled for this URL, you can continue."),
   },
   https: {
     title: uiText("Use HTTPS for webhooks from other apps"),

@@ -163,7 +163,7 @@ export function AddExistingWorkPicker({
         <PopoverTrigger asChild>
           <Button size="sm" variant="ghost">
             <Plus aria-hidden="true" />
-            Add existing {NOUN[kind]}
+            {tx("Add existing")} {NOUN[kind]}
           </Button>
         </PopoverTrigger>
       )}

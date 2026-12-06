@@ -126,7 +126,7 @@ export function AddResponsibilityDialog({
               autoFocus
               value={title}
               maxLength={200}
-              placeholder="e.g. Investor pipeline"
+              placeholder={tx("e.g. Investor pipeline")}
               aria-invalid={titleMissing || undefined}
               onChange={(event) => setTitle(event.target.value)}
             />
@@ -149,7 +149,7 @@ export function AddResponsibilityDialog({
                   aria-label={tx("New area name")}
                   value={newAreaTitle}
                   maxLength={200}
-                  placeholder="e.g. Fundraising"
+                  placeholder={tx("e.g. Fundraising")}
                   aria-invalid={newAreaMissing || undefined}
                   onChange={(event) => setNewAreaTitle(event.target.value)}
                 />
@@ -159,9 +159,7 @@ export function AddResponsibilityDialog({
           </div>
           <ResponsibilityBarFields draft={draft} onChange={setDraft} missing={missing} invalid={invalid} problems={problems} showCurrent />
           {create.error ? (
-            <p role="alert" className="text-sm text-destructive">
-              Couldn’t add the responsibility. {describeError(create.error).body}
-            </p>
+            <p role="alert" className="text-sm text-destructive">{tx("Couldn’t add the responsibility. {{body}}", { body: describeError(create.error).body })}</p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>

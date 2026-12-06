@@ -27,7 +27,7 @@ export const help: Record<string, string> = {
   capabilities: uiText("Describes what this agent can do. Shown in the org chart and used for task routing."),
   adapterType: uiText("How this agent runs: local CLI (Claude/Codex/OpenCode), OpenClaw Gateway, spawned process, or generic HTTP webhook."),
   cwd: uiText("Deprecated legacy working directory fallback for local adapters. Existing agents may still carry this value, but new configurations should use project workspaces instead."),
-  promptTemplate: "Sent on every heartbeat. Keep this small and dynamic. Use it for current-task framing, not large static instructions. Supports {{ agent.id }}, {{ agent.name }}, {{ agent.role }} and other template variables.",
+  promptTemplate: uiText("Sent on every heartbeat. Keep this small and dynamic. Use it for current-task framing, not large static instructions. Supports {{ agent.id }}, {{ agent.name }}, {{ agent.role }} and other template variables."),
   model: uiText("Override the default model used by the adapter."),
   thinkingEffort: uiText("Control model reasoning depth. Supported values vary by adapter/model."),
   chrome: uiText("Enable Claude's Chrome integration by passing --chrome."),
@@ -399,16 +399,15 @@ export function ChoosePathButton() {
           <DialogHeader>
             <DialogTitle>{tx("Specify path manually")}</DialogTitle>
             <DialogDescription>
-              Browser security blocks apps from reading full local paths via a file picker.
-              Copy the absolute path and paste it into the input.
+              {tx("Browser security blocks apps from reading full local paths via a file picker. Copy the absolute path and paste it into the input.")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 text-sm">
             <section className="space-y-1.5">
-              <p className="font-medium">macOS (Finder)</p>
+              <p className="font-medium">{tx("macOS (Finder)")}</p>
               <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
                 <li>{tx("Find the folder in Finder.")}</li>
-                <li>{tx("Hold")}{" "}<kbd>{tx("Option")}</kbd> and right-click the folder.</li>
+                <li>{tx("Hold down")}{" "}<kbd>{tx("Option")}</kbd>{" "}{tx("and right-click the folder.")}</li>
                 <li>{tx("Click \"Copy <folder name> as Pathname\".")}</li>
                 <li>{tx("Paste the result into the path input.")}</li>
               </ol>
@@ -420,7 +419,7 @@ export function ChoosePathButton() {
               <p className="font-medium">{tx("Windows (File Explorer)")}</p>
               <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
                 <li>{tx("Find the folder in File Explorer.")}</li>
-                <li>{tx("Hold")}{" "}<kbd>{tx("Shift")}</kbd> and right-click the folder.</li>
+                <li>{tx("Hold down")}{" "}<kbd>Shift</kbd>{" "}{tx("and right-click the folder.")}</li>
                 <li>{tx("Click \"Copy as path\".")}</li>
                 <li>{tx("Paste the result into the path input.")}</li>
               </ol>
@@ -439,7 +438,7 @@ export function ChoosePathButton() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>
-              OK
+              {tx("OK")}
             </Button>
           </DialogFooter>
         </DialogContent>

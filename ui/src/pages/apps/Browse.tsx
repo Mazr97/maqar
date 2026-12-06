@@ -1209,7 +1209,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
         </div>
       ) : nothingMatches && !pluginKey ? (
         <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-border bg-card px-4 py-6 text-sm text-muted-foreground">
-          <p className="flex items-center gap-2"><Link2 className="h-4 w-4" />No connectors match “{query.trim()}”.</p>
+          <p className="flex items-center gap-2"><Link2 className="h-4 w-4" />{tx("No connectors match “")}{query.trim()}”.</p>
           <Button variant="outline" size="sm" onClick={() => changeQuery("")}>{tx("Clear search")}</Button>
         </div>
       ) : (
@@ -1237,7 +1237,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
             ) : isInstalled(openRow) ? (
               <section aria-labelledby="plugin-accounts-title" className="flex flex-col gap-2">
                 <h2 id="plugin-accounts-title" className="flex items-baseline gap-2 px-4 text-sm text-muted-foreground">
-                  Accounts <span className="tabular-nums">{openRow.connections.length + openRow.chatEndpoints.length || null}</span>
+                  {tx("Accounts")} <span className="tabular-nums">{openRow.connections.length + openRow.chatEndpoints.length || null}</span>
                 </h2>
                 <div role="list" aria-label={tx("Connector list")}>{renderConnectorCard(openRow, "page")}</div>
               </section>
@@ -1286,13 +1286,13 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
         )
       )}
 
-      {accountLoadErrors.length ? <p role="alert" className="text-sm text-destructive">Couldn’t load {Array.from(new Set(accountLoadErrors)).join(" or ")} accounts. Use Refresh in the connection’s menu to try again.</p> : null}
+      {accountLoadErrors.length ? <p role="alert" className="text-sm text-destructive">{tx("Couldn’t load {{join}} accounts. Use Refresh in the connection’s menu to try again.", { join: Array.from(new Set(accountLoadErrors)).join(" or ") })}</p> : null}
 
       {!loading && !pluginKey && !marketplace && catalogRows.length > 0 ? <nav aria-label={tx("Connector catalog pages")} className="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <p className="text-muted-foreground" role="status">{pageStart + 1}–{Math.min(pageStart + CATALOG_PAGE_SIZE, catalogRows.length)} of {catalogRows.length.toLocaleString()} connectors</p>
+        <p className="text-muted-foreground" role="status">{pageStart + 1}–{Math.min(pageStart + CATALOG_PAGE_SIZE, catalogRows.length)} {tx("of")} {catalogRows.length.toLocaleString()} {tx("connectors")}</p>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" disabled={currentPage === 1} onClick={() => { setPage(currentPage - 1); catalogTop.current?.scrollIntoView?.({ block: "start" }); }}>{tx("Previous")}</Button>
-          <span className="text-xs text-muted-foreground">Page {currentPage} of {pageCount}</span>
+          <span className="text-xs text-muted-foreground">{tx("Page {{currentPage}} of {{pageCount}}", { currentPage, pageCount })}</span>
           <Button variant="outline" size="sm" disabled={currentPage === pageCount} onClick={() => { setPage(currentPage + 1); catalogTop.current?.scrollIntoView?.({ block: "start" }); }}>{tx("Next")}</Button>
         </div>
       </nav> : null}
@@ -1324,7 +1324,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
                 ? tx("This connection will stop receiving new work from {{providerName}}. Existing Paperclip tasks and conversation history remain available. This does not delete the app, bot, or account in {{providerName2}}.", { providerName: connectionToRemove.providerName, providerName2: connectionToRemove.providerName })
                 : connectionToRemove &&
                     connectionToRemove.remainingConnectionCount > 0
-                  ? tx("This connection's saved credentials are deleted and agents lose access through it immediately. They can still use {{providerName}} through {{remainingConnectionCount}} other active {{value}}.", { providerName: connectionToRemove.providerName, remainingConnectionCount: connectionToRemove.remainingConnectionCount, value: connectionToRemove.remainingConnectionCount === 1 ? "connection" : "connections" })
+                  ? (connectionToRemove.remainingConnectionCount === 1 ? tx("This connection's saved credentials are deleted and agents lose access through it immediately. They can still use {{providerName}} through 1 other active connection.", { providerName: connectionToRemove.providerName }) : tx("This connection's saved credentials are deleted and agents lose access through it immediately. They can still use {{providerName}} through {{remainingConnectionCount}} other active connections.", { providerName: connectionToRemove.providerName, remainingConnectionCount: connectionToRemove.remainingConnectionCount }))
                   : tx("The saved credentials are deleted and agents lose access immediately. Connecting it again later requires a new sign-in or key.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -1495,7 +1495,7 @@ export function ConnectorCard({
             })}
           </div>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {row.aggregatorApp && row.upstreamApps?.some(app => app.accounts.length > 0) ? `Accounts managed in ${[...new Set(row.upstreamApps?.map(app => AGGREGATOR_NAMES[app.provider ?? "composio"]))].join(" and ")}.` : row.description}
+            {row.aggregatorApp && row.upstreamApps?.some(app => app.accounts.length > 0) ? tx("Accounts managed in {{join}}.", { join: [...new Set(row.upstreamApps?.map(app => AGGREGATOR_NAMES[app.provider ?? "composio"]))].join(" and ") }) : row.description}
           </p>
         </div>
         {setupEnabled && <Button
@@ -1515,8 +1515,8 @@ export function ConnectorCard({
         {collapsible ? (
           <CollapsibleTrigger className="flex w-full items-center gap-2 border-t border-border px-4 py-3 text-left text-sm text-muted-foreground hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
             <ChevronRight className={`h-4 w-4 shrink-0 transition-transform${expanded ? " rotate-90" : ""}`} aria-hidden="true" />
-            <span className="font-medium text-foreground">{connectionCount} connections</span>
-            {attentionCount > 0 ? <span className="text-destructive">· {attentionCount} {attentionCount === 1 ? "needs" : "need"} attention</span> : null}
+            <span className="font-medium text-foreground">{tx("{{connectionCount}} connections", { connectionCount })}</span>
+            {attentionCount > 0 ? <span className="text-destructive">{(attentionCount === 1) ? tx("· {{attentionCount}} needs attention", { attentionCount }) : tx("· {{attentionCount}} need attention", { attentionCount })}</span> : null}
           </CollapsibleTrigger>
         ) : null}
         <CollapsibleContent className={variant === "page" ? "divide-y divide-border" : undefined}>
@@ -1570,12 +1570,12 @@ export function ConnectorCard({
               const managementUrl = aggregatorManagementUrl(provider, account.managementUrl ?? (typeof connection.config?.managementUrl === "string" ? connection.config?.managementUrl : null));
               const manage = () => onManageAggregator?.(row.upstreamCatalogApp!, connection.id);
               return <ConnectionAccountRowLayout key={`${connection.id}:${snapshot.toolkit}:${account.id}`} state={state} accountName={name}
-                source={<><AppLogo name={providerName} brandKey={provider} size={16} compact /><span>Managed by {providerName} ·</span><button type="button" className={cn("max-w-full truncate hover:underline", ANALYTICS_MASK_CLASS)} onClick={() => onNavigate(`/apps/${connection.id}/permissions`)}>“{connection.name}”</button></>}
+                source={<><AppLogo name={providerName} brandKey={provider} size={16} compact /><span>{tx("Managed by {{providerName}} ·", { providerName })}</span><button type="button" className={cn("max-w-full truncate hover:underline", ANALYTICS_MASK_CLASS)} onClick={() => onNavigate(`/apps/${connection.id}/permissions`)}>“{connection.name}”</button></>}
                 onOpen={manage} openLabel={tx("Manage {{name}}", { name })}>
-                <DropdownMenu><DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon-sm" aria-label={`Manage ${name} connection`}><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
+                <DropdownMenu><DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon-sm" aria-label={tx("Manage {{name}} connection", { name })}><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
                   <DropdownMenuContent className={ANALYTICS_MASK_CLASS} align="end">
-                    {managementUrl ? <DropdownMenuItem asChild><a href={managementUrl} target="_blank" rel="noopener noreferrer">Open in {providerName}<ExternalLink className="size-4" /></a></DropdownMenuItem>
-                      : <DropdownMenuItem disabled title={tx("Set the management URL on this gateway to open its console")}>Open in {providerName}<ExternalLink className="size-4" /></DropdownMenuItem>}
+                    {managementUrl ? <DropdownMenuItem asChild><a href={managementUrl} target="_blank" rel="noopener noreferrer">{tx("Open in")} {providerName}<ExternalLink className="size-4" /></a></DropdownMenuItem>
+                      : <DropdownMenuItem disabled title={tx("Set the management URL on this gateway to open its console")}>{tx("Open in")} {providerName}<ExternalLink className="size-4" /></DropdownMenuItem>}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </ConnectionAccountRowLayout>;
@@ -1604,7 +1604,7 @@ export function ConnectorCard({
                       <p className="truncate text-xs text-muted-foreground">
                         {endpoint.providerAccountLabel ??
                           endpoint.botLabel ??
-                          "Provider identity"}
+                          tx("Provider identity")}
                       </p>
                     </div>
                   </div>
@@ -1754,7 +1754,7 @@ function ConnectionAccountRow({
             </DropdownMenuItem>
             {onRefreshComposio ? <DropdownMenuItem disabled={refreshingComposio} onSelect={onRefreshComposio}>
               {refreshingComposio ? <Loader2 className="animate-spin" /> : null}
-              Refresh {isAppAggregator(row.slug) ? AGGREGATOR_NAMES[row.slug] : tx("Composio")}
+              {tx("Refresh")} {isAppAggregator(row.slug) ? AGGREGATOR_NAMES[row.slug] : tx("Composio")}
             </DropdownMenuItem> : null}
             {row.slug === "arcade" && onConfigureArcade ? <DropdownMenuItem onSelect={onConfigureArcade}>{discovery?.discovery.availability === "setup_required" ? tx("Set up account sync") : tx("Account sync settings")}</DropdownMenuItem> : null}
             {row.slug === "executor" && onConfigureExecutor ? <DropdownMenuItem onSelect={onConfigureExecutor}>{tx("Console URL")}</DropdownMenuItem> : null}

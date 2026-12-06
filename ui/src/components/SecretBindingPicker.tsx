@@ -171,7 +171,7 @@ export function SecretBindingPicker({
               onClick={() => onChange(null)}
               disabled={disabled}
             >
-              <X className="h-3 w-3" /> Clear
+              <X className="h-3 w-3" /> {tx("Clear")}
             </button>
           ) : null}
         </div>
@@ -254,12 +254,12 @@ export function SecretBindingPicker({
       {selectedSecret ? (
         <p className={cn("text-(length:--text-micro) text-muted-foreground", statusTone(selectedSecret.status))}>
           {selectedSecret.status !== "active" ? `${tx("Status: {{status}}.", { status: selectedSecret.status })} ` : null}
-          Bound to {versionDisplay(value?.version)} · {selectedSecret.key}
+          {tx("Bound to")} {versionDisplay(value?.version)} · {selectedSecret.key}
         </p>
       ) : crossCompanyHint ? (
         <p className="text-(length:--text-micro) text-muted-foreground flex items-center gap-1">
           <AlertCircle className="h-3 w-3" />
-          Owned by {crossCompanyHint.companyName ? `the ${crossCompanyHint.companyName} organization` : "another organization"}. The binding keeps working; selecting a secret from this list re-points it here.
+          {tx("Owned by")} {crossCompanyHint.companyName ? tx("the {{companyName}} organization", { companyName: crossCompanyHint.companyName }) : tx("another organization")}{tx(". The binding keeps working; selecting a secret from this list re-points it here.")}
         </p>
       ) : missingHint ? (
         <p className="text-(length:--text-micro) text-destructive flex items-center gap-1">
@@ -333,7 +333,7 @@ export function SecretBindingPicker({
               disabled={!createName.trim() || !createValue || createMutation.isPending}
             >
               {createMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-              Create &amp; bind
+              {tx("Create & bind")}
             </Button>
           </DialogFooter>
         </DialogContent>

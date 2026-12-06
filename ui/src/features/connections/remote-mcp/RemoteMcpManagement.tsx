@@ -21,13 +21,13 @@ export function RemoteMcpManagement({ providerName, connected = true, canReconne
     <h2 className="text-sm font-semibold">{tx("Connection settings")}</h2>
     <div className="flex flex-wrap items-center gap-3">
       <Button variant="outline" disabled={!canReconnect || busy} onClick={onReconnect}>{tx("Reconnect")}</Button>
-      <Button variant="outline" onClick={onManage}>Manage in {providerName}</Button>
+      <Button variant="outline" onClick={onManage}>{tx("Manage in {{providerName}}", { providerName })}</Button>
       {connected && canDisconnect && <AlertDialog open={confirming} onOpenChange={(open) => { if (!busy) setConfirming(open); }}>
         <AlertDialogTrigger asChild><Button variant="ghost" className="text-destructive">{tx("Disconnect")}</Button></AlertDialogTrigger>
         <AlertDialogContent className={ANALYTICS_MASK_CLASS}>
           <AlertDialogHeader>
-            <AlertDialogTitle>Disconnect {providerName}?</AlertDialogTitle>
-            <AlertDialogDescription>Delete this connection’s saved credentials and stop further calls through Paperclip. Other connections are unaffected. Actions already sent to the provider may still complete. Connecting again requires a new sign-in or key.</AlertDialogDescription>
+            <AlertDialogTitle>{tx("Disconnect {{providerName}}?", { providerName })}</AlertDialogTitle>
+            <AlertDialogDescription>{tx("Delete this connection’s saved credentials and stop further calls through Paperclip. Other connections are unaffected. Actions already sent to the provider may still complete. Connecting again requires a new sign-in or key.")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={busy}>{tx("Cancel")}</AlertDialogCancel>

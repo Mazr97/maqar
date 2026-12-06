@@ -178,7 +178,7 @@ function AuditEntityNode({ record }: { record: AuditActionRecord }) {
     const caseRef = record.entity.case;
     return (
       <Link to={caseHref(caseRef?.identifier ?? record.entityId)} className="font-medium text-primary hover:underline">
-        {caseRef ? `${caseRef.identifier} · ${caseRef.title}` : "the case"}
+        {caseRef ? `${caseRef.identifier} · ${caseRef.title}` : uiText("the case")}
       </Link>
     );
   }
@@ -188,7 +188,7 @@ function AuditEntityNode({ record }: { record: AuditActionRecord }) {
   if (issueRef) {
     return (
       <Link to={`/issues/${issueRef}`} className="font-medium text-primary hover:underline">
-        {issue?.identifier ? `${issue.identifier}${issue.title ? ` · ${issue.title}` : ""}` : "the task"}
+        {issue?.identifier ? `${issue.identifier}${issue.title ? ` · ${issue.title}` : ""}` : uiText("the task")}
       </Link>
     );
   }
@@ -241,7 +241,7 @@ function AuditRow({
     record.responsibleUserId
       && !(record.actorType === "user" && record.actorId === record.responsibleUserId),
   );
-  const responsibleLabel = responsible?.label ?? (record.responsibleUserId ? "a user" : null);
+  const responsibleLabel = responsible?.label ?? (record.responsibleUserId ? tx("a user") : null);
   const excerpt = record.entity.comment?.excerpt?.trim();
   // Show the document key only when it isn't already the linked entity node.
   const documentKey = record.entity.issue && record.entity.document ? record.entity.document.key : null;
@@ -269,13 +269,13 @@ function AuditRow({
           </p> : null}
           {documentKey ? (
             <p className="text-xs text-muted-foreground">
-              Document <span className="font-mono text-(length:--text-micro)">{documentKey}</span>
+              {tx("Document")} <span className="font-mono text-(length:--text-micro)">{documentKey}</span>
             </p>
           ) : null}
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             {showOnBehalf && responsibleLabel ? (
               <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5">
-                on behalf of {responsibleLabel}
+                {tx("on behalf of {{user}}", { user: responsibleLabel })}
               </span>
             ) : null}
             {record.runId && record.agentId ? (
@@ -311,11 +311,9 @@ function AuditUpsell() {
         <div>
           <p className="text-sm font-medium text-foreground">{tx("Agent audit is a Paperclip Enterprise view")}</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-            The agent audit log gives you a searchable, exportable record of everything your agents
-            did — every comment, task change, approval, and run — with the responsible person for
-            each action. Ask an administrator to grant you the{" "}
+            {tx("The agent audit log gives you a searchable, exportable record of everything your agents did — every comment, task change, approval, and run — with the responsible person for each action. Ask an administrator to grant you the")}{" "}
             <span className="font-mono text-(length:--text-micro)">audit:view_agent_actions</span>{" "}
-            permission to view it.
+            {tx("permission to view it.")}
           </p>
         </div>
       </CardContent>
@@ -564,7 +562,7 @@ export function AuditFeed({
     } catch (error) {
       pushToast({
         title: tx("Export failed"),
-        body: describeError(error, { action: "export the audit log" }).body,
+        body: describeError(error, { action: tx("export the audit log") }).body,
         tone: "error",
       });
     } finally {
@@ -619,7 +617,7 @@ export function AuditFeed({
               ? tx("Scoped to one agent")
               : scopedCase
                 ? <>{tx("Case")}{" "}<Link to={caseHref(scopedCase.identifier)} className="font-medium text-primary hover:underline">{scopedCase.identifier} · {scopedCase.title}</Link></>
-                : tx("Scoped to {{label}}", { label: lockedEntity?.label ?? lockedEntity?.type ?? "entity" })}
+                : tx("Scoped to {{label}}", { label: lockedEntity?.label ?? lockedEntity?.type ?? tx("entity") })}
         </div>
       ) : null}
 

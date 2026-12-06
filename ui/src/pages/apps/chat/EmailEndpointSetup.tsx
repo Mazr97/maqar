@@ -343,7 +343,7 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
   };
   return <div className="mx-auto max-w-xl space-y-6 p-6">
     <header className="space-y-2">
-      <h1 className="text-xl font-bold">{step === 2 ? "Your agent’s email is ready" : "Give an agent an email address"}</h1>
+      <h1 className="text-xl font-bold">{step === 2 ? tx("Your agent’s email is ready") : tx("Give an agent an email address")}</h1>
     </header>
     {step < 2 && inboxesView.kind === "error" && <QueryErrorState error={inboxes.error} action="load email setup progress"
       onRetry={inboxesView.retry} retrying={inboxesView.isFetching} />}
@@ -361,7 +361,7 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
       {!pendingAddress && <AgentMailCredentialField companyId={companyId} connectionId={selectedCredentialId}
         onConnectionChange={selectCredential} value={apiKey} onChange={value => { setApiKey(value); connect.reset(); }} disabled={busy} />}
       {restrictedInbox && <div className="space-y-2 text-sm">
-        <p className="text-muted-foreground">That key only connects {restrictedInbox}. Choose a saved account key or enter one to create a new address.</p>
+        <p className="text-muted-foreground">{tx("That key only connects {{restrictedInbox}}. Choose a saved account key or enter one to create a new address.", { restrictedInbox })}</p>
         <Button type="button" variant="link" size="sm" className="h-auto p-0" disabled={busy || !(selectedCredentialId || apiKey.trim())}
           onClick={() => { setAllowInboxKey(true); setRestrictedInbox(""); connect.reset(); }}>{tx("Use the existing inbox instead")}</Button>
       </div>}
@@ -372,15 +372,15 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
       {setupError}
       <div className="flex items-center justify-between gap-3 border-t border-border pt-5">
         <Button type="button" variant="ghost" disabled={busy} onClick={cancel}>{tx("Cancel")}</Button>
-        <Button disabled={!canContinue}>{connect.isPending ? "Connecting…" : "Continue"}<ArrowRight className="size-4" /></Button>
+        <Button disabled={!canContinue}>{connect.isPending ? tx("Connecting…") : tx("Continue")}<ArrowRight className="size-4" /></Button>
       </div>
     </form>}
     {step === 1 && <form className="space-y-6" onSubmit={event => { event.preventDefault(); if (canCreate) setup.mutate(); }}>
       <div className="space-y-2">
-        <Label htmlFor={addressMode === "new" ? "email-name" : "email-existing"}>{chosen?.name}’s email address</Label>
+        <Label htmlFor={addressMode === "new" ? "email-name" : "email-existing"}>{tx("{{name}}’s email address", { name: chosen?.name })}</Label>
         {pendingAddress ? <>
           <p className="text-sm font-medium">{pendingAddress}</p>
-          <p className="text-sm text-muted-foreground">This address was created in AgentMail. Finish connecting it to {chosen?.name}{scopedKey ? "." : ", or choose a different address. The original inbox will stay in AgentMail."}</p>
+          <p className="text-sm text-muted-foreground">{tx("This address was created in AgentMail. Finish connecting it to")} {chosen?.name}{scopedKey ? "." : tx(", or choose a different address. The original inbox will stay in AgentMail.")}</p>
           {!scopedKey && <Button type="button" variant="link" size="sm" className="h-auto p-0" disabled={busy} onClick={chooseAnotherAddress}>{tx("Choose a different address")}</Button>}
         </> : addressMode === "new" ? <>
           <div className="flex items-center gap-2">
@@ -399,7 +399,7 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
           <option value="">{tx("Choose an inbox")}</option>
           {inspected.data?.inboxes.map(i => {
             const assigned = inboxes.data?.some(e => e.id !== requestId && e.address === i.inbox_id && e.status !== "archived");
-            return <option key={i.inbox_id} value={i.inbox_id} disabled={assigned}>{i.inbox_id}{assigned ? " — already assigned" : ""}</option>;
+            return <option key={i.inbox_id} value={i.inbox_id} disabled={assigned}>{i.inbox_id}{assigned ? tx("— already assigned") : ""}</option>;
           })}
         </select>}
         {scopedKey && !pendingAddress && <Button type="button" variant="link" size="sm" className="h-auto p-0" disabled={busy}
@@ -422,7 +422,7 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
       <Card className="py-4">
         <CardHeader className="px-4">
           <h2 className="text-sm font-medium">{tx("How it Works")}</h2>
-          <CardDescription>Incoming email creates tasks for {chosen?.name}. Replies stay in the same task.</CardDescription>
+          <CardDescription>{tx("Incoming email creates tasks for {{name}}. Replies stay in the same task.", { name: chosen?.name })}</CardDescription>
         </CardHeader>
       </Card>
       <details className="space-y-4">
@@ -449,13 +449,13 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
       <div className="flex items-center justify-between gap-3 border-t border-border pt-5">
         <Button type="button" variant="ghost" disabled={busy} onClick={() => { setup.reset(); setStep(0); }}><ArrowLeft className="size-4" />{tx("Back")}</Button>
         <Button disabled={!canCreate}>
-          {setup.isPending ? "Connecting…" : pendingAddress ? "Finish connecting" : addressMode === "new" ? "Create email address" : "Connect email address"}<ArrowRight className="size-4" />
+          {setup.isPending ? tx("Connecting…") : pendingAddress ? tx("Finish connecting") : addressMode === "new" ? tx("Create email address") : tx("Connect email address")}<ArrowRight className="size-4" />
         </Button>
       </div>
     </form>}
     {step === 2 && <div className="space-y-6">
       <div className="space-y-2"><p className="flex items-center gap-2 font-medium"><Check className="size-4" />{setup.data?.address}</p>
-        <p className="text-sm text-muted-foreground">{chosen?.name} can now receive email at this address.</p></div>
+        <p className="text-sm text-muted-foreground">{tx("{{name}} can now receive email at this address.", { name: chosen?.name })}</p></div>
       <div className="flex items-center justify-between gap-3 border-t border-border pt-5">
         <Button variant="ghost" onClick={leave}>{tx("Email settings")}</Button><Button onClick={() => navigate("/apps")}>{tx("Done")}</Button>
       </div>
@@ -463,10 +463,9 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
       <Dialog open={trustOpen} onOpenChange={setTrustOpen}>
         <DialogContent className={cn("max-h-screen overflow-y-auto sm:max-w-2xl", ANALYTICS_MASK_CLASS)}>
           <DialogHeader>
-            <DialogTitle>Trust settings · {chosen?.name}</DialogTitle>
+            <DialogTitle>{tx("Trust settings · {{name}}", { name: chosen?.name })}</DialogTitle>
             <DialogDescription>
-              Changes apply to all of this agent’s work. Use a dedicated email
-              agent if its other tasks need broader access.
+              {tx("Changes apply to all of this agent’s work. Use a dedicated email agent if its other tasks need broader access.")}
             </DialogDescription>
           </DialogHeader>
           <TrustPresetSection
@@ -486,8 +485,7 @@ function EmailEndpointSetupForm({ companyId }: { companyId: string }) {
               || projectsView.kind === "reconnecting" || boundaryIssuesView.kind === "reconnecting"}
           />
           <p className="text-xs text-muted-foreground">
-            Low trust limits Paperclip access; it does not sandbox the runtime.
-            Review filesystem, tool, and secret access separately.
+            {tx("Low trust limits Paperclip access; it does not sandbox the runtime. Review filesystem, tool, and secret access separately.")}
           </p>
           {trust.error ? (
             <p role="alert" className="text-sm text-destructive">
@@ -658,11 +656,11 @@ export function EmailEndpointSettings({
   return (
     <div className="max-w-2xl space-y-8 pb-8">
       <header className="space-y-2">
-        <p className="text-sm text-muted-foreground">{assignedAgentName}’s email address</p>
+        <p className="text-sm text-muted-foreground">{tx("{{assignedAgentName}}’s email address", { assignedAgentName })}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <h1 aria-label={inbox.address ?? undefined} className="min-w-0 break-all text-xl font-bold">
             {inbox.address ? (
-              <CopyText text={inbox.address} ariaLabel="Copy email address" title={tx("Copy email address")}
+              <CopyText text={inbox.address} ariaLabel={tx("Copy email address")} title={tx("Copy email address")}
                 containerClassName="max-w-full" className="flex min-w-0 items-center gap-2 rounded-md text-left">
                 <span className="min-w-0 break-all">{inbox.address}</span>
                 <Copy aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
@@ -673,23 +671,18 @@ export function EmailEndpointSettings({
             <a href={`https://console.agentmail.to/dashboard/inboxes/${encodeURIComponent(inbox.address)}`}
               target="_blank" rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
-              View inbox <ExternalLink aria-hidden="true" className="size-3" />
+              {tx("View inbox")} <ExternalLink aria-hidden="true" className="size-3" />
             </a>
           )}
         </div>
         {inbox.status === "active" && inbox.address && (
-          <p className="text-sm text-muted-foreground">
-            Send an email to this address to start a task with {assignedAgentName}.
-          </p>
+          <p className="text-sm text-muted-foreground">{tx("Send an email to this address to start a task with {{assignedAgentName}}.", { assignedAgentName })}</p>
         )}
       </header>
 
       <Card className="gap-2 p-4">
         <h2 className="text-sm font-semibold">{tx("How it Works")}</h2>
-        <p className="text-sm text-muted-foreground">
-          Incoming email creates tasks for {assignedAgentName}. Replies stay in the same task.
-          Task comments stay internal; use Email reply to send an email.
-        </p>
+        <p className="text-sm text-muted-foreground">{tx("Incoming email creates tasks for {{assignedAgentName}}. Replies stay in the same task. Task comments stay internal; use Email reply to send an email.", { assignedAgentName })}</p>
       </Card>
 
       <section aria-labelledby="email-receiving-heading" className="space-y-4">
@@ -714,11 +707,11 @@ export function EmailEndpointSettings({
         <dl className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1">
             <dt className="text-xs text-muted-foreground">{tx("Receiving mode")}</dt>
-            <dd className="text-sm">{inbox.receiveMode === "websocket" ? "Live connection" : "Webhook"}</dd>
+            <dd className="text-sm">{inbox.receiveMode === "websocket" ? tx("Live connection") : "Webhook"}</dd>
           </div>
           <div className="space-y-1">
             <dt className="text-xs text-muted-foreground">{tx("Last mail check")}</dt>
-            <dd className="font-mono text-xs">{inbox.lastSyncAt ? formatDateTime(inbox.lastSyncAt) : "Not checked yet"}</dd>
+            <dd className="font-mono text-xs">{inbox.lastSyncAt ? formatDateTime(inbox.lastSyncAt) : tx("Not checked yet")}</dd>
           </div>
         </dl>
         {inbox.lastError && <p role="alert" className="text-sm text-destructive">{inbox.lastError}</p>}

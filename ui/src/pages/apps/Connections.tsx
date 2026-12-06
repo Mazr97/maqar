@@ -356,17 +356,13 @@ export function Connections() {
           </header>
 
           <div className="flex flex-wrap items-center gap-2">
-            <FilterChip active={filter === "all"} onClick={() => setFilter("all")}>
-              All ({rows.length})
-            </FilterChip>
+            <FilterChip active={filter === "all"} onClick={() => setFilter("all")}>{tx("All ({{length}})", { length: rows.length })}</FilterChip>
             <FilterChip
               active={filter === "attention"}
               tone="danger"
               disabled={rowsNeedingAttention.length === 0}
               onClick={() => setFilter("attention")}
-            >
-              Needs attention ({rowsNeedingAttention.length})
-            </FilterChip>
+            >{tx("Needs attention ({{length}})", { length: rowsNeedingAttention.length })}</FilterChip>
           </div>
 
           {reviewCount > 0 && (
@@ -378,7 +374,7 @@ export function Connections() {
               <ShieldQuestion className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-semibold text-amber-900 dark:text-amber-100">
-                  {reviewCount} {reviewCount === 1 ? "action is" : "actions are"} waiting for your OK
+                  {reviewCount} {reviewCount === 1 ? tx("action is") : tx("actions are")} {tx("waiting for your OK")}
                 </div>
                 <div className="truncate text-xs text-amber-700 dark:text-amber-300">
                   {tx("Your agents paused to check with you before making a change.")}
@@ -397,7 +393,7 @@ export function Connections() {
               <ShieldAlert className="h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-semibold text-red-900 dark:text-red-100">
-                  {rowsNeedingAttention.length} {rowsNeedingAttention.length === 1 ? "connection needs" : "connections need"} attention
+                  {rowsNeedingAttention.length} {rowsNeedingAttention.length === 1 ? tx("connection needs") : tx("connections need")} {tx("attention")}
                 </div>
                 <div className="truncate text-xs text-red-700 dark:text-red-300">
                   {floatSummary(rowsNeedingAttention)}
@@ -490,11 +486,11 @@ export function Connections() {
                             STATUS_CLASS[status.tone],
                           )}
                         >
-                          {status.label}
+                          {uiText(status.label)}
                         </span>
                       </td>
                       <td className="px-4 py-3">
-                        <span className="text-xs text-muted-foreground">{row.actionCount} on</span>
+                        <span className="text-xs text-muted-foreground">{tx("{{actionCount}} on", { actionCount: row.actionCount })}</span>
                       </td>
                       <td className="px-4 py-3">
                         <span className="text-xs text-muted-foreground">
@@ -558,12 +554,10 @@ export function Connections() {
       >
         <AlertDialogContent className={ANALYTICS_MASK_CLASS}>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              Delete {connectionToDelete?.appName ?? "this"} connection?
-            </AlertDialogTitle>
+            <AlertDialogTitle>{tx("Delete {{appName}} connection?", { appName: connectionToDelete?.appName ?? "this" })}</AlertDialogTitle>
             <AlertDialogDescription>
               {connectionToDelete && connectionToDelete.remainingConnectionCount > 0
-                ? tx("This connection's saved credentials are deleted and agents lose access through it immediately. Agents can still use {{appName}} through {{remainingConnectionCount}} other active {{value}}.", { appName: connectionToDelete.appName, remainingConnectionCount: connectionToDelete.remainingConnectionCount, value: connectionToDelete.remainingConnectionCount === 1 ? "connection" : "connections" })
+                ? (connectionToDelete.remainingConnectionCount === 1 ? tx("This connection's saved credentials are deleted and agents lose access through it immediately. Agents can still use {{appName}} through 1 other active connection.", { appName: connectionToDelete.appName }) : tx("This connection's saved credentials are deleted and agents lose access through it immediately. Agents can still use {{appName}} through {{remainingConnectionCount}} other active connections.", { appName: connectionToDelete.appName, remainingConnectionCount: connectionToDelete.remainingConnectionCount }))
                 : tx("The saved credentials are deleted and agents lose access immediately. Connecting it again later needs a new sign-in or key.")}
               {connectionToDelete?.googleWorkspace ? ` ${GOOGLE_CONTENT_DELETION_NOTICE}` : null}
             </AlertDialogDescription>
@@ -579,7 +573,7 @@ export function Connections() {
               }}
             >
               {deleteConnection.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-              {deleteConnection.isPending ? "Deleting..." : tx("Delete connection")}
+              {deleteConnection.isPending ? tx("Deleting...") : tx("Delete connection")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -608,9 +602,7 @@ function CloudConnectorEnrollmentBanner({
         <ShieldCheck className="h-5 w-5 text-primary" />
         <div className="min-w-0 flex-1">
           <div className="text-sm font-semibold text-foreground">{tx("Paperclip-managed sign-in is ready")}</div>
-          <div className="truncate text-xs text-muted-foreground">
-            Provider authorization uses {status.brokerBaseUrl}; credentials stay in this instance.
-          </div>
+          <div className="truncate text-xs text-muted-foreground">{tx("Provider authorization uses {{brokerBaseUrl}}; credentials stay in this instance.", { brokerBaseUrl: status.brokerBaseUrl })}</div>
         </div>
       </div>
     );
@@ -714,8 +706,7 @@ function EmptyConnections({ onBrowse }: { onBrowse: () => void }) {
         </div>
         <p className="mt-4 text-sm font-medium text-foreground">{tx("No connections yet.")}</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Add one from <span className="font-medium text-foreground">{tx("Apps")}</span> to give your agents
-          the tools they need.
+          {tx("Add one from")} <span className="font-medium text-foreground">{tx("Apps")}</span> {tx("to give your agents the tools they need.")}
         </p>
         <Button className="mt-6" onClick={onBrowse}>
           {tx("Browse apps")}

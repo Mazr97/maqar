@@ -138,7 +138,7 @@ export function ActionTestDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={cn("max-h-(--sz-85vh) overflow-y-auto sm:max-w-2xl", ANALYTICS_MASK_CLASS)}>
         <DialogHeader>
-          <DialogTitle>Test {title}</DialogTitle>
+          <DialogTitle>{tx("Test {{title}}", { title })}</DialogTitle>
           <DialogDescription>
             {tx("Run a real action with the same permissions and credentials an agent would use.")}
           </DialogDescription>
@@ -321,15 +321,15 @@ function AgentPicker({
         </div>
         <div className="border-t border-border px-3 py-2 text-(length:--text-micro) text-muted-foreground">
           <p>{tx("Only agents you can assign tasks to are listed.")}</p>
-          <p>Pick one to preview what they'd see in {appName}.</p>
+          <p>{tx("Pick one to preview what they'd see in {{appName}}.", { appName })}</p>
         </div>
         <div className="border-t border-border p-3">
           <p className="text-xs font-semibold text-foreground">{tx("What the badges mean")}</p>
           <ul className="mt-1.5 space-y-1 text-xs text-muted-foreground">
-            <li><span className="font-medium text-foreground">{tx("Allowed")}</span> — runs immediately when you press Run.</li>
-            <li><span className="font-medium text-foreground">{tx("Ask first")}</span> — Run is parked in Review for your OK.</li>
+            <li><span className="font-medium text-foreground">{tx("Allowed")}</span> {tx("— runs immediately when you press Run.")}</li>
+            <li><span className="font-medium text-foreground">{tx("Ask first")}</span> {tx("— Run is parked in Review for your OK.")}</li>
             <li>
-              <span className="font-medium text-foreground">{tx("Off")}</span> — won't run. Change it in{" "}
+              <span className="font-medium text-foreground">{tx("Off")}</span> {tx("— won't run. Change it in")}{" "}
               <Link className="text-primary hover:underline" to={appTabHref(connectionId, "permissions")}>
                 {tx("Permissions")}
               </Link>.
@@ -555,11 +555,11 @@ function ActionTester({
         <Button onClick={onRun} disabled={running || !!outcome?.result.upstreamPending?.resumeTool || outcome?.result.decision === "ask_first"} size="sm">
           {running ? (
             <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin" /> Running…
+              <Loader2 className="h-3.5 w-3.5 animate-spin" /> {tx("Running…")}
             </>
           ) : (
             <>
-              <Play className="h-3.5 w-3.5" /> {outcome ? "Run again" : "Run"}
+              <Play className="h-3.5 w-3.5" /> {outcome ? tx("Run again") : tx("Run")}
             </>
           )}
         </Button>
@@ -575,9 +575,7 @@ function ActionTester({
       )}
 
       {run.error && !running && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-          Couldn't reach {agent.name}. {describeError(run.error).body}
-        </div>
+        <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{tx("Couldn't reach {{name}}. {{body}}", { name: agent.name, body: describeError(run.error).body })}</div>
       )}
 
       {outcome && !running && (
@@ -612,11 +610,9 @@ function RunningCard({
         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
         <span className="text-sm font-medium text-foreground">{tx("Running…")}</span>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">
-        {verb} {appName} as {agentName}.
-      </p>
+      <p className="mt-1 text-xs text-muted-foreground">{tx("{{verb}} {{appName}} as {{agentName}}.", { verb, appName, agentName })}</p>
       <div className="mt-3 flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">Started {seconds(elapsedMs)} ago · Press cancel to stop</span>
+        <span className="text-xs text-muted-foreground">{tx("Started {{seconds}} ago · Press cancel to stop", { seconds: seconds(elapsedMs) })}</span>
         <Button onClick={onCancel} size="sm" variant="outline">
           {tx("Cancel")}
         </Button>
@@ -675,7 +671,7 @@ function ProviderPendingResult({ pending, appName, connectionId, agent }: { pend
       (resumed.action === "cancel" && /request was cancelled by the user/i.test(resumeError.message))); // query-error-ok: classifies the tool result, nothing is rendered here
   const resumeMessage = stoppedByUser ? resumeError.message : null; // query-error-ok: the tool call's own result error, not a query or mutation error
   if (stoppedByUser) return <div role="status" className="space-y-2 rounded-md border border-border bg-muted/40 p-4 text-sm">
-    <p className="font-medium">{resumed.action === "decline" ? "Request declined" : "Request cancelled"}</p>
+    <p className="font-medium">{resumed.action === "decline" ? tx("Request declined") : tx("Request cancelled")}</p>
     <p>{resumeMessage}</p>
     <p className="text-muted-foreground">{tx("The original call was not repeated.")}</p>
     {pending.executionId && <p>{tx("Execution:")}{" "}<code className="break-all">{pending.executionId}</code></p>}
@@ -683,17 +679,17 @@ function ProviderPendingResult({ pending, appName, connectionId, agent }: { pend
   if (resumed) return <ResultPanel outcome={resumed.outcome} entry={resumed.entry} appName={appName} connectionId={connectionId} agent={agent} />;
   return (
     <div role="status" className="space-y-3 rounded-md border border-border bg-muted/40 p-4 text-sm">
-      <p className="font-medium">{pending.kind === "approval" ? "Approval needed" : "Authorization needed"} in {appName}</p>
+      <p className="font-medium">{pending.kind === "approval" ? tx("Approval needed") : tx("Authorization needed")} {tx("in")} {appName}</p>
       <p className="text-muted-foreground">{tx("Paperclip allowed this call. The provider needs your input before it can continue.")}</p>
       {pending.links.map((link) => {
         const checked = checkOAuthEndpointUrl(link.url);
-        return checked.ok ? <Button key={checked.url} variant="outline" asChild><a href={checked.url} target="_blank" rel="noopener noreferrer">Continue at {checked.host}</a></Button> : null;
+        return checked.ok ? <Button key={checked.url} variant="outline" asChild><a href={checked.url} target="_blank" rel="noopener noreferrer">{tx("Continue at {{host}}", { host: checked.host })}</a></Button> : null;
       })}
       {pending.message && <p className="whitespace-pre-wrap break-words">{pending.message}</p>}
       {pending.links.length === 0 && !pending.resumeTool && <p>{tx("Open the provider dashboard to complete this request.")}</p>}
       {pending.executionId && <p>{tx("Execution:")}{" "}<code className="break-all">{pending.executionId}</code></p>}
       {pending.elicitationId && <p>{tx("Request:")}{" "}<code className="break-all">{pending.elicitationId}</code></p>}
-      {pending.expiresAt && <p>Approval expires {new Date(pending.expiresAt).toLocaleTimeString()}.</p>}
+      {pending.expiresAt && <p>{tx("Approval expires {{localeTimeString}}.", { localeTimeString: new Date(pending.expiresAt).toLocaleTimeString() })}</p>}
       {pending.resumeTool && agent ? <ProviderResumeControls pending={pending} connectionId={connectionId} agent={agent} onResult={setResumed} /> :
       <p className="text-muted-foreground">{pending.resumeTool
         ? tx("After approval, test the {{resumeTool}} action with this execution ID. Do not start the original action again.", { resumeTool: pending.resumeTool })
@@ -729,7 +725,7 @@ function ProviderResumeControls({ pending, connectionId, agent, onResult }: {
     if (!Object.keys(validation).length) resume.mutate(action);
   };
   return <div className="space-y-3">
-    <p className="text-muted-foreground">Review the provider's request, then resume this execution as {agent.name}. The original action will not be started again.</p>
+    <p className="text-muted-foreground">{tx("Review the provider's request, then resume this execution as {{name}}. The original action will not be started again.", { name: agent.name })}</p>
     <div className="flex items-center gap-2"><span>{tx("Resume permission")}</span><DecisionBadge decision={permission} /></div>
     {Object.keys(schema.properties ?? {}).length > 0 && <JsonSchemaForm schema={schema} values={content} onChange={setContent} errors={errors} disabled={resume.isPending} />}
     <div className="flex flex-wrap gap-2">
@@ -854,7 +850,7 @@ function successHeadline(value: unknown, entry: ToolCatalogEntry, appName: strin
   const verb = writeVerb(entry);
   if (!entry.isReadOnly && verb) return uiText("Worked. Row {{verb}}.", { verb });
   const rows = asRows(value);
-  if (rows) return uiText("Worked. {{n}} {{value}} came back.", { n: rows.length, value: rows.length === 1 ? "row" : "rows" });
+  if (rows) return rows.length === 1 ? uiText("Worked. 1 row came back.") : uiText("Worked. {{n}} rows came back.", { n: rows.length });
   if (isEmptyResult(value)) return "Worked. No data to show.";
   return uiText("Worked. {{appName}} sent back the result.", { appName });
 }
@@ -881,7 +877,7 @@ function AllowedResult({
       </div>
       <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
         <Clock className="h-3 w-3" />
-        Ran as {outcome.agentName} · {seconds(outcome.durationMs)} · {relTime(outcome.ranAt)}
+        {tx("Ran as")} {outcome.agentName} · {seconds(outcome.durationMs)} · {relTime(outcome.ranAt)}
       </p>
 
       {preview.items.some((item) => !isEmptyResult(item.value)) && (
@@ -903,13 +899,13 @@ function AllowedResult({
       <RawResponseDisclosure value={value} initiallyOpen={preview.rawFallback} />
 
       <p className="mt-3 text-xs text-muted-foreground">
-        This call is in the{" "}
+        {tx("This call is in the")}{" "}
         <Link className="text-primary hover:underline" to="/activity?mode=agents&action=tool_">
           {tx("Audit log")}
         </Link>
         .
       </p>
-      <p className="mt-1 text-xs text-muted-foreground">Last run finished in {seconds(outcome.durationMs)}.</p>
+      <p className="mt-1 text-xs text-muted-foreground">{tx("Last run finished in {{seconds}}.", { seconds: seconds(outcome.durationMs) })}</p>
     </div>
   );
 }
@@ -928,7 +924,7 @@ function PrettyPreview({ value }: { value: unknown }) {
         <div className="space-y-2">
           {shown.map((row, index) => <PreviewRowCard key={index} row={row} index={index} />)}
           {rows.length > shown.length && (
-            <p className="text-(length:--text-micro) text-muted-foreground">… {rows.length - shown.length} more rows in the raw response</p>
+            <p className="text-(length:--text-micro) text-muted-foreground">… {rows.length - shown.length} {uiText("more rows in the raw response")}</p>
           )}
         </div>
       );
@@ -954,7 +950,7 @@ function PrettyPreview({ value }: { value: unknown }) {
           </tbody>
         </table>
         {rows.length > shown.length && (
-          <p className="px-2.5 py-1.5 text-(length:--text-micro) text-muted-foreground">… {rows.length - shown.length} more rows</p>
+          <p className="px-2.5 py-1.5 text-(length:--text-micro) text-muted-foreground">… {rows.length - shown.length} {uiText("more rows")}</p>
         )}
       </div>
     );
@@ -1013,7 +1009,7 @@ function PreviewRowCard({ row, index }: { row: Record<string, unknown>; index: n
           ))}
         </dl>
       )}
-      {details.length > 3 && <p className="mt-2 text-muted-foreground">{details.length - 3} more {details.length === 4 ? "field" : "fields"} in the raw response</p>}
+      {details.length > 3 && <p className="mt-2 text-muted-foreground">{details.length - 3} {tx("more")} {details.length === 4 ? "field" : "fields"} {tx("in the raw response")}</p>}
     </div>
   );
 }
@@ -1083,12 +1079,12 @@ function ErrorResult({
       </div>
       <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
         <Clock className="h-3 w-3" />
-        Tried as {outcome.agentName} · {seconds(outcome.durationMs)} · {relTime(outcome.ranAt)}
+        {tx("Tried as")} {outcome.agentName} · {seconds(outcome.durationMs)} · {relTime(outcome.ranAt)}
       </p>
       <div className="mt-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">What {appName} said</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tx("What {{appName}} said", { appName })}</p>
         <p className="mt-1 break-words text-sm text-foreground">{toolErrorMessage}</p>
-        {error.reasonCode && <p className="mt-0.5 text-xs text-muted-foreground">code: {error.reasonCode}</p>}
+        {error.reasonCode && <p className="mt-0.5 text-xs text-muted-foreground">{tx("code: {{reasonCode}}", { reasonCode: error.reasonCode })}</p>}
       </div>
       <div className="mt-3">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tx("What to try")}</p>
@@ -1103,7 +1099,7 @@ function ErrorResult({
         {needsReconnect ? tx("After reconnecting, run this action again.") : tx("Adjust the input above and try again.")}
       </p>
       <p className="mt-1 text-xs text-muted-foreground">
-        Also visible in the{" "}
+        {tx("Also visible in the")}{" "}
         <Link className="text-primary hover:underline" to="/activity?mode=agents&action=tool_">
           {tx("Audit log")}
         </Link>
@@ -1223,7 +1219,7 @@ function AskFirstResult({
         <ShieldQuestion className="h-4 w-4 text-amber-600 dark:text-amber-400" />
         <span className="text-sm font-medium text-foreground">{tx("Sent for your OK.")}</span>
       </div>
-      <p className="mt-0.5 text-xs text-muted-foreground">{outcome.agentName} needs your approval before this runs.</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">{tx("{{agentName}} needs your approval before this runs.", { agentName: outcome.agentName })}</p>
 
       <dl className="mt-3 space-y-1.5 text-sm">
         <div className="flex gap-3">
@@ -1247,11 +1243,11 @@ function AskFirstResult({
 
       {!settled && (
         <p className="mt-3 text-sm text-foreground">
-          Approve it in the{" "}
+          {tx("Approve it in the")}{" "}
           <Link className="font-medium text-primary hover:underline" to={appTabHref(connectionId, "review")}>
             {tx("Review tab")}
           </Link>{" "}
-          to finish the test. You can also cancel the request.
+          {tx("to finish the test. You can also cancel the request.")}
         </p>
       )}
 
@@ -1313,21 +1309,21 @@ function OffExplanation({
         <div className="flex items-start gap-2">
           <Ban className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
           <div className="text-sm text-muted-foreground">
-            <p className="font-medium text-foreground">{title} is off for {agent.name}.</p>
+            <p className="font-medium text-foreground">{tx("{{title}} is off for {{name}}.", { title, name: agent.name })}</p>
             <p className="mt-0.5">{tx("It won't run here, and it won't run from a task either.")}</p>
             <p className="mt-2">
-              Want to test it? Turn it on for {agent.name} in{" "}
+              {tx("Want to test it? Turn it on for")} {agent.name} {tx("in")}{" "}
               <Link className="font-medium text-primary hover:underline" to={appTabHref(connectionId, "permissions")}>
                 {tx("Permissions")}
               </Link>{" "}
-              — set it to Allowed or Ask first.
+              {tx("— set it to Allowed or Ask first.")}
             </p>
           </div>
         </div>
         <Button asChild size="sm">
           <Link to={permHref}>{tx("Open Permissions →")}</Link>
         </Button>
-        <p className="text-xs text-muted-foreground">No call will be made — this action is off for {agent.name}.</p>
+        <p className="text-xs text-muted-foreground">{tx("No call will be made — this action is off for {{name}}.", { name: agent.name })}</p>
       </div>
 
       <aside>

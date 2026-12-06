@@ -42,9 +42,9 @@ export function ZeroResultsRecovery({
       <div className="space-y-1">
         <div className="text-base font-semibold">{tx("No results with these filters")}</div>
         <p className="text-sm text-muted-foreground">
-          {unfilteredTotal === 1 ? "1 result matches" : `${unfilteredTotal} results match`}
-          {query ? <> &ldquo;{query}&rdquo;</> : null}, but your{" "}
-          {activeCount === 1 ? "active filter hides" : `${activeCount} active filters hide`} all of them.
+          {unfilteredTotal === 1 ? tx("1 result matches") : tx("{{n}} results match", { n: unfilteredTotal })}
+          {query ? <> &ldquo;{query}&rdquo;</> : null}{tx(", but your")}{" "}
+          {activeCount === 1 ? tx("active filter hides") : tx("{{n}} active filters hide", { n: activeCount })} {tx("all of them.")}
         </p>
       </div>
 
@@ -61,7 +61,7 @@ export function ZeroResultsRecovery({
               onClick={() => onChange(clearFilterDimension(filters, suggestion.filter))}
             >
               <span className="min-w-0 truncate">
-                Remove{" "}
+                {tx("Remove")}{" "}
                 <span className="font-medium">
                   {describeLoosenSuggestion(suggestion.filter, suggestion.values, lookups)}
                 </span>

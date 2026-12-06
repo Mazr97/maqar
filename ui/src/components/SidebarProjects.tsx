@@ -181,7 +181,7 @@ function ProjectItem({
               disabled={leaving}
             >
               {leaving ? <Loader2 className="size-4 motion-safe:animate-spin" /> : <LogOut className="size-4" />}
-              <span>{leaving ? "Leaving..." : tx("Leave project")}</span>
+              <span>{leaving ? tx("Leaving...") : tx("Leave project")}</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -304,7 +304,7 @@ export function EnvironmentVariableRow({
                   <input
                     ref={valueInputRef}
                     className={cn(valueTextInputClass, ANALYTICS_NO_CAPTURE_CLASS)}
-                    placeholder="value"
+                    placeholder={tx("value")}
                     value={row.textValue}
                     type={sensitive ? "password" : "text"}
                     spellCheck={false}
@@ -395,7 +395,7 @@ export function EnvironmentVariableRow({
                             row.version === "latest" && "font-medium",
                           )}
                         >
-                          latest <span className="text-(length:--text-micro) text-muted-foreground">(recommended)</span>
+                          {tx("latest")} <span className="text-(length:--text-micro) text-muted-foreground">{tx("(recommended)")}</span>
                         </button>
                         {Array.from({ length: versions }, (_, idx) => versions - idx)
                           .filter((v) => v > 0)
@@ -440,7 +440,7 @@ export function EnvironmentVariableRow({
                     >
                       <option value="">{tx("Select user secret...")}</option>
                       {row.userSecretKey && !userSecretDefinitions?.some((definition) => definition.key === row.userSecretKey) ? (
-                        <option value={row.userSecretKey}>Unknown ({row.userSecretKey})</option>
+                        <option value={row.userSecretKey}>{tx("Unknown ({{userSecretKey}})", { userSecretKey: row.userSecretKey })}</option>
                       ) : null}
                       {(userSecretDefinitions ?? []).map((definition) => (
                         <option key={definition.id} value={definition.key}>
@@ -452,7 +452,7 @@ export function EnvironmentVariableRow({
                   ) : (
                     <input
                       className={valueTextInputClass}
-                      placeholder="user-secret key"
+                      placeholder={tx("user-secret key")}
                       value={row.userSecretKey}
                       spellCheck={false}
                       disabled={disabled}
@@ -536,7 +536,7 @@ export function EnvironmentVariableRow({
         {/* 5s undo after Secret→Text */}
         {undoPrev ? (
           <p className="mt-0.5 inline-flex items-center gap-2 text-(length:--text-micro) text-muted-foreground">
-            Reverted to text —{" "}
+            {tx("Reverted to text —")}{" "}
             <button
               type="button"
               className="font-medium text-foreground underline underline-offset-2 hover:text-primary"

@@ -52,7 +52,7 @@ function coordinatorCardAsk(item: AttentionItem, taskTitle: string | null): stri
 export function coordinatorCardDetail(item: AttentionItem, detailLine: string | null): string | null {
   if (item.sourceKind === "blocker_attention" && item.detail?.kind === "blocker" && !item.detail.blockingIssue) {
     const count = item.detail.blockedTaskCount ?? 0;
-    const holding = count > 0 ? uiText("It's holding up {{n}} {{value}}, and no", { n: count, value: count === 1 ? "task" : "tasks" }) : "No";
+    const holding = count > 0 ? (count === 1 ? uiText("It's holding up 1 task, and no") : uiText("It's holding up {{n}} tasks, and no", { n: count })) : "No";
     return `${holding} one is working on it. Unblock it, reassign it, or nudge its owner.`;
   }
   return detailLine ?? item.whyNow;

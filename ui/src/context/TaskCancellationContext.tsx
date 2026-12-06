@@ -59,7 +59,7 @@ export function TaskCancellationProvider({ children }: { children: ReactNode }) 
       <Dialog open={subtasks !== null} onOpenChange={open => { if (!open) finish("dismiss"); }}>
         <DialogContent aria-describedby={undefined} className="max-h-(--sz-calc-18) overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Cancel {subtasks?.length ?? 0} active {(subtasks?.length ?? 0) === 1 ? "subtask" : "subtasks"}?</DialogTitle>
+            <DialogTitle>{((subtasks?.length ?? 0) === 1) ? tx("{{text}} {{length}} active subtask?", { text: tx("Cancel"), length: subtasks?.length ?? 0 }) : tx("{{text}} {{length}} active subtasks?", { text: tx("Cancel"), length: subtasks?.length ?? 0 })}</DialogTitle>
           </DialogHeader>
           <ul aria-label={tx("Active subtasks")} className="flex flex-col gap-2 text-sm">
             {subtaskList}

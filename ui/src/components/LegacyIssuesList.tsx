@@ -595,30 +595,16 @@ function SubIssueProgressSummaryStrip({
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-            <span className="font-medium text-foreground">
-              {summary.doneCount}/{summary.totalCount} done
-            </span>
-            <span className="text-muted-foreground">
-              {summary.inProgressCount} in progress
-            </span>
-            <span className="text-muted-foreground">
-              {summary.blockedCount} blocked
-            </span>
+            <span className="font-medium text-foreground">{tx("{{doneCount}}/{{totalCount}} done", { doneCount: summary.doneCount, totalCount: summary.totalCount })}</span>
+            <span className="text-muted-foreground">{tx("{{inProgressCount}} in progress", { inProgressCount: summary.inProgressCount })}</span>
+            <span className="text-muted-foreground">{tx("{{blockedCount}} blocked", { blockedCount: summary.blockedCount })}</span>
             {showCostSummary && (
               <>
                 <span
                   className="text-muted-foreground tabular-nums"
-                  title={`${costSummary.runCount.toLocaleString()} run${
-                    costSummary.runCount === 1 ? "" : "s"
-                  } across ${costSummary.issueCount} sub-task${
-                    costSummary.issueCount === 1 ? "" : "s"
-                  }`}
-                >
-                  {formatTokens(totalTokens)} tokens
-                </span>
-                <span className="text-muted-foreground tabular-nums">
-                  {formatDurationMs(costSummary.runtimeMs)} runtime
-                </span>
+                  title={(costSummary.runCount === 1) ? ((costSummary.issueCount === 1) ? tx("{{localeString}} run across {{issueCount}} sub-task", { localeString: costSummary.runCount.toLocaleString(), issueCount: costSummary.issueCount }) : tx("{{localeString}} run across {{issueCount}} sub-tasks", { localeString: costSummary.runCount.toLocaleString(), issueCount: costSummary.issueCount })) : ((costSummary.issueCount === 1) ? tx("{{localeString}} runs across {{issueCount}} sub-task", { localeString: costSummary.runCount.toLocaleString(), issueCount: costSummary.issueCount }) : tx("{{localeString}} runs across {{issueCount}} sub-tasks", { localeString: costSummary.runCount.toLocaleString(), issueCount: costSummary.issueCount }))}
+                >{tx("{{totalTokens}} tokens", { totalTokens: formatTokens(totalTokens) })}</span>
+                <span className="text-muted-foreground tabular-nums">{tx("{{runtimeMs}} runtime", { runtimeMs: formatDurationMs(costSummary.runtimeMs) })}</span>
               </>
             )}
           </div>
@@ -1854,7 +1840,7 @@ export function IssuesList({
                         )}
                         onClick={() => updateView({ boardColumnPageSize: pageSize })}
                       >
-                        <span>{pageSize} per column</span>
+                        <span>{tx("{{pageSize}} per column", { pageSize })}</span>
                         {viewState.boardColumnPageSize === pageSize && <Check className="h-3.5 w-3.5" />}
                       </button>
                     ))}
@@ -1995,16 +1981,12 @@ export function IssuesList({
       {(isLoading || externalObjectFilterLoading) && <PageSkeleton variant="issues-list" />}
       {error ? <QueryErrorState error={error} action="load tasks" onRetry={onRetry} retrying={retrying} /> : null}
       {!searchWithinLoadedIssues && normalizedIssueSearch.length > 0 && searchedIssues.length === ISSUE_SEARCH_RESULT_LIMIT && (
-        <p className="text-xs text-muted-foreground">
-          Showing up to {ISSUE_SEARCH_RESULT_LIMIT} matches. Refine the search to narrow further.
-        </p>
+        <p className="text-xs text-muted-foreground">{tx("Showing up to {{ISSUE_SEARCH_RESULT_LIMIT}} matches. Refine the search to narrow further.", { ISSUE_SEARCH_RESULT_LIMIT })}</p>
       )}
       {boardColumnLimitReached && (
-        <p className="text-xs text-muted-foreground">
-          Some board columns are showing up to {ISSUE_BOARD_COLUMN_RESULT_LIMIT} tasks. Refine filters or search to reveal the rest.
-        </p>
+        <p className="text-xs text-muted-foreground">{tx("Some board columns are showing up to {{ISSUE_BOARD_COLUMN_RESULT_LIMIT}} tasks. Refine filters or search to reveal the rest.", { ISSUE_BOARD_COLUMN_RESULT_LIMIT })}</p>
       )}
-      {hierarchy.error ? <p className="text-sm text-destructive">Failed to load task hierarchy: {describeError(hierarchy.error).body}</p> : null}
+      {hierarchy.error ? <p className="text-sm text-destructive">{tx("Failed to load task hierarchy: {{body}}", { body: describeError(hierarchy.error).body })}</p> : null}
       {!isLoading && !error && !externalObjectFilterLoading && visibleListRowCount === 0 && viewState.viewMode === "list" && (
         <EmptyState
           icon={CircleDot}

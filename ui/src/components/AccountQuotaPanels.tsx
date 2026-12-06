@@ -35,9 +35,9 @@ export function AccountQuotaPanels({
             <div key={`${window.label}:${index}`} className="space-y-1 text-sm">
               <div className="flex justify-between gap-3">
                 <span>{window.label}</span>
-                <span className="font-mono text-muted-foreground">{window.valueLabel ?? "Usage not reported"}</span>
+                <span className="font-mono text-muted-foreground">{window.valueLabel ?? tx("Usage not reported")}</span>
               </div>
-              {window.resetsAt && <p className="text-xs font-mono text-muted-foreground">Resets {formatDateTime(window.resetsAt)}</p>}
+              {window.resetsAt && <p className="text-xs font-mono text-muted-foreground">{tx("Resets {{dateTime}}", { dateTime: formatDateTime(window.resetsAt) })}</p>}
             </div>
           ) : (
             <QuotaBar
@@ -59,9 +59,7 @@ export function AccountQuotaPanels({
             />
           ))}
           {account.capturedAt && (
-            <p className="text-xs font-mono text-muted-foreground">
-              Last checked {formatDateTime(account.capturedAt)}
-            </p>
+            <p className="text-xs font-mono text-muted-foreground">{tx("Last checked {{dateTime}}", { dateTime: formatDateTime(account.capturedAt) })}</p>
           )}
         </section>
       ))}

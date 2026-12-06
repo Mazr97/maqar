@@ -64,11 +64,11 @@ function HowItStarts({ payload }: { payload: ProposeAutomationInteraction["paylo
               : tx("A standing check: {{value}}{{value2}}", { value: payload.startLabel.charAt(0).toLowerCase(), value2: payload.startLabel.slice(1) })}
         </span>
       </span>
-      {trigger.kind === "webhook" ? <span className="text-muted-foreground">Called by: {trigger.caller}</span> : null}
+      {trigger.kind === "webhook" ? <span className="text-muted-foreground">{tx("Called by: {{caller}}", { caller: trigger.caller })}</span> : null}
       {trigger.kind === "standing_check" ? (
         <>
-          <span className="text-muted-foreground">Looks for: {trigger.lookFor}</span>
-          <span className="text-muted-foreground">When it finds it: {trigger.whenFound}</span>
+          <span className="text-muted-foreground">{tx("Looks for: {{lookFor}}", { lookFor: trigger.lookFor })}</span>
+          <span className="text-muted-foreground">{tx("When it finds it: {{whenFound}}", { whenFound: trigger.whenFound })}</span>
         </>
       ) : null}
     </span>
@@ -154,7 +154,7 @@ export function AutomationProposalCard({ interaction }: { interaction: ProposeAu
           <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
           {routineId ? (
             <span className="min-w-0">
-              Automation set up:{" "}
+              {tx("Automation set up:")}{" "}
               <Link to={routinePath(routineId)} className="font-medium text-foreground underline-offset-4 hover:underline">
                 {result?.routineTitle ?? payload.title}
               </Link>
@@ -202,7 +202,7 @@ export function AutomationProposalCard({ interaction }: { interaction: ProposeAu
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex min-w-0 flex-col gap-1">
             <p className="text-sm font-medium text-foreground">
-              {agentName} proposed an automation for {sourceLink}
+              {agentName} {tx("proposed an automation for")} {sourceLink}
             </p>
             {payload.message ? <p className="text-sm text-foreground">{payload.message}</p> : null}
           </div>
@@ -232,7 +232,7 @@ export function AutomationProposalCard({ interaction }: { interaction: ProposeAu
                 rows={2}
                 value={reason}
                 autoFocus
-                placeholder="e.g. Run it on Mondays instead, and only for paying customers"
+                placeholder={tx("e.g. Run it on Mondays instead, and only for paying customers")}
                 onChange={(event) => setReason(event.target.value)}
               />
               <div className="flex flex-wrap items-center justify-end gap-2">
@@ -241,7 +241,7 @@ export function AutomationProposalCard({ interaction }: { interaction: ProposeAu
                 </Button>
                 <Button type="submit" size="sm" variant="outline" disabled={busy}>
                   {decline.isPending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : null}
-                  Send
+                  {tx("Send")}
                 </Button>
               </div>
             </form>
@@ -252,7 +252,7 @@ export function AutomationProposalCard({ interaction }: { interaction: ProposeAu
               </Button>
               <Button type="button" size="sm" disabled={busy} onClick={() => accept.mutate()}>
                 {accept.isPending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : <Check aria-hidden className="h-4 w-4" />}
-                Set it up
+                {tx("Set it up")}
               </Button>
             </div>
           )}

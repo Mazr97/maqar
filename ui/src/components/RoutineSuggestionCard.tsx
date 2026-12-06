@@ -66,7 +66,7 @@ export function RoutineSuggestionCard({ interaction }: { interaction: SuggestRou
         <Repeat aria-hidden className="h-4 w-4 shrink-0" />
         {result?.routineId ? (
           <span className="min-w-0">
-            Routine set up:{" "}
+            {tx("Routine set up:")}{" "}
             <Link to={`/routines/${result.routineId}`} className="font-medium text-foreground underline-offset-4 hover:underline">
               {result.routineTitle ?? payload.title}
             </Link>
@@ -108,7 +108,7 @@ export function RoutineSuggestionCard({ interaction }: { interaction: SuggestRou
             </Button>
             <Button type="button" size="sm" disabled={busy} onClick={() => accept.mutate()}>
               {accept.isPending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : <Repeat aria-hidden className="h-4 w-4" />}
-              Make it a routine
+              {tx("Make it a routine")}
             </Button>
           </div>
         </div>

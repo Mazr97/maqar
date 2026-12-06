@@ -61,11 +61,11 @@ export function ConversationPlayback({ header, agentName, agent, onShowSavedThre
     <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-background py-2 text-xs">
       <Button size="sm" variant="outline" disabled={!stepMs} onClick={() => !started || ended ? restart() : setPlaying(value => !value)}>
         {ended ? <RotateCcw /> : playing ? <Pause /> : <Play />}
-        {ended ? "Replay conversation" : playing ? "Pause" : started ? "Resume conversation" : "Play conversation"}
+        {ended ? tx("Replay conversation") : playing ? tx("Pause") : started ? tx("Resume conversation") : tx("Play conversation")}
       </Button>
       {started && !ended ? <Button size="sm" variant="ghost" onClick={restart}><RotateCcw />{tx("Replay")}</Button> : null}
       {onShowSavedThread ? <Button size="sm" variant="ghost" onClick={onShowSavedThread}>{tx("Show saved thread")}</Button> : null}
-      <span className="text-muted-foreground" role="status">{started ? ended ? "Conversation complete" : `${playing ? "" : "Paused · "}${CONVERSATION_PLAYBACK_STAGES[stage]?.label}` : "Watch a typical conversation · synthetic preview"}</span>
+      <span className="text-muted-foreground" role="status">{started ? ended ? tx("Conversation complete") : `${playing ? "" : "Paused · "}${CONVERSATION_PLAYBACK_STAGES[stage]?.label}` : tx("Watch a typical conversation · synthetic preview")}</span>
     </div>
     <TaskChatThreadView key={generation} header={header} items={started ? [human] : []} contentKey={`${elapsed}:${generation}`} tail={started ? <div className="flex flex-col gap-8">
       <ConversationPlaybackTurn settled={followUp} snapshot={firstSnapshot} items={firstItems} response={firstResponse} settledItems={firstSettled} />

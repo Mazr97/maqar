@@ -52,7 +52,7 @@ export function ProcessConfigFields({
           }
           immediate
           className={inputClass}
-          placeholder="e.g. node, python"
+          placeholder={tx("e.g. node, python")}
         />
       </Field>
       <Field configSection="advanced" label={tx("Args (comma-separated)")} hint={help.args}>
@@ -73,7 +73,7 @@ export function ProcessConfigFields({
           }
           immediate
           className={inputClass}
-          placeholder="e.g. script.js, --flag"
+          placeholder={tx("e.g. script.js, --flag")}
         />
       </Field>
     </>

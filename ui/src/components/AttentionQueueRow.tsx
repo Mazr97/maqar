@@ -284,7 +284,7 @@ export const AttentionQueueRow = memo(function AttentionQueueRow({
                 <CalendarClock className="h-3 w-3" />
                 {decideByLabel(item.decideBy)}
                 {decideByProvenance(item) && (
-                  <span className="text-muted-foreground/80">· set by {decideByProvenance(item)}</span>
+                  <span className="text-muted-foreground/80">{tx("· set by {{decideByProvenance}}", { decideByProvenance: decideByProvenance(item) })}</span>
                 )}
               </span>
             </>
@@ -661,16 +661,14 @@ function ExpandedImages({ images, issueHref }: { images: AttentionDetailImage[];
           onClick={(e) => e.stopPropagation()}
           className="flex h-32 w-24 flex-col items-center justify-center rounded-md border border-dashed border-border bg-muted/40 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-ring focus-visible:ring-(length:--rad-3) focus-visible:outline-none"
         >
-          <span className="text-base font-semibold">{extra} more</span>
+          <span className="text-base font-semibold">{tx("{{extra}} more", { extra })}</span>
           <span className="mt-0.5 inline-flex items-center gap-1 text-(length:--text-nano)">
             {tx("View issue")}
             <ExternalLink className="h-3 w-3" />
           </span>
         </Link>
       ) : (
-        <span className="flex h-32 w-24 items-center justify-center rounded-md border border-dashed border-border bg-muted/40 text-sm font-semibold text-muted-foreground">
-          {extra} more
-        </span>
+        <span className="flex h-32 w-24 items-center justify-center rounded-md border border-dashed border-border bg-muted/40 text-sm font-semibold text-muted-foreground">{tx("{{extra}} more", { extra })}</span>
       ))}
     </div>
   );
@@ -857,7 +855,7 @@ export function ApprovalResolver({ item, companyId, toggle, onResolved, shareDra
         {onViewDetails ? <Button size="sm" variant="ghost" onClick={onViewDetails}>{hire ? tx("View configuration") : tx("View details")}</Button> : null}
         <Button size="sm" variant="outline" onClick={() => reject.mutate()} disabled={pending}>
           {working === "reject" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          Reject
+          {tx("Reject")}
         </Button>
         <Button size="sm" onClick={() => approve.mutate()} disabled={pending}>
           {working === "accept" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
@@ -882,15 +880,15 @@ export function ApprovalResolver({ item, companyId, toggle, onResolved, shareDra
       <ResolverFooter toggle={toggle}>
         <Button size="sm" variant="outline" onClick={() => revise.mutate()} disabled={pending}>
           {working === "revise" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          Request revision
+          {tx("Request revision")}
         </Button>
         <Button size="sm" variant="destructive" onClick={() => reject.mutate()} disabled={pending}>
           {working === "reject" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          Reject
+          {tx("Reject")}
         </Button>
         <Button size="sm" onClick={() => approve.mutate()} disabled={pending}>
           {working === "accept" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          Approve
+          {tx("Approve")}
         </Button>
       </ResolverFooter>
     </>
@@ -938,11 +936,11 @@ export function JoinRequestResolver({ item, companyId, toggle, onResolved, prese
       <DecisionCardFooter leading={toggle}>
         <Button size="sm" variant="ghost" onClick={() => reject.mutate()} disabled={pending}>
           {reject.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          Decline
+          {tx("Decline")}
         </Button>
         <Button size="sm" onClick={() => approve.mutate()} disabled={pending}>
           {approve.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          Approve access
+          {tx("Approve access")}
         </Button>
       </DecisionCardFooter>
     </>;
@@ -954,11 +952,11 @@ export function JoinRequestResolver({ item, companyId, toggle, onResolved, prese
     <ResolverFooter toggle={toggle}>
       <Button size="sm" variant="destructive" onClick={() => reject.mutate()} disabled={pending}>
         {reject.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-        Reject
+        {tx("Reject")}
       </Button>
       <Button size="sm" onClick={() => approve.mutate()} disabled={pending}>
         {approve.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-        Approve
+        {tx("Approve")}
       </Button>
     </ResolverFooter>
     </>

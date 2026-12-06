@@ -68,20 +68,20 @@ export function WorkspaceBaseRefRecoveryNotice({
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="flex flex-col gap-1" role="status" aria-live="polite">
           <h2 id={`${id}-title`} className="break-words text-sm font-semibold">
-            {repairedBranch ? "Branch updated · retry requested" : failureKind === "missing_branch" ? <>{tx("Branch")}{" "}<code className="font-mono">{requestedRef}</code> was not found</> : <>{tx("Couldn’t use branch")}{" "}<code className="font-mono">{requestedRef}</code></>}
+            {repairedBranch ? tx("Branch updated · retry requested") : failureKind === "missing_branch" ? <>{tx("Branch")}{" "}<code className="font-mono">{requestedRef}</code> {tx("was not found")}</> : <>{tx("Couldn’t use branch")}{" "}<code className="font-mono">{requestedRef}</code></>}
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
             {repairedBranch
-              ? <>{tx("This task now starts from")}{" "}<code className="font-mono text-foreground">{repairedBranch}</code>. A retry has been requested for {agentName}.</>
-              : <><span className="break-all text-foreground">{repository}</span>{failureKind === "missing_branch" ? <> has no branch named <code className="font-mono text-foreground">{requestedRef}</code>.</> : " could not resolve the starting branch. Check the branch name and repository access."} {agentName} hasn’t started.</>}
+              ? <>{tx("This task now starts from")}{" "}<code className="font-mono text-foreground">{repairedBranch}</code>{tx(". A retry has been requested for")} {agentName}.</>
+              : <><span className="break-all text-foreground">{repository}</span>{failureKind === "missing_branch" ? <> {tx("has no branch named")} <code className="font-mono text-foreground">{requestedRef}</code>.</> : tx("could not resolve the starting branch. Check the branch name and repository access.")} {agentName} {tx("hasn’t started.")}</>}
           </p>
         </div>
         {!repairedBranch && (
           <>
-            {defaultBranch && !editing && <p className="flex flex-wrap items-center gap-1.5 text-sm"><GitBranch aria-hidden className="size-4 text-muted-foreground" /><code className="font-mono">{defaultBranch}</code><span className="text-muted-foreground">is the repository’s default branch.</span></p>}
+            {defaultBranch && !editing && <p className="flex flex-wrap items-center gap-1.5 text-sm"><GitBranch aria-hidden className="size-4 text-muted-foreground" /><code className="font-mono">{defaultBranch}</code><span className="text-muted-foreground">{tx("is the repository’s default branch.")}</span></p>}
             <p className="text-xs text-muted-foreground">{tx("Changes only this task’s starting branch.")}</p>
             {unavailableReason && <p id={`${id}-unavailable`} className="text-sm text-muted-foreground">{unavailableReason}</p>}
-            {error && <p role="alert" id={`${id}-error`} className="text-sm text-destructive">Couldn’t confirm the repair. {error}</p>}
+            {error && <p role="alert" id={`${id}-error`} className="text-sm text-destructive">{tx("Couldn’t confirm the repair. {{error}}", { error })}</p>}
             {editing ? (
               <form className="flex flex-col gap-3" onSubmit={event => { event.preventDefault(); void repair(branch); }}>
                 <div className="flex flex-col gap-1.5">
@@ -91,7 +91,7 @@ export function WorkspaceBaseRefRecoveryNotice({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   {defaultBranch ? <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => { setEditing(false); setError(null); }}>{tx("Cancel")}</Button> : <span />}
                   <Button type="submit" size="sm" disabled={pending || !changed || Boolean(unavailableReason)} aria-describedby={unavailableReason ? `${id}-unavailable` : undefined}>
-                    {pending && <Loader2 aria-hidden className="size-3.5 animate-spin motion-reduce:animate-none" />}{pending ? "Saving & requesting retry…" : "Save branch & retry"}
+                    {pending && <Loader2 aria-hidden className="size-3.5 animate-spin motion-reduce:animate-none" />}{pending ? tx("Saving & requesting retry…") : tx("Save branch & retry")}
                   </Button>
                 </div>
               </form>
@@ -99,7 +99,7 @@ export function WorkspaceBaseRefRecoveryNotice({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Button type="button" variant="ghost" size="sm" disabled={pending || Boolean(unavailableReason)} onClick={() => setEditing(true)}>{tx("Choose another branch")}</Button>
                 <Button type="button" size="sm" disabled={pending || Boolean(unavailableReason) || defaultBranch === requestedRef} aria-describedby={unavailableReason ? `${id}-unavailable` : undefined} onClick={() => void repair(defaultBranch!)}>
-                  {pending && <Loader2 aria-hidden className="size-3.5 animate-spin motion-reduce:animate-none" />}{pending ? "Saving & requesting retry…" : `Use ${defaultBranch} & retry`}
+                  {pending && <Loader2 aria-hidden className="size-3.5 animate-spin motion-reduce:animate-none" />}{pending ? tx("Saving & requesting retry…") : tx("Use {{defaultBranch}} & retry", { defaultBranch })}
                 </Button>
               </div>
             )}
@@ -107,7 +107,7 @@ export function WorkspaceBaseRefRecoveryNotice({
         )}
         <div>
           <Button type="button" variant="ghost" size="xs" className="text-muted-foreground" aria-expanded={details} aria-controls={`${id}-details`} onClick={() => setDetails(value => !value)}>
-            {details ? "Hide details" : "Why did this happen?"}<ChevronDown aria-hidden className={cn("size-3", details && "rotate-180")} />
+            {details ? tx("Hide details") : tx("Why did this happen?")}<ChevronDown aria-hidden className={cn("size-3", details && "rotate-180")} />
           </Button>
           {details && <div id={`${id}-details`} className="mt-2 rounded-md border border-border bg-background">
             <SystemNoticeMetadataSections tone="neutral" sections={[{ rows: [

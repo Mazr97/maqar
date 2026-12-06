@@ -138,7 +138,7 @@ export function ExecutionParticipantPicker({
             )}
             onClick={() => updatePolicy([])}
           >
-            No {label.toLowerCase()}
+            {tx("No {{value}}", { value: label.toLowerCase() })}
           </button>
           {currentUserId && (
             <button

@@ -260,7 +260,7 @@ export async function addStagedFilesToIssue(input: {
           const reader = new FileReader();
           reader.onload = () => resolve(reader.result as ArrayBuffer);
           reader.onerror = () => reject(reader.error);
-          reader.onabort = () => reject(new Error("File read cancelled"));
+          reader.onabort = () => reject(new Error(uiText("File read cancelled")));
           reader.readAsArrayBuffer(stagedFile.file);
         });
         const digest = await crypto.subtle.digest("SHA-256", bytes);
@@ -300,7 +300,7 @@ export async function addStagedFilesToIssue(input: {
 
 import { Badge } from "@/components/ui/badge";
 import { buildAssigneeAdapterOverrides, type IssueModelLane } from "../lib/issue-assignee-overrides";
-import { useUiText } from "../i18n/ui-text";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 function loadDraft(owner: string | undefined): IssueDraft | null {
   if (owner === undefined) return null;
@@ -1526,7 +1526,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
           }
         }}
       >
-        <DialogTitle className="sr-only">{isSubIssueMode ? "New sub-task" : "New task"}</DialogTitle>
+        <DialogTitle className="sr-only">{isSubIssueMode ? tx("New sub-task") : tx("New task")}</DialogTitle>
         <div
           ref={dialogBodyRef}
           className="min-h-0 overflow-y-auto overscroll-contain"
@@ -1589,12 +1589,12 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
                     <div className="mb-3 flex flex-col gap-2 text-xs">
                       {otherCreates.map(item => (
                         <div key={item.idempotencyKey}>
-                          <p role="alert" className="text-sm text-destructive">{item.rejection ? `${item.rejection.title}. ${item.rejection.body}` : "This task is waiting to be saved."}</p>
+                          <p role="alert" className="text-sm text-destructive">{item.rejection ? `${item.rejection.title}. ${item.rejection.body}` : tx("This task is waiting to be saved.")}</p>
                           <Button type="button" size="sm" variant="ghost" onClick={() => {
                             if (!titleRef.current.trim() && !descriptionRef.current.trim()) restoreBackgroundCreate(item, item.rejection ?? null);
                             else if (item.idempotencyKey === durableCreate.pending?.idempotencyKey) durableCreate.resendNow();
                             else durableCreate.enqueue(item.payload, item.idempotencyKey);
-                          }}>Retry saved task: {String(item.payload.data.title ?? item.payload.data.description ?? tx("New task")).slice(0, 80)}</Button>
+                          }}>{tx("Retry saved task: {{slice}}", { slice: String(item.payload.data.title ?? item.payload.data.description ?? tx("New task")).slice(0, 80) })}</Button>
                         </div>
                       ))}
                       {visiblePending && durableCreate.status !== "sending" ? (
@@ -1758,9 +1758,8 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
                       >
                         <Flag className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300" />
                         <span className="leading-snug">
-                          Assigning implies executable intent - leave status as{" "}
-                          <span className="font-medium">{tx("Backlog")}</span> only to deliberately park this. The assignee will
-                          not be woken until status moves to <span className="font-medium">{tx("Todo")}</span> or{" "}
+                          {tx("Assigning implies executable intent - leave status as")}{" "}
+                          <span className="font-medium">{tx("Backlog")}</span> {tx("only to deliberately park this. The assignee will not be woken until status moves to")} <span className="font-medium">{tx("Todo")}</span> {tx("or")}{" "}
                           <span className="font-medium">{tx("In Progress")}</span>.
                         </span>
                       </div>
@@ -1769,12 +1768,11 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
                     {selectedAssigneeAgent?.status === "paused" ? (
                       <div data-testid="new-issue-paused-assignee-note" className="mx-4 mb-2">
                         <InlineBanner tone="warning" icon={PauseCircle} compact>
-                          <span className="font-medium">{selectedAssigneeAgent.name}</span> is paused and will not start
-                          work on this task until it is resumed
+                          <span className="font-medium">{selectedAssigneeAgent.name}</span>{" "}
                           {selectedAssigneeAgent.pauseReason === "import"
-                            ? " — it arrived paused from an organization import"
-                            : ""}
-                          . You can resume it from the task page after creating the task.
+                            ? tx("is paused and will not start work on this task until it is resumed — it arrived paused from an organization import.")
+                            : tx("is paused and will not start work on this task until it is resumed.")}{" "}
+                          {tx("You can resume it from the task page after creating the task.")}
                         </InlineBanner>
                       </div>
                     ) : null}
@@ -1786,8 +1784,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
                       >
                         <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300" />
                         <span className="leading-snug">
-                          Low-trust review agent. It can only act inside its assigned review boundary; task, project, or
-                          run policy defines the concrete scope.
+                          {tx("Low-trust review agent. It can only act inside its assigned review boundary; task, project, or run policy defines the concrete scope.")}
                         </span>
                       </div>
                     ) : null}

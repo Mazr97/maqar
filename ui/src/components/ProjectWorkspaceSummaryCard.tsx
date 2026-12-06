@@ -67,9 +67,7 @@ export function ProjectWorkspaceSummaryCard({
               <Badge variant="outline" className="border-border bg-background px-2.5 py-1 text-(length:--text-micro) uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
                 {workspaceKindLabel(summary.kind)}
               </Badge>
-              <Badge variant="outline" className="border-border/70 bg-background px-2.5 py-1 text-muted-foreground">
-                Updated {timeAgo(summary.lastUpdatedAt)}
-              </Badge>
+              <Badge variant="outline" className="border-border/70 bg-background px-2.5 py-1 text-muted-foreground">{tx("Updated {{timeAgo}}", { timeAgo: timeAgo(summary.lastUpdatedAt) })}</Badge>
               {summary.serviceCount > 0 ? (
                 <Badge variant="outline"
                   className={cn(
@@ -85,7 +83,7 @@ export function ProjectWorkspaceSummaryCard({
                       hasRunningServices ? "bg-emerald-500" : "bg-muted-foreground/40",
                     )}
                   />
-                  {summary.runningServiceCount}/{summary.serviceCount} services
+                  {summary.runningServiceCount}/{summary.serviceCount} {tx("services")}
                 </Badge>
               ) : null}
               {summary.executionWorkspaceStatus ? (
@@ -166,7 +164,7 @@ export function ProjectWorkspaceSummaryCard({
                     </CopyText>
                     <CopyText
                       text={summary.branchName}
-                      ariaLabel="Copy branch"
+                      ariaLabel={tx("Copy branch")}
                       className="mt-0.5 shrink-0 text-muted-foreground hover:text-foreground"
                       copiedLabel="Branch copied"
                     >
@@ -199,7 +197,7 @@ export function ProjectWorkspaceSummaryCard({
                     </CopyText>
                     <CopyText
                       text={summary.cwd}
-                      ariaLabel="Copy path"
+                      ariaLabel={tx("Copy path")}
                       className="mt-0.5 shrink-0 text-muted-foreground hover:text-foreground"
                       copiedLabel="Path copied"
                     >
@@ -247,9 +245,7 @@ export function ProjectWorkspaceSummaryCard({
                 <Link
                   to={workspaceHref}
                   className="inline-flex items-center rounded-full border border-border bg-background px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground hover:underline"
-                >
-                  +{hiddenIssueCount} more
-                </Link>
+                >{tx("+{{hiddenIssueCount}} more", { hiddenIssueCount })}</Link>
               ) : null}
             </div>
           </div>

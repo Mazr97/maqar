@@ -84,7 +84,7 @@ const ACTIVITY_ROW_VERBS: Record<string, string> = {
   "issue.recovery_action_escalated": uiText("escalated the recovery action on"),
   "agent.created": uiText("created"),
   "agent.updated": uiText("updated"),
-  "agent.paused": "paused",
+  "agent.paused": uiText("paused", { context: "activity" }),
   "agent.resumed": uiText("resumed"),
   "agent.error_cleared": uiText("cleared error on"),
   "agent.terminated": uiText("terminated"),
@@ -120,6 +120,8 @@ const ACTIVITY_ROW_VERBS: Record<string, string> = {
   "goal.updated": uiText("updated"),
   "goal.deleted": uiText("deleted"),
   "cost.reported": uiText("reported cost for"),
+  "environment.lease_acquired": uiText("acquired"),
+  "environment.lease_released": uiText("released", { context: "lease" }),
   "cost.recorded": uiText("recorded cost for"),
   "company.created": uiText("created organization"),
   "company.updated": uiText("updated organization"),
@@ -127,7 +129,7 @@ const ACTIVITY_ROW_VERBS: Record<string, string> = {
   "company.reactivated": uiText("reactivated"),
   "company.budget_updated": uiText("updated budget for"),
   "audit.exported": uiText("exported the agent audit log for"),
-  "tool_app.connected": "connected",
+  "tool_app.connected": uiText("connected", { context: "activity" }),
   "tool_app.oauth_connected": uiText("connected credentials for"),
   "tool_app.oauth_failed": uiText("failed to connect credentials for"),
   "tool_app.oauth_access_finalized": uiText("finished credential access for"),
@@ -227,15 +229,17 @@ const ISSUE_ACTIVITY_LABELS: Record<string, string> = {
 };
 
 const ENTITY_LABELS: Record<string, string> = {
-  company: "the organization",
-  agent: "an agent",
-  goal: "a goal",
-  project: "a project",
-  routine: "a routine",
-  heartbeat_run: "a run",
-  approval: "an approval",
-  tool_connection: "the connection",
-  tool_application: "the app",
+  company: uiText("the organization"),
+  agent: uiText("an agent"),
+  goal: uiText("a goal"),
+  project: uiText("a project"),
+  routine: uiText("a routine"),
+  heartbeat_run: uiText("a run"),
+  approval: uiText("an approval"),
+  tool_connection: uiText("the connection"),
+  tool_application: uiText("the app"),
+  environment_lease: uiText("an environment lease"),
+  cost_event: uiText("a cost event"),
 };
 
 function readText(value: unknown): string | null {
@@ -251,20 +255,20 @@ function formatToolLabel(details: ActivityDetails): string {
   const name = readText(details?.upstreamToolName)
     ?? readText(details?.tool)?.replace(/^(?:mcp|app)\.[^:]*:|^(?:mcp|app)\.[a-z0-9-]*-[0-9a-f]{8}\./, "").replace(/-[0-9a-f]{16}$/, "");
   const title = readText(details?.toolTitle);
-  if (!name) return title ?? "an app action";
+  if (!name) return title ?? uiText("an app action");
   return googleWorkspaceToolTitle(name, title) ?? name.replace(/[._-]+/g, " ");
 }
 
 export function formatActivityEntityLabel(entityType: string, details?: Record<string, unknown> | null): string {
   const name = readText(details?.name);
   if (entityType === "tool_application" && name) return name;
-  if (entityType === "tool_connection" && googleProviderAccessResult(details)) return "the Google Workspace connection";
-  return ENTITY_LABELS[entityType] ?? entityType.replace(/[._]+/g, " ");
+  if (entityType === "tool_connection" && googleProviderAccessResult(details)) return uiText("the Google Workspace connection");
+  return ENTITY_LABELS[entityType] ?? uiText(entityType.replace(/[._]+/g, " "));
 }
 
 export function formatActivityOutcome(action: string, details?: Record<string, unknown> | null): string | null {
   if (action === "tool_application.archived" && details?.reason === "last_connection_removed") {
-    return "Its last connection was removed.";
+    return uiText("Its last connection was removed.");
   }
   return null;
 }
@@ -275,9 +279,9 @@ export function formatActivityOutcome(action: string, details?: Record<string, u
  * Mirrors `StalledReviewDecisionAction` in shared.
  */
 const STALLED_REVIEW_DECISION_LABELS: Record<string, string> = {
-  approve: "approved the review",
-  request_changes: "requested changes on the review",
-  send_back: "sent the review back to work",
+  approve: uiText("approved the review"),
+  request_changes: uiText("requested changes on the review"),
+  send_back: uiText("sent the review back to work"),
 };
 
 /**
@@ -288,17 +292,17 @@ const STALLED_REVIEW_DECISION_LABELS: Record<string, string> = {
  * is also the fallback for an event that carries no kind.
  */
 const INTERACTION_ACCEPTED_LABELS: Record<string, string> = {
-  request_confirmation: "approved the request",
-  request_checkbox_confirmation: "approved the request",
-  suggest_tasks: "accepted the task suggestions",
-  ask_user_questions: "accepted the answers",
+  request_confirmation: uiText("approved the request"),
+  request_checkbox_confirmation: uiText("approved the request"),
+  suggest_tasks: uiText("accepted the task suggestions"),
+  ask_user_questions: uiText("accepted the answers"),
 };
 
 const INTERACTION_REJECTED_LABELS: Record<string, string> = {
-  request_confirmation: "rejected the request",
-  request_checkbox_confirmation: "rejected the request",
-  suggest_tasks: "declined the task suggestions",
-  ask_user_questions: "declined the questions",
+  request_confirmation: uiText("rejected the request"),
+  request_checkbox_confirmation: uiText("rejected the request"),
+  suggest_tasks: uiText("declined the task suggestions"),
+  ask_user_questions: uiText("declined the questions"),
 };
 
 /**
@@ -322,8 +326,8 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 }
 
 function humanizeValue(value: unknown): string {
-  if (typeof value !== "string") return String(value ?? "none");
-  return value.replace(/_/g, " ");
+  if (typeof value !== "string") return value == null ? uiText("none") : String(value);
+  return uiText(value.replace(/_/g, " "));
 }
 
 function isActivityParticipant(value: unknown): value is ActivityParticipant {
@@ -353,13 +357,13 @@ function formatUserLabel(userId: string | null | undefined, options: ActivityFor
   if (options.currentUserId && userId === options.currentUserId) return uiText("You");
   const profile = options.userProfileMap?.get(userId);
   if (profile) return profile.label;
-  return `user ${userId.slice(0, 5)}`;
+  return uiText("user {{id}}", { id: userId.slice(0, 5) });
 }
 
 function formatParticipantLabel(participant: ActivityParticipant, options: ActivityFormatOptions): string {
   if (participant.type === "agent") {
     const agentId = participant.agentId ?? "";
-    return options.agentMap?.get(agentId)?.name ?? "agent";
+    return options.agentMap?.get(agentId)?.name ?? uiText("agent");
   }
   return formatUserLabel(participant.userId, options);
 }
@@ -368,7 +372,7 @@ function formatIssueReferenceLabel(reference: ActivityIssueReference): string {
   if (reference.identifier) return reference.identifier;
   if (reference.title) return reference.title;
   if (reference.id) return reference.id.slice(0, 8);
-  return "task";
+  return uiText("task");
 }
 
 function formatChangedEntityLabel(
@@ -377,8 +381,8 @@ function formatChangedEntityLabel(
   labels: string[],
 ): string {
   if (labels.length <= 0) return plural;
-  if (labels.length === 1) return `${singular} ${labels[0]}`;
-  return `${labels.length} ${plural}`;
+  if (labels.length === 1) return uiText("{{noun}} {{label}}", { noun: singular, label: labels[0] });
+  return uiText("{{n}} {{noun}}", { n: labels.length, noun: plural });
 }
 
 function readNumber(value: unknown): number | null {
@@ -399,13 +403,13 @@ function formatAcceptedPlanDecompositionDetail(details: ActivityDetails): string
   const newlyCreated = readStringArrayLength(details.newlyCreatedChildIssueIds);
   const reused = Math.max(0, totalChildren - newlyCreated);
   const parts: string[] = [];
-  if (newlyCreated > 0) parts.push(`created ${newlyCreated} new`);
-  if (reused > 0) parts.push(`reused ${reused} existing`);
-  if (parts.length === 0 && requested !== null) parts.push(`${requested} requested`);
-  const summary = parts.length > 0 ? parts.join(", ") : null;
-  if (status === "completed" && summary) return `decomposition completed (${summary})`;
-  if (status === "completed") return "decomposition completed";
-  if (status === "in_flight" && summary) return `decomposition in flight (${summary})`;
+  if (newlyCreated > 0) parts.push(uiText("created {{n}} new", { n: newlyCreated }));
+  if (reused > 0) parts.push(uiText("reused {{n}} existing", { n: reused }));
+  if (parts.length === 0 && requested !== null) parts.push(uiText("{{n}} requested", { n: requested }));
+  const summary = parts.length > 0 ? parts.join(uiText(", ")) : null;
+  if (status === "completed" && summary) return uiText("decomposition completed ({{summary}})", { summary });
+  if (status === "completed") return uiText("decomposition completed");
+  if (status === "in_flight" && summary) return uiText("decomposition in flight ({{summary}})", { summary });
   return summary;
 }
 
@@ -416,14 +420,14 @@ function formatIssueUpdatedVerb(details: ActivityDetails): string | null {
     const from = previous.status;
     const to = humanizeValue(details.status === "in_review" && details.externalConversationState === "waiting" ? "idle" : details.status);
     return from
-      ? `changed status from ${humanizeValue(from)} to ${to} on`
-      : `changed status to ${to} on`;
+      ? uiText("changed status from {{from}} to {{to}} on", { from: humanizeValue(from), to })
+      : uiText("changed status to {{to}} on", { to });
   }
   if (details.priority !== undefined) {
     const from = previous.priority;
     return from
-      ? `changed priority from ${humanizeValue(from)} to ${humanizeValue(details.priority)} on`
-      : `changed priority to ${humanizeValue(details.priority)} on`;
+      ? uiText("changed priority from {{from}} to {{to}} on", { from: humanizeValue(from), to: humanizeValue(details.priority) })
+      : uiText("changed priority to {{to}} on", { to: humanizeValue(details.priority) });
   }
   return null;
 }
@@ -433,7 +437,7 @@ function formatAssigneeName(details: ActivityDetails, options: ActivityFormatOpt
   const agentId = details.assigneeAgentId;
   const userId = details.assigneeUserId;
   if (typeof agentId === "string" && agentId) {
-    return options.agentMap?.get(agentId)?.name ?? "agent";
+    return options.agentMap?.get(agentId)?.name ?? uiText("agent");
   }
   if (typeof userId === "string" && userId) {
     return formatUserLabel(userId, options);
@@ -451,31 +455,31 @@ function formatIssueUpdatedAction(details: ActivityDetails, options: ActivityFor
     const to = humanizeValue(details.status === "in_review" && details.externalConversationState === "waiting" ? "idle" : details.status);
     parts.push(
       from
-        ? `changed the status from ${humanizeValue(from)} to ${to}`
-        : `changed the status to ${to}`,
+        ? uiText("changed the status from {{from}} to {{to}}", { from: humanizeValue(from), to })
+        : uiText("changed the status to {{to}}", { to }),
     );
   }
   if (details.priority !== undefined) {
     const from = previous.priority;
     parts.push(
       from
-        ? `changed the priority from ${humanizeValue(from)} to ${humanizeValue(details.priority)}`
-        : `changed the priority to ${humanizeValue(details.priority)}`,
+        ? uiText("changed the priority from {{from}} to {{to}}", { from: humanizeValue(from), to: humanizeValue(details.priority) })
+        : uiText("changed the priority to {{to}}", { to: humanizeValue(details.priority) }),
     );
   }
   if (details.assigneeAgentId !== undefined || details.assigneeUserId !== undefined) {
     const assigneeName = formatAssigneeName(details, options);
-    parts.push(assigneeName ? `made ${assigneeName} responsible for the task` : "cleared the responsible");
+    parts.push(assigneeName ? uiText("made {{name}} responsible for the task", { name: assigneeName }) : uiText("cleared the responsible"));
   }
   if (details.reviewPolicy !== undefined) {
     // `null` is the default ("anyone can approve"), so it must not read as
     // "changed the review policy to none" (PAP-16506).
-    parts.push(`changed who can approve to ${formatReviewPolicyValue(details.reviewPolicy)}`);
+    parts.push(uiText("changed who can approve to {{value}}", { value: formatReviewPolicyValue(details.reviewPolicy) }));
   }
-  if (details.title !== undefined) parts.push("updated the title");
-  if (details.description !== undefined) parts.push("updated the description");
+  if (details.title !== undefined) parts.push(uiText("updated the title"));
+  if (details.description !== undefined) parts.push(uiText("updated the description"));
 
-  return parts.length > 0 ? parts.join(", ") : null;
+  return parts.length > 0 ? parts.join(uiText(", ")) : null;
 }
 
 function formatStructuredIssueChange(input: {
@@ -491,30 +495,30 @@ function formatStructuredIssueChange(input: {
     const added = readIssueReferences(details, "addedBlockedByIssues").map(formatIssueReferenceLabel);
     const removed = readIssueReferences(details, "removedBlockedByIssues").map(formatIssueReferenceLabel);
     if (added.length > 0 && removed.length === 0) {
-      const changed = formatChangedEntityLabel("blocker", "blockers", added);
-      return input.forIssueDetail ? `added ${changed}` : `added ${changed} to`;
+      const changed = formatChangedEntityLabel(uiText("blocker"), uiText("blockers"), added);
+      return input.forIssueDetail ? uiText("added {{changed}}", { changed }) : uiText("added {{changed}} to", { changed });
     }
     if (removed.length > 0 && added.length === 0) {
-      const changed = formatChangedEntityLabel("blocker", "blockers", removed);
-      return input.forIssueDetail ? `removed ${changed}` : `removed ${changed} from`;
+      const changed = formatChangedEntityLabel(uiText("blocker"), uiText("blockers"), removed);
+      return input.forIssueDetail ? uiText("removed {{changed}}", { changed }) : uiText("removed {{changed}} from", { changed });
     }
-    return input.forIssueDetail ? "updated blockers" : "updated blockers on";
+    return input.forIssueDetail ? uiText("updated blockers") : uiText("updated blockers on");
   }
 
   if (input.action === "issue.reviewers_updated" || input.action === "issue.approvers_updated") {
     const added = readParticipants(details, "addedParticipants").map((participant) => formatParticipantLabel(participant, input.options));
     const removed = readParticipants(details, "removedParticipants").map((participant) => formatParticipantLabel(participant, input.options));
-    const singular = input.action === "issue.reviewers_updated" ? "reviewer" : "approver";
-    const plural = input.action === "issue.reviewers_updated" ? "reviewers" : "approvers";
+    const singular = input.action === "issue.reviewers_updated" ? uiText("reviewer") : uiText("approver");
+    const plural = input.action === "issue.reviewers_updated" ? uiText("reviewers") : uiText("approvers");
     if (added.length > 0 && removed.length === 0) {
       const changed = formatChangedEntityLabel(singular, plural, added);
-      return input.forIssueDetail ? `added ${changed}` : `added ${changed} to`;
+      return input.forIssueDetail ? uiText("added {{changed}}", { changed }) : uiText("added {{changed}} to", { changed });
     }
     if (removed.length > 0 && added.length === 0) {
       const changed = formatChangedEntityLabel(singular, plural, removed);
-      return input.forIssueDetail ? `removed ${changed}` : `removed ${changed} from`;
+      return input.forIssueDetail ? uiText("removed {{changed}}", { changed }) : uiText("removed {{changed}} from", { changed });
     }
-    return input.forIssueDetail ? `updated ${plural}` : `updated ${plural} on`;
+    return input.forIssueDetail ? uiText("updated {{plural}}", { plural }) : uiText("updated {{plural}} on", { plural });
   }
 
   return null;
@@ -528,15 +532,15 @@ export function formatActivityVerb(
   if (action.startsWith("tool_gateway.")) {
     const tool = formatToolLabel(details);
     const isTest = details?.source === "test";
-    if (action === "tool_gateway.call_completed") return `${isTest ? "tested" : "used"} ${tool} on`;
-    if (action === "tool_gateway.call_allowed") return `${isTest ? "started a test of" : "was allowed to use"} ${tool} on`;
-    if (action === "tool_gateway.call_denied") return `was blocked from using ${tool} on`;
-    if (action === "tool_gateway.approval_requested") return `asked to use ${tool} on`;
-    if (action === "tool_gateway.call_failed") return `could not ${isTest ? "test" : "use"} ${tool} on`;
-    if (action === "tool_gateway.call_deferred") return `could not finish ${isTest ? "testing" : "using"} ${tool} on`;
-    if (action === "tool_gateway.session_created") return "opened an app session for";
-    if (action === "tool_gateway.session_rejected") return "was blocked from opening an app session for";
-    if (action === "tool_gateway.discovery") return "discovered app actions for";
+    if (action === "tool_gateway.call_completed") return isTest ? uiText("tested {{tool}} on", { tool }) : uiText("used {{tool}} on", { tool });
+    if (action === "tool_gateway.call_allowed") return isTest ? uiText("started a test of {{tool}} on", { tool }) : uiText("was allowed to use {{tool}} on", { tool });
+    if (action === "tool_gateway.call_denied") return uiText("was blocked from using {{tool}} on", { tool });
+    if (action === "tool_gateway.approval_requested") return uiText("asked to use {{tool}} on", { tool });
+    if (action === "tool_gateway.call_failed") return isTest ? uiText("could not test {{tool}} on", { tool }) : uiText("could not use {{tool}} on", { tool });
+    if (action === "tool_gateway.call_deferred") return isTest ? uiText("could not finish testing {{tool}} on", { tool }) : uiText("could not finish using {{tool}} on", { tool });
+    if (action === "tool_gateway.session_created") return uiText("opened an app session for");
+    if (action === "tool_gateway.session_rejected") return uiText("was blocked from opening an app session for");
+    if (action === "tool_gateway.discovery") return uiText("discovered app actions for");
   }
 
   if (action === "issue.updated") {
@@ -547,11 +551,11 @@ export function formatActivityVerb(
   if (action === "issue.stalled_review_decided") {
     const decision = typeof details?.action === "string" ? details.action : null;
     const label = decision ? STALLED_REVIEW_DECISION_LABELS[decision] : null;
-    if (label) return `${label} on`;
+    if (label) return uiText("{{label}} on", { label });
   }
 
   const outcomeLabel = formatInteractionOutcomeLabel(action, details);
-  if (outcomeLabel) return `${outcomeLabel} on`;
+  if (outcomeLabel) return uiText("{{label}} on", { label: outcomeLabel });
 
   const structuredChange = formatStructuredIssueChange({
     action,
@@ -561,7 +565,7 @@ export function formatActivityVerb(
   });
   if (structuredChange) return structuredChange;
 
-  return ACTIVITY_ROW_VERBS[action] ?? action.replace(/[._]/g, " ");
+  return ACTIVITY_ROW_VERBS[action] ?? uiText(action.replace(/[._]/g, " "));
 }
 
 export function formatIssueActivityAction(
@@ -600,8 +604,8 @@ export function formatIssueActivityAction(
     const serviceName = typeof details.serviceName === "string" && details.serviceName.trim()
       ? details.serviceName.trim()
       : null;
-    const base = ISSUE_ACTIVITY_LABELS[action] ?? action.replace(/[._]/g, " ");
-    return serviceName ? `${base} for ${serviceName}` : base;
+    const base = ISSUE_ACTIVITY_LABELS[action] ?? uiText(action.replace(/[._]/g, " "));
+    return serviceName ? uiText("{{base}} for {{serviceName}}", { base, serviceName }) : base;
   }
 
   if (
@@ -614,10 +618,10 @@ export function formatIssueActivityAction(
     ) &&
     details
   ) {
-    const key = typeof details.key === "string" ? details.key : "document";
+    const key = typeof details.key === "string" ? details.key : uiText("document");
     const title = typeof details.title === "string" && details.title ? ` (${details.title})` : "";
-    return `${ISSUE_ACTIVITY_LABELS[action] ?? action} ${key}${title}`;
+    return uiText("{{label}} {{key}}{{title}}", { label: ISSUE_ACTIVITY_LABELS[action] ?? action, key, title });
   }
 
-  return ISSUE_ACTIVITY_LABELS[action] ?? action.replace(/[._]/g, " ");
+  return ISSUE_ACTIVITY_LABELS[action] ?? uiText(action.replace(/[._]/g, " "));
 }

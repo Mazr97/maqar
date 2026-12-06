@@ -9,6 +9,7 @@ import type { AdapterEnvironmentTestResult } from "@paperclipai/shared";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useUiText, uiText } from "../i18n/ui-text";
+import { localizeEnvironmentCheckMessage } from "../lib/environment-check-text";
 export type TestState = "idle" | "running" | "pass" | "fail";
 
 const copy = {
@@ -164,7 +165,7 @@ export function RuntimeTestCard({
                   />
                 )}
                 <div className="min-w-0 space-y-1">
-                  <p className="break-words text-foreground">{check.message}</p>
+                  <p className="break-words text-foreground">{localizeEnvironmentCheckMessage(check)}</p>
                   {check.detail && (
                     <p className="break-all text-muted-foreground">
                       {check.detail}

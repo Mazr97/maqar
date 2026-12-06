@@ -23,7 +23,7 @@ export function ComposioAppManager({ app, connections, initialConnectionId, onCl
   const [connectionId, setConnectionId] = useState(initialConnectionId ?? connections[0]?.id ?? "");
   const connection = connections.find(candidate => candidate.id === connectionId);
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent className={ANALYTICS_MASK_CLASS}>
-    <DialogHeader><DialogTitle>Manage {app.name}</DialogTitle><DialogDescription>{tx("Accounts and sign-in are managed in Composio.")}</DialogDescription></DialogHeader>
+    <DialogHeader><DialogTitle>{tx("Manage {{name}}", { name: app.name })}</DialogTitle><DialogDescription>{tx("Accounts and sign-in are managed in Composio.")}</DialogDescription></DialogHeader>
     {connections.length > 1 ? <div className="space-y-2"><Label htmlFor="composio-manage-gateway">{tx("Composio account")}</Label>
       <select id="composio-manage-gateway" value={connectionId} onChange={event => setConnectionId(event.target.value)} className={cn("h-9 w-full rounded-md border border-input bg-background px-3 text-sm", ANALYTICS_MASK_CLASS)}>
         {connections.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
@@ -56,11 +56,11 @@ function ComposioAccountObservations({ app, connection, onClose }: { app: Aggreg
   return <>
     {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
     {accountsView.kind === "error" ? <QueryErrorState error={accountsQuery.error} action="load Composio accounts" onRetry={accountsView.retry} retrying={accountsView.isFetching} /> : null}
-    {accountsQuery.isLoading || accountsView.kind === "reconnecting" ? <p role="status" className="text-sm text-muted-foreground">{tx("Loading accounts…")}</p> : accounts.length === 0 ? <p className="text-sm text-muted-foreground">No connected {app.name} accounts.</p> : <div className="divide-y divide-border">
+    {accountsQuery.isLoading || accountsView.kind === "reconnecting" ? <p role="status" className="text-sm text-muted-foreground">{tx("Loading accounts…")}</p> : accounts.length === 0 ? <p className="text-sm text-muted-foreground">{tx("No connected {{name}} accounts.", { name: app.name })}</p> : <div className="divide-y divide-border">
       {accounts.map(({ account, snapshot }) => <div key={`${snapshot.toolkit}:${account.id}`} className="py-3">
         <p className={cn("truncate text-sm font-medium", ANALYTICS_MASK_CLASS)}>{account.alias || `${app.name} account`}</p>
         <p className="text-xs text-muted-foreground">{snapshot.errorAt || Date.now() - new Date(snapshot.checkedAt).getTime() > 5 * 60_000
-          ? tx("Last known account · Refresh to verify") : account.status === "ACTIVE" ? tx("Connected") : account.status === "INITIATED" ? tx("Waiting for sign-in") : tx("Needs sign-in")}{account.isDefault ? " · Default" : ""}</p>
+          ? tx("Last known account · Refresh to verify") : account.status === "ACTIVE" ? tx("Connected") : account.status === "INITIATED" ? tx("Waiting for sign-in") : tx("Needs sign-in")}{account.isDefault ? tx("· Default") : ""}</p>
       </div>)}
     </div>}
     <div className="space-y-1 text-xs text-muted-foreground">
@@ -68,7 +68,7 @@ function ComposioAccountObservations({ app, connection, onClose }: { app: Aggreg
       <p>{tx("Composio permissions apply to all apps on this connection.")}</p>
     </div>
     <DialogFooter className="sm:items-center sm:justify-between"><Button variant="ghost" onClick={onClose}>{tx("Close")}</Button>
-      <div className="flex items-center gap-2"><Button variant="ghost" disabled={busy} onClick={() => void refresh()}>{busy ? "Checking…" : "Refresh"}</Button>
+      <div className="flex items-center gap-2"><Button variant="ghost" disabled={busy} onClick={() => void refresh()}>{busy ? tx("Checking…") : tx("Refresh")}</Button>
         <Button asChild><a href={COMPOSIO_APP_MANAGEMENT_URL} target="_blank" rel="noopener noreferrer">{tx("Open in Composio")}<ExternalLink className="size-4" /></a></Button></div>
     </DialogFooter>
   </>;

@@ -37,7 +37,7 @@ export function ScoreHero({ responsibility, now, className }: { responsibility: 
               </>
             )}
           </p>
-          <MetricMeter reading={reading} health={rollup.health} label={`${metric.name}, toward its bar`} className="h-2" />
+          <MetricMeter reading={reading} health={rollup.health} label={tx("{{name}}, toward its bar", { name: metric.name })} className="h-2" />
         </div>
       ) : (
         <p className="text-2xl font-semibold text-muted-foreground">{tx("No number to track yet")}</p>
@@ -110,7 +110,7 @@ export function ResponsibilityScorecard({ responsibility, now, notices, onReview
                     <Link to={skillRoute(skill)} className="underline-offset-4 hover:text-foreground hover:underline">{skill.name}</Link>
                   </Fragment>
                 ))}
-            {skills.length > 3 ? ` and ${skills.length - 3} more` : null}
+            {skills.length > 3 ? tx("and {{length}} more", { length: skills.length - 3 }) : null}
           </CompactCount>
           <CompactCount
             label={tx("Artifacts")}
@@ -118,11 +118,11 @@ export function ResponsibilityScorecard({ responsibility, now, notices, onReview
           >
             {newest ? (
               <>
-                Newest:{" "}
+                {tx("Newest:")}{" "}
                 <Link to={newest.href} className="underline-offset-4 hover:text-foreground hover:underline">{newest.title}</Link>
               </>
             ) : (
-              "None yet"
+              tx("None yet")
             )}
           </CompactCount>
         </dl>

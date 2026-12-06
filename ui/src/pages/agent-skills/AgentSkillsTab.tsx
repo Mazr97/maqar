@@ -376,9 +376,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
         onCheckedChange={(next) => toggleSkill(row.key, next)}
         badge={
           showReleasePicker && pinnedRelease ? (
-            <Badge variant="secondary" className="text-(length:--text-nano)">
-              Beta · {releaseShortLabel(pinnedRelease)}
-            </Badge>
+            <Badge variant="secondary" className="text-(length:--text-nano)">{tx("Beta · {{releaseShortLabel}}", { releaseShortLabel: releaseShortLabel(pinnedRelease) })}</Badge>
           ) : undefined
         }
         accessory={
@@ -402,9 +400,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
       {/* Header */}
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-foreground">
-            {enabledRows.length} of {libraryRows.length} enabled
-          </span>
+          <span className="text-sm font-medium text-foreground">{tx("{{length}} of {{length2}} enabled", { length: enabledRows.length, length2: libraryRows.length })}</span>
           {applicationLabel ? (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -465,7 +461,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
               className="flex items-center justify-between gap-3 border-b border-amber-300/40 bg-amber-50/60 px-3 py-2 text-xs text-amber-800 last:border-b-0 dark:border-amber-500/20 dark:bg-amber-950/20 dark:text-amber-200"
             >
               <span className="min-w-0 truncate">
-                <span className="font-medium">{key}</span> is enabled but missing from the organization library.
+                <span className="font-medium">{key}</span> {tx("is enabled but missing from the organization library.")}
               </span>
               <button
                 type="button"
@@ -538,9 +534,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
             </Collapsible>
           ) : null}
 
-          <div className="text-xs text-muted-foreground">
-            Adapter: {adapterLabels[agent.adapterType] ?? agent.adapterType}
-          </div>
+          <div className="text-xs text-muted-foreground">{tx("Adapter: {{adapterLabels}}", { adapterLabels: adapterLabels[agent.adapterType] ?? agent.adapterType })}</div>
         </div>
       )}
     </div>

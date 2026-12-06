@@ -224,10 +224,10 @@ export function RoutineEditDialog({
             <MarkdownEditor
               ref={editorRef}
               bordered={false}
-              ariaLabel="Instructions"
+              ariaLabel={tx("Instructions")}
               value={draft.description}
               onChange={(description) => patch({ description })}
-              placeholder="What should the agent do each time? Type / for skills and routines, @ to mention, {{name}} to ask for a value."
+              placeholder={tx("What should the agent do each time? Type / for skills and routines, @ to mention, {{name}} to ask for a value.")}
               contentClassName="text-sm leading-6"
               mentions={mentions}
               submitKey="mod-enter"
@@ -305,7 +305,7 @@ export function RoutineEditDialog({
               <Label>{tx("Webhooks")}</Label>
               {removedWebhooks.map((trigger) => (
                 <p key={trigger.id} role="status" className="flex max-w-md items-center gap-2 text-sm text-muted-foreground">
-                  <span className="min-w-0 flex-1 truncate">{webhookTitle(trigger)} removed.</span>
+                  <span className="min-w-0 flex-1 truncate">{tx("{{webhookTitle}} removed.", { webhookTitle: webhookTitle(trigger) })}</span>
                   <Button type="button" variant="ghost" size="xs" onClick={() => onRestoreWebhook?.(trigger)}>{tx("Undo")}</Button>
                 </p>
               ))}
@@ -456,9 +456,7 @@ export function RoutineEditDialog({
                   }}
                 />
                 {throughProject ? (
-                  <p className="text-xs text-muted-foreground">
-                    Already under {throughProject.title} through {projectById.get(draft.projectId)?.name ?? "its project"}.
-                  </p>
+                  <p className="text-xs text-muted-foreground">{tx("Already under {{title}} through {{name}}.", { title: throughProject.title, name: projectById.get(draft.projectId)?.name ?? "its project" })}</p>
                 ) : null}
               </div>
             ) : null}

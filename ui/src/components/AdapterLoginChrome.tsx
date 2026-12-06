@@ -460,20 +460,18 @@ export function ProviderSubscriptionCard({
             target="_blank"
             rel="noreferrer noopener"
             className="underline underline-offset-2 hover:text-foreground"
-          >
-            Sign in to {providerName}
-          </a>
-          {mode === "hosted_redirect" ? " then paste the redirect URL below"
-            : mode === "browser_redirect" ? " then return here"
+          >{tx("Sign in to {{providerName}}", { providerName })}</a>
+          {mode === "hosted_redirect" ? tx("then paste the redirect URL below")
+            : mode === "browser_redirect" ? tx("then return here")
             : mode === "submitted_code"
-            ? " then come back and enter authorization code"
-            : " by providing the authorization code below"}
+            ? tx("then come back and enter authorization code")
+            : tx("by providing the authorization code below")}
         </>
       )}
     >
       {failure && (
         <div className="flex flex-col items-start gap-3 px-2">
-          <p role="alert" className="text-sm text-muted-foreground">{failureMessage ?? "Retry sign-in to get a fresh code. Your setup is saved."}</p>
+          <p role="alert" className="text-sm text-muted-foreground">{failureMessage ?? tx("Retry sign-in to get a fresh code. Your setup is saved.")}</p>
           {onRetry && <Button type="button" variant="outline" onClick={onRetry}>{tx("Retry sign-in")}</Button>}
         </div>
       )}
@@ -585,8 +583,8 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
       </div> : hostedGoogleRedirect ? <div className="flex flex-col gap-2">
         <p className="px-2 text-xs text-muted-foreground">
           {optionalHostedGoogleRedirect
-            ? <>{tx("Finish signing in in the Google browser window, then return here. If your browser is on another machine and the")}{" "}<code className="font-mono">127.0.0.1</code> redirect page won’t load, copy the full URL from your address bar and paste it below.</>
-            : <>{tx("After signing in with Google, your browser will redirect to a")}{" "}<code className="font-mono">127.0.0.1</code> page that won’t load. Copy the full URL from your browser’s address bar and paste it below.</>}
+            ? <>{tx("Finish signing in in the Google browser window, then return here. If your browser is on another machine and the")}{" "}<code className="font-mono">127.0.0.1</code> {tx("redirect page won’t load, copy the full URL from your address bar and paste it below.")}</>
+            : <>{tx("After signing in with Google, your browser will redirect to a")}{" "}<code className="font-mono">127.0.0.1</code> {tx("page that won’t load. Copy the full URL from your browser’s address bar and paste it below.")}</>}
         </p>
         <OnboardingCardField
           label={tx("Google redirect URL")}
@@ -613,6 +611,6 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
       </div>}
     </>}
     {login?.error && <p role="alert">{login.error}</p>}
-    {login && !login.preparing && !ready && !awaitingBrowserSignIn && (isolated || login.error) && <button type="button" className="underline underline-offset-4" onClick={login.retry}>{isolated ? "Start sign-in again" : "Check again"}</button>}
+    {login && !login.preparing && !ready && !awaitingBrowserSignIn && (isolated || login.error) && <button type="button" className="underline underline-offset-4" onClick={login.retry}>{isolated ? tx("Start sign-in again") : tx("Check again")}</button>}
   </div>;
 }

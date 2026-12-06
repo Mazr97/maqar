@@ -177,9 +177,7 @@ export function Projects() {
               <section key={label} className="space-y-2">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-medium">{label}</h2>
-                  <span className="text-xs text-muted-foreground">
-                    {sectionProjects.length} project{sectionProjects.length === 1 ? "" : "s"}
-                  </span>
+                  <span className="text-xs text-muted-foreground">{(sectionProjects.length === 1) ? tx("{{length}} project", { length: sectionProjects.length }) : tx("{{length}} projects", { length: sectionProjects.length })}</span>
                 </div>
                 <Card className="block py-0 overflow-hidden divide-y divide-border">
                   {sectionProjects.map((project) => {
@@ -204,9 +202,7 @@ export function Projects() {
                             <span
                               className="hidden text-xs text-muted-foreground tabular-nums sm:inline"
                               title={`${formatNumber(project.taskCount ?? 0)} task${(project.taskCount ?? 0) === 1 ? "" : "s"}`}
-                            >
-                              {formatNumber(project.taskCount ?? 0)} task{(project.taskCount ?? 0) === 1 ? "" : "s"}
-                            </span>
+                            >{((project.taskCount ?? 0) === 1) ? tx("{{number}} task", { number: formatNumber(project.taskCount ?? 0) }) : tx("{{number}} tasks", { number: formatNumber(project.taskCount ?? 0) })}</span>
                             {project.budget && (
                               <span className="hidden text-xs text-muted-foreground tabular-nums sm:inline">
                                 {formatProjectBudget(project.budget)}

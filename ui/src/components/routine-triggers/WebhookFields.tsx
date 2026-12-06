@@ -77,8 +77,7 @@ export function AgentInstructions({ value }: { value: string }) {
       <div className="space-y-1">
         <h2 className="text-sm font-medium">{tx("Agent instructions")}</h2>
         <p className="text-sm text-muted-foreground">
-          Give your agent everything it needs to connect this webhook: the URL,
-          authentication key, and step-by-step instructions.
+          {tx("Give your agent everything it needs to connect this webhook: the URL, authentication key, and step-by-step instructions.")}
         </p>
       </div>
       <AgentSetupPrompt

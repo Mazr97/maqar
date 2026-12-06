@@ -68,7 +68,7 @@ export const ResponsibilityRow = memo(function ResponsibilityRow({
           <WorkSignalList signals={signals} size="xs" responsibilityHref={responsibilityPath} className="pt-1" />
         ) : null}
         {move.error ? (
-          <p role="alert" className="text-xs text-destructive">Couldn’t move it. {describeError(move.error).body}</p>
+          <p role="alert" className="text-xs text-destructive">{tx("Couldn’t move it. {{body}}", { body: describeError(move.error).body })}</p>
         ) : null}
       </div>
       <MetricGlance metric={rollup.metric} health={rollup.health} now={now} className="md:w-48 md:shrink-0" />

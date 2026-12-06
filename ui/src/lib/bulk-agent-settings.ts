@@ -1,5 +1,6 @@
 import { agentRuntimeSettingsHarness, aiRuntimeConnectionBindingSchema, type Agent, type AiConnectionBinding, type AiConnectionList, type AiRuntimeConnectionBinding } from "@paperclipai/shared";
 import { unrestrictedCloudHarnessPolicy, type CloudHarnessPolicy } from "./cloud-harness-policy";
+import { uiText } from "../i18n/ui-text";
 
 export const bulkAgentHarness = (agent: Agent) => agentRuntimeSettingsHarness(agent.adapterType, agent.adapterConfig);
 export const agentDefaultModel = (agent: Agent) => typeof agent.adapterConfig.model === "string" ? agent.adapterConfig.model.trim() || null : null;
@@ -23,10 +24,10 @@ export function resolveBulkConnection(binding: AiConnectionBinding | undefined, 
 }
 
 export function bulkConnectionName(binding: AiRuntimeConnectionBinding | undefined, accounts?: AiConnectionList) {
-  if (!binding) return "Local credentials";
-  if (binding.mode === "router") return "Connection pool";
-  if (binding.mode === "responsible_user") return "Responsible user's default";
-  return accounts?.connections.find(c => c.id === binding.connectionId && c.grantId === binding.grantId)?.name ?? "Assigned connection";
+  if (!binding) return uiText("Local credentials");
+  if (binding.mode === "router") return uiText("Connection pool");
+  if (binding.mode === "responsible_user") return uiText("Responsible user's default");
+  return accounts?.connections.find(c => c.id === binding.connectionId && c.grantId === binding.grantId)?.name ?? uiText("Assigned connection");
 }
 
 /** Bound probes and mutations; failures belong to individual agents. */

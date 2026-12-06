@@ -36,16 +36,16 @@ export function McpAppMessageProposalCard({ applicationName, proposal, onSend, o
   return (
     <div
       role="group"
-      aria-label={`${applicationName} wants to send a message`}
+      aria-label={tx("{{applicationName}} wants to send a message", { applicationName })}
       data-testid="mcp-app-message-proposal"
       className="flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-muted/30 p-3"
     >
-      <p className="text-xs text-muted-foreground">{applicationName} wants to send:</p>
+      <p className="text-xs text-muted-foreground">{tx("{{applicationName}} wants to send:", { applicationName })}</p>
       <blockquote className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words border-l-2 border-border pl-2.5 text-sm text-foreground">
         {proposal.text}
       </blockquote>
       {proposal.status === "error" ? (
-        <p role="alert" className="text-xs text-destructive">{proposal.errorMessage ?? "The message could not be sent."}</p>
+        <p role="alert" className="text-xs text-destructive">{proposal.errorMessage ?? tx("The message could not be sent.")}</p>
       ) : null}
       <div className="flex items-center justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={onDismiss} disabled={sending}>{tx("Dismiss")}</Button>
@@ -119,7 +119,7 @@ export function McpAppViewContent({
         )}
       >
         {status === "loading" || !detail ? (
-          <div role="status" aria-label={`Loading ${detail?.applicationName ?? "app"} view`} className="h-24 animate-pulse bg-muted/40" />
+          <div role="status" aria-label={tx("Loading {{applicationName}} view", { applicationName: detail?.applicationName ?? "app" })} className="h-24 animate-pulse bg-muted/40" />
         ) : fullscreen ? (
           <div role="status" data-testid="mcp-app-view-fullscreen-placeholder" className="flex items-center justify-between gap-2 py-2 text-xs text-muted-foreground">
             <span>{tx("Showing full screen")}</span>
@@ -138,7 +138,7 @@ export function McpAppViewContent({
             <div className="flex min-w-0 items-center justify-between gap-2 border-b border-border px-4 py-2">
               <div className="min-w-0">
                 <DialogTitle className="truncate text-sm font-medium">{displayName}</DialogTitle>
-                <DialogDescription className="text-xs">Widget from {applicationName}</DialogDescription>
+                <DialogDescription className="text-xs">{tx("Widget from {{applicationName}}", { applicationName })}</DialogDescription>
               </div>
               <Button type="button" variant="ghost" size="sm" onClick={() => onDisplayModeChange?.("inline")}>{tx("Exit full screen")}</Button>
             </div>

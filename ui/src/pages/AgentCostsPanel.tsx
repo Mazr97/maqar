@@ -59,7 +59,7 @@ export function AgentCostsPanel({ agentId, agentName, companyId }: { agentId: st
       {preset === "custom" ? (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border p-3">
           <input type="date" aria-label={tx("From")} value={customFrom} onChange={(event) => setCustomFrom(event.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground" />
-          <span className="text-sm text-muted-foreground">to</span>
+          <span className="text-sm text-muted-foreground">{tx("to")}</span>
           <input type="date" aria-label={tx("To")} value={customTo} onChange={(event) => setCustomTo(event.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground" />
         </div>
       ) : null}
@@ -68,15 +68,15 @@ export function AgentCostsPanel({ agentId, agentName, companyId }: { agentId: st
       ) : spend.isLoading ? (
         <PageSkeleton variant="costs" />
       ) : spend.error && !spend.data ? (
-        <p role="alert" className="text-sm text-destructive">{agentName}'s costs could not be loaded. Please try again shortly.</p>
+        <p role="alert" className="text-sm text-destructive">{tx("{{agentName}}'s costs could not be loaded. Please try again shortly.", { agentName })}</p>
       ) : !row ? (
         <EmptyState icon={DollarSign} message={tx("No cost events for {{agentName}} in this period.", { agentName })} />
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
-            <MetricCard appearance="card" icon={ReceiptText} value={formatCents(row.costCents)} label={tx("Spend")} description={`${row.eventCount} ledger events`} />
-            <MetricCard appearance="card" icon={Coins} value={formatTokens(totalTokens)} label={tx("Tokens")} description={`in ${formatTokens(row.inputTokens + row.cachedInputTokens)} (${formatTokens(row.cachedInputTokens)} cached) · out ${formatTokens(row.outputTokens)}`} />
-            <MetricCard appearance="card" icon={PlayCircle} value={row.apiRunCount + row.subscriptionRunCount} label={tx("Runs")} description={`${row.apiRunCount} api · ${row.subscriptionRunCount} subscription`} />
+            <MetricCard appearance="card" icon={ReceiptText} value={formatCents(row.costCents)} label={tx("Spend")} description={tx("{{n}} ledger events", { n: row.eventCount })} />
+            <MetricCard appearance="card" icon={Coins} value={formatTokens(totalTokens)} label={tx("Tokens")} description={tx("in {{input}} ({{cached}} cached) · out {{output}}", { input: formatTokens(row.inputTokens + row.cachedInputTokens), cached: formatTokens(row.cachedInputTokens), output: formatTokens(row.outputTokens) })} />
+            <MetricCard appearance="card" icon={PlayCircle} value={row.apiRunCount + row.subscriptionRunCount} label={tx("Runs")} description={tx("{{api}} api · {{subscription}} subscription", { api: row.apiRunCount, subscription: row.subscriptionRunCount })} />
           </div>
           <section className="space-y-3" aria-labelledby="agent-cost-models-heading">
             <h3 id="agent-cost-models-heading" className="text-sm font-medium text-foreground">{tx("By model")}</h3>
@@ -106,7 +106,7 @@ export function AgentCostsPanel({ agentId, agentName, companyId }: { agentId: st
                           suffix={<span className="ml-1 font-normal text-muted-foreground">({share}%)</span>}
                         />
                         <div className="text-xs text-muted-foreground">
-                          {formatTokens(model.inputTokens + model.cachedInputTokens + model.outputTokens)} tok
+                          {tx("{{tokens}} tok", { tokens: formatTokens(model.inputTokens + model.cachedInputTokens + model.outputTokens) })}
                         </div>
                       </div>
                     </li>

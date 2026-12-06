@@ -17,7 +17,7 @@ import { StatusGlyph } from "@/components/StatusGlyph";
 import { ProjectTile } from "@/components/ProjectTile";
 import { useFlyoutAppearance } from "@/components/ui/flyout-appearance";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
-import { useUiText } from "../i18n/ui-text";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 /* ------------------------------------------------------------------ */
 /*  Single-flight quicklook store                                      */
@@ -133,7 +133,7 @@ function QuicklookSeparator({ className }: { className?: string }) {
 /** "in_review" -> "In review". The card states the status as a word, not a chip. */
 function statusLabel(status: string): string {
   const words = status.replace(/_/g, " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  return uiText(words.charAt(0).toUpperCase() + words.slice(1));
 }
 
 /**
@@ -205,6 +205,7 @@ export function IssueQuicklookCard({
 
       <RouterDom.Link
         data-slot="task-preview-title"
+        dir="auto"
         to={linkTo}
         state={linkState ?? withIssueDetailHeaderSeed(null, issue)}
         className="block text-sm font-medium leading-snug hover:underline line-clamp-2"
@@ -213,7 +214,7 @@ export function IssueQuicklookCard({
       </RouterDom.Link>
 
       {description ? (
-        <p data-slot="task-preview-description" className={cn("text-xs leading-5 text-muted-foreground [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:4] overflow-hidden", ANALYTICS_MASK_CLASS)}>
+        <p data-slot="task-preview-description" dir="auto" className={cn("text-xs leading-5 text-muted-foreground [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:4] overflow-hidden", ANALYTICS_MASK_CLASS)}>
           {description}
         </p>
       ) : null}

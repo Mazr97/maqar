@@ -190,8 +190,7 @@ export function MachineSignInSetup({
   return (
     <div className="space-y-5" data-testid="machine-sign-in-setup">
       <p className="text-xs text-muted-foreground">
-        For automation your organization owns. Agents use this connection as the provider client you set up for
-        Paperclip, not as any person. Only shared connections can use machine sign-in.
+        {tx("For automation your organization owns. Agents use this connection as the provider client you set up for Paperclip, not as any person. Only shared connections can use machine sign-in.")}
       </p>
 
       {error ? <InlineBanner tone="warning" title={tx("Machine sign-in didn’t work")}>{error}</InlineBanner> : null}
@@ -231,7 +230,7 @@ export function MachineSignInSetup({
             ))}
           </div>
           <p className="text-xs text-muted-foreground">{METHOD_OPTIONS.find((option) => option.method === method)?.hint}</p>
-          <Field id="machine-sign-in-service" label={tx("Sign-in service")} hint={`Leave blank and Paperclip asks ${host} where to sign in. Otherwise enter the address or token URL from the provider’s docs.`}>
+          <Field id="machine-sign-in-service" label={tx("Sign-in service")} hint={tx("Leave blank and Paperclip asks {{host}} where to sign in. Otherwise enter the address or token URL from the provider’s docs.", { host })}>
             <Input id="machine-sign-in-service" value={signInService} onChange={(event) => setSignInService(event.target.value)} placeholder={tx("Found automatically")} autoComplete="off" className="h-11 font-mono" />
           </Field>
           <Field id="machine-sign-in-client-id" label={tx("Client ID")} hint={method === "paperclip_key" ? tx("You can add this after registering the key.") : undefined}>
@@ -251,8 +250,7 @@ export function MachineSignInSetup({
           {publicKey ? (
             <div className="space-y-3">
               <p className="text-sm text-foreground">
-                Register this public key with the provider for the Paperclip client. It isn’t secret, so you can paste it
-                into the provider’s console or send it to whoever manages it.
+                {tx("Register this public key with the provider for the Paperclip client. It isn’t secret, so you can paste it into the provider’s console or send it to whoever manages it.")}
               </p>
               <PublicKeyBlock label={tx("Public key (PEM)")} value={publicKey.pem} />
               <PublicKeyBlock label={tx("Public key (JSON)")} value={JSON.stringify(publicKey.jwk, null, 2)} />

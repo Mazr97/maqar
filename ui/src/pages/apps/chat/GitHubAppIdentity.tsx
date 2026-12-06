@@ -30,7 +30,7 @@ export function GitHubBotMention({ endpoint }: { endpoint: ChatEndpoint }) {
   return mention ? (
     <CopyText
       text={mention}
-      ariaLabel="Copy GitHub mention"
+      ariaLabel={tx("Copy GitHub mention")}
       title={tx("Copy GitHub mention")}
       className="break-all font-mono text-xs"
     >
@@ -52,15 +52,14 @@ export function GitHubAppBranding({
     <GitHubSettingsDisclosure title={tx("GitHub App name and logo")}>
       <div className="mt-4 space-y-4">
         <p className="text-sm text-muted-foreground">
-          Change the name or upload a logo in the App’s Display information
-          settings on GitHub.
+          {tx("Change the name or upload a logo in the App’s Display information settings on GitHub.")}
         </p>
         <div className="flex flex-wrap items-center gap-3">
           {avatarUrl && (
             <>
               <img
                 src={avatarUrl}
-                alt={`${endpoint.assignedAgentName}’s avatar for download`}
+                alt={tx("{{assignedAgentName}}’s avatar for download", { assignedAgentName: endpoint.assignedAgentName })}
                 className="size-12 shrink-0 object-contain"
               />
               <AgentAvatarDownload
@@ -76,19 +75,19 @@ export function GitHubAppBranding({
               rel="noreferrer"
               aria-label={tx("Edit App name and logo on GitHub")}
             >
-              Edit on GitHub <ExternalLink className="size-4" />
+              {tx("Edit on GitHub")} <ExternalLink className="size-4" />
             </a>
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">
-          Renaming also changes its @mention.{" "}
+          {tx("Renaming also changes its @mention.")}{" "}
           <Link
             className="underline underline-offset-4"
             to={`/apps/chat/connect?provider=github&resume=${endpoint.id}&reconnect=1`}
           >
             {tx("Reconnect afterward")}
           </Link>{" "}
-          to update it here.
+          {tx("to update it here.")}
         </p>
       </div>
     </GitHubSettingsDisclosure>
@@ -121,7 +120,7 @@ export function GitHubAppIdentityActions({
           aria-label={tx("Edit App name and logo on GitHub")}
           title={tx("Change the App name or upload its logo on GitHub")}
         >
-          Edit App <ExternalLink className="size-3.5" />
+          {tx("Edit App")} <ExternalLink className="size-3.5" />
         </a>
       </Button>
       <Button variant="ghost" size="icon" asChild>

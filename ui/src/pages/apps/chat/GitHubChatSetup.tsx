@@ -428,16 +428,16 @@ export function GitHubChatSetup() {
           {identityOnly && identityLinked ? (
             <>
               <p role="status" className="text-sm">
-                GitHub account <strong className={ANALYTICS_MASK_CLASS}>{legacyIdentity?.login}</strong>{" "}
-                connected. You can now mention this bot on GitHub.
+                {tx("GitHub account")} <strong className={ANALYTICS_MASK_CLASS}>{legacyIdentity?.login}</strong>{" "}
+                {tx("connected. You can now mention this bot on GitHub.")}
               </p>
               {footer()}
             </>
           ) : state?.identity ? (
             <>
               <p className="text-sm">
-                Connect GitHub account <strong className={ANALYTICS_MASK_CLASS}>{state.identity.login}</strong>{" "}
-                to your Paperclip account.
+                {tx("Connect GitHub account")} <strong className={ANALYTICS_MASK_CLASS}>{state.identity.login}</strong>{" "}
+                {tx("to your Paperclip account.")}
               </p>
               {footer("Confirm my account", async () => {
                 await githubChatApi.confirmIdentity(
@@ -450,8 +450,7 @@ export function GitHubChatSetup() {
           ) : (
             <>
               <p className="text-sm text-muted-foreground">
-                Link your GitHub account so your mentions use your Paperclip
-                permissions.
+                {tx("Link your GitHub account so your mentions use your Paperclip permissions.")}
               </p>
               {(accounts.data?.length ?? 0) > 0 && (
                 <>
@@ -485,7 +484,7 @@ export function GitHubChatSetup() {
                   </select>
                   {legacyIdentity && (
                     <p className="text-sm">
-                      GitHub account: <strong className={ANALYTICS_MASK_CLASS}>{legacyIdentity.login}</strong>
+                      {tx("GitHub account:")} <strong className={ANALYTICS_MASK_CLASS}>{legacyIdentity.login}</strong>
                     </p>
                   )}
                 </>
@@ -546,8 +545,7 @@ export function GitHubChatSetup() {
       ) : state?.state === "enrollment" ? (
         <>
           <p className="text-sm">
-            Paperclip Cloud receives GitHub events and securely delivers them to
-            this instance.
+            {tx("Paperclip Cloud receives GitHub events and securely delivers them to this instance.")}
           </p>
           {footer("Connect Paperclip Cloud", async () => {
             authorization.reserve();

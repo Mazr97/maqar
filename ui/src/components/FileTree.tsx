@@ -404,7 +404,7 @@ export function FileTree({
     return (
       <div aria-label={ariaLabel} role="tree" className="p-3">
         <div className="rounded-md border border-dashed border-border px-4 py-8 text-center">
-          <div className="text-sm font-medium">{empty?.title ?? "No files"}</div>
+          <div className="text-sm font-medium">{empty?.title ?? tx("No files")}</div>
           <div className="mt-1 text-xs text-muted-foreground">
             {empty?.description ?? tx("Files will appear here when they are available.")}
           </div>

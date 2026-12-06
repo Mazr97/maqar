@@ -101,7 +101,7 @@ export function ProjectAccessMembers({ project, canManage }: { project: Project;
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-        <Lock className="h-3.5 w-3.5" aria-hidden="true" /> {canManage ? "Manage access" : "View access"}
+        <Lock className="h-3.5 w-3.5" aria-hidden="true" /> {canManage ? tx("Manage access") : tx("View access")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
@@ -129,13 +129,12 @@ export function ProjectAccessMembers({ project, canManage }: { project: Project;
                 className="min-w-0 flex-1"
               />
               <Button size="sm" disabled={!canManage || !selection || addMember.isPending} onClick={() => addMember.mutate()}>
-                <UserPlus className="h-3.5 w-3.5" aria-hidden="true" /> Add
+                <UserPlus className="h-3.5 w-3.5" aria-hidden="true" /> {tx("Add")}
               </Button>
             </div>
             {sharingWithSharedAgent ? (
               <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm text-foreground">
-                This agent can retain private project context in its memory and workspace for later runs.
-                Removing access cannot erase what it has already learned.
+                {tx("This agent can retain private project context in its memory and workspace for later runs. Removing access cannot erase what it has already learned.")}
               </p>
             ) : null}
             <div className="divide-y divide-border/60">
@@ -144,7 +143,7 @@ export function ProjectAccessMembers({ project, canManage }: { project: Project;
                 return (
                   <div key={member.id} className="flex items-center gap-3 py-2">
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-medium">{member.subjectDisplayName ?? "Unknown member"}</div>
+                      <div className="truncate text-sm font-medium">{member.subjectDisplayName ?? tx("Unknown member")}</div>
                       <div className="text-xs text-muted-foreground">
                         {isPersonalOwner ? tx("Owner") : member.subjectType === "agent" ? tx("Agent") : tx("Person")}
                       </div>

@@ -96,7 +96,7 @@ export function PluginSkills({
   return (
     <section aria-labelledby="plugin-skills-title" className="flex flex-col gap-2">
       <h2 id="plugin-skills-title" className="flex items-baseline gap-2 px-4 text-sm text-muted-foreground">
-        Skills {count > 0 ? <span className="tabular-nums">{count}</span> : null}
+        {tx("Skills")} {count > 0 ? <span className="tabular-nums">{count}</span> : null}
       </h2>
       {failed.length > 0 ? (
         <QueryErrorState
@@ -106,10 +106,10 @@ export function PluginSkills({
           retrying={failed.some((query) => query.isFetching)}
         />
       ) : null}
-      {count > 0 ? <ul aria-label={`Skills that come with ${name}`} className="divide-y divide-border rounded-2xl bg-muted/50">
+      {count > 0 ? <ul aria-label={tx("Skills that come with {{name}}", { name })} className="divide-y divide-border rounded-2xl bg-muted/50">
         {builtIn ? (
           <SkillRow name={builtIn.name} detail={builtIn.description}>
-            <span className="shrink-0 text-xs text-muted-foreground">Added for agents assigned {name}</span>
+            <span className="shrink-0 text-xs text-muted-foreground">{tx("Added for agents assigned {{name}}", { name })}</span>
           </SkillRow>
         ) : null}
         {published.map((skill) => (
@@ -137,9 +137,9 @@ export function PluginSkills({
                   {tx("Added · choose agents")}
                 </Button>
               ) : (
-                <Button type="button" variant="outline" size="sm" className="shrink-0" disabled={pending} aria-label={`Add ${skill.name}`} onClick={() => install.mutate(skill.id)}>
+                <Button type="button" variant="outline" size="sm" className="shrink-0" disabled={pending} aria-label={tx("Add {{name}}", { name: skill.name })} onClick={() => install.mutate(skill.id)}>
                   {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
-                  Add skill
+                  {tx("Add skill")}
                 </Button>
               )}
             </SkillRow>

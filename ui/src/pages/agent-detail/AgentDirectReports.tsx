@@ -73,9 +73,7 @@ export function AgentDirectReports({ reports }: { reports: Agent[] }) {
           </Link>
         ))}
         {hidden > 0 ? (
-          <button type="button" className={toggleClass} onClick={() => setExpanded(true)}>
-            +{hidden} more
-          </button>
+          <button type="button" className={toggleClass} onClick={() => setExpanded(true)}>{tx("+{{hidden}} more", { hidden })}</button>
         ) : null}
         {expanded && shown < reports.length ? (
           <button type="button" className={toggleClass} onClick={() => setExpanded(false)}>
@@ -90,7 +88,7 @@ export function AgentDirectReports({ reports }: { reports: Agent[] }) {
               <AgentIdentityChipContent agent={report} />
             </span>
           ))}
-          <span>+{reports.length} more</span>
+          <span>{tx("+{{length}} more", { length: reports.length })}</span>
         </div>
       </div>
     </div>

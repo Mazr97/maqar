@@ -26,15 +26,11 @@ export function FinanceKindCard({ rows }: FinanceKindCardProps) {
             >
               <div className="min-w-0">
                 <div className="truncate text-sm font-medium">{financeEventKindDisplayName(row.eventKind)}</div>
-                <div className="text-xs text-muted-foreground">
-                  {row.eventCount} event{row.eventCount === 1 ? "" : "s"} · {row.billerCount} biller{row.billerCount === 1 ? "" : "s"}
-                </div>
+                <div className="text-xs text-muted-foreground">{(row.eventCount === 1) ? ((row.billerCount === 1) ? tx("{{eventCount}} event · {{billerCount}} biller", { eventCount: row.eventCount, billerCount: row.billerCount }) : tx("{{eventCount}} event · {{billerCount}} billers", { eventCount: row.eventCount, billerCount: row.billerCount })) : ((row.billerCount === 1) ? tx("{{eventCount}} events · {{billerCount}} biller", { eventCount: row.eventCount, billerCount: row.billerCount }) : tx("{{eventCount}} events · {{billerCount}} billers", { eventCount: row.eventCount, billerCount: row.billerCount }))}</div>
               </div>
               <div className="text-right tabular-nums">
                 <div className="text-sm font-medium">{formatCents(row.netCents, row.currency)}</div>
-                <div className="text-xs text-muted-foreground">
-                  {formatCents(row.debitCents, row.currency)} debits
-                </div>
+                <div className="text-xs text-muted-foreground">{tx("{{debitCents}} debits", { debitCents: formatCents(row.debitCents, row.currency) })}</div>
               </div>
             </div>
           ))

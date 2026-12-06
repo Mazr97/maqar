@@ -56,19 +56,19 @@ export function AllowedProjectsEditor({ projects, projectIds, canManage, agentNa
       {visibleIds.map(id => <li key={id} className="flex items-center gap-3 p-4">
         <FolderOpen className="size-4 shrink-0 text-muted-foreground" aria-hidden /><span className="min-w-0 flex-1 break-words text-sm font-medium">{name(id)}</span>
         {projectIds.includes(id) ? <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Check className="size-3.5" aria-hidden />{tx("Allowed")}</span>
-          : <><span className="text-xs text-muted-foreground">{tx("To add")}</span><Button variant="ghost" size="icon-sm" disabled={saving} aria-label={`Undo adding ${name(id)}`} onClick={() => setAdded(current => current.filter(value => value !== id))}><X className="size-4" aria-hidden /></Button></>}
+          : <><span className="text-xs text-muted-foreground">{tx("To add")}</span><Button variant="ghost" size="icon-sm" disabled={saving} aria-label={tx("Undo adding {{name}}", { name: name(id) })} onClick={() => setAdded(current => current.filter(value => value !== id))}><X className="size-4" aria-hidden /></Button></>}
       </li>)}
     </ul> : <p className="text-sm text-muted-foreground">{tx("No projects allowed yet.")}</p>}
     {!canManage && <p className="text-sm text-muted-foreground">{tx("A person with agent-management permission can add projects here.")}</p>}
     {pending.length > 0 && <div className="space-y-2 rounded-md bg-muted p-4 text-sm">
-      <p className="font-medium">Add access to {pending.map(name).join(", ")}</p>
-      <p className="text-muted-foreground">{agentName} will be able to access work and repositories in {pending.length === 1 ? "this project" : "these projects"}. Existing project access and low-trust restrictions stay in place.</p>
+      <p className="font-medium">{tx("Add access to {{names}}", { names: pending.map(name).join(", ") })}</p>
+      <p className="text-muted-foreground">{pending.length === 1 ? tx("{{agentName}} will be able to access work and repositories in this project. Existing project access and low-trust restrictions stay in place.", { agentName }) : tx("{{agentName}} will be able to access work and repositories in these projects. Existing project access and low-trust restrictions stay in place.", { agentName })}</p>
     </div>}
-    {error && <p role="alert" className="text-sm text-destructive">Couldn’t save project access. Your selection is kept. {error}</p>}
+    {error && <p role="alert" className="text-sm text-destructive">{tx("Couldn’t save project access. Your selection is kept.")} {error}</p>}
     {saved && <p role="status" className="inline-flex items-center gap-2 text-sm"><Check className="size-4" aria-hidden />{tx("Project access saved. Return to your task to retry.")}</p>}
     {canManage && <div className="flex items-center justify-between gap-3 border-t pt-4">
       <Button variant="ghost" disabled={saving || !pending.length} onClick={() => { setAdded([]); setError(null); setSaved(false); }}>{tx("Cancel")}</Button>
-      <Button disabled={saving || !pending.length} onClick={() => void save()}>{saving && <Loader2 className="size-4 animate-spin" aria-hidden />}{saving ? "Saving access…" : error ? "Try saving again" : "Save project access"}</Button>
+      <Button disabled={saving || !pending.length} onClick={() => void save()}>{saving && <Loader2 className="size-4 animate-spin" aria-hidden />}{saving ? tx("Saving access…") : error ? tx("Try saving again") : tx("Save project access")}</Button>
     </div>}
   </section>;
 }

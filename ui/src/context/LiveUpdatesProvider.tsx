@@ -1348,7 +1348,7 @@ function buildRunStatusToast(
     contextSource?.startsWith("chat:")
   ) {
     return {
-      title: `${name} couldn't start this chat`,
+      title: uiText("{{name}} couldn't start this chat", { name }),
       body: uiText("This external chat identity isn't linked, and isolated guest workspaces are disabled. Link the identity in Connectors or enable isolated workspaces, then start a new task."),
       tone: "warn",
       ttlMs: 10_000,
@@ -1364,13 +1364,13 @@ function buildRunStatusToast(
         : "error";
   const statusLabel =
     status === "succeeded"
-      ? "succeeded"
+      ? uiText("succeeded")
       : status === "failed"
-        ? "failed"
+        ? uiText("failed")
         : status === "timed_out"
-          ? "timed out"
-          : "cancelled";
-  const title = `${name} run ${statusLabel}`;
+          ? uiText("timed out")
+          : uiText("cancelled");
+  const title = uiText("{{name}} run {{status}}", { name, status: statusLabel });
 
   let body: string | undefined;
   if (error) {

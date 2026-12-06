@@ -130,8 +130,8 @@ export function ContextUsageCard({ usage, compact }: { usage: ContextUsage; comp
         <span className={cn("font-medium tabular-nums", LEVEL_TEXT[level])}>{percent}%</span>
       </div>
       <p className="mt-0.5 text-muted-foreground tabular-nums">
-        {formatContextTokens(usage.usedTokens)} of {formatContextTokens(usage.contextWindow)} tokens
-        {usage.observedAt ? <> · updated {timeAgo(usage.observedAt)}</> : null}
+        {tx("{{used}} of {{total}} tokens", { used: formatContextTokens(usage.usedTokens), total: formatContextTokens(usage.contextWindow) })}
+        {usage.observedAt ? <> · {tx("updated {{when}}", { when: timeAgo(usage.observedAt) })}</> : null}
       </p>
       <Bar percent={percent} level={level} className="mt-2 w-full" />
       {level !== "normal" ? (
@@ -147,7 +147,7 @@ export function ContextUsageCard({ usage, compact }: { usage: ContextUsage; comp
             <Row
               label={tx("Input")}
               value={totals.cachedInputTokens
-                ? `${formatContextTokens(totals.inputTokens)} · ${formatContextTokens(totals.cachedInputTokens)} cached`
+                ? tx("{{input}} · {{cached}} cached", { input: formatContextTokens(totals.inputTokens), cached: formatContextTokens(totals.cachedInputTokens) })
                 : formatContextTokens(totals.inputTokens)}
             />
           ) : null}
@@ -215,7 +215,7 @@ export function ContextUsageMeter({
           <Bar percent={percent} level={level} className="w-12 shrink-0" />
           <span className={cn("truncate tabular-nums", level === "normal" ? "text-foreground" : LEVEL_TEXT[level])}>
             {percent}%
-            <span className="text-muted-foreground"> of {windowLabel}</span>
+            <span className="text-muted-foreground">{" "}{tx("of {{windowLabel}}", { windowLabel })}</span>
           </span>
         </button>
       </PopoverTrigger>

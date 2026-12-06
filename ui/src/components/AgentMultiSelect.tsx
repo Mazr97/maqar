@@ -315,7 +315,7 @@ export function AgentMultiSelect({
             </div>
           ))}
           {selectedAgents.length > 3 ? (
-            <p className="px-1.5 pt-0.5 text-xs text-muted-foreground">and {selectedAgents.length - 3} more</p>
+            <p className="px-1.5 pt-0.5 text-xs text-muted-foreground">{tx("and")} {selectedAgents.length - 3} {tx("more")}</p>
           ) : null}
         </div>
       ) : null}

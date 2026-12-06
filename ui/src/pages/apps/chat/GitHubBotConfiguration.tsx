@@ -204,7 +204,7 @@ function GitHubPassingScore({
               if (next.trim() && Number.isInteger(score) && score >= 1 && score <= 5)
                 onChange(score as 1 | 2 | 3 | 4 | 5);
             }} />
-          <span className="text-sm text-muted-foreground">out of 5</span>
+          <span className="text-sm text-muted-foreground">{tx("out of 5")}</span>
         </div>
         <Label className="flex items-center gap-2 text-sm font-normal">
           <Checkbox aria-label={tx("Report only")} checked={value === null}
@@ -219,7 +219,7 @@ function GitHubPassingScore({
           : tx("Paperclip passes the check when a complete review of the latest commit meets this score. Lower scores fail. This does not approve the PR.")}
       </p>
       <p className="text-xs text-muted-foreground">
-        To block merging, require the <strong>{tx("Paperclip Review")}</strong> check from this App in your GitHub branch rules.{" "}
+        {tx("To block merging, require the")} <strong>{tx("Paperclip Review")}</strong> {tx("check from this App in your GitHub branch rules.")}{" "}
         <a className="underline hover:text-foreground"
           href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository"
           target="_blank" rel="noreferrer">{tx("Configure on GitHub")}</a>
@@ -297,15 +297,14 @@ export function GitHubPolicyEditor({
         </h2>
         <MarkdownEditor
           readOnly={readOnly}
-          ariaLabel="Agent instructions"
+          ariaLabel={tx("Agent instructions")}
           contentClassName="min-h-32"
           value={policy.instructions}
           placeholder={tx("What should this agent do on GitHub?")}
           onChange={(value) => set("instructions", value)}
         />
         <p className="text-xs text-muted-foreground">
-          Included in every GitHub task. Type / to select a skill for the agent
-          to use.
+          {tx("Included in every GitHub task. Type / to select a skill for the agent to use.")}
         </p>
         <GitHubSettingsDisclosure title={tx("Event-specific instructions")}>
           <div className="grid gap-3 pt-3">
@@ -365,7 +364,7 @@ export function GitHubPolicyEditor({
           <div className="space-y-1">
             <p className="text-sm font-medium">{tx("When mentioned")}</p>
             <p className="text-xs text-muted-foreground">
-              Authorized people can always @mention this bot.{" "}
+              {tx("Authorized people can always @mention this bot.")}{" "}
               {accessHref && (
                 <Link className="underline underline-offset-4" to={accessHref}>
                   {tx("Manage people in Access")}
@@ -477,8 +476,7 @@ export function GitHubPolicyEditor({
                 </div>
               </GitHubSettingsDisclosure>
               <p className="text-xs text-muted-foreground">
-                Reviews requested by @mention bypass these scheduling filters.
-                Repository access and ignored files still apply.
+                {tx("Reviews requested by @mention bypass these scheduling filters. Repository access and ignored files still apply.")}
               </p>
             </GitHubSettingsDisclosure>
           </div>
@@ -558,8 +556,7 @@ export function GitHubPolicyEditor({
         </GitHubSettingsDisclosure>
         <GitHubSettingsDisclosure title={tx("Approvals and change requests")}>
           <p className="text-xs text-muted-foreground">
-            Optional formal decisions on GitHub. Scores, comments, and checks
-            still work when these are off.
+            {tx("Optional formal decisions on GitHub. Scores, comments, and checks still work when these are off.")}
           </p>
           <div>
             <GitHubToggle
@@ -733,7 +730,7 @@ export function GitHubAccessEditor({
                 configuration.memberAccess === "all_linked" ? (
                   <span
                     className="flex h-5 items-center gap-1 text-xs"
-                    aria-label={tx("Mentions {{value}} for @{{login}}", { value: linked ? "allowed" : "unavailable", login: person.login })}
+                    aria-label={tx(linked ? "Mentions allowed for @{{login}}" : "Mentions unavailable for @{{login}}", { login: person.login })}
                   >
                     {linked && (
                       <Check className="size-3.5 text-muted-foreground" />
@@ -788,8 +785,7 @@ export function GitHubAccessEditor({
       <div className="space-y-1">
         <h2 className="text-base font-semibold">{tx("People")}</h2>
         <p className="text-sm text-muted-foreground">
-          Choose who can mention this bot and whose activity can start work
-          automatically.
+          {tx("Choose who can mention this bot and whose activity can start work automatically.")}
         </p>
       </div>
       <section className="space-y-2" aria-label={tx("Company members")}>
@@ -837,7 +833,7 @@ export function GitHubAccessEditor({
         <p className="text-xs text-muted-foreground">
           {automatic ? (
             <>
-              Automatic runs use the events and author filters in{" "}
+              {tx("Automatic runs use the events and author filters in")}{" "}
               <Link
                 className="underline underline-offset-4"
                 to={`/apps/chat/${endpointId}/settings`}
@@ -848,14 +844,14 @@ export function GitHubAccessEditor({
             </>
           ) : (
             <>
-              Automatic runs are off in{" "}
+              {tx("Automatic runs are off in")}{" "}
               <Link
                 className="underline underline-offset-4"
                 to={`/apps/chat/${endpointId}/settings`}
               >
                 {tx("Settings")}
               </Link>
-              . Authorized @mentions still work.
+              {tx(". Authorized @mentions still work.")}
             </>
           )}
         </p>
@@ -880,9 +876,7 @@ export function GitHubAccessEditor({
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">
-          Allow specific GitHub users with a member as their sponsor. They
-          receive restricted access, without company membership or the sponsor’s
-          personal credentials.
+          {tx("Allow specific GitHub users with a member as their sponsor. They receive restricted access, without company membership or the sponsor’s personal credentials.")}
         </p>
         {peopleRows(guests)}
         {guests.length > 0 && (
@@ -910,9 +904,7 @@ export function GitHubAccessEditor({
       <GitHubSettingsDisclosure title={tx("Automatic task responsibility")}>
         <div className="space-y-2">
           {activeMembers.length === 1 && responsible ? (
-            <p className="text-sm">
-              Responsible member: {memberName(configuration.responsibleUserId)}
-            </p>
+            <p className="text-sm">{tx("Responsible member: {{memberName}}", { memberName: memberName(configuration.responsibleUserId) })}</p>
           ) : (
             <>
               <Label>{tx("Responsible member")}</Label>
@@ -932,11 +924,7 @@ export function GitHubAccessEditor({
             </>
           )}
           <p className="text-xs text-muted-foreground">
-            The member accountable for automatically created Paperclip tasks.
-            GitHub authors remain recorded separately. This grants no access to
-            the member’s personal credentials.
-            Only company owners, company admins, and instance admins can select
-            another person as a sponsor or responsible member.
+            {tx("The member accountable for automatically created Paperclip tasks. GitHub authors remain recorded separately. This grants no access to the member’s personal credentials. Only company owners, company admins, and instance admins can select another person as a sponsor or responsible member.")}
           </p>
         </div>
       </GitHubSettingsDisclosure>

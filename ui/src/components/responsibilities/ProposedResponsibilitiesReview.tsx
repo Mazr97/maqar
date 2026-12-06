@@ -172,7 +172,7 @@ function AdjustForm({
   const invalid = new Set<BarField>(showProblems && !checked.ok ? checked.invalid : []);
   const titleMissing = editing.attempted && !editing.title.trim();
   return (
-    <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate aria-label={`Adjust ${proposal.title}`}>
+    <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate aria-label={tx("Adjust {{title}}", { title: proposal.title })}>
       <label className="flex flex-col gap-1.5 text-sm">
         <span className="font-medium text-foreground">{tx("What you own")}</span>
         <Input
@@ -219,7 +219,7 @@ function ProposalSummary({ proposal }: { proposal: ResponsibilityWithRollup }) {
         <p className="text-sm tabular-nums text-muted-foreground">{describeMetricReading(metric).summary}</p>
       ) : null}
       {missing.length > 0 ? (
-        <p className="text-xs text-muted-foreground">Needs {joinFieldLabels(missing)} before you can confirm it.</p>
+        <p className="text-xs text-muted-foreground">{tx("Needs {{joinFieldLabels}} before you can confirm it.", { joinFieldLabels: joinFieldLabels(missing) })}</p>
       ) : null}
       {proposal.evidence ? (
         <p className="text-xs text-muted-foreground">

@@ -103,7 +103,7 @@ export function TaskChatDiffView({
                       line.kind === "context" ? "text-muted-foreground" : "text-foreground",
                     )}
                   >
-                    <span className="sr-only">{line.kind === "add" ? "Added: " : line.kind === "remove" ? "Removed: " : ""}</span>
+                    <span className="sr-only">{line.kind === "add" ? tx("Added:") : line.kind === "remove" ? tx("Removed:") : ""}</span>
                     {line.text || " "}
                   </td>
                 </tr>
@@ -119,9 +119,7 @@ export function TaskChatDiffView({
               type="button"
               className="text-foreground underline-offset-2 hover:underline"
               onClick={() => setShowAll(true)}
-            >
-              Show {hidden} more {hidden === 1 ? "line" : "lines"}
-            </button>
+            >{(hidden === 1) ? tx("{{text}} {{hidden}} more line", { text: tx("Show"), hidden }) : tx("{{text}} {{hidden}} more lines", { text: tx("Show"), hidden })}</button>
           ) : null}
           {truncated && hidden === 0 ? <span>{tx("Diff shortened for display.")}</span> : null}
         </div>

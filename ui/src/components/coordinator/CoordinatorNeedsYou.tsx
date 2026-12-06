@@ -357,7 +357,7 @@ export function CoordinatorNeedsYou() {
       icon={artifact.kind === "images" ? <ImageIcon /> : <FileText />}
       title={artifact.kind === "document" && !artifact.title ? (artifact.key === "plan" ? tx("Plan") : documentKeyLabel(artifact.key)) : needsYouArtifactLabel(artifact)}
       meta={reviewingOwn ? tx("Open in sidebar · Showing") : tx("Open in sidebar")}
-      label={`${reviewingOwn ? tx("Close") : tx("Open")} ${needsYouArtifactLabel(artifact)} in the sidebar`}
+      label={reviewingOwn ? tx("Close {{artifact}} in the sidebar", { artifact: needsYouArtifactLabel(artifact) }) : tx("Open {{artifact}} in the sidebar", { artifact: needsYouArtifactLabel(artifact) })}
       onOpen={() => reviewingOwn ? closeReviewTab(needsYouReviewTabId(item)) : showReview(item)} /> : null;
     // A plan, document, approval or attachment the card links to opens as a
     // side-panel tab beside the card, not a page change (PAP-775, IA5).
@@ -476,7 +476,7 @@ export function CoordinatorNeedsYou() {
           <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" data-attention-view-menu>{tx("View")}<ChevronDown className="size-4" /></Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end" collisionPadding={8} className="w-(--sz-260px)">
             <DropdownMenuLabel>{tx("View")}</DropdownMenuLabel>
-            <DropdownMenuItem onSelect={() => setView("archived")}>Archived{viewCounts.archived ? ` · ${viewCounts.archived}` : ""}</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setView("archived")}>{tx("Archived")}{viewCounts.archived ? ` · ${viewCounts.archived}` : ""}</DropdownMenuItem>
             <DropdownMenuItem onSelect={showHistory}>{tx("Decision history")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -485,16 +485,18 @@ export function CoordinatorNeedsYou() {
     {folders}
     {feed.data && !waitingOpen && summarySections.length > 0 ? <p className="text-sm text-muted-foreground" data-needs-you-summary>
       {summarySections.map((section, index) => {
-        const label = NEEDS_YOU_SECTIONS[section].title.toLocaleLowerCase();
-        return <span key={section}>{index ? " · " : ""}{counts[section]} {counts[section] === 1 ? label.slice(0, -1) : label}</span>;
+        // The singular-by-dropping-"s" trick only holds for the English titles; other languages keep the title as is.
+        const title = NEEDS_YOU_SECTIONS[section].title;
+        const label = /^[A-Za-z ]+$/.test(title) ? (counts[section] === 1 ? title.toLocaleLowerCase().slice(0, -1) : title.toLocaleLowerCase()) : title;
+        return <span key={section}>{index ? " · " : ""}{counts[section]} {label}</span>;
       })}
     </p> : null}
     {feedWaiting ? <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{tx("Loading decisions…")}</p> : null}
     {feedView.kind === "error" ? <QueryErrorState error={feedView.error} onRetry={feedView.retry} /> : null}
     {!feedWaiting && feedView.kind !== "error" && currentItems.length === 0 && (
       staleItems.length || snoozedItems.length
-        ? <p className="py-8 text-center text-sm text-muted-foreground">{staleItems.length ? "No current cards. Stale cards are below." : "No archived cards. Snoozed cards are below."}</p>
-        : <EmptyState placement="upper" message={pendingItems.length ? tx("No open decisions match these filters.") : waitingOpen ? tx("Nothing is waiting.") : view === "mine" && feed.data?.waitingCount ? tx("You’re caught up. {{waitingCount}} {{value}} waiting.", { waitingCount: feed.data.waitingCount, value: feed.data.waitingCount === 1 ? "item is" : "items are" }) : EMPTY_VIEW_TEXT[view]} />
+        ? <p className="py-8 text-center text-sm text-muted-foreground">{staleItems.length ? tx("No current cards. Stale cards are below.") : tx("No archived cards. Snoozed cards are below.")}</p>
+        : <EmptyState placement="upper" message={pendingItems.length ? tx("No open decisions match these filters.") : waitingOpen ? tx("Nothing is waiting.") : view === "mine" && feed.data?.waitingCount ? feed.data.waitingCount === 1 ? tx("You’re caught up. 1 item is waiting.") : tx("You’re caught up. {{waitingCount}} items are waiting.", { waitingCount: feed.data.waitingCount }) : EMPTY_VIEW_TEXT[view]} />
     )}
     {groups.map(([label, items], index) => <div key={label} className="space-y-3" role={groupBy === "type" ? "group" : undefined} aria-label={groupBy === "type" ? NEEDS_YOU_SECTIONS[label as NeedsYouSection].title : undefined}>
       {groupBy === "type" ? index > 0 ? sectionHeading(label as NeedsYouSection) : null : label ? <h2 className="text-sm font-medium text-muted-foreground">{label}</h2> : null}

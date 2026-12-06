@@ -1,6 +1,7 @@
 import type { AiConnectionRouterSelection } from "@paperclipai/shared";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { uiText } from "../../i18n/ui-text";
 
 export function AiConnectionPoolRunDetails({ context }: { context: Record<string, unknown> | null }) {
   const selection = context?.aiRouterSelection as AiConnectionRouterSelection | undefined;

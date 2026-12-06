@@ -14,10 +14,10 @@ const amount = (value: number, unit: string | null) => unit === "USD"
   : `${usageNumber(value)}${unit ? ` ${unit}` : ""}`;
 
 function limitLabel(window: AiConnectionUsageLimit) {
-  const label = window.label.replace(/\b(\d+(?:\.\d+)?) hour limit\b/i, "$1h").replace(/\bweekly limit\b/i, "Weekly");
+  const label = window.label.replace(/\b(\d+(?:\.\d+)?) hour limit\b/i, "$1h").replace(/\bweekly limit\b/i, uiText("Weekly"));
   if (window.windowDurationSeconds == null) return label;
   const hours = window.windowDurationSeconds / 3600;
-  const period = hours === 168 ? uiText("Weekly") : `${usageNumber(hours)}h`;
+  const period = hours === 168 ? uiText("Weekly") : uiText("{{n}}h", { n: usageNumber(hours) });
   if (/\b(?:Primary|Secondary)$/.test(label)) return `${label} · ${period}`;
   if ((hours === 168 && /weekly/i.test(label)) || label.split(/[\s·()]+/).includes(period)) return label;
   return `${label} · ${period}`;

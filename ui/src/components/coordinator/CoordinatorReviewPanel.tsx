@@ -156,7 +156,7 @@ function CoordinatorReviewPanelContent({ companyId, item, artifact, agentMap, cu
     {exactHref ? artifact.kind === "attachment" ? <a href={exactHref} target="_blank" rel="noreferrer" className="flex max-w-full items-center gap-2 text-left text-sm text-muted-foreground hover:text-foreground">
       <span className="shrink-0">{tx("Open file")}</span><ArrowUpRight className="size-4 shrink-0" />
     </a> : <button type="button" onClick={() => onOpenTask(exactHref)} className="flex max-w-full items-center gap-2 text-left text-sm text-muted-foreground hover:text-foreground">
-      <span className="shrink-0">{`Open in ${artifact.kind === "approval" && !task ? "approvals" : artifact.kind === "document" && !ownDocument ? artifact.issueId : task?.identifier ?? "task"}`}</span><ArrowUpRight className="size-4 shrink-0" />
+      <span className="shrink-0">{artifact.kind === "approval" && !task ? uiText("Open in approvals") : uiText("Open in {{target}}", { target: artifact.kind === "document" && !ownDocument ? artifact.issueId : task?.identifier ?? uiText("task") })}</span><ArrowUpRight className="size-4 shrink-0" />
     </button> : null}
     {/* The card's own actions, pinned to the bottom of the artifact. */}
     {/* Only the buttons the card itself offers (UX1). */}
@@ -180,7 +180,7 @@ function DocumentArtifact({ issueId, documentKey, label, revisionId }: { issueId
   return <>
     {/* Say the title once (IA4): a body that opens with it already shows it. */}
     {doc.data?.body.trimStart().toLocaleLowerCase().startsWith(`# ${(doc.data.title ?? label).toLocaleLowerCase()}`) ? null : <h2 className="mb-4 text-lg font-medium">{doc.data?.title ?? label}</h2>}
-    {doc.isPending ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Loading {label.toLocaleLowerCase()}…</p>
+    {doc.isPending ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{tx("Loading")} {label.toLocaleLowerCase()}…</p>
       : doc.isError || !doc.data ? <p className="text-sm text-muted-foreground">{tx("This document couldn't be loaded. Open it in the task instead.")}</p>
       : <MarkdownBody>{doc.data.body}</MarkdownBody>}
   </>;
@@ -190,7 +190,7 @@ function ApprovalArtifact({ approvalId, title }: { approvalId: string; title: st
   const tx = useUiText();
   const approval = useQuery({ queryKey: queryKeys.approvals.detail(approvalId), queryFn: () => approvalsApi.get(approvalId) });
   return <>
-    <h2 className="mb-4 text-lg font-medium">{title ?? "Approval"}</h2>
+    <h2 className="mb-4 text-lg font-medium">{title ?? tx("Approval")}</h2>
     {approval.isPending ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{tx("Loading approval…")}</p>
       : approval.isError || !approval.data ? <p className="text-sm text-muted-foreground">{tx("This approval couldn't be loaded. Open it instead.")}</p>
       : <ApprovalPayloadRenderer type={approval.data.type} payload={approval.data.payload} hidePrimaryTitle />}

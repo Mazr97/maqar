@@ -775,8 +775,8 @@ function AttributionAvatar({
   via?: string | null;
 }) {
   const accessibleLabel = via
-    ? `${label}: ${actor.name} · via ${via}`
-    : `${label}: ${actor.name}`;
+    ? uiText("{{label}}: {{name}} · via {{via}}", { label: uiText(label), name: actor.name, via })
+    : `${uiText(label)}: ${actor.name}`;
   const testIdLabel = label.toLowerCase();
 
   return (
@@ -804,15 +804,13 @@ function AttributionAvatar({
           )}
           <div className="min-w-0">
             <div className="text-(length:--text-nano) font-medium uppercase leading-none text-background/70">
-              {label}
+              {uiText(label)}
             </div>
             <div className="max-w-48 truncate text-xs font-medium leading-4 text-background">
               {actor.name}
             </div>
             {via ? (
-              <div className="max-w-48 truncate text-(length:--text-nano) leading-3 text-background/60">
-                via {via}
-              </div>
+              <div className="max-w-48 truncate text-(length:--text-nano) leading-3 text-background/60">{uiText("via {{via}}", { via })}</div>
             ) : null}
           </div>
         </div>
@@ -1726,7 +1724,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
     onError: (error, runId) => {
       const failedRun = resolvedLinkedRuns.find((run) => run.runId === runId);
       pushToast(modelStillUnavailableToast(error, failedRun ? agentMap.get(failedRun.agentId) : undefined) ?? {
-        title: tx("Run retry failed"),
+        title: "Run retry failed",
         body: error instanceof Error ? error.message : tx("Unable to retry run"),
         tone: "error",
       });
@@ -3090,16 +3088,16 @@ function IssueDetailActivityTab({
                 ) : null}
                 {issueCostSummary.hasTokens ? (
                   <span>
-                    Tokens {formatTokens(issueCostSummary.totalTokens)}
+                    {tx("Tokens")} {formatTokens(issueCostSummary.totalTokens)}
                     {issueCostSummary.cached > 0
-                      ? ` (in ${formatTokens(issueCostSummary.input)}, out ${formatTokens(issueCostSummary.output)}, cached ${formatTokens(issueCostSummary.cached)})`
-                      : ` (in ${formatTokens(issueCostSummary.input)}, out ${formatTokens(issueCostSummary.output)})`}
+                      ? tx("(in {{tokens}}, out {{tokens2}}, cached {{tokens3}})", { tokens: formatTokens(issueCostSummary.input), tokens2: formatTokens(issueCostSummary.output), tokens3: formatTokens(issueCostSummary.cached) })
+                      : tx("(in {{tokens}}, out {{tokens2}})", { tokens: formatTokens(issueCostSummary.input), tokens2: formatTokens(issueCostSummary.output) })}
                   </span>
                 ) : null}
                 {issueCostSummary.hasRuntime ? (
                   <span>
-                    Runtime {formatDurationMs(issueCostSummary.runtimeMs)}
-                    {` (${issueCostSummary.runCount} run${issueCostSummary.runCount === 1 ? "" : "s"})`}
+                    {tx("Runtime")} {formatDurationMs(issueCostSummary.runtimeMs)}
+                    {(issueCostSummary.runCount === 1) ? tx("({{runCount}} run)", { runCount: issueCostSummary.runCount }) : tx("({{runCount}} runs)", { runCount: issueCostSummary.runCount })}
                   </span>
                 ) : null}
                 {!issueCostSummary.hasCost &&
@@ -3110,9 +3108,7 @@ function IssueDetailActivityTab({
               </div>
               {hasIssueTreeCost && issueTreeCostSummary ? (
                 <div className="flex flex-wrap gap-3">
-                  <span className="font-medium text-foreground">
-                    Including sub-tasks{" "}
-                    {(issueTreeCostSummary.costCents / 100).toLocaleString(
+                  <span className="font-medium text-foreground">{tx("Including sub-tasks {{localeString}}", { localeString: (issueTreeCostSummary.costCents / 100).toLocaleString(
                       undefined,
                       {
                         style: "currency",
@@ -3120,24 +3116,20 @@ function IssueDetailActivityTab({
                         minimumFractionDigits: 4,
                         maximumFractionDigits: 4,
                       },
-                    )}
-                  </span>
+                    ) })}</span>
                   <span>
-                    Tokens {formatTokens(issueTreeCostTokens)}
+                    {tx("Tokens")} {formatTokens(issueTreeCostTokens)}
                     {issueTreeCostSummary.cachedInputTokens > 0
-                      ? ` (in ${formatTokens(issueTreeCostSummary.inputTokens)}, out ${formatTokens(issueTreeCostSummary.outputTokens)}, cached ${formatTokens(issueTreeCostSummary.cachedInputTokens)})`
-                      : ` (in ${formatTokens(issueTreeCostSummary.inputTokens)}, out ${formatTokens(issueTreeCostSummary.outputTokens)})`}
+                      ? tx("(in {{tokens}}, out {{tokens2}}, cached {{tokens3}})", { tokens: formatTokens(issueTreeCostSummary.inputTokens), tokens2: formatTokens(issueTreeCostSummary.outputTokens), tokens3: formatTokens(issueTreeCostSummary.cachedInputTokens) })
+                      : tx("(in {{tokens}}, out {{tokens2}})", { tokens: formatTokens(issueTreeCostSummary.inputTokens), tokens2: formatTokens(issueTreeCostSummary.outputTokens) })}
                   </span>
                   {issueTreeCostSummary.runCount > 0 ? (
                     <span>
-                      Runtime {formatDurationMs(issueTreeCostSummary.runtimeMs)}
-                      {` (${issueTreeCostSummary.runCount} run${issueTreeCostSummary.runCount === 1 ? "" : "s"})`}
+                      {tx("Runtime")} {formatDurationMs(issueTreeCostSummary.runtimeMs)}
+                      {(issueTreeCostSummary.runCount === 1) ? tx("({{runCount}} run)", { runCount: issueTreeCostSummary.runCount }) : tx("({{runCount}} runs)", { runCount: issueTreeCostSummary.runCount })}
                     </span>
                   ) : null}
-                  <span>
-                    {issueTreeCostSummary.issueCount} task
-                    {issueTreeCostSummary.issueCount === 1 ? "" : "s"}
-                  </span>
+                  <span>{(issueTreeCostSummary.issueCount === 1) ? tx("{{issueCount}} task", { issueCount: issueTreeCostSummary.issueCount }) : tx("{{issueCount}} task s", { issueCount: issueTreeCostSummary.issueCount })}</span>
                 </div>
               ) : null}
             </div>
@@ -4839,7 +4831,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     onSuccess: (result) => {
       if (result.kind === "release" && result.hold.wakeFailures?.length) {
         setTreeControlWakeWarning(
-          tx("Pause released, but {{n}} {{value}} could not start. {{message}} Check the affected agents and try starting them again.", { n: result.hold.wakeFailures.length, value: result.hold.wakeFailures.length === 1 ? "task" : "tasks", message: result.hold.wakeFailures[0].message }),
+          result.hold.wakeFailures.length === 1 ? tx("Pause released, but 1 task could not start. {{message}} Check the affected agents and try starting them again.", { message: result.hold.wakeFailures[0].message }) : tx("Pause released, but {{n}} tasks could not start. {{message}} Check the affected agents and try starting them again.", { n: result.hold.wakeFailures.length, message: result.hold.wakeFailures[0].message }),
         );
       }
       setTreeControlOpen(false);
@@ -5409,7 +5401,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
             : interaction.kind === "request_checkbox_confirmation"
               ? tx("Selection confirmed")
               : skippedCount > 0
-                ? tx("Accepted {{createdCount}} draft{{value}} and skipped {{skippedCount}}", { createdCount, value: createdCount === 1 ? "" : "s", skippedCount })
+                ? createdCount === 1 ? tx("Accepted 1 draft and skipped {{skippedCount}}", { skippedCount }) : tx("Accepted {{createdCount}} drafts and skipped {{skippedCount}}", { createdCount, skippedCount })
                 : tx("Suggested tasks accepted"),
         tone: "success",
       });
@@ -5505,7 +5497,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       pushToast({
         title: complete
           ? tx("All verdicts applied")
-          : tx("Applied {{applied}} decision{{value}}", { applied, value: applied === 1 ? "" : "s" }),
+          : applied === 1 ? tx("Applied 1 decision") : tx("Applied {{applied}} decisions", { applied }),
         tone: "success",
       });
     },
@@ -7701,7 +7693,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       >
         <Paperclip className="h-3.5 w-3.5 mr-1.5" />
         {uploadAttachment.isPending || importMarkdownDocument.isPending ? (
-          "Uploading..."
+          tx("Uploading...")
         ) : (
           <>
             <span className="hidden sm:inline">{tx("Upload attachment")}</span>
@@ -8132,7 +8124,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                       ) : (
                         <Copy className="h-3 w-3" />
                       )}
-                      Copy as markdown
+                      {tx("Copy as markdown")}
                     </button>
                     {canArchiveFromInbox ? (
                       <button

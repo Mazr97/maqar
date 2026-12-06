@@ -228,9 +228,7 @@ export function TokensPanel({
             {tx("Issue a reusable token for an external client. Its name is also used as the client label.")}
           </p>
           <p className="text-xs text-muted-foreground">
-            Paperclip creates a fresh one-hour runtime token when an agent run starts, then revokes it when the
-            run ends. Codex can receive the same gateway through both an app connection and the managed-gateway
-            path, so one run may leave two revoked rows. These are audit history, not repeated manual tokens.
+            {tx("Paperclip creates a fresh one-hour runtime token when an agent run starts, then revokes it when the run ends. Codex can receive the same gateway through both an app connection and the managed-gateway path, so one run may leave two revoked rows. These are audit history, not repeated manual tokens.")}
           </p>
         </div>
         <Button size="sm" onClick={startIssuing}>
@@ -428,9 +426,7 @@ export function TokensPanel({
 
               {pageCount > 1 ? (
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs text-muted-foreground">
-                    Page {historyPage} of {pageCount} · {tokens.length} tokens
-                  </p>
+                  <p className="text-xs text-muted-foreground">{tx("Page {{historyPage}} of {{pageCount}} · {{length}} tokens", { historyPage, pageCount, length: tokens.length })}</p>
                   <div className="flex items-center gap-1">
                     <Button
                       variant="ghost"
@@ -464,8 +460,7 @@ export function TokensPanel({
             <div>
               <h3 className="text-sm font-semibold text-foreground">{tx("Revoke this token?")}</h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Any client using <span className="font-medium text-foreground">{confirmToken.name}</span> goes
-                silent immediately. This can’t be undone. Type the token name to confirm.
+                {tx("Any client using")} <span className="font-medium text-foreground">{confirmToken.name}</span> {tx("goes silent immediately. This can’t be undone. Type the token name to confirm.")}
               </p>
             </div>
             <Input

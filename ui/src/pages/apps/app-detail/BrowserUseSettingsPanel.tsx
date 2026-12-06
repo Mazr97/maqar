@@ -65,15 +65,13 @@ function CredentialSettings({
           onChange={(e) => setLimit(e.target.value)}
         />
         <p className="text-sm text-muted-foreground">
-          The agent can choose a lower limit. Paperclip also applies any
-          remaining hard budget limit.
+          {tx("The agent can choose a lower limit. Paperclip also applies any remaining hard budget limit.")}
         </p>
       </div>
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">{tx("Allowed saved profiles")}</legend>
         <p className="text-sm text-muted-foreground">
-          Fresh browsers are the default. Selected profiles let agents use their
-          saved website logins. Manage profiles in{" "}
+          {tx("Fresh browsers are the default. Selected profiles let agents use their saved website logins. Manage profiles in")}{" "}
           <a
             href="https://cloud.browser-use.com"
             target="_blank"
@@ -125,8 +123,7 @@ function CredentialSettings({
       ) : null}
       {save.error ? (
         <p role="alert" className="text-sm text-destructive">
-          Could not save browser settings. Check your credential access and try
-          again.
+          {tx("Could not save browser settings. Check your credential access and try again.")}
         </p>
       ) : null}
       {save.isSuccess && (
@@ -183,7 +180,7 @@ export function BrowserUseSettingsPanel({
           >
             {eligible.map((g, i) => (
               <option key={g.id} value={g.id}>
-                {g.kind === "user" ? tx("Personal") : tx("Shared")} credential {i + 1}
+                {g.kind === "user" ? tx("Personal") : tx("Shared")} {tx("credential")} {i + 1}
               </option>
             ))}
           </select>
@@ -197,8 +194,7 @@ export function BrowserUseSettingsPanel({
         />
       ) : (
         <p className="text-sm text-muted-foreground">
-          The credential owner or a shared connection manager can configure
-          saved profiles and cost limits.
+          {tx("The credential owner or a shared connection manager can configure saved profiles and cost limits.")}
         </p>
       )}
     </section>

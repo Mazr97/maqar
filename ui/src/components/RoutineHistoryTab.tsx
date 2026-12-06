@@ -246,8 +246,7 @@ export function RoutineHistoryTab({
               message={tx("No edits yet")}
             />
             <p className="text-center text-xs text-muted-foreground">
-              Revision 1 is the only history this routine has. Saving an edit creates the first
-              additional revision.
+              {tx("Revision 1 is the only history this routine has. Saving an edit creates the first additional revision.")}
             </p>
           </div>
         ) : (
@@ -339,13 +338,8 @@ function HistoricalPreviewBanner({
     <div className="rounded-md border border-amber-500/30 bg-amber-500/5 px-4 py-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
-          <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
-            Viewing revision {revisionNumber} (read-only)
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Restoring this revision creates a new revision {nextRevisionNumber} with the same content.
-            History stays append-only.
-          </p>
+          <p className="text-sm font-medium text-amber-800 dark:text-amber-200">{tx("Viewing revision {{revisionNumber}} (read-only)", { revisionNumber })}</p>
+          <p className="text-xs text-muted-foreground">{tx("Restoring this revision creates a new revision {{nextRevisionNumber}} with the same content. History stays append-only.", { nextRevisionNumber })}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={onReturn} disabled={pending}>
@@ -380,10 +374,7 @@ function ConflictBanner({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
           <p className="text-sm font-medium text-amber-800 dark:text-amber-200">{tx("Unsaved routine edits")}</p>
-          <p className="text-xs text-muted-foreground">
-            You changed {fieldsText} but haven&apos;t saved yet. Save or discard before previewing or
-            restoring an older revision.
-          </p>
+          <p className="text-xs text-muted-foreground">{tx("You changed {{fieldsText}} but haven't saved yet. Save or discard before previewing or restoring an older revision.", { fieldsText })}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={onDiscard}>
@@ -436,7 +427,7 @@ function RevisionList({
         <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">
           {tx("Revisions")}
         </p>
-        <span className="text-(length:--text-micro) text-muted-foreground">{totalRevisions} total</span>
+        <span className="text-(length:--text-micro) text-muted-foreground">{tx("{{totalRevisions}} total", { totalRevisions })}</span>
       </header>
       {revisions.map((revision) => {
         const isSelected = revision.id === selectedRevisionId;
@@ -464,7 +455,7 @@ function RevisionList({
             data-testid={`revision-row-${revision.revisionNumber}`}
           >
             <div className="flex items-center gap-2 text-sm font-medium">
-              <span>rev {revision.revisionNumber}</span>
+              <span>{tx("rev {{revisionNumber}}", { revisionNumber: revision.revisionNumber })}</span>
               {isCurrent && (
                 <Badge variant="outline" className="border-border px-1.5 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
                   {tx("Current")}
@@ -485,7 +476,7 @@ function RevisionList({
       })}
       {totalRevisions > revisions.length && !showOlder && (
         <Button variant="ghost" size="sm" className="w-full" onClick={onShowOlder}>
-          Show {totalRevisions - revisions.length} older…
+          {tx("Show")} {totalRevisions - revisions.length} {tx("older…")}
         </Button>
       )}
     </aside>
@@ -582,9 +573,9 @@ function RevisionPreview({
       <header className={`${cardWrapper} p-4 space-y-2`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 min-w-0">
-            <p className="text-sm font-medium">rev {revision.revisionNumber}</p>
+            <p className="text-sm font-medium">{tx("rev {{revisionNumber}}", { revisionNumber: revision.revisionNumber })}</p>
             <p className="text-xs text-muted-foreground truncate">
-              Saved {relativeTime(revision.createdAt)} by {getActorLabel(revision)}
+              {tx("Saved")} {relativeTime(revision.createdAt)} {tx("by")} {getActorLabel(revision)}
               {revision.changeSummary ? ` · ${revision.changeSummary}` : ""}
             </p>
           </div>
@@ -619,7 +610,7 @@ function RevisionPreview({
                 {row.value || <span className="text-muted-foreground">—</span>}
                 {row.differs && (
                   <Badge variant="outline" className="ml-2 border-amber-500/40 bg-amber-500/10 px-1.5 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-amber-800 dark:text-amber-200">
-                    differs from current
+                    {tx("differs from current")}
                   </Badge>
                 )}
               </p>
@@ -642,9 +633,7 @@ function RevisionPreview({
       </div>
 
       <div className={`${cardWrapper} p-3 space-y-2`}>
-        <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">
-          Triggers ({triggers.length})
-        </p>
+        <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">{tx("Triggers ({{length}})", { length: triggers.length })}</p>
         {triggers.length === 0 ? (
           <p className="text-sm text-muted-foreground">{tx("No triggers in this revision.")}</p>
         ) : (
@@ -668,23 +657,18 @@ function RevisionPreview({
           </ul>
         )}
         <p className="text-xs text-muted-foreground">
-          Webhook secrets are not stored in revisions. If a restored webhook trigger needs re-creation,
-          Paperclip mints fresh secret material at restore time.
+          {tx("Webhook secrets are not stored in revisions. If a restored webhook trigger needs re-creation, Paperclip mints fresh secret material at restore time.")}
         </p>
       </div>
 
       {snapshot.variables.length > 0 && (
         <div className={`${cardWrapper} p-3 space-y-2`}>
-          <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">
-            Variables ({snapshot.variables.length})
-          </p>
+          <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">{tx("Variables ({{length}})", { length: snapshot.variables.length })}</p>
           <ul className="divide-y divide-border">
             {snapshot.variables.map((variable) => (
               <li key={variable.name} className="py-2 flex items-center justify-between text-sm">
                 <span className="font-mono text-xs">{variable.name}</span>
-                <span className="text-xs text-muted-foreground">
-                  default: {formatVariableDefault(variable)}
-                </span>
+                <span className="text-xs text-muted-foreground">{tx("default: {{variable}}", { variable: formatVariableDefault(variable) })}</span>
               </li>
             ))}
           </ul>
@@ -723,12 +707,8 @@ function RestoreConfirmDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Restore revision {target.revisionNumber}?</DialogTitle>
-          <DialogDescription>
-            This creates a new revision {newRevisionNumber} with the same content as revision{" "}
-            {target.revisionNumber}. Revisions {target.revisionNumber}–{currentRevisionNumber} stay
-            in history and are not modified.
-          </DialogDescription>
+          <DialogTitle>{tx("Restore revision {{revisionNumber}}?", { revisionNumber: target.revisionNumber })}</DialogTitle>
+          <DialogDescription>{tx("This creates a new revision {{newRevisionNumber}} with the same content as revision {{revisionNumber}}. Revisions {{revisionNumber}}–{{currentRevisionNumber}} stay in history and are not modified.", { newRevisionNumber, revisionNumber: target.revisionNumber, currentRevisionNumber })}</DialogDescription>
         </DialogHeader>
         <ul className="space-y-2 text-sm">
           <li className="flex items-start gap-2">
@@ -738,7 +718,7 @@ function RestoreConfirmDialog({
           {envDiffCounts.total > 0 && (
             <li className="flex items-start gap-2">
               <span className="mt-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              Routine secrets will revert: {formatEnvDiffCounts(envDiffCounts)}.
+              {tx("Routine secrets will revert:")} {formatEnvDiffCounts(envDiffCounts)}.
             </li>
           )}
           <li className="flex items-start gap-2">
@@ -748,8 +728,7 @@ function RestoreConfirmDialog({
           {recreatedWebhookLabels.map((label) => (
             <li key={label} className="flex items-start gap-2 text-amber-800 dark:text-amber-200">
               <span className="mt-1 inline-block h-1.5 w-1.5 rounded-full bg-amber-400" />
-              The webhook trigger {label} will be recreated with a new URL and secret. Paperclip will
-              show the secret once after restore — copy it before closing.
+              {tx("The webhook trigger")} {label} {tx("will be recreated with a new URL and secret. Paperclip will show the secret once after restore — copy it before closing.")}
             </li>
           ))}
         </ul>
@@ -893,7 +872,7 @@ function RoutineRevisionDiffModal({
           {leftIsHistorical && left && (
             <Button onClick={() => onRestore(left)}>
               <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-              Restore rev {left.revisionNumber} as new revision
+              {tx("Restore rev")} {left.revisionNumber} {tx("as new revision")}
             </Button>
           )}
         </DialogFooter>
@@ -932,7 +911,7 @@ function RevisionPicker({
       >
         {revisions.map((revision) => (
           <option key={revision.id} value={revision.id}>
-            rev {revision.revisionNumber} — {relativeTime(revision.createdAt)}
+            {uiText("rev")} {revision.revisionNumber} — {relativeTime(revision.createdAt)}
             {revision.changeSummary ? ` • ${revision.changeSummary}` : ""}
           </option>
         ))}

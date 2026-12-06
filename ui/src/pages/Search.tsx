@@ -624,9 +624,9 @@ export function Search() {
             </div>
           ) : (
             <span className="truncate">
-              Try <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">status:todo</code>,{" "}
+              {tx("Try")} <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">status:todo</code>,{" "}
               <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">assignee:me</code>,{" "}
-              or <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">updated:&gt;7d</code>.
+              {tx("or")} <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">updated:&gt;7d</code>.
             </span>
           )}
         </div>
@@ -799,12 +799,11 @@ function SearchTabContent({
         ) : null}
         <ul className="space-y-1 text-xs text-muted-foreground">
           <li>
-            <span className="font-medium text-foreground">{tx("Identifier lookup:")}</span> type{" "}
-            <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">{tx("PAP-123")}</code> to jump straight to a task.
+            <span className="font-medium text-foreground">{tx("Identifier lookup:")}</span> {tx("type")}{" "}
+            <code className="rounded bg-muted px-1 py-0.5 text-(length:--text-micro)">{tx("PAP-123")}</code> {tx("to jump straight to a task.")}
           </li>
           <li>
-            <span className="font-medium text-foreground">{tx("Quoted phrases:")}</span> wrap a phrase in quotes to match the
-            exact sequence.
+            <span className="font-medium text-foreground">{tx("Quoted phrases:")}</span> {tx("wrap a phrase in quotes to match the exact sequence.")}
           </li>
           <li>
             <span className="font-medium text-foreground">⌘K:</span> reopens the command palette pre-seeded with your
@@ -822,8 +821,7 @@ function SearchTabContent({
         <AlertTriangle className="h-10 w-10 text-destructive" aria-hidden />
         <div className="text-base font-semibold">{tx("Couldn’t run that search")}</div>
         <p className="text-sm text-muted-foreground">
-          {status ? tx("The server returned {{status}}.", { status }) : tx("The request failed.")} Your input and filters are still here, so
-          you can retry or fall back to the Tasks filter.
+          {status ? tx("The server returned {{status}}.", { status }) : tx("The request failed.")} {tx("Your input and filters are still here, so you can retry or fall back to the Tasks filter.")}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-2">
           <Button onClick={refetch} variant="default" size="sm">
@@ -840,9 +838,7 @@ function SearchTabContent({
   if (isLoading) {
     return (
       <div className="flex flex-col gap-2 px-2 py-3 sm:px-4">
-        <div className="px-3 text-xs text-muted-foreground" data-testid="search-loading">
-          Searching for &ldquo;{trimmedQuery}&rdquo;…
-        </div>
+        <div className="px-3 text-xs text-muted-foreground" data-testid="search-loading">{tx("Searching for “{{trimmedQuery}}”…", { trimmedQuery })}</div>
         <div className="flex flex-col">
           <div className="px-3 py-2">
             <Skeleton className="h-3 w-24" />
@@ -868,11 +864,8 @@ function SearchTabContent({
     return (
       <div className="mx-auto flex w-full max-w-xl flex-col items-center justify-center gap-3 px-4 py-12 text-center">
         <FileQuestion className="h-10 w-10 text-muted-foreground" aria-hidden />
-        <div className="text-base font-semibold">No results for &ldquo;{trimmedQuery}&rdquo;</div>
-        <p className="text-sm text-muted-foreground">
-          We couldn’t find a match in {describeScope(scope).toLowerCase()}. Try widening the scope or rephrasing your
-          query.
-        </p>
+        <div className="text-base font-semibold">{tx("No results for “{{trimmedQuery}}”", { trimmedQuery })}</div>
+        <p className="text-sm text-muted-foreground">{tx("We couldn’t find a match in {{lowerCase}}. Try widening the scope or rephrasing your query.", { lowerCase: describeScope(scope).toLowerCase() })}</p>
         <div className="flex flex-wrap items-center justify-center gap-2">
           {scope !== "all" ? (
             <Button onClick={showAllScope} size="sm" variant="outline">
@@ -890,7 +883,7 @@ function SearchTabContent({
         <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground">
           <li>{tx("Try fewer tokens or a single distinctive term.")}</li>
           <li>
-            Use an identifier shortcut like <code className="rounded bg-muted px-1 py-0.5">{tx("PAP-123")}</code>.
+            {tx("Use an identifier shortcut like")} <code className="rounded bg-muted px-1 py-0.5">{tx("PAP-123")}</code>.
           </li>
           <li>{tx("Wrap multi-word phrases in quotes.")}</li>
         </ul>
@@ -905,13 +898,13 @@ function SearchTabContent({
       <div className="flex items-center justify-between py-2 text-(length:--text-micro) uppercase tracking-wide text-muted-foreground">
         <span>
           {allMatchTotal > totalResults
-            ? `${totalResults} of ${allMatchTotal} results`
+            ? tx("{{totalResults}} of {{allMatchTotal}} results", { totalResults, allMatchTotal })
             : totalResults === 1
-              ? "1 result"
+              ? tx("1 result")
               : `${totalResults} results`}
-          {` · sorted by ${sortLabel}`}
+          {tx("· sorted by {{sortLabel}}", { sortLabel })}
           {activeFilterCount > 0
-            ? ` · ${activeFilterCount} ${activeFilterCount === 1 ? "filter" : "filters"} active`
+            ? (activeFilterCount === 1) ? tx("· {{activeFilterCount}} filter active", { activeFilterCount }) : tx("· {{activeFilterCount}} filters active", { activeFilterCount })
             : ""}
         </span>
         {isFetching ? <span aria-live="polite" className="normal-case tracking-normal">{tx("Updating…")}</span> : null}

@@ -79,7 +79,7 @@ function MetricForm({ metric, primary }: { metric: ResponsibilityMetricView; pri
       // A number shows the bar's own meter toward its target; a percent shows its ring beside the value.
       if (metric.role !== "primary" || !primary || metric.display === "percent") return null;
       const reading = describeMetricReading(primary);
-      return <MetricMeter reading={reading} health={metric.health ?? "not_measured"} label={`${metric.title}, toward its bar`} />;
+      return <MetricMeter reading={reading} health={metric.health ?? "not_measured"} label={uiText("{{title}}, toward its bar", { title: metric.title })} />;
     }
   }
 }
@@ -345,14 +345,13 @@ export function ResponsibilityMetrics({
       <AlertDialog open={removing !== null} onOpenChange={(open) => { if (!open) setRemoving(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove “{removing?.title}”?</AlertDialogTitle>
+            <AlertDialogTitle>{tx("Remove “{{title}}”?", { title: removing?.title })}</AlertDialogTitle>
             <AlertDialogDescription>
-              It stops showing on this responsibility, and agents stop recording it. Its readings are kept. To choose other
-              metrics, talk the bar through with an agent.
+              {tx("It stops showing on this responsibility, and agents stop recording it. Its readings are kept. To choose other metrics, talk the bar through with an agent.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {remove.error ? (
-            <p role="alert" className="text-sm text-destructive">Couldn’t remove it. {describeError(remove.error).body}</p>
+            <p role="alert" className="text-sm text-destructive">{tx("Couldn’t remove it. {{body}}", { body: describeError(remove.error).body })}</p>
           ) : null}
           <AlertDialogFooter className="items-center sm:justify-between">
             <AlertDialogCancel>{tx("Keep it")}</AlertDialogCancel>

@@ -219,7 +219,7 @@ export function ResponsibilityPageLayout({
         />
         {viaProject ? (
           <p className="pb-2 pl-12 text-xs text-muted-foreground">
-            Here through{" "}
+            {tx("Here through")}{" "}
             <Link to={projectUrl(viaProject)} className="underline-offset-4 hover:underline">
               {viaProject.name}
             </Link>
@@ -436,29 +436,27 @@ export function ResponsibilityPageLayout({
         />
         {tasks.blocked > 0 ? (
           <p className="text-sm text-(--status-task-icon-blocked)">
-            {tasks.blocked === 1 ? "1 task is blocked." : `${tasks.blocked} tasks are blocked.`}
+            {tasks.blocked === 1 ? tx("1 task is blocked.") : tx("{{blocked}} tasks are blocked.", { blocked: tasks.blocked })}
           </p>
         ) : null}
         {tasks.open.length > 0 ? (
           <ul className="flex flex-col">{tasks.open.map(renderTask)}</ul>
         ) : (
           <p className="text-sm text-muted-foreground">
-            No open tasks. {isActive ? tx("Create one for an agent, or add a task you already have.") : tx("Add a task you already have.")}
+            {tx("No open tasks.")} {isActive ? tx("Create one for an agent, or add a task you already have.") : tx("Add a task you already have.")}
           </p>
         )}
         {tasks.done.length > 0 ? (
           <div className="flex flex-col gap-1">
             <Button size="sm" variant="ghost" className="w-fit" aria-expanded={showDone} onClick={() => setShowDone((value) => !value)}>
               <ChevronDown aria-hidden="true" className={cn("transition-transform", !showDone && "-rotate-90")} />
-              {showDone ? tx("Hide") : tx("Show")} {tasks.done.length} done
+              {showDone ? tx("Hide") : tx("Show")} {tasks.done.length} {tx("done")}
             </Button>
             {showDone ? <ul className="flex flex-col">{tasks.done.map(renderTask)}</ul> : null}
           </div>
         ) : null}
         {responsibility.tasksTruncated ? (
-          <p className="text-xs text-muted-foreground">
-            Showing the first {RESPONSIBILITY_DETAIL_TASK_LIMIT} tasks. The counts include all of them.
-          </p>
+          <p className="text-xs text-muted-foreground">{tx("Showing the first {{RESPONSIBILITY_DETAIL_TASK_LIMIT}} tasks. The counts include all of them.", { RESPONSIBILITY_DETAIL_TASK_LIMIT })}</p>
         ) : null}
       </section>
 

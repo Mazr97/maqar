@@ -563,7 +563,7 @@ export function ImportFromVaultDialog({
     if (importMutation.isPending) return;
     if (!force && step !== "result" && selection.size > 0 && !importResult) {
       const ok = window.confirm(
-        tx("Discard {{n}} pending import{{value}}?", { n: selection.size, value: selection.size === 1 ? "" : "s" }),
+        selection.size === 1 ? tx("Discard 1 pending import?") : tx("Discard {{n}} pending imports?", { n: selection.size }),
       );
       if (!ok) return;
     }
@@ -860,7 +860,7 @@ function SelectStep(props: SelectStepProps) {
               {eligible.map((vault) => (
                 <SelectItem key={vault.id} value={vault.id}>
                   {vault.displayName}
-                  {vault.isDefault ? " · default" : ""}
+                  {vault.isDefault ? tx("· default") : ""}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -901,8 +901,8 @@ function SelectStep(props: SelectStepProps) {
 
       {selectedNotVisible > 0 && (
         <p className="text-xs text-muted-foreground">
-          {selection.size} selected. {selectedNotVisible} {selectedNotVisible === 1 ? "is" : "are"}{" "}
-          hidden by this search.{" "}
+          {selection.size} {tx("selected.")} {selectedNotVisible} {selectedNotVisible === 1 ? "is" : "are"}{" "}
+          {tx("hidden by this search.")}{" "}
           <button
             type="button"
             className={linkClass}
@@ -936,7 +936,7 @@ function SelectStep(props: SelectStepProps) {
               disabled={selectableInLoaded.length === 0}
               data-testid="vault-select-all"
             />
-            <span className="min-w-0 flex-1 truncate">Secret in {vaultName}</span>
+            <span className="min-w-0 flex-1 truncate">{tx("Secret in {{vaultName}}", { vaultName })}</span>
             <span className="w-24">{tx("Last changed")}</span>
           </div>
           <ul className="divide-y divide-border" data-testid="vault-list">
@@ -991,7 +991,7 @@ function SelectStep(props: SelectStepProps) {
           {pageLoading && <SkeletonRows rows={4} />}
           {hasNextPage && (
             <div className="flex items-center justify-between gap-3 border-t border-border px-2 py-2 text-xs text-muted-foreground">
-              <span>{candidates.length} shown so far</span>
+              <span>{tx("{{length}} shown so far", { length: candidates.length })}</span>
               <Button
                 type="button"
                 variant="ghost"
@@ -1043,8 +1043,8 @@ function PreviewError({
       <p className="text-xs text-muted-foreground">
         {isPermission ? (
           <>
-            The role needs the <code className="font-mono">secretsmanager:ListSecrets</code>{" "}
-            permission.{" "}
+            {tx("The role needs the")} <code className="font-mono">secretsmanager:ListSecrets</code>{" "}
+            {tx("permission.")}{" "}
             <a
               href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awssecretsmanager.html"
               target="_blank"
@@ -1114,10 +1114,10 @@ function ReviewStep({
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
-            {importedCount} imported.{" "}
-            {skippedCount > 0 && `${skippedCount} already in Paperclip. `}
+            {importedCount} {tx("imported.")}{" "}
+            {skippedCount > 0 && tx("{{skippedCount}} already in Paperclip.", { skippedCount })}
             {failedCount > 0 &&
-              `${failedCount} could not be linked and ${failedCount === 1 ? "is" : "are"} listed below.`}
+              (failedCount === 1) ? tx("{{failedCount}} could not be linked and is listed below.", { failedCount }) : tx("{{failedCount}} could not be linked and are listed below.", { failedCount })}
           </span>
         </p>
       )}

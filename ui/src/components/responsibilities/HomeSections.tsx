@@ -52,10 +52,10 @@ export function AreaHeading({
   return (
     <div className="flex items-center justify-between gap-2">
       <h3 id={headingId} className="flex min-w-0 items-baseline gap-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-        <span className="truncate">{area ? area.title : "Not in an area"}</span>
+        <span className="truncate">{area ? area.title : tx("Not in an area")}</span>
         <span className="font-normal normal-case tabular-nums tracking-normal">{count}</span>
         {area?.status === "archived" ? (
-          <span className="font-normal normal-case tracking-normal">· Archived</span>
+          <span className="font-normal normal-case tracking-normal">{tx("· Archived")}</span>
         ) : null}
       </h3>
       {area ? (
@@ -104,7 +104,7 @@ export function OtherAreas({ areas, actions }: { areas: readonly AreaRef[]; acti
         onClick={() => setOpen((value) => !value)}
       >
         <ChevronDown aria-hidden="true" className={cn("transition-transform", !open && "-rotate-90")} />
-        {areas.length === 1 ? "1 more area in the company" : `${areas.length} more areas in the company`}
+        {areas.length === 1 ? tx("1 more area in the company") : tx("{{length}} more areas in the company", { length: areas.length })}
       </Button>
       {open ? (
         <div className="flex flex-col gap-1 pl-2">
@@ -143,7 +143,7 @@ export function OtherAreas({ areas, actions }: { areas: readonly AreaRef[]; acti
 function NewTaskButton({ text, onClick }: { text: string; onClick: () => void }) {
   const tx = useUiText();
   return (
-    <Button size="xs" variant="outline" className="shrink-0" onClick={onClick} aria-label={`New task for an agent: ${text}`}>
+    <Button size="xs" variant="outline" className="shrink-0" onClick={onClick} aria-label={tx("New task for an agent: {{text}}", { text })}>
       <SquarePen aria-hidden="true" />
       {tx("New task for an agent")}
     </Button>

@@ -8,6 +8,10 @@
   /* Native input outlines cross the thumb because the input is track-height. */
   outline: none;
 }
+/* Paperclip AR: in rtl the range starts at the right, so the fill grows leftwards. */
+[dir="rtl"] .composer-run-effort-range {
+  background: linear-gradient(to left, var(--tc-mode-ask) var(--fill), var(--muted) var(--fill));
+}
 
 .composer-run-effort-range::-webkit-slider-thumb {
   appearance: none;

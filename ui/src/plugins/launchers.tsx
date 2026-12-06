@@ -44,7 +44,7 @@ import {
   resolveRegisteredPluginComponent,
   type RegisteredPluginComponent,
 } from "./slots";
-import { useUiText } from "../i18n/ui-text";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 export type PluginLauncherContext = {
   companyId?: string | null;
@@ -423,9 +423,7 @@ class LauncherErrorBoundary extends Component<LauncherErrorBoundaryProps, Launch
   override render() {
     if (this.state.hasError) {
       return (
-        <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-          {this.props.launcher.pluginDisplayName}: failed to render
-        </div>
+        <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{uiText("{{pluginDisplayName}}: failed to render", { pluginDisplayName: this.props.launcher.pluginDisplayName })}</div>
       );
     }
     return this.props.children;
@@ -462,9 +460,7 @@ function LauncherRenderContent({
     }
 
     return (
-      <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-        {instance.launcher.pluginDisplayName}: could not resolve launcher target "{instance.launcher.action.target}".
-      </div>
+      <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{uiText("{{pluginDisplayName}}: could not resolve launcher target \"{{target}}\".", { pluginDisplayName: instance.launcher.pluginDisplayName, target: instance.launcher.action.target })}</div>
     );
   }
 

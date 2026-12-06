@@ -44,8 +44,8 @@ export function GrokBotSetupContent(p: GrokBotSetupContentProps) {
     <div className="min-h-0 space-y-6 overflow-y-auto px-6 pb-6 pt-8 sm:px-8">
       <div className="space-y-3 pr-5">
         <AdapterMark type="grok_bot" className="size-10" />
-        <DialogTitle className="text-xl font-semibold tracking-tight">{ready ? "Your Grok Bot is connected" : "Connect your Grok Bot"}</DialogTitle>
-        <DialogDescription className="text-sm leading-relaxed">{ready ? `${p.details.botName} can receive assignments and work with ${p.companyName}.` : `Bring an existing Bot into ${p.companyName}. It continues to run in Grok Bot.`}</DialogDescription>
+        <DialogTitle className="text-xl font-semibold tracking-tight">{ready ? tx("Your Grok Bot is connected") : tx("Connect your Grok Bot")}</DialogTitle>
+        <DialogDescription className="text-sm leading-relaxed">{ready ? tx("{{botName}} can receive assignments and work with {{companyName}}.", { botName: p.details.botName, companyName: p.companyName }) : tx("Bring an existing Bot into {{companyName}}. It continues to run in Grok Bot.", { companyName: p.companyName })}</DialogDescription>
       </div>
       <ol aria-label={tx("Grok Bot setup")} className="grid grid-cols-4 gap-2 text-xs text-muted-foreground">
         {steps.map((label, index) => <li key={label} aria-current={p.step === index ? "step" : undefined} className={p.step === index ? "font-medium text-foreground" : ""}>{index + 1}. {label}</li>)}
@@ -66,11 +66,11 @@ export function GrokBotSetupContent(p: GrokBotSetupContentProps) {
             <label htmlFor={pairingCodeId}>{tx("One-use pairing code")}</label>
             <div className="flex items-center gap-2">
               <Input id={pairingCodeId} value={p.pairing.pairingCode} readOnly type="password" autoComplete="off" />
-              <CopyText text={p.pairing.pairingCode} ariaLabel="Copy pairing code" className={buttonVariants({ variant: "outline", size: "sm" })}>{tx("Copy code")}</CopyText>
+              <CopyText text={p.pairing.pairingCode} ariaLabel={tx("Copy pairing code")} className={buttonVariants({ variant: "outline", size: "sm" })}>{tx("Copy code")}</CopyText>
             </div>
-            <p className="text-xs text-muted-foreground">Copy this code into Paperclip’s authorization page. Do not paste it into Bot chat. Expires {new Date(p.pairing.expiresAt).toLocaleTimeString()}.</p>
+            <p className="text-xs text-muted-foreground">{tx("Copy this code into Paperclip’s authorization page. Do not paste it into Bot chat. Expires {{localeTimeString}}.", { localeTimeString: new Date(p.pairing.expiresAt).toLocaleTimeString() })}</p>
           </div>}
-          <p role="status" aria-live="polite" className="text-muted-foreground">{binding?.connected ? "Agent access connected." : "Watching for authorization. This connection works as the named agent."}</p>
+          <p role="status" aria-live="polite" className="text-muted-foreground">{binding?.connected ? tx("Agent access connected.") : tx("Watching for authorization. This connection works as the named agent.")}</p>
           <p className="text-xs text-muted-foreground">{tx("Grok plugins are account-wide. Linking one Bot does not isolate its credentials from other Bots on your account.")}</p>
         </div>}
         {p.step === 2 && <div className="space-y-4 text-sm">
@@ -84,8 +84,8 @@ export function GrokBotSetupContent(p: GrokBotSetupContentProps) {
           <p className="text-xs text-muted-foreground">{tx("Copy these fields directly from Grok into Paperclip. Credentials are stored securely and are never included in instructions.")}</p>
         </div>}
         {p.step === 3 && <section aria-label={tx("Grok connection checks")} className="space-y-4 text-sm">
-          {[{ label: "Assignment delivered", done: delivered }, { label: "Reply received", done: replied }].map(check => <p key={check.label} className="flex items-center gap-3">{check.done ? <Check className="size-4" /> : pending ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" /> : <Circle className="size-4 text-muted-foreground" />}{check.label}<span className="text-muted-foreground">{check.done ? "Complete" : "Waiting"}</span></p>)}
-          <p role="status" aria-live="polite" className="text-muted-foreground">{routine?.recoveryNeeded ? "Recovery needed. Inspect Grok’s activity in this agent’s configuration before another delivery." : ready ? "Both directions verified. Your Bot is ready for tasks." : replied ? "Both directions verified. Paperclip is finishing agent setup." : exchange?.status === "rejected" ? "The routine rejected delivery. Check its URL and key, then try again." : delivered ? "The routine accepted delivery. Waiting for an authenticated reply to Paperclip." : "Send a harmless challenge. This creates no task."}</p>
+          {[{ label: tx("Assignment delivered"), done: delivered }, { label: tx("Reply received"), done: replied }].map(check => <p key={check.label} className="flex items-center gap-3">{check.done ? <Check className="size-4" /> : pending ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" /> : <Circle className="size-4 text-muted-foreground" />}{check.label}<span className="text-muted-foreground">{check.done ? tx("Complete") : tx("Waiting")}</span></p>)}
+          <p role="status" aria-live="polite" className="text-muted-foreground">{routine?.recoveryNeeded ? tx("Recovery needed. Inspect Grok’s activity in this agent’s configuration before another delivery.") : ready ? tx("Both directions verified. Your Bot is ready for tasks.") : replied ? tx("Both directions verified. Paperclip is finishing agent setup.") : exchange?.status === "rejected" ? tx("The routine rejected delivery. Check its URL and key, then try again.") : delivered ? tx("The routine accepted delivery. Waiting for an authenticated reply to Paperclip.") : tx("Send a harmless challenge. This creates no task.")}</p>
           <p className="text-xs text-muted-foreground">{tx("Grok runs externally. Usage and spending are not reported. Paperclip contact does not prove the Bot is continuously available.")}</p>
         </section>}
       </>}

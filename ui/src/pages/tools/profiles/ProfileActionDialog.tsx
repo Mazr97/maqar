@@ -37,7 +37,7 @@ export function ProfileActionDialog({
   const copy = {
     archive: {
       title: tx("Archive profile"),
-      body: tx("This profile stops applying to {{appliesToAgentCount}} {{value}}. You can restore it later.", { appliesToAgentCount: profile.summary.appliesToAgentCount, value: profile.summary.appliesToAgentCount === 1 ? "agent" : "agents" }),
+      body: profile.summary.appliesToAgentCount === 1 ? tx("This profile stops applying to 1 agent. You can restore it later.") : tx("This profile stops applying to {{appliesToAgentCount}} agents. You can restore it later.", { appliesToAgentCount: profile.summary.appliesToAgentCount }),
       confirm: tx("Archive"),
       action: onArchive,
     },
@@ -51,7 +51,7 @@ export function ProfileActionDialog({
       title: tx("Delete profile"),
       body: defaultDeleteBlocked
         ? tx("This profile is the organization default. Reassign the organization default to another profile before deleting it.")
-        : tx("This permanently deletes the profile and removes {{assignmentCount}} {{value}}.", { assignmentCount: profile.summary.assignmentCount, value: profile.summary.assignmentCount === 1 ? "assignment" : "assignments" }),
+        : profile.summary.assignmentCount === 1 ? tx("This permanently deletes the profile and removes 1 assignment.") : tx("This permanently deletes the profile and removes {{assignmentCount}} assignments.", { assignmentCount: profile.summary.assignmentCount }),
       confirm: tx("Delete"),
       action: onDelete,
     },

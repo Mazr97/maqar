@@ -130,7 +130,7 @@ export function AttentionAudienceLine({
       <div className={base} data-attention-audience="other">
         <Badge variant="outline" data-attention-for-user={description.userId}>
           <UserRound aria-hidden="true" />
-          For @{name}
+          {tx("For @")}{name}
         </Badge>
         {responders ? <span data-attention-responders>{responders}</span> : null}
       </div>
@@ -208,7 +208,7 @@ export function AttentionReceiptList({
             <div className="min-w-0 flex-1 space-y-0.5">
               <p className="font-medium text-foreground">{attentionReceiptLine(receipt, userLabelMap)}</p>
               {receipt.title ? <p className="truncate text-muted-foreground">{receipt.title}</p> : null}
-              {receipt.reason ? <p className="text-muted-foreground">Reason: {receipt.reason}</p> : null}
+              {receipt.reason ? <p className="text-muted-foreground">{tx("Reason: {{reason}}", { reason: receipt.reason })}</p> : null}
               <p className="text-xs text-muted-foreground">
                 {receipt.issue?.identifier ? `${receipt.issue.identifier} · ` : null}
                 <time dateTime={receipt.createdAt}>{timeAgo(receipt.createdAt)}</time>

@@ -61,7 +61,7 @@ export function DecisionModelSettingsView({ settings, choices, saving, testing, 
     {draft.connectionId && !selected && <p role="status" className="text-sm text-muted-foreground">{tx("The saved connection is unavailable to you. Disable decisions or choose another connection.")}</p>}
     <div className="flex flex-wrap items-center gap-3">
       <Button variant="outline" size="sm" onClick={onAdd} disabled={saving || testing}>{tx("Add connection")}</Button>
-      {selected && <Link to={`/apps/${selected.id}/permissions`} className="text-sm underline underline-offset-4">{selected.status === "connected" ? "Manage connection" : "Reconnect connection"}</Link>}
+      {selected && <Link to={`/apps/${selected.id}/permissions`} className="text-sm underline underline-offset-4">{selected.status === "connected" ? tx("Manage connection") : tx("Reconnect connection")}</Link>}
     </div>
     {draft.connectionId && <fieldset disabled={saving || testing} className="space-y-4">
       <ToggleField label={tx("Enable decisions")} checked={draft.enabled} onChange={enabled => setDraft(value => ({ ...value, enabled }))} />
@@ -75,7 +75,7 @@ export function DecisionModelSettingsView({ settings, choices, saving, testing, 
     {!dirty && result?.status === "succeeded" && <div role="status" className="space-y-2 text-sm">
       <p className="font-medium">{tx("Decision model is working")}</p>
       <dl className="grid grid-cols-2 gap-2">{Object.entries(result.answers).map(([name, answer]) => <div key={name}>
-        <dt className="text-muted-foreground">{name === "billing" ? "Billing problem" : name === "team" ? "Assigned team" : "Disruption score"}</dt>
+        <dt className="text-muted-foreground">{name === "billing" ? tx("Billing problem") : name === "team" ? tx("Assigned team") : tx("Disruption score")}</dt>
         <dd className="font-mono">{answer.type === "boolean" ? `${Math.round(answer.probability * 100)}%` : answer.type === "choice" ? answer.choice : `${answer.score.toFixed(2)} / 2`}</dd>
       </div>)}</dl>
       <p className="text-xs text-muted-foreground">{tx("Usage was recorded. Test answers are not saved.")}</p>
@@ -83,7 +83,7 @@ export function DecisionModelSettingsView({ settings, choices, saving, testing, 
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="space-y-1">
         <Button variant="outline" size="sm" disabled={!settings.enabled || dirty || saving || testing || selected?.status !== "connected"} onClick={onTest}>{testing ? tx("Running test…") : tx("Run test")}</Button>
-        <p className="text-xs text-muted-foreground">{dirty ? "Save changes before testing." : "Runs a small sample with an API charge."}</p>
+        <p className="text-xs text-muted-foreground">{dirty ? tx("Save changes before testing.") : tx("Runs a small sample with an API charge.")}</p>
       </div>
       {dirty && <Button onClick={() => onSave(draft)} disabled={saving || testing || (draft.enabled && selected?.status !== "connected")}>{saving ? tx("Saving…") : tx("Save decision model")}</Button>}
     </div>

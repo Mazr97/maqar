@@ -3,13 +3,13 @@ import type { AttentionItem, AttentionProviderLimit } from "@paperclipai/shared"
 import { Link } from "@/lib/router";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/utils";
-import { useUiText } from "../../i18n/ui-text";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 function RetryStatus({ limit }: { limit: AttentionProviderLimit }) {
   if (limit.state === "needs_retry") return "Needs retry";
   if (limit.state === "retry_requested") return "Retry requested";
-  return <>Retry scheduled
-    {limit.retryAt && <> for <time dateTime={limit.retryAt}>{formatDateTime(limit.retryAt)}</time></>}
+  return <>{uiText("Retry scheduled")}
+    {limit.retryAt && <> {uiText("for")} <time dateTime={limit.retryAt}>{formatDateTime(limit.retryAt)}</time></>}
   </>;
 }
 
@@ -26,7 +26,7 @@ export function InboxLimitCards({ items, renderCard }: {
     if (!grouped.has(item)) return renderCard(item);
     if (item !== chains[0]) return null;
     return <details key="usage-limits" className="coordinator-decision-card">
-      <summary className="cursor-pointer font-medium">{taskCount} tasks hit usage limits</summary>
+      <summary className="cursor-pointer font-medium">{uiText("{{taskCount}} tasks hit usage limits", { taskCount })}</summary>
       <div className="mt-3 space-y-3">{chains.map(renderCard)}</div>
     </details>;
   });
@@ -45,7 +45,7 @@ export function InboxProviderLimit({ item, evidence }: { item: AttentionItem; ev
         : tx("Reset time unknown")}</p>
       <div className="flex flex-wrap items-center gap-3">
         {state.state === "needs_retry" && <Button size="sm" asChild><Link to={task.href!}>{tx("Open task to retry")}</Link></Button>}
-        <Link to={`/agents/${state.agentId}/runs/${state.runId}`} className="text-sm underline">{state.agentName} run log</Link>
+        <Link to={`/agents/${state.agentId}/runs/${state.runId}`} className="text-sm underline">{tx("{{agentName}} run log", { agentName: state.agentName })}</Link>
       </div>
     </div>;
   }
@@ -62,12 +62,12 @@ export function InboxProviderLimit({ item, evidence }: { item: AttentionItem; ev
   return <div className="space-y-3">
     <h2>{title}</h2>
     {state.resetAt && <p className="text-sm text-muted-foreground">{tx("Provider reset at")}{" "}<time dateTime={state.resetAt}>{formatDateTime(state.resetAt)}</time>.</p>}
-    {scheduled.length > 0 && <p className="text-sm text-muted-foreground">Retry scheduled for {scheduled.length} {taskLabel(scheduled.length)}
-      {sharedRetryAt && <> at <time dateTime={sharedRetryAt}>{formatDateTime(sharedRetryAt)}</time></>}.
+    {scheduled.length > 0 && <p className="text-sm text-muted-foreground">{tx("Retry scheduled for")} {scheduled.length} {taskLabel(scheduled.length)}
+      {sharedRetryAt && <> {tx("at")} <time dateTime={sharedRetryAt}>{formatDateTime(sharedRetryAt)}</time></>}.
     </p>}
     {!scheduled.length && !manual.length && <p className="text-sm text-muted-foreground">{tx("Retry requested. Waiting for work to resume.")}</p>}
     {manual.length > 0 && <p className="text-sm text-muted-foreground">{tx("Open the affected task to retry it when capacity is available.")}</p>}
-    <details><summary className="cursor-pointer text-sm">View {tasks.length} {taskLabel(tasks.length)}</summary>
+    <details><summary className="cursor-pointer text-sm">{tx("View {{length}} {{taskLabel}}", { length: tasks.length, taskLabel: taskLabel(tasks.length) })}</summary>
       <ul className="mt-2 space-y-2">{tasks.map(member => {
         const task = member.relatedIssue!;
         const limit = member.providerLimit!;

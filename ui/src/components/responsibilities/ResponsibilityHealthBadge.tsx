@@ -39,7 +39,7 @@ export function ResponsibilityHealthBadge({
       title={overridden ? tx("Set by hand") : undefined}
     >
       {label ?? RESPONSIBILITY_HEALTH_LABEL[health]}
-      {overridden ? <span className="sr-only"> (set by hand)</span> : null}
+      {overridden ? <span className="sr-only"> {tx("(set by hand)")}</span> : null}
     </span>
   );
 }

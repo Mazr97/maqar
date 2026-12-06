@@ -117,7 +117,7 @@ function ServicePicker({ onContinue, onCancel, initial = GOOGLE_WORKSPACE_DEFAUL
       <GoogleWorkspaceServiceFields value={selection} onChange={setSelection} />
       <p className="text-sm text-muted-foreground">
         <a href={GOOGLE_WORKSPACE_PRIVACY_POLICY_URL} target="_blank" rel="noopener noreferrer" className="underline">
-          Read our privacy policy, including how we meet Google's Limited Use requirements<span className="sr-only"> (opens in a new tab)</span>
+          {tx("Read our privacy policy, including how we meet Google's Limited Use requirements")}<span className="sr-only"> {tx("(opens in a new tab)")}</span>
         </a>
       </p>
       {empty && <p role="status" className="text-xs text-muted-foreground">{tx("Select at least one service to continue.")}</p>}

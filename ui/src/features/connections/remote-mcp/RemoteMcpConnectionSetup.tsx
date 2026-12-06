@@ -19,7 +19,7 @@ import type { RemoteMcpProvider } from "./providers";
 import type { RemoteMcpSetupActions, RemoteMcpSetupState } from "./types";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
-import { useUiText } from "../../../i18n/ui-text";
+import { useUiText, uiText } from "../../../i18n/ui-text";
 
 /**
  * PAP-659 C0: the connect path is one screen. `access` is still a real screen,
@@ -33,7 +33,7 @@ const selectClass = "h-9 w-full rounded-md border border-input bg-background px-
 function FieldHelp({ label, children }: { label: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return <Tooltip open={open} onOpenChange={setOpen}>
-    <TooltipTrigger asChild><button type="button" aria-label={`Help with ${label}`} onClick={() => setOpen(!open)} className="rounded-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><HelpCircle className="size-4" /></button></TooltipTrigger>
+    <TooltipTrigger asChild><button type="button" aria-label={uiText("Help with {{label}}", { label })} onClick={() => setOpen(!open)} className="rounded-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><HelpCircle className="size-4" /></button></TooltipTrigger>
     <TooltipContent className={cn("max-w-xs", ANALYTICS_MASK_CLASS)}>{children}</TooltipContent>
   </Tooltip>;
 }
@@ -70,7 +70,7 @@ export function RemoteMcpConnectionSetup({ provider, state: s, actions: a, agent
   const change = (patch: Partial<RemoteMcpSetupState>) => a.edit(patch);
   const external = (purpose: Parameters<typeof a.openProvider>[0], text: string) => <Button type="button" variant="link" className="h-auto p-0 text-sm text-current underline" onClick={() => a.openProvider(purpose)}>{text}<ExternalLink className="size-3.5" aria-hidden="true" /></Button>;
   const boundary = <InlineBanner compact>
-    Paperclip controls access to the tools listed here. App and action permissions inside these tools are managed in {external("manage", provider.name)}.
+    {tx("Paperclip controls access to the tools listed here. App and action permissions inside these tools are managed in")} {external("manage", provider.name)}.
   </InlineBanner>;
   const footer = (children: ReactNode) => <SetupWizardFooter onSaveExit={a.saveExit} disabled={busy}>{children}</SetupWizardFooter>;
 
@@ -137,7 +137,7 @@ export function RemoteMcpConnectionSetup({ provider, state: s, actions: a, agent
       subtitle={currentStep >= 0 && !s.setupComplete ? tx("Paperclip will use {{name}} on your behalf.", { name: provider.name }) : s.step === "draft" ? tx("Your {{name}} setup is ready to resume.", { name: provider.name }) : s.step === "permissions" ? `Connected${s.identity ? ` as ${s.identity}` : ""} · ${s.tools.length} actions available` : tx("Manage this {{name}} connection.", { name: provider.name })}
       step={currentStep >= 0 && !s.setupComplete ? "key" : "gallery"} activeIndex={currentStep} labels={steps.map(() => "Connect")} onCancel={busy || s.step === "management" || s.step === "permissions" || s.step === "draft" ? undefined : onCancel ?? a.saveExit} />
     <main className="space-y-6">
-        {upstreamServiceName && <InlineBanner compact>{provider.name} handles the connection and requests to {upstreamServiceName}. {provider.id === "composio" ? tx("After connecting this account, sign in to the app in Composio.") : tx("Manage app sign-in in the provider, then refresh your gateway here.")}</InlineBanner>}
+        {upstreamServiceName && <InlineBanner compact>{provider.name} {tx("handles the connection and requests to")} {upstreamServiceName}. {provider.id === "composio" ? tx("After connecting this account, sign in to the app in Composio.") : tx("Manage app sign-in in the provider, then refresh your gateway here.")}</InlineBanner>}
         {s.notice && <p role="status" className="text-sm text-muted-foreground">{s.notice}</p>}
 
         {s.step === "access" && <AccessStepContent agents={agents} lockedAgentId={lockedAgentId} authKind="oauth" grantKinds={fixedGrantKind ? [fixedGrantKind] : undefined} grantKind={s.grantKind} setGrantKind={(grantKind) => { if (grantKind !== "agent") change({ grantKind }); }}
@@ -165,7 +165,7 @@ export function RemoteMcpConnectionSetup({ provider, state: s, actions: a, agent
             <div role="status"><InlineBanner title={tx("Finish signing in to {{name}}", { name: provider.name })}>
               {tx("Complete sign-in in the provider window, then return here. Paperclip is waiting for confirmation.")}
             </InlineBanner></div>
-            <p className="text-sm text-muted-foreground">If a window did not open, {authorizationUrl ? <a className="text-current underline" href={authorizationUrl} onClick={() => a.openProvider("sign_in")} target="_blank" rel="noopener noreferrer">open sign-in again</a> : external("sign_in", "open sign-in again")}.</p>
+            <p className="text-sm text-muted-foreground">{tx("If a window did not open,")} {authorizationUrl ? <a className="text-current underline" href={authorizationUrl} onClick={() => a.openProvider("sign_in")} target="_blank" rel="noopener noreferrer">open sign-in again</a> : external("sign_in", "open sign-in again")}.</p>
             {footer(<><Button variant="outline" onClick={a.cancelConnect}>{tx("Cancel sign-in")}</Button><Button disabled>{tx("Waiting for sign-in")}</Button></>)}
           </> : <form className="space-y-6" onSubmit={(event) => { event.preventDefault(); a.connect(); }}>
             {error && <div role="alert"><InlineBanner tone="danger" title={error.title}>{error.body}</InlineBanner></div>}
@@ -181,13 +181,13 @@ export function RemoteMcpConnectionSetup({ provider, state: s, actions: a, agent
                   <div className="space-y-2"><Label htmlFor={`${uid}-auth`}>{tx("Sign-in method")}</Label><select id={`${uid}-auth`} className={selectClass} value={s.auth} onChange={(event) => change({ auth: event.target.value as RemoteMcpSetupState["auth"] })}>
                     {provider.supportsBrowserAuth && <option value="auto">{tx("Automatic (sign in if required)")}</option>}<option value="bearer">{tx("Bearer token")}</option><option value="headers">{tx("Custom headers")}</option><option value="none">{tx("No additional authentication")}</option>
                   </select></div>
-                  {s.auth === "bearer" && <div className="space-y-2"><div className="flex items-center gap-2"><Label htmlFor={`${uid}-token`}>{tx("Bearer token")}</Label><FieldHelp label="bearer token">{tx("Paste the token only, without the word Bearer. It is kept in the connection’s credentials.")}</FieldHelp></div><Input id={`${uid}-token`} type="password" autoComplete="off" value={s.token} onChange={(event) => change({ token: event.target.value })} /></div>}
+                  {s.auth === "bearer" && <div className="space-y-2"><div className="flex items-center gap-2"><Label htmlFor={`${uid}-token`}>{tx("Bearer token")}</Label><FieldHelp label={tx("bearer token")}>{tx("Paste the token only, without the word Bearer. It is kept in the connection’s credentials.")}</FieldHelp></div><Input id={`${uid}-token`} type="password" autoComplete="off" value={s.token} onChange={(event) => change({ token: event.target.value })} /></div>}
                   {(s.auth === "bearer" || s.auth === "headers") && <div className="space-y-3">
-                    <p className="text-sm font-medium">{s.auth === "bearer" ? "Additional headers" : "Headers"}</p>
+                    <p className="text-sm font-medium">{s.auth === "bearer" ? tx("Additional headers") : tx("Headers")}</p>
                     {s.headers.map((header, index) => <div key={header.id} className="flex flex-wrap items-end gap-2">
-                      <div className="min-w-0 flex-1 space-y-2"><Label htmlFor={`${uid}-${header.id}-name`}>Header {index + 1} name</Label><Input id={`${uid}-${header.id}-name`} value={header.name} placeholder={provider.id === "arcade" ? "Arcade-User-ID" : "Header name"} onChange={(event) => change({ headers: s.headers.map((h) => h.id === header.id ? { ...h, name: event.target.value } : h) })} /></div>
-                      <div className="min-w-0 flex-1 space-y-2"><Label htmlFor={`${uid}-${header.id}-value`}>Header {index + 1} value</Label><Input id={`${uid}-${header.id}-value`} type="password" autoComplete="off" value={header.value} onChange={(event) => change({ headers: s.headers.map((h) => h.id === header.id ? { ...h, value: event.target.value } : h) })} /></div>
-                      <Button type="button" variant="ghost" size="icon" aria-label={`Remove header ${index + 1}`} onClick={() => change({ headers: s.headers.filter((h) => h.id !== header.id) })}><Trash2 className="size-4" /></Button>
+                      <div className="min-w-0 flex-1 space-y-2"><Label htmlFor={`${uid}-${header.id}-name`}>{tx("Header")} {index + 1} {tx("name")}</Label><Input id={`${uid}-${header.id}-name`} value={header.name} placeholder={provider.id === "arcade" ? tx("Arcade-User-ID") : tx("Header name")} onChange={(event) => change({ headers: s.headers.map((h) => h.id === header.id ? { ...h, name: event.target.value } : h) })} /></div>
+                      <div className="min-w-0 flex-1 space-y-2"><Label htmlFor={`${uid}-${header.id}-value`}>{tx("Header")} {index + 1} {tx("value")}</Label><Input id={`${uid}-${header.id}-value`} type="password" autoComplete="off" value={header.value} onChange={(event) => change({ headers: s.headers.map((h) => h.id === header.id ? { ...h, value: event.target.value } : h) })} /></div>
+                      <Button type="button" variant="ghost" size="icon" aria-label={tx("Remove header {{index}}", { index: index + 1 })} onClick={() => change({ headers: s.headers.filter((h) => h.id !== header.id) })}><Trash2 className="size-4" /></Button>
                     </div>)}
                     <Button type="button" variant="outline" size="sm" onClick={() => change({ headers: [...s.headers, { id: crypto.randomUUID(), name: "", value: "" }] })}><Plus className="size-4" />{tx("Add header")}</Button>
                   </div>}
@@ -195,14 +195,14 @@ export function RemoteMcpConnectionSetup({ provider, state: s, actions: a, agent
             </fieldset>
             {additionalSettings}
             {busy && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="size-4 animate-spin motion-reduce:animate-none" />{tx("Connecting and discovering tools…")}</p>}
-            {footer(<>{s.setupComplete ? <Button type="button" variant="outline" disabled={busy} onClick={a.finish}>{tx("Back")}</Button> : <span />}<Button type="submit" disabled={busy || !s.url.trim() || !settingsValid}>{busy ? tx("Connecting…") : error || s.connectStatus === "cancelled" ? tx("Try again") : `Connect ${provider.name}`}</Button></>)}
+            {footer(<>{s.setupComplete ? <Button type="button" variant="outline" disabled={busy} onClick={a.finish}>{tx("Back")}</Button> : <span />}<Button type="submit" disabled={busy || !s.url.trim() || !settingsValid}>{busy ? tx("Connecting…") : error || s.connectStatus === "cancelled" ? tx("Try again") : tx("Connect {{name}}", { name: provider.name })}</Button></>)}
           </form>}
         </>}
 
         {s.step === "management" && <>
-          {!s.connected ? <InlineBanner tone="warning" title={tx("Disconnected")}>{tx("Agents cannot use this connection. Reconnect to restore access under the saved permission choices.")}</InlineBanner> : <div className="space-y-2"><p className="flex items-center gap-2 text-sm"><CheckCircle2 className="size-4" />Connected{s.identity ? ` as ${s.identity}` : ""}</p><p className="text-sm text-muted-foreground">{s.grantKind === "user" ? "Just me" : "Any human in the organization"} · {s.tools.length} tools · {s.allAgents ? "Any agent" : `${s.agentIds.length} agents with access`}</p></div>}
+          {!s.connected ? <InlineBanner tone="warning" title={tx("Disconnected")}>{tx("Agents cannot use this connection. Reconnect to restore access under the saved permission choices.")}</InlineBanner> : <div className="space-y-2"><p className="flex items-center gap-2 text-sm"><CheckCircle2 className="size-4" />{tx("Connected")}{s.identity ? ` as ${s.identity}` : ""}</p><p className="text-sm text-muted-foreground">{s.grantKind === "user" ? tx("Just me") : tx("Any human in the organization")} · {s.tools.length} {tx("tools ·")} {s.allAgents ? tx("Any agent") : tx("{{length}} agents with access", { length: s.agentIds.length })}</p></div>}
           <div className="flex flex-wrap gap-2"><Button onClick={() => a.navigate("access")}>{tx("Who can use this connection")}</Button><Button variant="outline" disabled={!s.connected} onClick={() => a.navigate("permissions")}>{tx("Permissions")}</Button></div>
-          <p className="text-sm text-muted-foreground">Refresh the catalog after changing tools in {provider.name}. Existing Off and Ask first choices are preserved.</p>
+          <p className="text-sm text-muted-foreground">{tx("Refresh the catalog after changing tools in {{name}}. Existing Off and Ask first choices are preserved.", { name: provider.name })}</p>
           <Button variant="outline" disabled={!s.connected || s.refreshing} onClick={a.refresh}>{s.refreshing ? tx("Refreshing…") : tx("Refresh tools")}</Button>
           <RemoteMcpManagement providerName={provider.name} connected={s.connected} onReconnect={a.reconnect} onManage={() => a.openProvider("manage")} onDisconnect={a.disconnect} />
         </>}

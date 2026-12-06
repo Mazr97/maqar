@@ -261,7 +261,7 @@ function RenameDialog({ open, onOpenChange, title, onSave }: { open: boolean; on
             <DialogDescription className="sr-only">{tx("The short name this responsibility goes by.")}</DialogDescription>
           </DialogHeader>
           <Input aria-label={tx("Name")} value={value} maxLength={200} autoFocus onChange={(event) => setValue(event.target.value)} />
-          {error ? <p role="alert" className="text-sm text-destructive">Couldn’t rename it. {describeError(error).body}</p> : null}
+          {error ? <p role="alert" className="text-sm text-destructive">{tx("Couldn’t rename it. {{body}}", { body: describeError(error).body })}</p> : null}
           <DialogFooter className="sm:justify-between">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>{tx("Cancel")}</Button>
             <Button type="submit" disabled={!value.trim() || saving}>{saving ? tx("Saving…") : tx("Save")}</Button>
@@ -435,7 +435,7 @@ export function ResponsibilityOneScreenV2({
         ) : responsibility.status === "dismissed" ? (
           <p className="text-sm text-muted-foreground">{tx("You dismissed this.")}</p>
         ) : null}
-        {move.error ? <p role="alert" className="text-sm text-destructive">Couldn’t move it. {describeError(move.error).body}</p> : null}
+        {move.error ? <p role="alert" className="text-sm text-destructive">{tx("Couldn’t move it. {{body}}", { body: describeError(move.error).body })}</p> : null}
         {notices}
       </header>
 
@@ -502,7 +502,7 @@ export function ResponsibilityOneScreenV2({
           )) : null}
           empty={projects.length === 0 ? (responsibility.projects.length > 0 ? tx("None open.") : tx("None yet.")) : null}
           footer={filingError ? (
-            <SectionTableNote alert>The project was made but couldn’t be filed here. {describeError(filingError).body}</SectionTableNote>
+            <SectionTableNote alert>{tx("The project was made but couldn’t be filed here. {{body}}", { body: describeError(filingError).body })}</SectionTableNote>
           ) : null}
         >
           {projects.map((project) => (
@@ -534,7 +534,7 @@ export function ResponsibilityOneScreenV2({
           footer={(
             <>
               {!showAllTasks && openTasks.length > TASK_CAP ? (
-                <SectionTableFooterButton onClick={() => setShowAllTasks(true)}>Show {openTasks.length - TASK_CAP} more</SectionTableFooterButton>
+                <SectionTableFooterButton onClick={() => setShowAllTasks(true)}>{tx("Show")} {openTasks.length - TASK_CAP} {tx("more")}</SectionTableFooterButton>
               ) : null}
               {doneTasks.length > 0 ? (
                 <SectionTableFooterButton onClick={() => setShowDoneTasks((shown) => !shown)}>
@@ -567,7 +567,7 @@ export function ResponsibilityOneScreenV2({
             <span role="status">{tx("Loading…")}</span>
           ) : runs.data.runs.length === 0 ? tx("None yet.") : null}
           footer={runNow.error ? (
-            <SectionTableNote alert>Couldn’t start the run. {describeError(runNow.error).body}</SectionTableNote>
+            <SectionTableNote alert>{tx("Couldn’t start the run. {{body}}", { body: describeError(runNow.error).body })}</SectionTableNote>
           ) : null}
         >
           {(runsView.kind === "error" ? [] : runs.data?.runs ?? []).map((run) => {

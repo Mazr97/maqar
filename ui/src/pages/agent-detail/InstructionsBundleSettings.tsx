@@ -93,7 +93,7 @@ export function InstructionsBundleSettings({
       onSwitched();
       setLoad({ kind: "idle" });
     } catch (error) {
-      setLoad({ kind: "error", field: null, message: errorMessage(error, "Couldn’t switch back to the managed bundle.") });
+      setLoad({ kind: "error", field: null, message: errorMessage(error, tx("Couldn’t switch back to the managed bundle.")) });
     }
   };
 
@@ -121,6 +121,7 @@ export function InstructionsBundleSettings({
                 disabled={busy || blocked}
                 aria-invalid={invalid("root") || undefined}
                 placeholder="/absolute/path/to/agent/prompts"
+                dir="ltr"
                 className="font-mono text-xs"
               />
             </label>
@@ -132,6 +133,7 @@ export function InstructionsBundleSettings({
                 disabled={busy || blocked}
                 aria-invalid={invalid("entry") || undefined}
                 placeholder="AGENTS.md"
+                dir="ltr"
                 className="font-mono text-xs"
               />
             </label>
@@ -148,7 +150,7 @@ export function InstructionsBundleSettings({
               {!blocked && load.kind === "loaded" ? (
                 <span className="flex items-center gap-2 text-muted-foreground">
                   <span className="size-1.5 shrink-0 rounded-full bg-(--agent-detail-dot-saved)" aria-hidden />
-                  Loaded {load.entry} from {load.root}
+                  {tx("Loaded {{entry}} from {{root}}", { entry: load.entry, root: load.root })}
                 </span>
               ) : null}
             </p>

@@ -368,7 +368,7 @@ function RiskBanner({ team }: { team: CatalogTeam }) {
     >
       <div className="flex items-center gap-2 text-sm font-medium">
         <AlertTriangle className="h-4 w-4" />
-        This team references {unsafe.length} external source
+        {uiText("This team references")} {unsafe.length} {uiText("external source")}
         {unsafe.length === 1 ? "" : "s"}
       </div>
       <ul className="mt-1.5 space-y-0.5 text-xs">
@@ -376,7 +376,7 @@ function RiskBanner({ team }: { team: CatalogTeam }) {
           <li key={`${s.type}:${s.ref}`} className="font-mono">
             {s.ref}{" "}
             <span className="not-italic font-sans opacity-80">
-              ({sourceWarningCode(s) === "unsupported_in_ui" ? "unsupported in browser install" : "unpinned"})
+              ({sourceWarningCode(s) === "unsupported_in_ui" ? uiText("unsupported in browser install") : "unpinned"})
             </span>
           </li>
         ))}
@@ -537,7 +537,7 @@ export function TeamHierarchyPreview({ team }: { team: CatalogTeam }) {
           >
             <Crown className="h-3.5 w-3.5 text-amber-500" />
             <span className="font-medium">{titleCase(slug)}</span>
-            <span className="text-xs text-muted-foreground">root agent</span>
+            <span className="text-xs text-muted-foreground">{tx("root agent")}</span>
           </li>
         ))}
         {members.map((slug) => (
@@ -670,7 +670,7 @@ export function ExternalSourcesList({ sources }: { sources: CatalogTeamSourceRef
         className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
       >
         {open ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
-        External sources · {external.length}
+        {tx("External sources ·")} {external.length}
       </button>
       {open && (
         <ul className="divide-y divide-border rounded-md border border-border">
@@ -770,7 +770,7 @@ export function TeamDetailPane({
               <ProvenanceBadge team={team} />
               {isInstalled && !outOfDate && (
                 <Badge variant="secondary" className="gap-1 text-(length:--text-nano)">
-                  <CheckCircle2 className="h-3 w-3" /> Installed
+                  <CheckCircle2 className="h-3 w-3" /> {tx("Installed")}
                 </Badge>
               )}
               {outOfDate && (
@@ -778,7 +778,7 @@ export function TeamDetailPane({
                   variant="outline"
                   className="gap-1 border-amber-500/40 bg-amber-500/10 text-(length:--text-nano) text-amber-600 dark:text-amber-300"
                 >
-                  <ChevronUp className="h-3 w-3" /> Update available
+                  <ChevronUp className="h-3 w-3" /> {tx("Update available")}
                 </Badge>
               )}
             </div>
@@ -1330,14 +1330,14 @@ export function TeamInstallerDialog({
   const headerTitle = (
     <span className="flex items-center gap-2">
       <Users2 className="h-4 w-4" />
-      Install {team.name}
+      {tx("Install")} {team.name}
     </span>
   );
   const headerDescription =
     phase === "form" ? (
       <span className="flex items-center gap-2">
         <span>
-          Step {stepIndex + 1} of {totalSteps} · {STEP_LABELS[currentStep]}
+          {tx("Step")} {stepIndex + 1} {tx("of")} {totalSteps} · {STEP_LABELS[currentStep]}
         </span>
         <span className="flex items-center gap-1" aria-hidden>
           {steps.map((s, i) => (
@@ -1444,14 +1444,10 @@ export function TeamInstallerDialog({
         </div>
         <div className="flex items-center gap-3">
           {currentStep === "preview" && hasErrors && (
-            <span className="text-xs text-rose-600 dark:text-rose-300">
-              Install blocked: {blockedCount} error{blockedCount === 1 ? "" : "s"}
-            </span>
+            <span className="text-xs text-rose-600 dark:text-rose-300">{(blockedCount === 1) ? tx("{{text}} {{blockedCount}} error", { text: tx("Install blocked:"), blockedCount }) : tx("{{text}} {{blockedCount}} errors", { text: tx("Install blocked:"), blockedCount })}</span>
           )}
           {currentStep === "preview" && !hasErrors && missingRequiredSecretCount > 0 && (
-            <span className="text-xs text-rose-600 dark:text-rose-300">
-              Required secrets missing: {missingRequiredSecretCount}
-            </span>
+            <span className="text-xs text-rose-600 dark:text-rose-300">{tx("Required secrets missing: {{missingRequiredSecretCount}}", { missingRequiredSecretCount })}</span>
           )}
           {currentStep === "preview" && !hasErrors && missingRequiredSecretCount === 0 && missingEnabledAdapter && (
             <span className="text-xs text-rose-600 dark:text-rose-300">
@@ -1537,8 +1533,7 @@ export function StepTargetManager({
         className="rounded-md border border-blue-500/30 bg-blue-500/10 px-3 py-2.5 text-sm text-blue-700 dark:text-blue-300"
         id="target-manager-help"
       >
-        This team&apos;s root agents need a manager in your organization. Pick the agent who will become
-        their parent. Internal team hierarchy is preserved.
+        {tx("This team's root agents need a manager in your organization. Pick the agent who will become their parent. Internal team hierarchy is preserved.")}
       </div>
 
       <div className="space-y-1.5">
@@ -1617,8 +1612,7 @@ export function StepSourcePolicy({
   return (
     <div className="space-y-4">
       <div role="alert" className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-700 dark:text-amber-300">
-        This team references {external.length} external source{external.length === 1 ? "" : "s"}.
-        Review each one and decide what to allow before continuing.
+        {tx("This team references")} {external.length} {tx("external source")}{external.length === 1 ? "" : "s"}{tx(". Review each one and decide what to allow before continuing.")}
       </div>
 
       <ul className="divide-y divide-border rounded-md border border-border">
@@ -1632,8 +1626,8 @@ export function StepSourcePolicy({
                 <p className="font-mono text-xs truncate">{source.ref}</p>
                 <p className="text-(length:--text-micro) text-muted-foreground">
                   {code === "ok" && "pinned"}
-                  {code === "unpinned" && "unpinned reference"}
-                  {code === "unsupported_in_ui" && "not installable from the browser"}
+                  {code === "unpinned" && tx("unpinned reference")}
+                  {code === "unsupported_in_ui" && tx("not installable from the browser")}
                 </p>
               </div>
               <Badge
@@ -1677,8 +1671,7 @@ export function StepSourcePolicy({
 
       {hasUnsupported && !allowLocalPathSources && (
         <p className="text-xs text-rose-600 dark:text-rose-300">
-          This team has local-path sources. Enable &ldquo;Allow local-path sources&rdquo; to continue,
-          or install it from the CLI.
+          {tx("This team has local-path sources. Enable “Allow local-path sources” to continue, or install it from the CLI.")}
         </p>
       )}
     </div>
@@ -1731,8 +1724,7 @@ export function StepSkillPlan({
   return (
     <div className="space-y-4">
       <div role="alert" className="rounded-md border border-blue-500/30 bg-blue-500/10 px-3 py-2.5 text-sm text-blue-700 dark:text-blue-300">
-        Before agents are imported, the catalog resolves the skills they depend on. This is the
-        resolution plan.
+        {uiText("Before agents are imported, the catalog resolves the skills they depend on. This is the resolution plan.")}
       </div>
       <ul className="divide-y divide-border rounded-md border border-border">
         {(preparations ?? team.requiredSkills.map(toPreparation)).map((prep) => {
@@ -1863,7 +1855,7 @@ export function StepPreview({
   if (loading && !result) {
     return (
       <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" /> Preparing preview…
+        <Loader2 className="h-4 w-4 animate-spin" /> {tx("Preparing preview…")}
       </div>
     );
   }
@@ -1875,7 +1867,7 @@ export function StepPreview({
           {error}
         </div>
         <Button variant="outline" onClick={onRetry}>
-          <RotateCcw className="h-4 w-4" /> Retry
+          <RotateCcw className="h-4 w-4" /> {tx("Retry")}
         </Button>
       </div>
     );
@@ -2015,8 +2007,7 @@ export function StepPreview({
             );
           })}
           <li className="px-3 py-1.5 text-(length:--text-micro) text-muted-foreground">
-            Each imported agent defaults to its package adapter; override here before install.
-            Deeper per-adapter model config is editable on the agent after install.
+            {tx("Each imported agent defaults to its package adapter; override here before install. Deeper per-adapter model config is editable on the agent after install.")}
           </li>
         </PreviewSection>
       )}
@@ -2078,9 +2069,8 @@ export function StepPreview({
 
       {/* Provenance */}
       <div className="rounded-md border border-border px-3 py-2.5 text-xs text-muted-foreground">
-        Imported entities are stamped with <code className="font-mono">metadata.paperclip.catalogTeam</code>{" "}
-        ({team.packageName ?? team.key}, content hash <code className="font-mono">{team.contentHash.slice(0, 16)}…</code>),
-        and an activity event is recorded for preview and install.
+        {tx("Imported entities are stamped with")} <code className="font-mono">metadata.paperclip.catalogTeam</code>{" "}
+        ({team.packageName ?? team.key}{tx(", content hash")} <code className="font-mono">{team.contentHash.slice(0, 16)}…</code>{tx("), and an activity event is recorded for preview and install.")}
       </div>
     </div>
   );
@@ -2115,7 +2105,7 @@ export function ApplyProgress({ team }: { team: CatalogTeam }) {
     <div className="flex items-center gap-3 py-10 text-sm">
       <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       <div>
-        <p className="font-medium">Installing {team.name}…</p>
+        <p className="font-medium">{tx("Installing {{name}}…", { name: team.name })}</p>
         <p className="text-xs text-muted-foreground">
           {tx("Resolving skills, importing agents, projects, and routines. This may take a moment.")}
         </p>
@@ -2155,9 +2145,7 @@ export function ApplySuccess({
         <CheckCircle2 className="h-6 w-6 text-emerald-500" />
         <p className="text-base font-semibold">{tx("Team installed")}</p>
       </div>
-      <p className="text-sm text-muted-foreground">
-        {team.name} was imported into your organization. Imported entities are stamped with catalog provenance.
-      </p>
+      <p className="text-sm text-muted-foreground">{tx("{{name}} was imported into your organization. Imported entities are stamped with catalog provenance.", { name: team.name })}</p>
       {result && (
         <ul className="divide-y divide-border/60 rounded-md border border-border px-3">
           <ResultRow label={tx("Agents imported")} count={agentsCreated} />
@@ -2286,9 +2274,9 @@ export function TeamCard({
       <div className="space-y-0.5">
         <h3 className="text-sm font-semibold leading-snug">{team.name}</h3>
         <p className="text-xs text-muted-foreground">
-          {team.counts.agents} agent{team.counts.agents === 1 ? "" : "s"} ·{" "}
-          {team.counts.projects} project{team.counts.projects === 1 ? "" : "s"} ·{" "}
-          {team.counts.routines} routine{team.counts.routines === 1 ? "" : "s"}
+          {team.counts.agents} {uiText("agent")}{team.counts.agents === 1 ? "" : "s"} ·{" "}
+          {team.counts.projects} {uiText("project")}{team.counts.projects === 1 ? "" : "s"} ·{" "}
+          {team.counts.routines} {uiText("routine")}{team.counts.routines === 1 ? "" : "s"}
         </p>
       </div>
 
@@ -2541,7 +2529,7 @@ export function TeamCatalog() {
                   className="flex w-full items-center gap-1.5 px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground"
                   onClick={() => setSearchParams(new URLSearchParams())}
                 >
-                  <RotateCcw className="h-3 w-3" /> Reset filters
+                  <RotateCcw className="h-3 w-3" /> {tx("Reset filters")}
                 </button>
               </>
             )}
@@ -2591,9 +2579,7 @@ export function TeamCatalog() {
             <div>
               {grouped.bundled.length > 0 && (
                 <>
-                  <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-                    Bundled · {grouped.bundled.length}
-                  </div>
+                  <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">{tx("Bundled · {{length}}", { length: grouped.bundled.length })}</div>
                   {grouped.bundled.map((team) => (
                     <TeamRow
                       key={team.id}
@@ -2606,9 +2592,7 @@ export function TeamCatalog() {
               )}
               {grouped.optional.length > 0 && (
                 <>
-                  <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-                    Optional · {grouped.optional.length}
-                  </div>
+                  <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">{tx("Optional · {{length}}", { length: grouped.optional.length })}</div>
                   {grouped.optional.map((team) => (
                     <TeamRow
                       key={team.id}
@@ -2621,9 +2605,7 @@ export function TeamCatalog() {
               )}
               {grouped.installed.length > 0 && (
                 <>
-                  <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-                    Installed · {grouped.installed.length}
-                  </div>
+                  <div className="px-3 py-2 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">{tx("Installed · {{length}}", { length: grouped.installed.length })}</div>
                   {grouped.installed.map((team) => (
                     <TeamRow
                       key={team.id}
@@ -2653,7 +2635,7 @@ export function TeamCatalog() {
                 onClick={() => navigate(withFilters(TEAM_CATALOG_ROUTE_ROOT))}
                 className="flex items-center gap-1.5 border-b border-border px-4 py-2 text-sm text-muted-foreground hover:text-foreground"
               >
-                <ChevronLeft className="h-4 w-4" /> Back to catalog
+                <ChevronLeft className="h-4 w-4" /> {tx("Back to catalog")}
               </button>
             )}
             {selectedTeam ? (

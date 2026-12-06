@@ -108,7 +108,7 @@ function ProposalPreview({ interaction, agentsById }: { interaction: ProposeResp
   return (
     <div className="flex flex-col gap-4" data-bar-proposal="" data-testid="bar-proposal">
       <div className="flex flex-col gap-1">
-        <p className="text-xs text-muted-foreground">{agentName} proposes</p>
+        <p className="text-xs text-muted-foreground">{tx("{{agentName}} proposes", { agentName })}</p>
         <p className="text-sm text-foreground">{interaction.payload.bar.standard}</p>
       </div>
       <div className={tileGrid(preview.metrics.length)}>
@@ -172,7 +172,7 @@ function ProposalPreview({ interaction, agentsById }: { interaction: ProposeResp
           </Button>
           <Button type="button" size="sm" disabled={busy} onClick={() => accept.mutate(keptMetricIndexes(supporting, dropped))}>
             {accept.isPending ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}
-            Use this bar
+            {tx("Use this bar")}
           </Button>
         </div>
       )}
@@ -200,7 +200,7 @@ function VisualizationMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" size="icon-xs" variant="ghost" className="text-muted-foreground" aria-label={`Options for “${metric.title}”`} disabled={busy}>
+        <Button type="button" size="icon-xs" variant="ghost" className="text-muted-foreground" aria-label={tx("Options for “{{title}}”", { title: metric.title })} disabled={busy}>
           <MoreHorizontal aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
@@ -311,16 +311,16 @@ function SetVisualizations({
         ))}
       </div>
       {showAs.error ? (
-        <p role="alert" className="text-xs text-destructive">Couldn’t change how it is shown. {describeError(showAs.error).body}</p>
+        <p role="alert" className="text-xs text-destructive">{tx("Couldn’t change how it is shown. {{body}}", { body: describeError(showAs.error).body })}</p>
       ) : null}
       <AlertDialog open={removing !== null} onOpenChange={(open) => { if (!open) setRemoving(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove “{removing?.title}”?</AlertDialogTitle>
+            <AlertDialogTitle>{tx("Remove “{{title}}”?", { title: removing?.title })}</AlertDialogTitle>
             <AlertDialogDescription>{tx("Its readings are kept.")}</AlertDialogDescription>
           </AlertDialogHeader>
           {remove.error ? (
-            <p role="alert" className="text-sm text-destructive">Couldn’t remove it. {describeError(remove.error).body}</p>
+            <p role="alert" className="text-sm text-destructive">{tx("Couldn’t remove it. {{body}}", { body: describeError(remove.error).body })}</p>
           ) : null}
           <AlertDialogFooter className="items-center sm:justify-between">
             <AlertDialogCancel>{tx("Keep it")}</AlertDialogCancel>
@@ -385,7 +385,7 @@ export function BarModule({
   const changeButton = editable && hasMetric && !proposal && !talking && conversation.canTalk ? (
     <Button size="xs" variant="ghost" disabled={starting} onClick={startTalking} data-bar-edit-primary="">
       {starting ? <Loader2 aria-hidden="true" className="animate-spin" /> : <MessageSquare aria-hidden="true" />}
-      Change it with {defaultAgent}
+      {tx("Change it with")} {defaultAgent}
     </Button>
   ) : null;
 
@@ -426,14 +426,14 @@ export function BarModule({
       </div>
       {talking ? (
         <p className="text-sm text-muted-foreground" data-bar-talking="">
-          Talking it through with {talkingWith}.{" "}
+          {tx("Talking it through with")} {talkingWith}.{" "}
           <Link to={`/issues/${talking.identifier ?? talking.issueId}`} className="font-medium text-foreground underline-offset-4 hover:underline">
             {tx("Open the conversation")}
           </Link>
         </p>
       ) : null}
       {conversation.start.error ? (
-        <p role="alert" className="text-sm text-destructive">Couldn’t start the conversation. {describeError(conversation.start.error).body}</p>
+        <p role="alert" className="text-sm text-destructive">{tx("Couldn’t start the conversation. {{body}}", { body: describeError(conversation.start.error).body })}</p>
       ) : null}
       {conversation.loadError ? (
         <QueryErrorState error={conversation.loadError} size="inline" action="load the bar conversation"

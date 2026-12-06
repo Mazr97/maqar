@@ -289,8 +289,8 @@ export function ProfileWizard({
           <div className="flex items-center gap-3 text-sm text-muted-foreground">
             {step >= 2 ? (
               <span>
-                Allows <span className="font-medium text-foreground">{live.allowed}</span> of {live.total}{" "}
-                tools
+                {tx("Allows")} <span className="font-medium text-foreground">{live.allowed}</span> {tx("of")} {live.total}{" "}
+                {tx("tools")}
               </span>
             ) : null}
             {draftId ? (
@@ -324,7 +324,7 @@ export function ProfileWizard({
                 }
               >
                 {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}
-                Continue
+                {tx("Continue")}
               </Button>
             ) : null}
 
@@ -334,14 +334,14 @@ export function ProfileWizard({
                 onClick={() => saveDraft.mutate({ goToStep: 3, completedStep: 2 })}
               >
                 {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}
-                Continue
+                {tx("Continue")}
               </Button>
             ) : null}
 
             {step === 3 ? (
               <Button disabled={busy} onClick={() => finish.mutate()}>
                 {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}
-                Save profile
+                {tx("Save profile")}
               </Button>
             ) : null}
           </div>
@@ -514,7 +514,7 @@ export function StepName({
             id="profile-name"
             value={name}
             onChange={(e) => onName(e.target.value)}
-            placeholder="e.g. Everyday work"
+            placeholder={tx("e.g. Everyday work")}
           />
         </div>
         <div className="space-y-1.5">
@@ -616,8 +616,8 @@ export function StepAssign({
         <span className="flex flex-col gap-0.5">
           <span className="text-sm font-medium text-foreground">{tx("Make this the organization default")}</span>
           <span className="text-xs text-muted-foreground">
-            Every agent without its own profile uses this one.
-            {defaultProfileName ? ` Replaces “${defaultProfileName}”.` : ""}
+            {tx("Every agent without its own profile uses this one.")}
+            {defaultProfileName ? tx("Replaces “{{defaultProfileName}}”.", { defaultProfileName }) : ""}
           </span>
         </span>
       </label>
@@ -652,8 +652,7 @@ export function StepAssign({
           </CollapsibleTrigger>
           <CollapsibleContent className="space-y-4 border-t border-border px-4 py-3">
             <p className="text-xs text-muted-foreground">
-              Assign this profile to a whole project or a scheduled routine instead of (or as well as)
-              individual agents.
+              {tx("Assign this profile to a whole project or a scheduled routine instead of (or as well as) individual agents.")}
             </p>
             <TargetChecklist
               label={tx("Projects")}

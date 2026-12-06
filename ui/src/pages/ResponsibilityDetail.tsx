@@ -142,27 +142,21 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
   const notices = (
     <>
       {update.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          Couldn’t save the change. {describeError(update.error).body}
-        </p>
+        <p role="alert" className="text-sm text-destructive">{tx("Couldn’t save the change. {{body}}", { body: describeError(update.error).body })}</p>
       ) : null}
       {removed ? (
         <div role="status" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <span>Removed “{removed.label}” from this responsibility. It still exists, and stays under any other responsibility it is filed under.</span>
+          <span>{tx("Removed “{{label}}” from this responsibility. It still exists, and stays under any other responsibility it is filed under.", { label: removed.label })}</span>
           <Button size="xs" variant="ghost" disabled={relink.isPending} onClick={() => relink.mutate(removed.relink)}>
             {tx("Undo")}
           </Button>
         </div>
       ) : null}
       {unlink.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          Couldn’t remove it from this responsibility. {describeError(unlink.error).body}
-        </p>
+        <p role="alert" className="text-sm text-destructive">{tx("Couldn’t remove it from this responsibility. {{body}}", { body: describeError(unlink.error).body })}</p>
       ) : null}
       {relink.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          Couldn’t put it back. {describeError(relink.error).body}
-        </p>
+        <p role="alert" className="text-sm text-destructive">{tx("Couldn’t put it back. {{body}}", { body: describeError(relink.error).body })}</p>
       ) : null}
     </>
   );
@@ -222,16 +216,13 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {responsibility.title}?</AlertDialogTitle>
+            <AlertDialogTitle>{tx("Delete {{title}}?", { title: responsibility.title })}</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the responsibility, its bar and its number. The projects, tasks and routines filed under it
-              stay. To stop owning it but keep its history, let it go instead.
+              {tx("This removes the responsibility, its bar and its number. The projects, tasks and routines filed under it stay. To stop owning it but keep its history, let it go instead.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {remove.error ? (
-            <p role="alert" className="text-sm text-destructive">
-              Couldn’t delete it. {describeError(remove.error).body}
-            </p>
+            <p role="alert" className="text-sm text-destructive">{tx("Couldn’t delete it. {{body}}", { body: describeError(remove.error).body })}</p>
           ) : null}
           <AlertDialogFooter className="items-center sm:justify-between">
             <AlertDialogCancel>{tx("Keep it")}</AlertDialogCancel>

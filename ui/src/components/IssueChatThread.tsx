@@ -852,7 +852,7 @@ export function IssueAssigneePausedNotice({
           compact
           title={
             <>
-              <span className="font-medium">{agent.name}</span> is still being set up.
+              <span className="font-medium">{agent.name}</span> {tx("is still being set up.")}
             </>
           }
           actions={
@@ -898,7 +898,7 @@ export function IssueAssigneePausedNotice({
         compact
         title={
           <>
-            <span className="font-medium">{agent.name}</span> is paused.
+            <span className="font-medium">{agent.name}</span> {tx("is paused.")}
           </>
         }
         actions={
@@ -915,7 +915,7 @@ export function IssueAssigneePausedNotice({
           ) : undefined
         }
       >
-        New runs will not start until the agent is resumed.{pauseDetail ? ` ${pauseDetail}` : ""}
+        {tx("New runs will not start until the agent is resumed.")}{pauseDetail ? ` ${pauseDetail}` : ""}
       </InlineBanner>
     </div>
   );
@@ -982,8 +982,7 @@ function IssueChatFallbackThread({
               {tx("Chat renderer hit an internal state error.")}
             </p>
             <p className="text-xs opacity-80">
-              Showing a safe fallback transcript instead of crashing the tasks
-              page.
+              {tx("Showing a safe fallback transcript instead of crashing the tasks page.")}
             </p>
           </div>
         </div>
@@ -1931,7 +1930,7 @@ function IssueChatProviderActivity({
                     <span>{String(source.title ?? tx("Unavailable source"))}</span>
                   )}{" "}
                   <span className="text-muted-foreground">
-                    (provider-reported)
+                    {tx("(provider-reported)")}
                   </span>
                 </div>
               );
@@ -2199,7 +2198,7 @@ function IssueChatUserMessage({
                 disabled={isInterruptingQueuedRun}
                 onClick={() => void onInterruptQueued(queueTargetRunId)}
               >
-                {isInterruptingQueuedRun ? "Interrupting..." : tx("Interrupt")}
+                {isInterruptingQueuedRun ? tx("Interrupting...") : tx("Interrupt")}
               </Button>
             ) : null}
             {onCancelQueued ? (
@@ -2240,7 +2239,7 @@ function IssueChatUserMessage({
             isCurrentUser ? "justify-end" : "justify-start",
           )}
         >
-          Sending...
+          {tx("Sending...")}
         </div>
       ) : (
         <div
@@ -2967,7 +2966,7 @@ function IssueChatFeedbackButtons({
               disabled={isSaving || !downvoteReason.trim()}
               onClick={handleSubmitReason}
             >
-              {isSaving ? "Saving..." : tx("Save note")}
+              {isSaving ? tx("Saving...") : tx("Save note")}
             </Button>
           </div>
         </PopoverContent>
@@ -2986,19 +2985,17 @@ function IssueChatFeedbackButtons({
           <DialogHeader>
             <DialogTitle>{tx("Save your feedback sharing preference")}</DialogTitle>
             <DialogDescription>
-              Choose whether voted AI outputs can be shared with Paperclip Labs.
-              This answer becomes the default for future thumbs up and thumbs
-              down votes.
+              {tx("Choose whether voted AI outputs can be shared with Paperclip Labs. This answer becomes the default for future thumbs up and thumbs down votes.")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 text-sm text-muted-foreground">
             <p>{tx("This vote is always saved locally.")}</p>
             <p>
-              Choose{" "}
+              {tx("Choose")}{" "}
               <span className="font-medium text-foreground">{tx("Always allow")}</span>{" "}
-              to share this vote and future voted AI outputs. Choose{" "}
+              {tx("to share this vote and future voted AI outputs. Choose")}{" "}
               <span className="font-medium text-foreground">{tx("Don't allow")}</span>{" "}
-              to keep this vote and future votes local.
+              {tx("to keep this vote and future votes local.")}
             </p>
             <p>{tx("You can change this later in Settings > General.")}</p>
             {termsUrl ? (
@@ -3027,7 +3024,7 @@ function IssueChatFeedbackButtons({
                 ).then(() => setPendingSharingDialog(null));
               }}
             >
-              {isSaving ? "Saving..." : tx("Don't allow")}
+              {isSaving ? tx("Saving...") : tx("Don't allow")}
             </Button>
             <Button
               type="button"
@@ -3042,7 +3039,7 @@ function IssueChatFeedbackButtons({
                 }).then(() => setPendingSharingDialog(null));
               }}
             >
-              {isSaving ? "Saving..." : tx("Always allow")}
+              {isSaving ? tx("Saving...") : tx("Always allow")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -3108,7 +3105,7 @@ function ExpiredRequestConfirmationActivity({
         )}
       >
         <span className="font-medium text-foreground">{actorName}</span>
-        <span className="text-muted-foreground">updated this task</span>
+        <span className="text-muted-foreground">{tx("updated this task")}</span>
         <a
           href={anchorId ? `#${anchorId}` : undefined}
           className="text-xs text-muted-foreground transition-colors hover:text-foreground hover:underline"
@@ -3906,7 +3903,7 @@ function IssueChatSystemMessage({ message }: { message: ThreadMessage }) {
           <span className="text-muted-foreground">
             {custom.followUpRequested === true
               ? "requested follow-up"
-              : "updated this task"}
+              : tx("updated this task")}
           </span>
           <a
             href={anchorId ? `#${anchorId}` : undefined}
@@ -4633,7 +4630,7 @@ function IssueChatDeletedComment({
       </div>
       <div className="min-w-0 rounded-md border border-dashed border-border bg-muted/20 px-3 py-2 text-sm text-muted-foreground">
         <span className="font-medium text-foreground/80">{authorName}</span>
-        <span> deleted this comment</span>
+        <span> {tx("deleted this comment")}</span>
         {deletedDateLabel ? (
           <span className="text-xs"> · {deletedDateLabel}</span>
         ) : null}
@@ -5568,8 +5565,7 @@ const IssueChatComposer = forwardRef<
                 {uiText("Drop to upload")}
               </div>
               <div className="mt-0.5 text-xs leading-5 text-muted-foreground">
-                Images insert into the reply. Other files are added to this
-                task.
+                {uiText("Images insert into the reply. Other files are added to this task.")}
               </div>
             </div>
           </div>
@@ -5578,8 +5574,8 @@ const IssueChatComposer = forwardRef<
 
       {draftRecovery && draftRecovery.sourceKey === sharedDraftKey ? (
         <p role="status" className="mb-3 text-sm text-muted-foreground">
-          Another tab changed the saved draft. This draft is kept separately in this tab.
-          {!draftRecovery.persisted ? " Browser storage is unavailable; copy your text before leaving." : " It will be restored if you reload this tab."}
+          {uiText("Another tab changed the saved draft. This draft is kept separately in this tab.")}
+          {!draftRecovery.persisted ? uiText("Browser storage is unavailable; copy your text before leaving.") : uiText("It will be restored if you reload this tab.")}
         </p>
       ) : null}
       {uncertainSubmission ? (
@@ -5827,7 +5823,7 @@ const IssueChatComposer = forwardRef<
             disabled={!canSubmit}
             onClick={() => void handleSubmit()}
           >
-            {submitting ? "Posting..." : uiText("Send")}
+            {submitting ? uiText("Posting...") : uiText("Send")}
           </Button>
         )}
       </div>
@@ -5855,9 +5851,7 @@ const IssueChatComposer = forwardRef<
           <AlertDialogHeader>
             <AlertDialogTitle>{uiText("No responsible selected")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This comment will be posted without an assignee, so no agent will
-              be woken to act on it. Go back to pick a responsible, or send
-              anyway.
+              {uiText("This comment will be posted without an assignee, so no agent will be woken to act on it. Go back to pick a responsible, or send anyway.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -6833,8 +6827,7 @@ export function IssueChatThread({
                         label={tx("Legacy recovery task")}
                         body={
                           <span>
-                            Legacy recovery task. Newer recovery actions live on
-                            the source task
+                            {tx("Legacy recovery task. Newer recovery actions live on the source task")}
                             {legacyRecoverySourceIssue.identifier ? (
                               <>
                                 {" — "}

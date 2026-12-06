@@ -1,11 +1,12 @@
 import { useMemo } from "react";
 import { htmlPreviewDocument } from "@/lib/html-preview";
+import { uiText } from "../i18n/ui-text";
 
 export function HtmlArtifactPreview({ html, title }: { html: string; title: string }) {
   const srcDoc = useMemo(() => htmlPreviewDocument(html), [html]);
   return (
     <iframe
-      title={`${title} rendered HTML`}
+      title={uiText("{{title}} rendered HTML", { title })}
       srcDoc={srcDoc}
       // Never add allow-same-origin: the opaque origin is the cookie/storage
       // and parent-DOM security boundary, including after frame navigation.

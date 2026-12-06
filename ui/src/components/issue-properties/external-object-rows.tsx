@@ -180,7 +180,7 @@ export function ExternalObjectRows({
     return (
       <PropertyRow label={tx("External objects")}>
         <span className="text-xs text-muted-foreground">
-          Couldn't load external objects.
+          {tx("Couldn't load external objects.")}
           {onRetryExternalObjects ? (
             <>
               {" "}

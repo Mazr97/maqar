@@ -99,15 +99,15 @@ function EmailDelivery({
           aria-label={tx("Email send intent")}
           className={cn("task-context-notice space-y-3", ANALYTICS_MASK_CLASS)}
         >
-          <p className="font-semibold">{p.request.subject ?? "Email reply"}</p>
-          {p.request.to && <p>To: {p.request.to.join(", ")}</p>}
+          <p className="font-semibold">{p.request.subject ?? tx("Email reply")}</p>
+          {p.request.to && <p>{tx("To: {{join}}", { join: p.request.to.join(", ") })}</p>}
           <div className="whitespace-pre-wrap break-words text-sm text-foreground">
             {p.request.text}
           </div>
         </article>
       )}
       <p>
-        Email {p.outcome}
+        {tx("Email")} {p.outcome}
         {p.error ? ` — ${p.error}` : ""}
       </p>
       {p.outcome === "uncertain" && (
@@ -117,8 +117,7 @@ function EmailDelivery({
           </summary>
           <div className="space-y-2 py-2">
             <p>
-              Confirm the outcome in AgentMail before resolving. This action
-              does not resend.
+              {tx("Confirm the outcome in AgentMail before resolving. This action does not resend.")}
             </p>
             <Input
               aria-label={tx("Provider message ID")}

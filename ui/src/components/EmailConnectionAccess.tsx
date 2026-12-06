@@ -82,7 +82,7 @@ export function EmailConnectionAccess({
           {tx("Which agents can use this connection?")}
         </h2>
         <RadioCardGroup
-          ariaLabel="Which agents can use this connection"
+          ariaLabel={tx("Which agents can use this connection")}
           value={allAgents ? "all" : "selected"}
           disabled={disabled}
           className="sm:grid-cols-2"

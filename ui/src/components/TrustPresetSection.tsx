@@ -26,7 +26,7 @@ const inputClass =
 function formatCount(value: readonly unknown[] | undefined, singular: string, plural: string) {
   const count = value?.length ?? 0;
   if (count === 0) return "-";
-  return `${count} ${count === 1 ? singular : plural}`;
+  return uiText(count === 1 ? singular : plural, { n: count });
 }
 
 function PolicyRow({ label, value }: { label: string; value: string }) {
@@ -136,8 +136,8 @@ export function TrustPresetSection({
                 </p>
                 <p className="mt-1 text-xs leading-5">
                   {hasScope
-                    ? "This agent can only read and mutate work inside its assigned review boundary. Raw output is quarantined from higher-trust agents until a trusted reviewer promotes it."
-                    : "This agent is set to low-trust review, but no project, root issue, or issue scope is set in the core policy. Add a scope before this agent can run without denial."}
+                    ? tx("This agent can only read and mutate work inside its assigned review boundary. Raw output is quarantined from higher-trust agents until a trusted reviewer promotes it.")
+                    : tx("This agent is set to low-trust review, but no project, root issue, or issue scope is set in the core policy. Add a scope before this agent can run without denial.")}
                 </p>
               </div>
               {projectAccessEditor && (boundary?.projectIds?.length ?? 0) > 1 ? null : boundaryEditable ? (
@@ -166,7 +166,7 @@ export function TrustPresetSection({
                           {candidatesLoading
                             ? tx("Loading…")
                             : targetCandidates.length === 0
-                              ? tx("No {{value}} available", { value: targetType === "project" ? "projects" : "issues" })
+                              ? (targetType === "project" ? tx("No projects available") : tx("No issues available"))
                               : tx("Select boundary")}
                         </option>
                         {targetCandidates.map((candidate) => (
@@ -198,13 +198,11 @@ export function TrustPresetSection({
               ) : (
                 <div className="rounded-md border border-border/70 bg-background/70 p-3 text-foreground">
                   <p className="text-sm font-medium">{tx("Managed by EE/API")}</p>
-                  <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                    This policy has {summarizeLowTrustBoundaryTarget(boundary).toLowerCase()} and cannot be edited by the CE single-boundary editor.
-                  </p>
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">{tx("This policy has {{lowerCase}} and cannot be edited by the CE single-boundary editor.", { lowerCase: summarizeLowTrustBoundaryTarget(boundary).toLowerCase() })}</p>
                 </div>
               )}
               {!projectAccessEditor && <p className="text-xs text-muted-foreground">
-                Want to set more than one containment boundary?{" "}
+                {tx("Want to set more than one containment boundary?")}{" "}
                 <a
                   className="underline underline-offset-2 hover:text-foreground"
                   href="https://paperclip.ing/ee"
@@ -220,14 +218,14 @@ export function TrustPresetSection({
                 onToggle={() => setPolicyOpen((open) => !open)}
               >
                 <div className="divide-y divide-border/60 text-foreground">
-                  <PolicyRow label={tx("Preset")} value="Low-trust review v1" />
-                  <PolicyRow label={tx("Raw output")} value="Quarantined from higher-trust agents" />
-                  <PolicyRow label={tx("Projects")} value={formatCount(boundary?.projectIds, "project", "projects")} />
+                  <PolicyRow label={tx("Preset")} value={tx("Low-trust review v1")} />
+                  <PolicyRow label={tx("Raw output")} value={tx("Quarantined from higher-trust agents")} />
+                  <PolicyRow label={tx("Projects")} value={formatCount(boundary?.projectIds, "{{n}} project", "{{n}} projects")} />
                   <PolicyRow label={tx("Root issue")} value={boundary?.rootIssueId ? boundary.rootIssueId.slice(0, 8) : "-"} />
-                  <PolicyRow label={tx("Explicit issues")} value={formatCount(boundary?.issueIds, "issue", "issues")} />
-                  <PolicyRow label={tx("Allowed agents")} value={formatCount(boundary?.allowedAgentIds, "agent", "agents")} />
+                  <PolicyRow label={tx("Explicit issues")} value={formatCount(boundary?.issueIds, "{{n}} issue", "{{n}} issues")} />
+                  <PolicyRow label={tx("Allowed agents")} value={formatCount(boundary?.allowedAgentIds, "{{n}} agent", "{{n}} agents")} />
                   <PolicyRow label={tx("Allowed tools")} value={boundary?.allowedToolClasses?.join(" · ") || "-"} />
-                  <PolicyRow label={tx("Allowed secrets")} value={formatCount(boundary?.allowedSecretBindingIds, "binding", "bindings")} />
+                  <PolicyRow label={tx("Allowed secrets")} value={formatCount(boundary?.allowedSecretBindingIds, "{{n}} binding", "{{n}} bindings")} />
                   <PolicyRow label={tx("Promotion target")} value={boundary?.outputPromotionTarget?.issueId?.slice(0, 8) ?? "-"} />
                   <PolicyRow
                     label={tx("EE fields")}

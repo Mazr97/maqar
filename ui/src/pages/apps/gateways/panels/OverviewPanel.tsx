@@ -66,7 +66,7 @@ export function OverviewPanel({
     <div className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-lg border border-border p-4">
-          <div className="text-xs font-medium text-muted-foreground">{on ? "On" : "Off"}</div>
+          <div className="text-xs font-medium text-muted-foreground">{on ? tx("On") : tx("Off")}</div>
           <div className="mt-2">
             <ToggleSwitch checked={on} disabled={toggleDisabled} onCheckedChange={onToggle} aria-label={tx("Toggle gateway")} />
           </div>
@@ -77,10 +77,10 @@ export function OverviewPanel({
           {profile ? ` · ${allowedToolsLabel(profile)}` : ""}
         </StatCard>
         <StatCard label={tx("Tokens")}>
-          {active} active{expiring > 0 ? ` · ${expiring} expiring` : ""}
+          {active} {tx("active")}{expiring > 0 ? tx("· {{expiring}} expiring", { expiring }) : ""}
         </StatCard>
         <StatCard label={tx("Health")}>
-          {needsAttention.length === 0 ? tx("All green") : `${needsAttention.length} needs attention`}
+          {needsAttention.length === 0 ? tx("All green") : tx("{{length}} needs attention", { length: needsAttention.length })}
         </StatCard>
       </div>
 
@@ -94,9 +94,9 @@ export function OverviewPanel({
           </div>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Chip>Scope · {formatScope(gateway, projectNames, agentNames)}</Chip>
-          <Chip>Profile · {profile?.name ?? tx("Unavailable")}</Chip>
-          <Chip>{active} active {active === 1 ? "token" : "tokens"}</Chip>
+          <Chip>{tx("Scope · {{scope}}", { scope: formatScope(gateway, projectNames, agentNames) })}</Chip>
+          <Chip>{tx("Profile · {{name}}", { name: profile?.name ?? tx("Unavailable") })}</Chip>
+          <Chip>{(active === 1) ? tx("{{active}} active token", { active }) : tx("{{active}} active tokens", { active })}</Chip>
         </div>
       </section>
 

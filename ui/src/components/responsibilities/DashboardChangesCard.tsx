@@ -114,13 +114,13 @@ function ChangeRow({
         )}
         {words.note ? <p className="text-xs text-muted-foreground">{words.note}</p> : null}
         {lettingGo.length > 0 ? (
-          <p className="text-xs text-muted-foreground">Also lets go of: {lettingGo.join("; ")}</p>
+          <p className="text-xs text-muted-foreground">{tx("Also lets go of: {{join}}", { join: lettingGo.join("; ") })}</p>
         ) : null}
         {change.reason ? <p className="break-words text-xs text-muted-foreground">{change.reason}</p> : null}
       </div>
       {isDropped ? (
         <div className="flex max-w-1/3 shrink-0 flex-col items-end gap-1">
-          {withArea ? <span className="text-xs text-muted-foreground">Goes with {withArea}</span> : null}
+          {withArea ? <span className="text-xs text-muted-foreground">{tx("Goes with {{withArea}}", { withArea })}</span> : null}
           <Button type="button" size="xs" variant="ghost" disabled={busy} onClick={onToggle}>{tx("Keep")}</Button>
         </div>
       ) : (
@@ -182,7 +182,7 @@ export function DashboardChangesCard({
     return (
       <div id={`interaction-${interaction.id}`} data-testid="dashboard-changes-accepted" className="flex min-w-0 items-start gap-2 text-sm text-muted-foreground">
         <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-        <span className="min-w-0">Dashboard changed{result?.summary ? `: ${result.summary}` : ""}.</span>
+        <span className="min-w-0">{tx("Dashboard changed")}{result?.summary ? `: ${result.summary}` : ""}.</span>
       </div>
     );
   }
@@ -205,7 +205,7 @@ export function DashboardChangesCard({
       className="flex flex-col gap-4 rounded-md border border-border bg-card px-4 py-3"
     >
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-xs text-muted-foreground">{agentName} proposes</p>
+        <p className="text-xs text-muted-foreground">{tx("{{agentName}} proposes", { agentName })}</p>
         {payload.message ? <p className="text-sm text-foreground">{payload.message}</p> : null}
       </div>
       <div className="flex flex-col gap-6">
@@ -230,7 +230,7 @@ export function DashboardChangesCard({
                 </div>
               )}
               {responsibilityChanges.length > 0 ? (
-                <ul aria-label={`Responsibilities in ${group.name}`} className="flex min-w-0 flex-col gap-3 pl-4 sm:pl-6">
+                <ul aria-label={tx("Responsibilities in {{name}}", { name: group.name })} className="flex min-w-0 flex-col gap-3 pl-4 sm:pl-6">
                   {responsibilityChanges.map(row)}
                 </ul>
               ) : null}
@@ -246,7 +246,7 @@ export function DashboardChangesCard({
           onSend={(text) => decline.mutate(text, { onSuccess: () => setNotRight(false) })}
           onBack={() => setNotRight(false)}
           defaultText="Those dashboard changes aren't right yet."
-          placeholder="e.g. Keep Hiring, and fewer responsibilities under Fundraising"
+          placeholder={tx("e.g. Keep Hiring, and fewer responsibilities under Fundraising")}
         />
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -267,7 +267,7 @@ export function DashboardChangesCard({
             onClick={() => accept.mutate(keptDashboardChanges(changes, dropped))}
           >
             {accept.isPending ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}
-            Apply changes
+            {tx("Apply changes")}
           </Button>
         </div>
       )}

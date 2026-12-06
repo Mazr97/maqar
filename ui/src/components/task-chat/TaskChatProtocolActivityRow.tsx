@@ -30,7 +30,7 @@ import {
 } from "./task-chat-activity-presentation";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { safeNavigableUrl } from "@/lib/safe-url";
-import { useUiText } from "../../i18n/ui-text";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 const COMPACT_RESEARCH_RESULT_LIMIT = 5;
 const COMPACT_WORKSPACE_FILE_LIMIT = 8;
@@ -113,9 +113,7 @@ function ResearchDetails({ item }: { item: TaskChatProviderActivityItem }) {
               type="button"
               className="mt-1.5 text-muted-foreground hover:text-foreground"
               onClick={() => setShowAllResults(true)}
-            >
-              Show {hiddenResultCount} more {hiddenResultCount === 1 ? "result" : "results"}
-            </button>
+            >{(hiddenResultCount === 1) ? tx("{{text}} {{hiddenResultCount}} more result", { text: tx("Show"), hiddenResultCount }) : tx("{{text}} {{hiddenResultCount}} more results", { text: tx("Show"), hiddenResultCount })}</button>
           ) : showAllResults && item.links.length > COMPACT_RESEARCH_RESULT_LIMIT ? (
             <button
               type="button"
@@ -210,7 +208,7 @@ function WorkspaceChangeDetails({ item }: { item: TaskChatWorkspaceChangeItem })
           </li>
         ))}
       </ul>
-      {hiddenFileCount > 0 ? <p className="mt-1.5 text-muted-foreground">{hiddenFileCount} more {hiddenFileCount === 1 ? "file" : "files"} not shown</p> : null}
+      {hiddenFileCount > 0 ? <p className="mt-1.5 text-muted-foreground">{(hiddenFileCount === 1) ? tx("{{hiddenFileCount}} more file {{text}}", { hiddenFileCount, text: tx("not shown") }) : tx("{{hiddenFileCount}} more files {{text}}", { hiddenFileCount, text: tx("not shown") })}</p> : null}
     </div>
   );
 }
@@ -318,7 +316,7 @@ export function ResearchSourceStrip({ item }: { item: TaskChatProviderActivityIt
           <span className="truncate">{source.host}</span>
         </a>
       ))}
-      {hidden > 0 ? <span className="text-(length:--text-nano) text-muted-foreground">+{hidden} more</span> : null}
+      {hidden > 0 ? <span className="text-(length:--text-nano) text-muted-foreground">{uiText("+{{hidden}} more", { hidden })}</span> : null}
     </div>
   );
 }
@@ -330,7 +328,7 @@ export function WaitCountdown({ item }: { item: TaskChatProviderActivityItem }) 
   const startedAtMs = item.startedAt ? Date.parse(item.startedAt) : Number.NaN;
   if (!Number.isFinite(planned) || !Number.isFinite(startedAtMs)) return null;
   const remaining = Math.max(0, planned - (Date.now() - startedAtMs));
-  return <span className="shrink-0 tabular-nums" data-testid="task-chat-wait-countdown">{durationLabel(String(remaining))} left</span>;
+  return <span className="shrink-0 tabular-nums" data-testid="task-chat-wait-countdown">{uiText("{{durationLabel}} left", { durationLabel: durationLabel(String(remaining)) })}</span>;
 }
 
 export function verificationTone(item: TaskChatProviderActivityItem): string | undefined {
@@ -363,7 +361,7 @@ export function TaskChatProtocolActivityRow({ item }: { item: TaskChatProtocolIt
       <div className="flex min-w-0 flex-col gap-1.5 py-1 text-xs" data-testid="task-chat-protocol-activity-row" data-activity-family="provider_notice">
         <div className="flex items-center gap-2 text-muted-foreground">
           <NoticeIcon className="size-(--sz-protocol-notice-icon) shrink-0" aria-hidden data-testid="task-chat-protocol-activity-icon" />
-          <span className="font-medium">{severity === "error" ? "Error" : severity === "info" ? "Provider update" : "Warning"}</span>
+          <span className="font-medium">{severity === "error" ? tx("Error") : severity === "info" ? tx("Provider update") : tx("Warning")}</span>
         </div>
         <p className="min-w-0 whitespace-pre-wrap break-words text-foreground">{summary}</p>
         {item.details.some(detail => detail.label !== "Summary") ? (

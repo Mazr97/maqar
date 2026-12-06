@@ -12,7 +12,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { documentDisplayTitle } from "@/lib/issue-artifacts";
 import { createIssueDetailPath } from "@/lib/issueDetailBreadcrumb";
 import { Link, useLocation } from "@/lib/router";
-import { useUiText } from "../../i18n/ui-text";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 type HeadingNode = { type: string; value?: string; children?: HeadingNode[] };
 
@@ -35,7 +35,7 @@ export function TaskDocumentSourceLink({ taskRef }: { taskRef: string }) {
   return (
     <Link to={createIssueDetailPath(encodeURIComponent(taskRef))} disableIssueQuicklook
       className="inline-flex w-fit items-center gap-1.5 rounded-sm text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      Open source task <ArrowUpRight className="size-4" aria-hidden />
+      {uiText("Open source task")} <ArrowUpRight className="size-4" aria-hidden />
     </Link>
   );
 }
@@ -104,7 +104,7 @@ export function TaskDocumentPanel({
       <div className="flex items-start gap-3 py-8 text-sm" role="status">
         <FileQuestion className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
         <div className="space-y-1">
-          <p className="font-medium">{revisionId ? "Reviewed revision unavailable" : "Document no longer available"}</p>
+          <p className="font-medium">{revisionId ? tx("Reviewed revision unavailable") : tx("Document no longer available")}</p>
           <p className="text-muted-foreground">
             {revisionId ? tx("The exact reviewed revision could not be found. The current version has not been substituted.") : tx("Close this tab or choose another document.")}
           </p>
@@ -126,7 +126,7 @@ export function TaskDocumentPanel({
             docKey={document.key}
             panelOpen={annotationPanelOpen}
             onToggle={() => setAnnotationPanelOpen((open) => !open)}
-          /> : <span>· Reviewed version</span>}
+          /> : <span>{tx("· Reviewed version")}</span>}
         </div>
       </header>
       {document.body.trim() ? (

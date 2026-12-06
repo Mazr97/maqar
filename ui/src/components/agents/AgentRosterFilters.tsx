@@ -61,7 +61,7 @@ export function AgentRosterFilters({ filters, options, onChange, activeCount, co
           <NativeSelect aria-label={labels[field]} value={filters[field]} onChange={event => onChange({ ...filters, [field]: event.target.value })}
             className="h-11 text-base md:text-sm">
             <option value="">{allLabels[field]}</option>
-            {filters[field] && !options[field].some(option => option.value === filters[field]) && <option value={filters[field]}>Previously selected {labels[field].toLowerCase()}</option>}
+            {filters[field] && !options[field].some(option => option.value === filters[field]) && <option value={filters[field]}>{tx("Previously selected {{lowerCase}}", { lowerCase: labels[field].toLowerCase() })}</option>}
             {options[field].map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </NativeSelect>
         </label>)}

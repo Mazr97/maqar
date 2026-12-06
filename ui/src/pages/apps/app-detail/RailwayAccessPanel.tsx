@@ -57,14 +57,14 @@ export function RailwayAccessPanel({ connection, grants }: { connection: ToolCon
         </div>
         <div className="space-y-2">
           <Label htmlFor={`${id}-host`}>{tx("Verified Railway host key")}</Label>
-          <Textarea id={`${id}-host`} value={knownHosts} onChange={(event) => setKnownHosts(event.target.value)} placeholder="ssh.railway.com ssh-ed25519 …" className="font-mono text-xs" />
+          <Textarea id={`${id}-host`} value={knownHosts} onChange={(event) => setKnownHosts(event.target.value)} placeholder={tx("ssh.railway.com ssh-ed25519 …")} className="font-mono text-xs" />
           <p className="text-sm text-muted-foreground">{tx("Paste the ssh.railway.com line from a known_hosts entry you have independently verified. Paperclip refuses untrusted or changed host keys.")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button disabled={!canConfigure || mutation.isPending || !knownHosts.trim()} onClick={() => mutation.mutate({ action: "enable", grantId, knownHosts })}>{setup.enabled ? tx("Update trusted host key") : tx("Enable container access")}</Button>
           <Button variant="outline" disabled={mutation.isPending} onClick={() => mutation.mutate({ action: "remove", grantId })}>{tx("Remove container key")}</Button>
         </div>
-        <p className="text-sm text-muted-foreground">{setup.enabled ? "Container access is enabled for this authorization." : "Register the public key and verify the host key before enabling access."} Removing the key stops new Paperclip connections. Also remove its public key from Railway.</p>
+        <p className="text-sm text-muted-foreground">{setup.enabled ? tx("Container access is enabled for this authorization.") : tx("Register the public key and verify the host key before enabling access.")} {tx("Removing the key stops new Paperclip connections. Also remove its public key from Railway.")}</p>
       </>}
     </>}
     {mutation.error ? <p role="alert" className="text-sm text-destructive">{describeError(mutation.error).body}</p> : null}

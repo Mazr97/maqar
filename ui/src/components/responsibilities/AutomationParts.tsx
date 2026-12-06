@@ -98,14 +98,12 @@ export function WebhookDetails({
       {secret ? (
         <>
           <CopyField label={tx("Secret")} value={secret} />
-          <p className="text-xs text-muted-foreground">
-            Save the secret now: it is shown only this once. {webhookSecuredWords(signingMode)}
-          </p>
+          <p className="text-xs text-muted-foreground">{tx("Save the secret now: it is shown only this once. {{webhookSecuredWords}}", { webhookSecuredWords: webhookSecuredWords(signingMode) })}</p>
         </>
       ) : (
         <p className="text-xs text-muted-foreground">
-          {webhookSecuredWords(signingMode)} The secret was shown once, when it was set up.
-          {routineHref ? <> You can make a new one from <Link to={routineHref} className="underline underline-offset-4 hover:text-foreground">the automation’s page</Link>.</> : null}
+          {webhookSecuredWords(signingMode)} {tx("The secret was shown once, when it was set up.")}
+          {routineHref ? <> {tx("You can make a new one from")} <Link to={routineHref} className="underline underline-offset-4 hover:text-foreground">{tx("the automation’s page")}</Link>.</> : null}
         </p>
       )}
     </div>

@@ -138,7 +138,7 @@ export function TaskDetailSubtasksPanel({
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
           <span>{tx("Progress")}</span>
-          <span className="font-mono">{completed} of {items.length} complete</span>
+          <span className="font-mono">{tx("{{completed}} of {{length}} complete", { completed, length: items.length })}</span>
         </div>
         <div
           className="h-1.5 overflow-hidden rounded-full bg-muted"
@@ -163,7 +163,7 @@ export function TaskDetailSubtasksPanel({
           <RelationNavigationList
             items={[rootBlocker]}
             emptyMessage=""
-            ariaLabel="Root blocker"
+            ariaLabel={tx("Root blocker")}
             issueLinkState={issueLinkState}
           />
         </section>
@@ -176,7 +176,7 @@ export function TaskDetailSubtasksPanel({
           </h3>
           <TaskDetailTaskList
             items={[nextAction]}
-            ariaLabel="Next subtask action"
+            ariaLabel={tx("Next subtask action")}
             issueLinkState={issueLinkState}
           />
         </section>
@@ -230,7 +230,7 @@ export function TaskDetailReferencesPanel({
         <RelationNavigationList
           items={referenced}
           emptyMessage={tx("This task does not reference another task.")}
-          ariaLabel="Referenced tasks"
+          ariaLabel={tx("Referenced tasks")}
           issueLinkState={issueLinkState}
         />
       </section>
@@ -241,7 +241,7 @@ export function TaskDetailReferencesPanel({
         <RelationNavigationList
           items={mentionedIn}
           emptyMessage={tx("No other task mentions this task.")}
-          ariaLabel="Tasks that mention this task"
+          ariaLabel={tx("Tasks that mention this task")}
           issueLinkState={issueLinkState}
         />
       </section>

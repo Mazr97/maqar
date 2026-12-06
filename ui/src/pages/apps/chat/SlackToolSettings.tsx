@@ -43,7 +43,7 @@ export function SlackCapabilitiesView({
                 {tx("Add permissions to unlock more tools")}
               </p>
               <p className="text-sm">
-                Your existing connection still works. In{" "}
+                {tx("Your existing connection still works. In")}{" "}
                 <a
                   className="underline underline-offset-4"
                   href="https://api.slack.com/apps"
@@ -52,8 +52,7 @@ export function SlackCapabilitiesView({
                 >
                   {tx("Slack app settings")}
                 </a>
-                , choose your app, open OAuth &amp; Permissions, add these Bot
-                Token Scopes, then reinstall the app to your workspace.
+                {tx(", choose your app, open OAuth & Permissions, add these Bot Token Scopes, then reinstall the app to your workspace.")}
               </p>
               <p className="text-xs font-mono break-words">
                 {capabilities.missingScopes.join(", ")}
@@ -103,9 +102,7 @@ export function SlackSearchView({
     <section className="space-y-3">
       <h3 className="text-sm font-semibold">{tx("Your Slack search access")}</h3>
       <p className="text-sm text-muted-foreground">
-        Optional personal authorization enables private search on supported
-        runtimes. It cannot read channels the bot hasn’t joined or let the bot
-        write as you. Basic channel reading works without it.
+        {tx("Optional personal authorization enables private search on supported runtimes. It cannot read channels the bot hasn’t joined or let the bot write as you. Basic channel reading works without it.")}
       </p>
       {!status.nativeSearchAvailable && (
         <p role="status" className="text-sm text-muted-foreground">
@@ -135,8 +132,7 @@ export function SlackSearchView({
       )}
       {!status.configured && (
         <p className="text-sm text-muted-foreground">
-          A connection manager needs to configure your Slack app’s OAuth
-          credentials first.
+          {tx("A connection manager needs to configure your Slack app’s OAuth credentials first.")}
         </p>
       )}
       {status.canConfigure && (
@@ -155,11 +151,9 @@ export function SlackSearchView({
             }}
           >
             <p className="text-sm">
-              In Slack app settings, add this redirect URL under OAuth &amp;
-              Permissions. Add user scopes <code>search:read.public</code>,{" "}
-              <code>search:read.private</code> and{" "}
-              <code>search:read.files</code>. Find Client ID and Client Secret
-              under Basic Information.
+              {tx("In Slack app settings, add this redirect URL under OAuth & Permissions. Add user scopes")} <code>search:read.public</code>,{" "}
+              <code>search:read.private</code> {tx("and")}{" "}
+              <code>search:read.files</code>{tx(". Find Client ID and Client Secret under Basic Information.")}
             </p>
             <p className="text-xs font-mono break-all">
               {status.redirectUri ?? tx("Configure a public HTTPS URL first.")}

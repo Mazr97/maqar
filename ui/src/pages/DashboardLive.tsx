@@ -46,7 +46,7 @@ export function DashboardLive() {
             {tx("Active runs first, followed by the most recent completed runs.")}
           </p>
         </div>
-        <div className="text-sm text-muted-foreground">Showing up to {DASHBOARD_LIVE_RUN_LIMIT}</div>
+        <div className="text-sm text-muted-foreground">{tx("Showing up to {{DASHBOARD_LIVE_RUN_LIMIT}}", { DASHBOARD_LIVE_RUN_LIMIT })}</div>
       </div>
 
       <ActiveAgentsPanel

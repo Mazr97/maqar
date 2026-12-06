@@ -113,8 +113,7 @@ export function FastResponseSettingsView({
         </Link>
       </div>
       <p className="text-sm text-muted-foreground">
-        Send a short acknowledgement while your agent starts work. Usage is
-        charged to the selected shared API connection.
+        {tx("Send a short acknowledgement while your agent starts work. Usage is charged to the selected shared API connection.")}
       </p>
       <ConnectionChoiceList
         selectedId={draft.grantId ?? undefined}
@@ -160,8 +159,7 @@ export function FastResponseSettingsView({
         <fieldset disabled={saving || testing} className="space-y-4">
           {!selected && (
             <p role="status" className="text-sm text-muted-foreground">
-              The saved connection is unavailable. Disable fast responses or
-              choose another connection.
+              {tx("The saved connection is unavailable. Disable fast responses or choose another connection.")}
             </p>
           )}
           <div className="space-y-2">
@@ -202,8 +200,7 @@ export function FastResponseSettingsView({
               }
             />
             <p className="text-xs text-muted-foreground">
-              Covers accepted external messages from people without a linked
-              Paperclip account.
+              {tx("Covers accepted external messages from people without a linked Paperclip account.")}
             </p>
           </div>
         </fieldset>
@@ -218,12 +215,7 @@ export function FastResponseSettingsView({
         (result.status === "succeeded" ? (
           <div role="status" className="space-y-2 text-sm">
             <p>{result.text}</p>
-            <p className="text-xs text-muted-foreground">
-              {(result.durationMs / 1000).toFixed(2)} seconds ·{" "}
-              {result.usage.inputTokens ?? "—"} input /{" "}
-              {result.usage.outputTokens ?? "—"} output tokens · Usage recorded
-              in Costs.
-            </p>
+            <p className="text-xs text-muted-foreground">{tx("{{fixed}} seconds · {{inputTokens}} input / {{outputTokens}} output tokens · Usage recorded in Costs.", { fixed: (result.durationMs / 1000).toFixed(2), inputTokens: result.usage.inputTokens ?? "—", outputTokens: result.usage.outputTokens ?? "—" })}</p>
           </div>
         ) : (
           <p role="alert" className="text-sm text-destructive">

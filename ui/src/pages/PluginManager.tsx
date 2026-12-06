@@ -232,7 +232,7 @@ export function PluginManager() {
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="grid gap-2">
-                <Label htmlFor="packageName">npm Package Name</Label>
+                <Label htmlFor="packageName">{tx("npm Package Name")}</Label>
                 <Input
                   id="packageName"
                   placeholder="@paperclipai/plugin-example"
@@ -247,7 +247,7 @@ export function PluginManager() {
                 onClick={() => installMutation.mutate({ packageName: installPackage })}
                 disabled={!installPackage || installMutation.isPending}
               >
-                {installMutation.isPending ? "Installing..." : tx("Install")}
+                {installMutation.isPending ? tx("Installing...") : tx("Install")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -363,7 +363,7 @@ export function PluginManager() {
                             })
                           }
                         >
-                          {installPending ? "Installing..." : tx("Install")}
+                          {installPending ? tx("Installing...") : tx("Install")}
                         </Button>
                       )}
                     </div>
@@ -528,7 +528,7 @@ export function PluginManager() {
           <DialogHeader>
             <DialogTitle>{tx("Uninstall Plugin")}</DialogTitle>
             <DialogDescription>
-              Are you sure you want to uninstall <strong>{uninstallPluginName}</strong>? This action cannot be undone.
+              {tx("Are you sure you want to uninstall")} <strong>{uninstallPluginName}</strong>{tx("? This action cannot be undone.")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -544,7 +544,7 @@ export function PluginManager() {
                 }
               }}
             >
-              {uninstallMutation.isPending ? "Uninstalling..." : tx("Uninstall")}
+              {uninstallMutation.isPending ? tx("Uninstalling...") : tx("Uninstall")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -557,9 +557,7 @@ export function PluginManager() {
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{tx("Error Details")}</DialogTitle>
-            <DialogDescription>
-              {errorDetailsPlugin?.manifestJson.displayName ?? errorDetailsPlugin?.packageName ?? tx("Plugin")} hit an error state.
-            </DialogDescription>
+            <DialogDescription>{tx("{{displayName}} hit an error state.", { displayName: errorDetailsPlugin?.manifestJson.displayName ?? errorDetailsPlugin?.packageName ?? tx("Plugin") })}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="rounded-md border border-red-500/25 bg-red-500/[0.06] px-4 py-3">

@@ -51,7 +51,7 @@ export function IssuePlanDecompositionsSection({
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-medium text-muted-foreground">{tx("Plan decomposition")}</h3>
         <span className="text-(length:--text-micro) text-muted-foreground/80">
-          {items.length === 1 ? "1 accepted plan revision" : `${items.length} accepted plan revisions`}
+          {items.length === 1 ? tx("1 accepted plan revision") : tx("{{length}} accepted plan revisions", { length: items.length })}
         </span>
       </div>
 
@@ -93,13 +93,11 @@ export function IssuePlanDecompositionsSection({
             >
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={record.status} />
-                <span className="text-xs text-muted-foreground">
-                  Plan {revisionLabel}
-                </span>
+                <span className="text-xs text-muted-foreground">{tx("Plan {{revisionLabel}}", { revisionLabel })}</span>
                 <span className="text-xs text-muted-foreground/70">·</span>
                 <span className="inline-flex items-center gap-1 text-xs text-foreground">
                   <GitBranch className="h-3 w-3 text-muted-foreground" />
-                  {created} of {requested} child {requested === 1 ? "task" : "tasks"} created
+                  {created} {tx("of")} {requested} {tx("child")} {requested === 1 ? "task" : "tasks"} {tx("created")}
                 </span>
                 {record.status === "completed" && requested > 0 ? (
                   <span
@@ -113,14 +111,14 @@ export function IssuePlanDecompositionsSection({
               </div>
 
               <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-(length:--text-micro) text-muted-foreground">
-                {ownerName ? <span>Owner: {ownerName}</span> : null}
+                {ownerName ? <span>{tx("Owner: {{ownerName}}", { ownerName })}</span> : null}
                 {startedAt ? (
-                  <span title={formatDateTime(startedAt)}>Started {relativeTime(startedAt)}</span>
+                  <span title={formatDateTime(startedAt)}>{tx("Started {{relativeTime}}", { relativeTime: relativeTime(startedAt) })}</span>
                 ) : null}
                 {completedAt ? (
-                  <span title={formatDateTime(completedAt)}>Completed {relativeTime(completedAt)}</span>
+                  <span title={formatDateTime(completedAt)}>{tx("Completed {{relativeTime}}", { relativeTime: relativeTime(completedAt) })}</span>
                 ) : updatedAt ? (
-                  <span title={formatDateTime(updatedAt)}>Updated {relativeTime(updatedAt)}</span>
+                  <span title={formatDateTime(updatedAt)}>{tx("Updated {{relativeTime}}", { relativeTime: relativeTime(updatedAt) })}</span>
                 ) : null}
                 {issueIdentifier ? (
                   <Link

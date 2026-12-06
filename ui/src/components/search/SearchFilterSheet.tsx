@@ -21,7 +21,7 @@ import {
 } from "@/lib/search-filters";
 import { buildSearchFilterOptions, type SearchFilterDataProps } from "./SearchFilterBar";
 import type { FilterMenuOption } from "./SearchFilterMenu";
-import { useUiText } from "../../i18n/ui-text";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 function ChipToggleGroup({
   title,
@@ -134,7 +134,7 @@ export function SearchFilterSheet({
   const applyLabel =
     previewTotal === null
       ? tx("Show results")
-      : tx("Show {{previewTotal}} {{value}}", { previewTotal, value: previewTotal === 1 ? "result" : "results" });
+      : previewTotal === 1 ? tx("Show 1 result") : tx("Show {{previewTotal}} results", { previewTotal });
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -244,7 +244,7 @@ export function SearchFilterSheetTrigger({
   return (
     <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs font-normal" onClick={onClick}>
       <SlidersHorizontal className="h-3.5 w-3.5" />
-      Filters
+      {uiText("Filters")}
       {activeCount > 0 ? (
         <span className="ml-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-(length:--text-nano) font-semibold tabular-nums text-primary-foreground">
           {activeCount}

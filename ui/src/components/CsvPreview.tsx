@@ -22,14 +22,14 @@ export function CsvPreview({ text, title }: { text: string; title: string }) {
         <span className="font-medium text-foreground">{tx("CSV preview")}</span>
         <span>{rows.length.toLocaleString()} {rows.length === 1 ? "row" : "rows"}</span>
         <span>{columnCount.toLocaleString()} {columnCount === 1 ? "column" : "columns"}</span>
-        {(rows.length > MAX_VISIBLE_ROWS || columnCount > MAX_VISIBLE_COLUMNS) && <span>Showing the first {Math.min(rows.length, MAX_VISIBLE_ROWS)} rows and {columns.length} columns. Download for the complete file.</span>}
+        {(rows.length > MAX_VISIBLE_ROWS || columnCount > MAX_VISIBLE_COLUMNS) && <span>{tx("Showing the first {{min}} rows and {{length}} columns. Download for the complete file.", { min: Math.min(rows.length, MAX_VISIBLE_ROWS), length: columns.length })}</span>}
       </div>
-      <div className="min-h-0 flex-1 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset" role="region" aria-label={`${title} CSV table`} tabIndex={0}>
+      <div className="min-h-0 flex-1 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset" role="region" aria-label={tx("{{title}} CSV table", { title })} tabIndex={0}>
         <table className="w-full border-collapse text-sm">
-          <caption className="sr-only">{title} — first record used as column headers</caption>
+          <caption className="sr-only">{tx("{{title}} — first record used as column headers", { title })}</caption>
           <thead className="sticky top-0 z-10 bg-muted">
             <tr><th scope="col" className="w-10 border-b border-border px-3 py-3 text-right font-mono text-xs text-muted-foreground"><span className="sr-only">{tx("Row")}</span>#</th>
-              {columns.map((column) => <th key={column} scope="col" className="whitespace-nowrap border-b border-border px-4 py-3 text-left font-medium">{header[column] || `Column ${column + 1}`}</th>)}
+              {columns.map((column) => <th key={column} scope="col" className="whitespace-nowrap border-b border-border px-4 py-3 text-left font-medium">{header[column] || tx("Column {{column}}", { column: column + 1 })}</th>)}
             </tr>
           </thead>
           <tbody>{rows.slice(0, MAX_VISIBLE_ROWS).map((row, index) => <tr key={index} className="even:bg-muted/30 hover:bg-accent/50">

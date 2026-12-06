@@ -14,7 +14,7 @@ export function CostEstimateLabel({
     <Badge
       variant="outline"
       className="font-normal text-muted-foreground"
-      title={`${estimatedEventCount} estimated ${estimatedEventCount === 1 ? "charge" : "charges"}. Calculated from token usage and published rates; provider bills may differ.`}
+      title={estimatedEventCount === 1 ? tx("1 estimated charge. Calculated from token usage and published rates; provider bills may differ.") : tx("{{n}} estimated charges. Calculated from token usage and published rates; provider bills may differ.", { n: estimatedEventCount })}
     >
       {allEstimated ? tx("Estimated") : tx("Partially estimated")}
     </Badge>

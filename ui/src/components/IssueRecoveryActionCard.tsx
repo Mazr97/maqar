@@ -439,7 +439,7 @@ function BranchFacet({
         {branch ? (
           <code className="truncate font-mono text-xs text-foreground/90">{branch}</code>
         ) : (
-          <span className="text-xs italic text-muted-foreground">detached / unknown</span>
+          <span className="text-xs italic text-muted-foreground">{uiText("detached / unknown")}</span>
         )}
       </div>
       <div className="mt-0.5 pl-5 font-mono text-(length:--text-micro) text-muted-foreground">
@@ -502,10 +502,9 @@ function DivergenceDiagnosis({
         >
           <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
           <span>
-            Worktree claimed by{" "}
+            {tx("Worktree claimed by")}{" "}
             <code className="font-mono text-foreground/90">{contentionLabel(divergence.contention)}</code>{" "}
-            {divergence.contention.hasActiveRun ? "(active run)" : "(claim held)"} — the lossless repair
-            can&apos;t run while another workspace holds the live branch.
+            {divergence.contention.hasActiveRun ? tx("(active run)") : tx("(claim held)")} {tx("— the lossless repair can't run while another workspace holds the live branch.")}
           </span>
         </p>
       ) : null}
@@ -573,10 +572,8 @@ function BreakGlassOverride({
             {tx("Break-glass reconciliation")}
           </div>
           <p className="text-xs leading-5 text-muted-foreground">
-            This overrides Paperclip&apos;s safety check and points the recorded workspace at the live
-            branch{" "}
-            <span className="font-medium text-foreground/80">without an ancestry proof</span>. Confirm
-            the divergence below and record why before continuing.
+            {tx("This overrides Paperclip's safety check and points the recorded workspace at the live branch")}{" "}
+            <span className="font-medium text-foreground/80">{tx("without an ancestry proof")}</span>{tx(". Confirm the divergence below and record why before continuing.")}
           </p>
         </div>
         <dl
@@ -604,13 +601,13 @@ function BreakGlassOverride({
         </dl>
         <div className="space-y-1">
           <Label htmlFor="recovery-breakglass-reason" className="text-(length:--text-micro) text-muted-foreground">
-            Reason <span className="text-red-600 dark:text-red-400">(required — recorded in the audit log)</span>
+            {tx("Reason")} <span className="text-red-600 dark:text-red-400">{tx("(required — recorded in the audit log)")}</span>
           </Label>
           <Textarea
             id="recovery-breakglass-reason"
             value={reason}
             onChange={(event) => setReason(event.target.value)}
-            placeholder="e.g. Verified the live branch carries only the intended follow-up commits; safe to adopt."
+            placeholder={tx("e.g. Verified the live branch carries only the intended follow-up commits; safe to adopt.")}
             className="min-h-20 text-xs"
             data-testid="recovery-breakglass-reason"
             aria-required="true"
@@ -676,7 +673,7 @@ function RepairWorkspace({
       ) : (
         <Wrench className="h-3.5 w-3.5" aria-hidden />
       )}
-      Repair workspace — quarantine changes &amp; restore branch
+      {tx("Repair workspace — quarantine changes & restore branch")}
     </Button>
   );
   if (disabled) {
@@ -711,9 +708,7 @@ function RepairWorkspace({
             {tx("Repair workspace")}
           </div>
           <p className="text-xs leading-5 text-muted-foreground">
-            This is lossless — no reason required. Your uncommitted changes are committed onto a fresh
-            rescue branch, then the recorded branch is restored so the task can resume. The live branch
-            is left exactly as it is.
+            {tx("This is lossless — no reason required. Your uncommitted changes are committed onto a fresh rescue branch, then the recorded branch is restored so the task can resume. The live branch is left exactly as it is.")}
           </p>
         </div>
         <dl
@@ -730,7 +725,7 @@ function RepairWorkspace({
             <dt className="shrink-0 text-muted-foreground">{tx("Live branch")}</dt>
             <dd className="min-w-0 truncate font-mono text-foreground/90">
               {divergence.liveBranch ?? "detached"}
-              <span className="ml-1 font-sans text-muted-foreground">(left untouched)</span>
+              <span className="ml-1 font-sans text-muted-foreground">{tx("(left untouched)")}</span>
             </dd>
           </div>
           <div className="flex items-center justify-between gap-2">
@@ -746,7 +741,7 @@ function RepairWorkspace({
           <div className="flex items-center justify-between gap-2">
             <dt className="shrink-0 text-muted-foreground">{tx("Restore to")}</dt>
             <dd className="min-w-0 truncate font-mono text-foreground/90">
-              {divergence.expectedBranch ?? "recorded branch"}
+              {divergence.expectedBranch ?? tx("recorded branch")}
             </dd>
           </div>
         </dl>
@@ -877,9 +872,7 @@ function RunChip({
   const short = shortenRunId(runId);
   const inner = (
     <>
-      <code className="rounded bg-background/80 px-1.5 py-0.5 font-mono text-(length:--text-micro) text-foreground/80">
-        run {short}
-      </code>
+      <code className="rounded bg-background/80 px-1.5 py-0.5 font-mono text-(length:--text-micro) text-foreground/80">{uiText("run {{short}}", { short })}</code>
       {status ? (
         <span className="font-sans text-(length:--text-micro) text-muted-foreground">{status}</span>
       ) : null}
@@ -1192,7 +1185,7 @@ export function IssueRecoveryActionCard({
                   agentMap={agentMap}
                   fallback="unassigned"
                 />
-                <span className="text-muted-foreground">keeps this task</span>
+                <span className="text-muted-foreground">{tx("keeps this task")}</span>
               </span>
             </MetadataRow>
             <MetadataRow label={tx("Recovery owner")}>
@@ -1203,24 +1196,24 @@ export function IssueRecoveryActionCard({
                 {lineage.lane === "native_run" && (action.ownerType !== "board" || Boolean(lineage.liveRunId)) ? (
                   <>
                     <span className="font-medium">{tx("Paperclip")}</span>
-                    <span className="text-muted-foreground">recovers the existing run</span>
+                    <span className="text-muted-foreground">{tx("recovers the existing run")}</span>
                   </>
                 ) : recoveryOwnerIsSourceOwner ? (
                   <span className="font-medium">{tx("Original owner — retrying itself")}</span>
                 ) : action.ownerType === "agent" && action.ownerAgentId ? (
                   <>
                     <AgentLink agentId={action.ownerAgentId} agentMap={agentMap} />
-                    <span className="text-muted-foreground">repairs the next step only</span>
+                    <span className="text-muted-foreground">{tx("repairs the next step only")}</span>
                   </>
                 ) : action.ownerType === "board" ? (
                   <>
                     <span className="font-medium">{tx("Board")}</span>
-                    <span className="text-muted-foreground">decides the next step only</span>
+                    <span className="text-muted-foreground">{tx("decides the next step only")}</span>
                   </>
                 ) : action.ownerType === "user" && action.ownerUserId ? (
-                  <span className="font-medium">user {action.ownerUserId.slice(0, 6)}</span>
+                  <span className="font-medium">{tx("user {{slice}}", { slice: action.ownerUserId.slice(0, 6) })}</span>
                 ) : (
-                  <span className="text-muted-foreground">unassigned — pick one to wake them</span>
+                  <span className="text-muted-foreground">{tx("unassigned — pick one to wake them")}</span>
                 )}
               </span>
             </MetadataRow>
@@ -1270,10 +1263,7 @@ export function IssueRecoveryActionCard({
             </MetadataRow>
             {lineage.lane !== "source_owner" && lineage.sourceMaxAttempts !== null ? (
               <MetadataRow label={tx("Owner retries")}>
-                <span data-testid="recovery-source-attempts">
-                  The original owner used {lineage.sourceAttempt ?? lineage.sourceMaxAttempts} of{" "}
-                  {lineage.sourceMaxAttempts} automatic attempts.
-                </span>
+                <span data-testid="recovery-source-attempts">{tx("The original owner used {{sourceAttempt}} of {{sourceMaxAttempts}} automatic attempts.", { sourceAttempt: lineage.sourceAttempt ?? lineage.sourceMaxAttempts, sourceMaxAttempts: lineage.sourceMaxAttempts })}</span>
               </MetadataRow>
             ) : null}
           </>
@@ -1288,15 +1278,15 @@ export function IssueRecoveryActionCard({
             ) : action.ownerType === "board" ? (
               <span className="font-medium">{tx("Board")}</span>
             ) : action.ownerType === "user" && action.ownerUserId ? (
-              <span className="font-medium">user {action.ownerUserId.slice(0, 6)}</span>
+              <span className="font-medium">{tx("user {{slice}}", { slice: action.ownerUserId.slice(0, 6) })}</span>
             ) : action.ownerType === "system" ? (
               <span className="font-medium">{tx("System")}</span>
             ) : (
-              <span className="text-muted-foreground">unassigned — pick one to wake them</span>
+              <span className="text-muted-foreground">{tx("unassigned — pick one to wake them")}</span>
             )}
             {action.returnOwnerAgentId ? (
               <>
-                <span className="text-muted-foreground">→ Returns to:</span>
+                <span className="text-muted-foreground">{tx("→ Returns to:")}</span>
                 <AgentLink agentId={action.returnOwnerAgentId} agentMap={agentMap} />
               </>
             ) : null}
@@ -1331,21 +1321,17 @@ export function IssueRecoveryActionCard({
           <span className="inline-flex flex-wrap items-center gap-1.5">
             {wakeSummary ? <span>{wakeSummary}</span> : <MissingValue />}
             {showAttempt ? (
-              <span className="rounded-md border border-border/50 bg-background/60 px-1.5 py-0.5 text-(length:--text-micro) text-muted-foreground">
-                attempt {action.attemptCount} of {action.maxAttempts}
-              </span>
+              <span className="rounded-md border border-border/50 bg-background/60 px-1.5 py-0.5 text-(length:--text-micro) text-muted-foreground">{tx("attempt {{attemptCount}} of {{maxAttempts}}", { attemptCount: action.attemptCount, maxAttempts: action.maxAttempts })}</span>
             ) : null}
             {showTimeoutInline ? (
-              <span className="rounded-md border border-border/50 bg-background/60 px-1.5 py-0.5 text-(length:--text-micro) text-muted-foreground">
-                Times out {formatTimeShort(action.timeoutAt) ?? "soon"}
-              </span>
+              <span className="rounded-md border border-border/50 bg-background/60 px-1.5 py-0.5 text-(length:--text-micro) text-muted-foreground">{tx("Times out {{timeShort}}", { timeShort: formatTimeShort(action.timeoutAt) ?? "soon" })}</span>
             ) : null}
           </span>
         </MetadataRow>
         {cardState === "resolved" && action.outcome ? (
           <MetadataRow label={tx("Resolution")}>
             <span className={cn("font-medium", tone.labelClass)}>
-              Resolved as {OUTCOME_LABEL[action.outcome]}
+              {tx("Resolved as")} {OUTCOME_LABEL[action.outcome]}
               {action.resolvedAt ? ` · ${formatTimeShort(action.resolvedAt) ?? ""}` : ""}
             </span>
           </MetadataRow>
@@ -1410,7 +1396,7 @@ export function IssueRecoveryActionCard({
               ) : (
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden />
               )}
-              Reconcile forward &amp; continue
+              {tx("Reconcile forward & continue")}
             </Button>
           ) : null}
           {showRepairAction && divergence ? (
@@ -1438,7 +1424,7 @@ export function IssueRecoveryActionCard({
                   ) : (
                     <GitBranchPlus className="h-3.5 w-3.5" aria-hidden />
                   )}
-                  Re-issue on isolated workspace
+                  {tx("Re-issue on isolated workspace")}
                   {reissueRecommended ? (
                     <span
                       data-testid="recovery-reissue-recommended"
@@ -1455,8 +1441,7 @@ export function IssueRecoveryActionCard({
                     {tx("Re-issue on isolated workspace")}
                   </div>
                   <p className="text-xs leading-5 text-muted-foreground">
-                    Creates a fresh copy of this task on an isolated git worktree based on the live
-                    branch. Your current workspace and its commits are left untouched.
+                    {tx("Creates a fresh copy of this task on an isolated git worktree based on the live branch. Your current workspace and its commits are left untouched.")}
                   </p>
                 </div>
                 <dl className="space-y-1 rounded-md border border-border/70 bg-muted/30 px-2.5 py-2 text-(length:--text-micro)">
@@ -1552,11 +1537,11 @@ export function NativeControllerContainmentRecovery({ issue, canManage, onRecord
     || !["active", "escalated"].includes(action.status) || typeof digest !== "string") return null;
   return <section aria-label={tx("Original controller recovery")}>
     <h3>{tx("Verify the original execution stopped")}</h3>
-    <p>Paperclip cannot compare process IDs across hosts or kernel sessions. Stop both the controller and provider on the original host before recording evidence. The saved lease must also expire and environment/workspace cleanup must finish. Recording containment does not retry the task.</p>
+    <p>{tx("Paperclip cannot compare process IDs across hosts or kernel sessions. Stop both the controller and provider on the original host before recording evidence. The saved lease must also expire and environment/workspace cleanup must finish. Recording containment does not retry the task.")}</p>
     {canManage ? <>
-      <Label><Checkbox checked={controllerStopped} onCheckedChange={value => setControllerStopped(value === true)} /> I verified the original controller stopped on its original host.</Label>
-      <Label><Checkbox checked={providerStopped} onCheckedChange={value => setProviderStopped(value === true)} /> I verified the original provider and its tools stopped on their original host.</Label>
-      <Label>Reviewed external action outcomes
+      <Label><Checkbox checked={controllerStopped} onCheckedChange={value => setControllerStopped(value === true)} /> {tx("I verified the original controller stopped on its original host.")}</Label>
+      <Label><Checkbox checked={providerStopped} onCheckedChange={value => setProviderStopped(value === true)} /> {tx("I verified the original provider and its tools stopped on their original host.")}</Label>
+      <Label>{tx("Reviewed external action outcomes")}
         <NativeSelect value={outcome} onChange={event => {
           const value = event.target.value;
           if (value === "completed" || value === "not_performed" || value === "mixed" || value === "") setOutcome(value);
@@ -1567,7 +1552,7 @@ export function NativeControllerContainmentRecovery({ issue, canManage, onRecord
           <option value="mixed">{tx("Some completed and some not performed")}</option>
         </NativeSelect>
       </Label>
-      <Label>Original-host containment evidence and actions that must not be repeated
+      <Label>{tx("Original-host containment evidence and actions that must not be repeated")}
         <Textarea maxLength={12000} value={evidence} onChange={event => setEvidence(event.target.value)} />
       </Label>
       <p>{tx("If any action outcome is still unknown, keep this hold. After evidence and cleanup settle, use the task’s ordinary Retry action separately.")}</p>

@@ -60,12 +60,12 @@ export function DotRunnerConnection({ companyId, agentId, bindingId, onBinding }
     ? buildDotSetupPrompt({ companyId, agentId, resourceUrl: state.data.resourceUrl, ...pairing })
     : "";
   return <div className="space-y-3">
-    <p className="text-sm text-muted-foreground">Dot manages its model and external tools. Paperclip supplies task coordination, people, assigned skills, and connected app tools. Dot can start a task directly from its conversation. Enable Read task attachments below to send assigned task file contents to OpenAI. Enable workspace files and commands for work in the assigned workspace. Provider usage and cost are unavailable; stopping a Paperclip run revokes access without confirming an external stop.</p>
+    <p className="text-sm text-muted-foreground">{tx("Dot manages its model and external tools. Paperclip supplies task coordination, people, assigned skills, and connected app tools. Dot can start a task directly from its conversation. Enable Read task attachments below to send assigned task file contents to OpenAI. Enable workspace files and commands for work in the assigned workspace. Provider usage and cost are unavailable; stopping a Paperclip run revokes access without confirming an external stop.")}</p>
     {state.data && !state.data.enabled && <p className="text-sm text-muted-foreground">{tx("Enable OpenAI Dot in experimental settings.")}</p>}
     {state.data?.resourceUrl && <p className="text-sm break-all">{tx("Private plugin MCP URL:")}{" "}<code>{state.data.resourceUrl}</code></p>}
-    {b && <p className="text-sm">Connection: {b.status}. Event subscription: {b.subscriptionVerified ? "verified" : b.subscriptionExpired ? "expired" : "required"}.</p>}
+    {b && <p className="text-sm">{tx("Connection:")} {b.status}{tx(". Event subscription:")} {b.subscriptionVerified ? "verified" : b.subscriptionExpired ? "expired" : "required"}.</p>}
     {b?.subscriptionExpired && <p className="text-sm text-muted-foreground">{tx("Event subscriptions last up to 24 hours. Ask the Dot to subscribe again to paperclip.dot.mailbox_updated. You do not need to pair it again.")}</p>}
-    {b?.assignment && <p className="text-sm">Assignment: {b.assignment.status === "offered" ? "waiting for Dot to accept" : "accepted by Dot"}.</p>}
+    {b?.assignment && <p className="text-sm">{tx("Assignment:")} {b.assignment.status === "offered" ? tx("waiting for Dot to accept") : tx("accepted by Dot")}.</p>}
     {b?.assignment?.attentionRequired && <p className="text-sm text-destructive" role="alert">{tx("Dot has not reported useful activity for 15 minutes. Inspect the Dot before assigning replacement work; Paperclip cannot confirm its external stop.")}</p>}
     {pairing && setupPrompt && b?.status === "pairing" && <div className="space-y-2">
       <AgentSetupPrompt
@@ -76,7 +76,7 @@ export function DotRunnerConnection({ companyId, agentId, bindingId, onBinding }
         description={tx("Paste into your Dot to connect this agent.")}
         side="bottom"
       />
-      <p className="text-xs text-muted-foreground">Setup prompt expires {new Date(pairing.expiresAt).toLocaleTimeString()}.</p>
+      <p className="text-xs text-muted-foreground">{tx("Setup prompt expires {{localeTimeString}}.", { localeTimeString: new Date(pairing.expiresAt).toLocaleTimeString() })}</p>
     </div>}
     {!pairing && b?.status === "pairing" && <p className="text-sm text-muted-foreground">{tx("Revoke the pending connection and pair again to generate a fresh setup prompt.")}</p>}
     <div className="flex flex-wrap items-center gap-2">

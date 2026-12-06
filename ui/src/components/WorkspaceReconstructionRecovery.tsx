@@ -42,7 +42,7 @@ export function WorkspaceReconstructionRecovery({ issueId, blocker, canManage, o
         {files.data?.map(file => <div key={file.id} className="flex items-center gap-2">
           <Checkbox id={`${id}-${file.id}`} checked={selected.includes(file.id)} onCheckedChange={checked =>
             setSelected(current => checked === true ? [...current, file.id] : current.filter(value => value !== file.id))} />
-          <Label htmlFor={`${id}-${file.id}`}>{file.originalFilename ?? tx("Attachment")} ({file.byteSize} bytes)</Label>
+          <Label htmlFor={`${id}-${file.id}`}>{tx("{{originalFilename}} ({{byteSize}} bytes)", { originalFilename: file.originalFilename ?? tx("Attachment"), byteSize: file.byteSize })}</Label>
         </div>)}
         {files.isPending && <p>{tx("Loading saved attachments…")}</p>}
         {files.data?.length === 0 && <p>{tx("Attach the surviving source files to this task first.")}</p>}

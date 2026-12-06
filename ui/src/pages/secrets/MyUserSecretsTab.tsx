@@ -64,12 +64,9 @@ export function MyUserSecretsTab({ companyId }: { companyId: string }) {
   return (
     <section aria-label={tx("My secrets")} className="flex flex-1 flex-col gap-4">
       <p className="max-w-xl text-sm text-muted-foreground">
-        Values only you provide. Agents use them when they work for you.
+        {tx("Values only you provide. Agents use them when they work for you.")}
         {missingCount > 0 ? (
-          <span className="text-foreground">
-            {" "}
-            {missingCount} still {missingCount === 1 ? "needs" : "need"} your value.
-          </span>
+          <span className="text-foreground">{(missingCount === 1) ? tx("{{missingCount}} still needs {{text}}", { missingCount, text: tx("your value.") }) : tx("{{missingCount}} still need {{text}}", { missingCount, text: tx("your value.") })}</span>
         ) : null}
       </p>
 

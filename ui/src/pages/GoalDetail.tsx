@@ -181,12 +181,8 @@ export function GoalDetail() {
 
       <Tabs defaultValue="children">
         <TabsList>
-          <TabsTrigger value="children">
-            Sub-Goals ({childGoals.length})
-          </TabsTrigger>
-          <TabsTrigger value="projects">
-            Projects ({linkedProjects.length})
-          </TabsTrigger>
+          <TabsTrigger value="children">{tx("Sub-Goals ({{length}})", { length: childGoals.length })}</TabsTrigger>
+          <TabsTrigger value="projects">{tx("Projects ({{length}})", { length: linkedProjects.length })}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="children" className="mt-4 space-y-3">

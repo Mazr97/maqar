@@ -122,8 +122,7 @@ export function SavedProviderKeySelect({
       )}
       {value && (
         <p className="text-sm text-muted-foreground">
-          Reuse this saved {kind === "api" ? "key" : "subscription"} for this
-          agent.
+          {tx("Reuse this saved")} {kind === "api" ? "key" : "subscription"} {tx("for this agent.")}
         </p>
       )}
     </div>

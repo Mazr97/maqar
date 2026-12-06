@@ -28,8 +28,8 @@ const DAY_MS = 24 * HOUR_MS;
 
 /** Snooze presets shared with the row menu, resolved at click time. */
 const SNOOZE_PRESETS: ReadonlyArray<{ label: string; resolve: () => string }> = [
-  { label: "1 hour", resolve: () => new Date(Date.now() + HOUR_MS).toISOString() },
-  { label: "4 hours", resolve: () => new Date(Date.now() + 4 * HOUR_MS).toISOString() },
+  { label: uiText("1 hour"), resolve: () => new Date(Date.now() + HOUR_MS).toISOString() },
+  { label: uiText("4 hours"), resolve: () => new Date(Date.now() + 4 * HOUR_MS).toISOString() },
   { label: uiText("Tomorrow"), resolve: () => {
     const tx = useUiText();
     const d = new Date();
@@ -235,7 +235,7 @@ export function DecisionTriageStrip({ item, companyId, agents }: DecisionTriageS
         {item.snoozedUntil ? (
           <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
             <AlarmClock className="h-3.5 w-3.5" />
-            Snoozed until {new Date(item.snoozedUntil).toLocaleString()}
+            {tx("Snoozed until")} {new Date(item.snoozedUntil).toLocaleString()}
             <button
               type="button"
               className="text-muted-foreground hover:text-foreground"
@@ -375,7 +375,7 @@ function QueuePicker({
               </Button>
               <Button type="button" size="xs" disabled={!title.trim() || create.isPending} onClick={() => create.mutate(title)}>
                 {create.isPending && <Loader2 className="h-3 w-3 animate-spin" />}
-                Create
+                {tx("Create")}
               </Button>
             </div>
           </div>

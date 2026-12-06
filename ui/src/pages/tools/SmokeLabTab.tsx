@@ -33,7 +33,7 @@ import {
   type CellStatus,
 } from "./smoke-lab-matrix";
 import { describeError } from "@/api/errors";
-import { useUiText } from "../../i18n/ui-text";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 // Public, non-secret fixture credentials for the fake OAuth provider. Kept in
 // sync with SMOKE_LAB_DEMO_EMAIL / SMOKE_LAB_DEMO_PASSWORD in
@@ -58,7 +58,7 @@ function CellGlyph({ status }: { status: CellStatus }) {
   if (status === "pass") return <Check className="mx-auto h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-label="pass" />;
   if (status === "fail") return <X className="mx-auto h-4 w-4 text-destructive" aria-label="fail" />;
   if (status === "skipped") return <Minus className="mx-auto h-4 w-4 text-amber-500" aria-label="skipped" />;
-  return <span className="mx-auto block h-1.5 w-1.5 rounded-full bg-muted-foreground/30" aria-label="not run" />;
+  return <span className="mx-auto block h-1.5 w-1.5 rounded-full bg-muted-foreground/30" aria-label={uiText("not run")} />;
 }
 
 const HEALTH_STYLES: Record<string, string> = {
@@ -179,9 +179,8 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
           <h2 className="text-base font-semibold">{tx("Smoke Lab is turned off")}</h2>
         </div>
         <p className="mt-1.5 max-w-xl text-sm text-muted-foreground">
-          The Smoke Lab is an experimental developer surface for exercising the integration paths
-          against deterministic local fixtures. Turn on <code className="rounded bg-muted px-1 py-0.5 text-xs">{tx("Smoke Lab")}</code>{" "}
-          under Settings → Experimental to enable it.
+          {tx("The Smoke Lab is an experimental developer surface for exercising the integration paths against deterministic local fixtures. Turn on")} <code className="rounded bg-muted px-1 py-0.5 text-xs">{tx("Smoke Lab")}</code>{" "}
+          {tx("under Settings → Experimental to enable it.")}
         </p>
       </div>
     );
@@ -208,14 +207,11 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
             rel="noreferrer"
             className="ml-auto inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
           >
-            <BookOpen className="h-4 w-4" /> Hands-on tutorial
+            <BookOpen className="h-4 w-4" /> {tx("Hands-on tutorial")}
           </a>
         </div>
         <p className="mt-1.5 max-w-3xl text-sm text-muted-foreground">
-          Exercise every integration path (P1–P7) end-to-end against deterministic local fixtures —
-          a fake OAuth provider and loopback MCP servers. Nothing here touches a real vendor or a
-          real credential. Start the services, install the fixture apps, then drive the governed
-          lifecycle from a browser smoke run. New here? Follow the{" "}
+          {tx("Exercise every integration path (P1–P7) end-to-end against deterministic local fixtures — a fake OAuth provider and loopback MCP servers. Nothing here touches a real vendor or a real credential. Start the services, install the fixture apps, then drive the governed lifecycle from a browser smoke run. New here? Follow the")}{" "}
           <a
             href="https://github.com/paperclipai/paperclip/blob/master/doc/connections/SMOKE-LAB-TUTORIAL.md"
             target="_blank"
@@ -241,7 +237,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
               onClick={() => startMutation.mutate()}
               disabled={anyMutating}
             >
-              <Power className="h-4 w-4" /> Start services
+              <Power className="h-4 w-4" /> {tx("Start services")}
             </Button>
             <Button
               size="sm"
@@ -265,7 +261,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
               onClick={() => resetMutation.mutate()}
               disabled={anyMutating}
             >
-              <RotateCcw className="h-4 w-4" /> Reset
+              <RotateCcw className="h-4 w-4" /> {tx("Reset")}
             </Button>
           </div>
         </div>
@@ -304,7 +300,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
                 <div className="flex items-baseline gap-2">
                   <dt className="w-16 shrink-0 text-muted-foreground">{tx("URL")}</dt>
                   <dd className="min-w-0 break-all font-mono text-foreground">
-                    {service.url ?? <span className="text-muted-foreground">not running</span>}
+                    {service.url ?? <span className="text-muted-foreground">{tx("not running")}</span>}
                   </dd>
                 </div>
               </dl>
@@ -319,12 +315,11 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
         <div className="rounded-lg border border-dashed border-border bg-muted/30 p-3">
           <p className="text-xs font-semibold text-foreground">{tx("Fake OAuth demo credentials")}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Type these into the fake provider's real consent page during a P1 (OAuth) smoke. Fixed
-            fixture values — safe to show.
+            {tx("Type these into the fake provider's real consent page during a P1 (OAuth) smoke. Fixed fixture values — safe to show.")}
           </p>
           <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 font-mono text-xs text-foreground">
-            <span>email: {DEMO_EMAIL}</span>
-            <span>password: {DEMO_PASSWORD}</span>
+            <span>{tx("email: {{DEMO_EMAIL}}", { DEMO_EMAIL })}</span>
+            <span>{tx("password: {{DEMO_PASSWORD}}", { DEMO_PASSWORD })}</span>
           </div>
         </div>
       </section>
@@ -334,10 +329,10 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-foreground">{tx("Integration matrix")}</h2>
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1"><Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> pass</span>
-            <span className="inline-flex items-center gap-1"><X className="h-3.5 w-3.5 text-destructive" /> fail</span>
-            <span className="inline-flex items-center gap-1"><Minus className="h-3.5 w-3.5 text-amber-500" /> skipped</span>
-            <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/30" /> not run</span>
+            <span className="inline-flex items-center gap-1"><Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> {tx("pass")}</span>
+            <span className="inline-flex items-center gap-1"><X className="h-3.5 w-3.5 text-destructive" /> {tx("fail")}</span>
+            <span className="inline-flex items-center gap-1"><Minus className="h-3.5 w-3.5 text-amber-500" /> {tx("skipped")}</span>
+            <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/30" /> {tx("not run")}</span>
           </div>
         </div>
         <div className="overflow-x-auto rounded-lg border border-border">
@@ -389,8 +384,8 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
             <h2 className="text-sm font-semibold text-foreground">{tx("Runs")}</h2>
             <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               <span className={cn("h-2 w-2 rounded-full", HEALTH_STYLES[health])} />
-              {health === "unknown" ? "no runs yet" : health}
-              {failing.length > 0 && ` · failing: ${failing.join(", ")}`}
+              {health === "unknown" ? tx("no runs yet") : health}
+              {failing.length > 0 && tx("· failing: {{join}}", { join: failing.join(", ") })}
             </span>
           </div>
           <Button size="sm" onClick={() => runSmokeMutation.mutate()} disabled={anyMutating}>
@@ -399,7 +394,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
             ) : (
               <Play className="h-4 w-4" />
             )}
-            Run browser smoke now
+            {tx("Run browser smoke now")}
           </Button>
         </div>
 
@@ -440,9 +435,7 @@ export function SmokeLabTab({ companyId }: { companyId: string }) {
             {activeRun && (
               <div className="flex flex-col">
                 <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2.5">
-                  <span className="text-xs text-muted-foreground">
-                    Started {formatTime(activeRun.startedAt)} · finished {formatTime(activeRun.finishedAt)}
-                  </span>
+                  <span className="text-xs text-muted-foreground">{tx("Started {{time}} · finished {{time2}}", { time: formatTime(activeRun.startedAt), time2: formatTime(activeRun.finishedAt) })}</span>
                   <StatusBadge status={activeRun.status} />
                 </div>
                 {steps.length === 0 ? (

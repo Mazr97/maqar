@@ -173,9 +173,7 @@ export function BlockedInboxView({
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <div className="flex-1 space-y-1">
             <p className="text-sm font-medium">{tx("Couldn't load the Blocked tab.")}</p>
-            <p className="text-xs opacity-80">
-              Other Inbox tabs still work. {describeError(blockedView.error, { action: "load the Blocked tab" }).body}
-            </p>
+            <p className="text-xs opacity-80">{tx("Other Inbox tabs still work. {{body}}", { body: describeError(blockedView.error, { action: "load the Blocked tab" }).body })}</p>
           </div>
           <Button
             type="button"

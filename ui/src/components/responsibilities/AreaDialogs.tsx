@@ -86,8 +86,7 @@ export function AddAreaDialog({
           <DialogHeader>
             <DialogTitle>{tx("Add an area")}</DialogTitle>
             <DialogDescription>
-              What do you care about? An area is broad, like Fundraising or Hiring. Nobody owns it and it has no
-              deadline; the responsibilities you own sit under it.
+              {tx("What do you care about? An area is broad, like Fundraising or Hiring. Nobody owns it and it has no deadline; the responsibilities you own sit under it.")}
             </DialogDescription>
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
@@ -96,14 +95,12 @@ export function AddAreaDialog({
               autoFocus
               value={title}
               maxLength={200}
-              placeholder="e.g. Fundraising"
+              placeholder={tx("e.g. Fundraising")}
               onChange={(event) => setTitle(event.target.value)}
             />
           </label>
           {create.error ? (
-            <p role="alert" className="text-sm text-destructive">
-              Couldn’t add the area. {describeError(create.error).body}
-            </p>
+            <p role="alert" className="text-sm text-destructive">{tx("Couldn’t add the area. {{body}}", { body: describeError(create.error).body })}</p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
@@ -165,9 +162,7 @@ export function RenameAreaDialog({
             <Input autoFocus value={title} maxLength={200} onChange={(event) => setTitle(event.target.value)} />
           </label>
           {rename.error ? (
-            <p role="alert" className="text-sm text-destructive">
-              Couldn’t rename the area. {describeError(rename.error).body}
-            </p>
+            <p role="alert" className="text-sm text-destructive">{tx("Couldn’t rename the area. {{body}}", { body: describeError(rename.error).body })}</p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
@@ -215,19 +210,17 @@ export function ArchiveAreaDialog({
     <AlertDialog open={area !== null} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Archive {area?.title}?</AlertDialogTitle>
+          <AlertDialogTitle>{tx("Archive {{title}}?", { title: area?.title })}</AlertDialogTitle>
           <AlertDialogDescription>
-            It is archived for everyone in the company, and nothing new can be filed under it.
+            {tx("It is archived for everyone in the company, and nothing new can be filed under it.")}
             {ownedHere > 0
               ? ` Your ${ownedHere === 1 ? "responsibility" : `${ownedHere} responsibilities`} in it stay${ownedHere === 1 ? "s" : ""} there until you move ${ownedHere === 1 ? "it" : "them"} to another area.`
               : ""}{" "}
-            You can restore it later.
+            {tx("You can restore it later.")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {archive.error ? (
-          <p role="alert" className="text-sm text-destructive">
-            Couldn’t archive the area. {describeError(archive.error).body}
-          </p>
+          <p role="alert" className="text-sm text-destructive">{tx("Couldn’t archive the area. {{body}}", { body: describeError(archive.error).body })}</p>
         ) : null}
         <AlertDialogFooter className="items-center sm:justify-between">
           <AlertDialogCancel>{tx("Keep it")}</AlertDialogCancel>

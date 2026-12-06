@@ -92,11 +92,11 @@ export function TaskBrowserFooter({
           <Clock3 className="size-3" aria-hidden="true" />
           {seconds > 0 ? (
             <>
-              Closes in{" "}
+              {tx("Closes in")}{" "}
               <span className="font-mono tabular-nums">{countdown}</span>
             </>
           ) : (
-            "Closing…"
+            tx("Closing…")
           )}
         </span>
       )}
@@ -128,8 +128,8 @@ export function TaskBrowserFooter({
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              Keep this browser open for up to {BROWSER_USE_IDLE_MS / 60000}{" "}
-              more minutes.
+              {tx("Keep this browser open for up to")} {BROWSER_USE_IDLE_MS / 60000}{" "}
+              {tx("more minutes.")}
             </TooltipContent>
           </Tooltip>
         )}
@@ -142,7 +142,7 @@ export function TaskBrowserFooter({
                 disabled={disabled}
                 onClick={() => onControl("cancel")}
               >
-                <Square aria-hidden="true" /> Stop browsing
+                <Square aria-hidden="true" /> {tx("Stop browsing")}
               </Button>
             </TooltipTrigger>
             <TooltipContent>

@@ -82,9 +82,7 @@ export function ApprovalCard({
                 <h3 className="text-base font-semibold leading-6 text-foreground">
                   {subject ?? kindLabel}
                 </h3>
-                <p className="text-xs leading-5 text-muted-foreground">
-                  Approval request created {timeAgo(approval.createdAt)}
-                </p>
+                <p className="text-xs leading-5 text-muted-foreground">{tx("Approval request created {{timeAgo}}", { timeAgo: timeAgo(approval.createdAt) })}</p>
               </div>
             </div>
           </div>
@@ -122,7 +120,7 @@ export function ApprovalCard({
                   onClick={onApprove}
                   disabled={isPending}
                 >
-                  {pendingAction === "approve" ? "Approving..." : tx("Approve")}
+                  {pendingAction === "approve" ? tx("Approving...") : tx("Approve")}
                 </Button>
                 <Button
                   variant="destructive"
@@ -130,7 +128,7 @@ export function ApprovalCard({
                   onClick={onReject}
                   disabled={isPending}
                 >
-                  {pendingAction === "reject" ? "Rejecting..." : tx("Reject")}
+                  {pendingAction === "reject" ? tx("Rejecting...") : tx("Reject")}
                 </Button>
               </>
             )}

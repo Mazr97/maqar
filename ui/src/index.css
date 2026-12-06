@@ -131,6 +131,14 @@
   font-weight: 100 800;
 }
 
+/* Paperclip AR: Arabic-range-only alias of the system's proportional Arabic face, used inside the
+   monospace stack (see --font-paper-mono). unicode-range keeps it away from Latin entirely. */
+@font-face {
+  font-family: "Paperclip Mono Arabic";
+  src: local("Geeza Pro"), local("GeezaPro"), local("Noto Sans Arabic"), local("NotoSansArabic"), local("Segoe UI"), local("SegoeUI"), local("Tahoma");
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /* Shared file tree: preserve desktop indentation and leave room for labels on
@@ -211,7 +219,11 @@
 :root {
   --breadcrumb-parent-max-width: 40%;
   color-scheme: light;
-  --font-paper-mono: "Paper Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Paperclip AR: none of the monospace faces carry Arabic, so Arabic in mono fields fell through to
+     Safari's last-resort pick, Courier New, whose fixed-cell Arabic renders as detached letters.
+     "Paperclip Mono Arabic" (declared with the other @font-face rules) aliases the system's proportional
+     Arabic face for the Arabic ranges only, so Latin never leaves Paper Mono. */
+  --font-paper-mono: "Paper Mono", "Paperclip Mono Arabic", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --file-tree-indent-base: calc(var(--spacing) * 2);
   --file-tree-indent-step: calc(var(--spacing) * 6);
   --file-tree-indent-max: 40%;
@@ -1248,6 +1260,21 @@ html:has(.paperclip-app-shell[data-keyboard-open="true"] [data-classic-task-shel
   );
   mask-image: linear-gradient(
     to right,
+    var(--foreground) 0,
+    var(--foreground) calc(100% - var(--side-panel-tab-edge-fade-width)),
+    transparent 100%
+  );
+}
+/* Paperclip AR: the tab strip scrolls towards the left in rtl, so the fade sits on that edge. */
+[dir="rtl"] .side-panel-tabs-scroll[data-scroll-end-fade="true"] {
+  -webkit-mask-image: linear-gradient(
+    to left,
+    var(--foreground) 0,
+    var(--foreground) calc(100% - var(--side-panel-tab-edge-fade-width)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to left,
     var(--foreground) 0,
     var(--foreground) calc(100% - var(--side-panel-tab-edge-fade-width)),
     transparent 100%
@@ -5230,11 +5257,23 @@ html:has(.design-proposal-theme) .design-navigation-group-label {
 }
 .coordinator-workspace .sidebar-shell-panel .coordinator-sidebar { border-inline-end: 0; }
 /* Paperclip AR: code and keyboard samples stay left-to-right inside the Arabic (rtl) document. */
-[dir="rtl"] :is(pre, kbd, samp) {
+/* Paperclip AR: the editor marks each block dir="auto", which resolves to ltr while the block is still
+   empty, so the caret would start on the left. Empty blocks follow the page direction instead; once text
+   is typed, dir="auto" takes over as usual. */
+[dir="rtl"] .paperclip-mdxeditor-content [dir="auto"]:has(> br:only-child) {
+  direction: rtl;
+}
+[dir="rtl"] :is(pre, kbd, samp):not([dir="auto"]) {
   direction: ltr;
   text-align: left;
   unicode-bidi: isolate;
 }
+/* Paperclip AR: upstream aligns copy with the physical text-left / text-right utilities, mostly to undo
+   button centring on tiles and menu rows. Under RTL they resolve logically against the element's own
+   direction, so tile copy starts at the right edge while an explicit dir="ltr" (paths, code) still
+   starts at the left. */
+[dir="rtl"] .text-left { text-align: start; }
+[dir="rtl"] .text-right { text-align: end; }
 html:not(.dark) .coordinator-workspace [data-sidebar-account] { background: var(--primary-sidebar-background); }
 html.dark .coordinator-workspace [data-sidebar-account] { background: var(--primary-sidebar-background); }
 .coordinator-sidebar, .coordinator-task-list {
@@ -5556,6 +5595,8 @@ html:not(.dark) .coordinator-sidebar {
 .inline-editor-fit > textarea { width: 0; min-width: calc(100% + var(--spacing) * 2); }
 .agent-roster .agent-roster-identity { padding-inline: 0; background: transparent; border: 0; }
 .agent-roster [scope="col"] { vertical-align: middle; }
+/* Paperclip AR: browsers centre <th> unless alignment is set on the cell itself; keep headers over their cells in both directions. */
+.agent-roster th, .agent-roster td { text-align: start; }
 [data-canonical-toolbar="agent-filters"], [data-canonical-toolbar="gateways"] { justify-content: space-between; }
 [data-canonical-toolbar="audit-activity"], [data-canonical-toolbar="audit-runs"] { align-items: flex-end; }
 @media (prefers-reduced-motion: reduce) {

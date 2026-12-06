@@ -37,7 +37,7 @@ export function ConnectionInstructionsEditor({ provider, template, value, onChan
   return <section className="space-y-3" aria-label={tx("Agent instructions")}>
     <h3 className="text-sm font-medium">{tx("Agent instructions")}</h3>
     <div className="flex items-center justify-between gap-4">
-      <label htmlFor={id} className="text-sm">Tell agents to use {provider}</label>
+      <label htmlFor={id} className="text-sm">{tx("Tell agents to use {{provider}}", { provider })}</label>
       <ToggleSwitch id={id} checked={value.enabled} disabled={disabled} onCheckedChange={(enabled) => onChange({ ...value, enabled })} />
     </div>
     {!value.enabled && <InlineBanner tone="warning">{tx("Agents can still use this connection’s tools, but won’t receive these instructions.")}</InlineBanner>}

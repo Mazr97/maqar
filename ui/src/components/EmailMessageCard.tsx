@@ -83,18 +83,14 @@ export function EmailMessageCard({
             </span>
           )}
         </p>
-        <p className="break-words text-xs text-muted-foreground">
-          To: {message.to.join(", ")}
-        </p>
+        <p className="break-words text-xs text-muted-foreground">{tx("To: {{join}}", { join: message.to.join(", ") })}</p>
         {!!message.cc?.length && (
-          <p className="break-words text-xs text-muted-foreground">
-            Cc: {message.cc.join(", ")}
-          </p>
+          <p className="break-words text-xs text-muted-foreground">{tx("Cc: {{join}}", { join: message.cc.join(", ") })}</p>
         )}
         <p className="text-sm font-semibold">{message.subject}</p>
       </div>
       <div className="whitespace-pre-wrap break-words text-sm">
-        {message.text || "(No text body)"}
+        {message.text || tx("(No text body)")}
       </div>
       {!!message.attachmentIds.length && (
         <div className="flex flex-wrap gap-2">
@@ -118,8 +114,8 @@ export function EmailMessageCard({
       <details className="text-xs text-muted-foreground">
         <summary className="cursor-pointer">{tx("Email details")}</summary>
         <div className="space-y-2 pt-3">
-          {!!message.bcc?.length && <p>Bcc: {message.bcc.join(", ")}</p>}
-          <p className="break-all">Message ID: {message.providerMessageId}</p>
+          {!!message.bcc?.length && <p>{tx("Bcc: {{join}}", { join: message.bcc.join(", ") })}</p>}
+          <p className="break-all">{tx("Message ID: {{providerMessageId}}", { providerMessageId: message.providerMessageId })}</p>
           {message.fullText !== message.text && (
             <div className="whitespace-pre-wrap break-words">
               {message.fullText}

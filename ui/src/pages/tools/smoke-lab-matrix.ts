@@ -22,11 +22,11 @@ import { uiText } from "../../i18n/ui-text";
 export const SMOKE_PATH_LABELS: Record<SmokeRunStepPath, { title: string; detail: string }> = {
   P1: { title: uiText("Remote HTTP · OAuth"), detail: uiText("HTTP MCP fixture behind the fake OAuth provider") },
   P2: { title: uiText("Remote HTTP · API key"), detail: uiText("HTTP MCP fixture with a static bearer key") },
-  P3: { title: uiText("Local stdio (template)"), detail: "stdio fixture via the runtime supervisor" },
-  P4: { title: uiText("Plugin integration"), detail: "plugin-provided catalog entry + install flow" },
-  P5: { title: uiText("Paste-a-config import"), detail: "prosumer import via Advanced setup" },
-  P6: { title: uiText("Token broker / gateway"), detail: "run-scoped connection token, TTL + scope checks" },
-  P7: { title: uiText("Governance surfaces"), detail: "profiles, ask-first rules, quarantine" },
+  P3: { title: uiText("Local stdio (template)"), detail: uiText("stdio fixture via the runtime supervisor") },
+  P4: { title: uiText("Plugin integration"), detail: uiText("plugin-provided catalog entry + install flow") },
+  P5: { title: uiText("Paste-a-config import"), detail: uiText("prosumer import via Advanced setup") },
+  P6: { title: uiText("Token broker / gateway"), detail: uiText("run-scoped connection token, TTL + scope checks") },
+  P7: { title: uiText("Governance surfaces"), detail: uiText("profiles, ask-first rules, quarantine") },
 };
 
 export interface LifecycleStage {

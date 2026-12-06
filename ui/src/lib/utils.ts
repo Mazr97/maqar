@@ -3,6 +3,7 @@ import { twMerge } from "tailwind-merge";
 import { deriveAgentUrlKey, deriveProjectUrlKey, normalizeProjectUrlKey, hasNonAsciiContent } from "@paperclipai/shared";
 import type { BillingType, FinanceDirection, FinanceEventKind } from "@paperclipai/shared";
 import { uiText } from "../i18n/ui-text";
+import { uiLocale } from "../i18n/ui-language";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -45,7 +46,7 @@ export function formatProjectBudget(budget: { amountCents: number; windowKind: s
 }
 
 export function formatDate(date: Date | string): string {
-  return new Date(date).toLocaleDateString("en-US", {
+  return new Date(date).toLocaleDateString(uiLocale(), {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -56,7 +57,7 @@ export function formatDateTime(
   date: Date | string,
   options: { includeSeconds?: boolean; includeYear?: boolean; includeTimeZone?: boolean } = {},
 ): string {
-  return new Date(date).toLocaleString("en-US", {
+  return new Date(date).toLocaleString(uiLocale(), {
     month: "short",
     day: "numeric",
     ...(options.includeYear === false ? {} : { year: "numeric" as const }),
@@ -68,7 +69,7 @@ export function formatDateTime(
 }
 
 export function formatShortDate(date: Date | string): string {
-  return new Date(date).toLocaleString("en-US", {
+  return new Date(date).toLocaleString(uiLocale(), {
     month: "short",
     day: "numeric",
   });
@@ -78,13 +79,13 @@ export function relativeTime(date: Date | string): string {
   const now = Date.now();
   const then = new Date(date).getTime();
   const diffSec = Math.round((now - then) / 1000);
-  if (diffSec < 60) return "just now";
+  if (diffSec < 60) return uiText("just now");
   const diffMin = Math.round(diffSec / 60);
-  if (diffMin < 60) return `${diffMin}m ago`;
+  if (diffMin < 60) return uiText("{{n}}m ago", { n: diffMin });
   const diffHr = Math.round(diffMin / 60);
-  if (diffHr < 24) return `${diffHr}h ago`;
+  if (diffHr < 24) return uiText("{{n}}h ago", { n: diffHr });
   const diffDay = Math.round(diffHr / 24);
-  if (diffDay < 30) return `${diffDay}d ago`;
+  if (diffDay < 30) return uiText("{{n}}d ago", { n: diffDay });
   return formatDate(date);
 }
 
@@ -133,11 +134,11 @@ export function providerDisplayName(provider: string): string {
 export function billingTypeDisplayName(billingType: BillingType): string {
   const map: Record<BillingType, string> = {
     metered_api: uiText("Metered API"),
-    subscription_included: "Subscription",
+    subscription_included: uiText("Subscription"),
     subscription_overage: uiText("Subscription overage"),
-    credits: "Credits",
-    fixed: "Fixed",
-    unknown: "Unknown",
+    credits: uiText("Credits"),
+    fixed: uiText("Fixed"),
+    unknown: uiText("Unknown"),
   };
   return map[billingType];
 }

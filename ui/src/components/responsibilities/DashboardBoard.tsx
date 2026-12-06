@@ -78,7 +78,7 @@ const BoardCard = memo(function BoardCard({ responsibility }: { responsibility: 
           {metric?.stale ? (
             <span className="text-(--status-task-icon-todo)" title={tx("Not updated recently")}>
               <Clock aria-hidden="true" className="size-3.5" />
-              <span className="sr-only">, not updated recently</span>
+              <span className="sr-only">{tx(", not updated recently")}</span>
             </span>
           ) : null}
         </span>
@@ -102,7 +102,7 @@ const BoardCard = memo(function BoardCard({ responsibility }: { responsibility: 
                 </span>
               </span>
             ))}
-            {why.more > 0 ? <span className="pl-3 text-xs text-muted-foreground">and {why.more} more</span> : null}
+            {why.more > 0 ? <span className="pl-3 text-xs text-muted-foreground">{tx("and {{more}} more", { more: why.more })}</span> : null}
           </span>
         ) : null}
       </Link>

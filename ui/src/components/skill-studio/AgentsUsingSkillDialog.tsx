@@ -234,11 +234,11 @@ export function AgentsUsingSkillDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Agents using {skill.name}</DialogTitle>
+          <DialogTitle>{tx("Agents using {{name}}", { name: skill.name })}</DialogTitle>
           <DialogDescription>
             {count === 0
               ? tx("No agents have this skill assigned yet.")
-              : `${count} ${count === 1 ? "agent has" : "agents have"} this skill in their desired set.`}
+              : (count === 1) ? tx("{{count}} agent has this skill in their desired set.", { count }) : tx("{{count}} agents have this skill in their desired set.", { count })}
           </DialogDescription>
         </DialogHeader>
 
@@ -348,7 +348,7 @@ function AgentRow({
           </span>
         ) : canManage ? (
           <select
-            aria-label={`${agent.name} skill version`}
+            aria-label={tx("{{name}} skill version", { name: agent.name })}
             value={agent.versionId ?? LATEST_VALUE}
             disabled={busy}
             onChange={(event) =>
@@ -357,7 +357,7 @@ function AgentRow({
             className="h-8 rounded-md border border-border bg-background px-2 text-xs text-foreground disabled:opacity-60"
           >
             <option value={LATEST_VALUE}>
-              Latest{latestRevision !== null ? ` (v${latestRevision})` : ""}
+              {tx("Latest")}{latestRevision !== null ? ` (v${latestRevision})` : ""}
             </option>
             {versions.map((version) => (
               <option key={version.id} value={version.id}>
@@ -374,9 +374,7 @@ function AgentRow({
           </span>
         )}
         {behindLatest > 0 ? (
-          <span className="text-(length:--text-nano) text-amber-500">
-            {behindLatest} version{behindLatest === 1 ? "" : "s"} behind latest
-          </span>
+          <span className="text-(length:--text-nano) text-amber-500">{(behindLatest === 1) ? tx("{{behindLatest}} version {{text}}", { behindLatest, text: tx("behind latest") }) : tx("{{behindLatest}} versions {{text}}", { behindLatest, text: tx("behind latest") })}</span>
         ) : null}
       </div>
 
@@ -390,7 +388,7 @@ function AgentRow({
               disabled={busy}
               aria-label={tx("Confirm removing this skill from {{name}}", { name: agent.name })}
             >
-              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Remove"}
+              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : tx("Remove")}
             </Button>
             <Button variant="ghost" size="sm" onClick={onCancelRemove} disabled={busy}>
               {tx("Cancel")}

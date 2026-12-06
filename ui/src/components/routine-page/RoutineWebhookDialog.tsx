@@ -94,7 +94,9 @@ export function RoutineWebhookDialog({
           <DialogTitle>{trigger ? webhookTitle(trigger) : tx("Add webhook")}</DialogTitle>
           <DialogDescription>
             {trigger
-              ? tx("Starts “{{routineTitle}}” when {{value}} sends an event.", { routineTitle, value: github ? "GitHub" : "another app" })
+              ? github
+                ? tx("Starts “{{routineTitle}}” when GitHub sends an event.", { routineTitle })
+                : tx("Starts “{{routineTitle}}” when another app sends an event.", { routineTitle })
               : tx("Start this routine when something happens in another app.")}
           </DialogDescription>
         </DialogHeader>
@@ -141,8 +143,7 @@ export function RoutineWebhookDialog({
               <CopyField label={github ? tx("Payload URL") : tx("Webhook URL")} value={url} />
               {trigger.signingMode === "hmac_sha256" ? (
                 <p className="text-sm text-muted-foreground">
-                  Sign the timestamp, a period, and the exact JSON body with HMAC-SHA256. Send X-Paperclip-Timestamp and
-                  X-Paperclip-Signature: sha256=&lt;signature&gt;.
+                  {tx("Sign the timestamp, a period, and the exact JSON body with HMAC-SHA256. Send X-Paperclip-Timestamp and X-Paperclip-Signature: sha256=<signature>.")}
                 </p>
               ) : null}
               {trigger.signingMode === "none" ? (

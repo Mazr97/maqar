@@ -259,8 +259,7 @@ export function AiProviderSetup({
         disabled={Boolean(reconnect)}
       />
       <span className="block">
-        Use the provider’s model ID or your gateway’s alias. You can
-        also enter one on the agent.
+        {tx("Use the provider’s model ID or your gateway’s alias. You can also enter one on the agent.")}
       </span>
     </label>
   );
@@ -444,8 +443,7 @@ export function AiProviderSetup({
           }
           {reconnect && <details><summary className="cursor-pointer text-sm text-muted-foreground">{tx("Model settings")}</summary>{modelSettings}</details>}
           <p className="text-xs text-muted-foreground">
-            Test the connection with your chosen model in the agent’s execution
-            environment after connecting.
+            {tx("Test the connection with your chosen model in the agent’s execution environment after connecting.")}
           </p>
           {save.error && (
             <p role="alert" className="text-sm text-destructive">

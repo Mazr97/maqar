@@ -55,7 +55,7 @@ function SubscriptionEditor({ account, accounts, companyId, onDone }: {
       </div>
       <p className="text-xs text-muted-foreground">{tx("Enter the full amount for one account or seat. Annual prices are divided by 12. Changes apply from now. Ending tracking here does not cancel your provider subscription.")}</p>
       {save.error && <p role="alert" className="text-sm text-destructive">{tx("Could not save this price. Check the amount, or reopen the account if another person updated it.")}</p>}
-      <div className="flex items-center justify-between"><Button type="button" variant="ghost" disabled={busy} onClick={onDone}>{tx("Cancel")}</Button><Button type="submit" disabled={busy}>{save.isPending ? "Saving…" : "Save price"}</Button></div>
+      <div className="flex items-center justify-between"><Button type="button" variant="ghost" disabled={busy} onClick={onDone}>{tx("Cancel")}</Button><Button type="submit" disabled={busy}>{save.isPending ? tx("Saving…") : tx("Save price")}</Button></div>
     </form>
     {targets.length > 0 && <div className="space-y-2 border-t border-border pt-4">
       <Label htmlFor="subscription-link">{tx("Same subscription as another account?")}</Label>
@@ -84,11 +84,11 @@ export function SubscriptionCostCard({ companyId, report, error, onChanged }: {
       </div>
       <div className="mt-1 space-y-1 text-xs text-muted-foreground">
         {report ? <>
-          {estimatedCount > 0 && <div><Badge variant="outline" className="font-normal text-muted-foreground">{estimatedCount < report.activeCount - report.unknownPriceCount ? "Partially estimated" : "Estimated"}</Badge></div>}
+          {estimatedCount > 0 && <div><Badge variant="outline" className="font-normal text-muted-foreground">{estimatedCount < report.activeCount - report.unknownPriceCount ? tx("Partially estimated") : tx("Estimated")}</Badge></div>}
           {report.unknownPriceCount > 0 && !!known && <div>{tx("Known monthly subtotal")}</div>}
-          <div>{report.accounts.length === 0 ? tx("No visible subscriptions") : <>{report.activeCount} active {report.activeCount === 1 ? "subscription" : "subscriptions"}{report.unknownPriceCount > 0 && ` · ${report.unknownPriceCount} ${report.unknownPriceCount === 1 ? "price" : "prices"} unknown`}</>}</div>
+          <div>{report.accounts.length === 0 ? tx("No visible subscriptions") : <>{report.activeCount} {tx("active")} {report.activeCount === 1 ? "subscription" : "subscriptions"}{report.unknownPriceCount > 0 && (report.unknownPriceCount === 1) ? tx("· {{unknownPriceCount}} price unknown", { unknownPriceCount: report.unknownPriceCount }) : tx("· {{unknownPriceCount}} prices unknown", { unknownPriceCount: report.unknownPriceCount })}</>}</div>
           {report.accounts.length > 0 && <div>{tx("Monthly fees for accounts visible to you")}</div>}
-          {report.unidentifiedAccountCount > 0 && <div>{report.unidentifiedAccountCount} unconfirmed {report.unidentifiedAccountCount === 1 ? "account identity" : "account identities"}</div>}
+          {report.unidentifiedAccountCount > 0 && <div>{report.unidentifiedAccountCount === 1 ? tx("1 unconfirmed account identity") : tx("{{n}} unconfirmed account identities", { n: report.unidentifiedAccountCount })}</div>}
           <SubscriptionTokenUsage usage={report.subscription} />
         </> : error ? <div>{tx("Subscription data is unavailable.")}</div> : <div>{tx("Loading subscriptions…")}</div>}
         {report && error ? <div>{tx("Showing last loaded subscription data.")}</div> : null}
@@ -102,14 +102,14 @@ export function SubscriptionCostCard({ companyId, report, error, onChanged }: {
           {report?.accounts.length === 0 && <p className="text-sm text-muted-foreground">{tx("No subscriptions are visible to you yet. Connect an AI account or run an agent with a connected subscription.")}</p>}
           {report?.accounts.map(account => <div key={account.id} className="space-y-2 border-b border-border pb-4 last:border-0">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className={ANALYTICS_MASK_CLASS}><div className="font-medium">{account.name}</div><div className="text-xs text-muted-foreground">{account.shared ? "Shared" : account.ownerName ?? (account.ownerUserId ? "Account owner" : "Personal accounts")} · {providerDisplayName(account.provider)} · {account.price.plan}</div></div>
-              <div className="text-right"><div className="font-mono">{account.price.status !== "active" ? account.price.status === "ended" ? "Ended" : "Excluded" : account.price.monthlyCents == null ? "Price unknown" : `${subscriptionMoney(account.price.monthlyCents, account.price.currency)}/month`}</div><div className="text-xs text-muted-foreground">{account.price.source === "catalog" ? "Estimated · before tax" : account.price.source === "user" ? "User supplied" : ""}{account.price.cadence === "year" ? " · annual payment ÷ 12" : ""}</div></div>
+              <div className={ANALYTICS_MASK_CLASS}><div className="font-medium">{account.name}</div><div className="text-xs text-muted-foreground">{account.shared ? tx("Shared") : account.ownerName ?? (account.ownerUserId ? tx("Account owner") : tx("Personal accounts"))} · {providerDisplayName(account.provider)} · {account.price.plan}</div></div>
+              <div className="text-right"><div className="font-mono">{account.price.status !== "active" ? account.price.status === "ended" ? tx("Ended") : tx("Excluded") : account.price.monthlyCents == null ? tx("Price unknown") : `${subscriptionMoney(account.price.monthlyCents, account.price.currency)}/month`}</div><div className="text-xs text-muted-foreground">{account.price.source === "catalog" ? tx("Estimated · before tax") : account.price.source === "user" ? tx("User supplied") : ""}{account.price.cadence === "year" ? tx("· annual payment ÷ 12") : ""}</div></div>
             </div>
             <SubscriptionTokenUsage usage={account.usage} />
-            {Number(account.usage.costCents) > 0 && <div className="text-xs text-muted-foreground">{formatCents(Number(account.usage.costCents))} recorded usage charges in selected period, separate from the subscription fee.</div>}
-            {account.agents.length > 0 && <div className="text-xs text-muted-foreground">Used by {account.agents.map(agent => agent.name).join(", ")}</div>}
+            {Number(account.usage.costCents) > 0 && <div className="text-xs text-muted-foreground">{tx("{{cents}} recorded usage charges in selected period, separate from the subscription fee.", { cents: formatCents(Number(account.usage.costCents)) })}</div>}
+            {account.agents.length > 0 && <div className="text-xs text-muted-foreground">{tx("Used by {{join}}", { join: account.agents.map(agent => agent.name).join(", ") })}</div>}
             {!account.identityVerified && <p className="text-xs text-muted-foreground">{tx("Account identity is unconfirmed. Link duplicates if these connections use the same subscription.")}</p>}
-            {account.observedAt && <div className="text-xs text-muted-foreground">Plan checked {formatDateTime(account.observedAt)}{account.refreshStatus === "unavailable" ? " · latest check unavailable" : ""}</div>}
+            {account.observedAt && <div className="text-xs text-muted-foreground">{tx("Plan checked")} {formatDateTime(account.observedAt)}{account.refreshStatus === "unavailable" ? tx("· latest check unavailable") : ""}</div>}
             {account.refreshStatus === "unavailable" && !account.observedAt && <p className="text-xs text-muted-foreground">{tx("The provider did not make plan details available. You can enter the price yourself.")}</p>}
             {account.canEdit && <div><Button variant="outline" size="sm" onClick={() => setEditing(account)}>{tx("Edit price")}</Button></div>}
           </div>)}

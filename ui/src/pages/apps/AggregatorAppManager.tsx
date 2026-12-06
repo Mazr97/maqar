@@ -24,8 +24,8 @@ export function AggregatorAppManager({ app, connections, initialConnectionId, on
   const connection = connections.find(candidate => candidate.id === connectionId);
   const provider = connection?.config?.sourceTemplateKey;
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent className={ANALYTICS_MASK_CLASS}>
-    <DialogHeader><DialogTitle>Manage {app.name}</DialogTitle>
-      <DialogDescription>Accounts and sign-in are managed in {isAppAggregator(provider) ? AGGREGATOR_NAMES[provider] : "the provider"}.</DialogDescription>
+    <DialogHeader><DialogTitle>{tx("Manage {{name}}", { name: app.name })}</DialogTitle>
+      <DialogDescription>{tx("Accounts and sign-in are managed in")} {isAppAggregator(provider) ? AGGREGATOR_NAMES[provider] : tx("the provider")}.</DialogDescription>
     </DialogHeader>
     {connections.length > 1 ? <div className="space-y-2"><Label htmlFor="manage-aggregator-gateway">{tx("Connection")}</Label>
       <select id="manage-aggregator-gateway" className={cn("h-9 w-full rounded-md border border-input bg-background px-3 text-sm", ANALYTICS_MASK_CLASS)} value={connectionId} onChange={event => setConnectionId(event.target.value)}>
@@ -50,17 +50,17 @@ function AccountObservations({ app, connection, onClose }: { app: AggregatorAppC
   const managementUrl = provider ? aggregatorManagementUrl(provider, accounts[0]?.account.managementUrl ?? (typeof connection.config?.managementUrl === "string" ? connection.config?.managementUrl : null)) : null;
   return <>
     {queryView.kind === "error" ? <QueryErrorState error={query.error} action={`load ${name} accounts`} onRetry={queryView.retry} retrying={queryView.isFetching} /> : null}
-    {refresh.error || query.data?.sync.status === "error" ? <p role="alert" className="text-sm text-destructive">Couldn’t check {name}. Last known accounts are shown.</p> : null}
+    {refresh.error || query.data?.sync.status === "error" ? <p role="alert" className="text-sm text-destructive">{tx("Couldn’t check {{name}}. Last known accounts are shown.", { name })}</p> : null}
     {query.isLoading || queryView.kind === "reconnecting" ? <p role="status" className="text-sm text-muted-foreground">{tx("Loading accounts…")}</p> : accounts.length ? <div className="divide-y divide-border">
       {accounts.map(({ account, snapshot }) => <div key={`${snapshot.toolkit}:${account.id}`} className="py-3">
         <p className={cn("text-sm font-medium", ANALYTICS_MASK_CLASS)}>{account.alias || `${app.name} account`}</p>
-        <p className="text-xs text-muted-foreground">{snapshot.freshness === "stale" || snapshot.errorAt || Date.now() - new Date(snapshot.checkedAt).getTime() > 5 * 60_000 || account.status === "UNVERIFIED" ? "Not verified" : account.status === "ACTIVE" ? "Connected" : account.status === "INITIATED" ? "Waiting for sign-in" : "Needs sign-in"}</p>
+        <p className="text-xs text-muted-foreground">{snapshot.freshness === "stale" || snapshot.errorAt || Date.now() - new Date(snapshot.checkedAt).getTime() > 5 * 60_000 || account.status === "UNVERIFIED" ? tx("Not verified") : account.status === "ACTIVE" ? tx("Connected") : account.status === "INITIATED" ? tx("Waiting for sign-in") : tx("Needs sign-in")}</p>
       </div>)}
-    </div> : <p className="text-sm text-muted-foreground">{query.data?.discovery.message ?? `No connected ${app.name} accounts.`}</p>}
+    </div> : <p className="text-sm text-muted-foreground">{query.data?.discovery.message ?? tx("No connected {{name}} accounts.", { name: app.name })}</p>}
     <p className="text-xs text-muted-foreground">{tx("Via")}{" "}<Link to={`/apps/${connection.id}/permissions`} onClick={onClose} className={cn("underline underline-offset-2", ANALYTICS_MASK_CLASS)}>“{connection.name}”</Link></p>
     <DialogFooter className="sm:justify-between"><Button variant="ghost" onClick={onClose}>{tx("Close")}</Button><div className="flex flex-wrap items-center gap-2">
       <Button variant="ghost" disabled={!settled || refresh.isPending || query.data?.discovery.availability !== "available"} onClick={() => refresh.mutate()}>{tx("Refresh")}</Button>
-      {managementUrl ? <Button asChild><a href={managementUrl} target="_blank" rel="noopener noreferrer">Open in {name}<ExternalLink className="size-4" /></a></Button> : null}
+      {managementUrl ? <Button asChild><a href={managementUrl} target="_blank" rel="noopener noreferrer">{tx("Open in")} {name}<ExternalLink className="size-4" /></a></Button> : null}
     </div></DialogFooter>
   </>;
 }

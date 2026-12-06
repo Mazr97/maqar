@@ -61,7 +61,7 @@ export function SlackTestMessageButton({ endpointId }: { endpointId: string }) {
         {send.isPending ? <Loader2 className="size-4 animate-spin" /> : sent ? <Check className="size-4" /> : <Send className="size-4" />}
         {send.isPending ? tx("Sending…") : sent ? tx("Test message sent") : invitationExpired ? tx("Request a new invitation") : pendingConnection ? tx("Waiting for Slack connection…") : tx("Send me a test message")}
       </Button>
-    {pendingConnection && <p role="status" className="text-sm text-muted-foreground">{invitationExpired ? "The Slack invitation expired." : "Open the invitation in Slack to connect your account."}</p>}
+    {pendingConnection && <p role="status" className="text-sm text-muted-foreground">{invitationExpired ? tx("The Slack invitation expired.") : tx("Open the invitation in Slack to connect your account.")}</p>}
     {send.error && <div role="alert" className="max-w-sm text-sm text-destructive">
       {describeError(send.error).body} <button className="underline" onClick={reset}>{tx("Dismiss")}</button>
     </div>}

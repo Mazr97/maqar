@@ -374,7 +374,7 @@ export function FailedRunInboxRow({
                   {issue.title}
                 </>
               ) : (
-                <>Failed run{linkedAgentName ? ` — ${linkedAgentName}` : ""}</>
+                <>{tx("Failed run")}{linkedAgentName ? ` — ${linkedAgentName}` : ""}</>
               )}
             </span>
             <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
@@ -520,8 +520,8 @@ function ApprovalInboxRow({
             </span>
             <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
               <span className="capitalize">{approvalStatusLabel(approval.status)}</span>
-              {requesterName ? <span>requested by {requesterName}</span> : null}
-              <span>updated {timeAgo(approval.updatedAt)}</span>
+              {requesterName ? <span>{tx("requested by {{requesterName}}", { requesterName })}</span> : null}
+              <span>{tx("updated {{timeAgo}}", { timeAgo: timeAgo(approval.updatedAt) })}</span>
             </span>
           </span>
         </Link>
@@ -647,8 +647,8 @@ function JoinRequestInboxRow({
               {label}
             </span>
             <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-              <span>requested {timeAgo(joinRequest.createdAt)} from IP {joinRequest.requestIp}</span>
-              {joinRequest.adapterType && <span>adapter: {joinRequest.adapterType}</span>}
+              <span>{tx("requested {{timeAgo}} from IP {{requestIp}}", { timeAgo: timeAgo(joinRequest.createdAt), requestIp: joinRequest.requestIp })}</span>
+              {joinRequest.adapterType && <span>{tx("adapter:")} {joinRequest.adapterType}</span>}
             </span>
           </span>
         </div>
@@ -2544,9 +2544,7 @@ export function Inbox() {
                     <DialogContent className="sm:max-w-md">
                       <DialogHeader>
                         <DialogTitle>{tx("Mark all as read?")}</DialogTitle>
-                        <DialogDescription>
-                          This will mark {unreadIssueIds.length} unread {unreadIssueIds.length === 1 ? "item" : "items"} as read.
-                        </DialogDescription>
+                        <DialogDescription>{(unreadIssueIds.length === 1) ? tx("{{text}} {{length}} unread item {{text2}}", { text: tx("This will mark"), length: unreadIssueIds.length, text2: tx("as read.") }) : tx("{{text}} {{length}} unread items {{text2}}", { text: tx("This will mark"), length: unreadIssueIds.length, text2: tx("as read.") })}</DialogDescription>
                       </DialogHeader>
                       <DialogFooter>
                         <Button variant="outline" onClick={() => setShowMarkAllReadConfirm(false)}>
@@ -3146,7 +3144,7 @@ export function Inbox() {
                     <AlertTriangle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
                     <span className="text-sm">
                       <span className="font-medium">{dashboard!.agents.error}</span>{" "}
-                      {dashboard!.agents.error === 1 ? "agent has" : "agents have"} errors
+                      {dashboard!.agents.error === 1 ? tx("agent has") : tx("agents have")} {tx("errors")}
                     </span>
                   </Link>
                   <button
@@ -3167,9 +3165,9 @@ export function Inbox() {
                   >
                     <AlertTriangle className="h-4 w-4 shrink-0 text-yellow-400" />
                     <span className="text-sm">
-                      Budget at{" "}
+                      {tx("Budget at")}{" "}
                       <span className="font-medium">{dashboard!.costs.monthUtilizationPercent}%</span>{" "}
-                      utilization this month
+                      {tx("utilization this month")}
                     </span>
                   </Link>
                   <button

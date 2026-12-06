@@ -74,7 +74,7 @@ export function DotConnectionChecks({ state }: { state: DotConnectionState }) {
           </span>
           <div className="min-w-0 pt-0.5">
             <p className={cn("text-sm", done || active || failed ? "font-medium" : "text-muted-foreground")}>
-              {check.title}<span className="sr-only">{done ? ": complete" : failed ? ": needs attention" : active ? ": in progress" : ": waiting"}</span>
+              {check.title}<span className="sr-only">{done ? tx(": complete") : failed ? tx(": needs attention") : active ? tx(": in progress") : tx(": waiting")}</span>
             </p>
             {done && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{check.description}</p>}
           </div>
@@ -125,7 +125,7 @@ export function MuseConnectionChecks({ state }: { state: MuseConnectionState }) 
         </span>
         <div className="min-w-0 pt-0.5">
           <p className={cn("text-sm", item.done ? "font-medium" : "text-muted-foreground")}>
-            {item.title}<span className="sr-only">{item.done ? ": complete" : ": waiting"}</span>
+            {item.title}<span className="sr-only">{item.done ? tx(": complete") : tx(": waiting")}</span>
           </p>
           {item.done && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.description}</p>}
         </div>
@@ -191,20 +191,20 @@ export function ExternalAgentInviteContent({
               : museAwaitingInvitation ? tx("Muse requires an authenticated Paperclip instance with a public HTTPS URL and a company operator account.")
               : ready ? tx("Muse can receive assignments and work with {{companyName}}.", { companyName })
               : !prompt && !museConnection?.paired ? tx("We’re checking whether this instance can prepare Muse setup.")
-              : "Paste the setup prompt into your current Muse conversation. Complete Connect Paperclip if Muse asks, then approve this Paperclip hostname. Muse keeps the connection credential in its secure vault. The hostname permission applies to future requests."
+              : tx("Paste the setup prompt into your current Muse conversation. Complete Connect Paperclip if Muse asks, then approve this Paperclip hostname. Muse keeps the connection credential in its secure vault. The hostname permission applies to future requests.")
               : ready ? tx("Your Dot can now receive assignments and work with {{companyName}}.", { companyName })
               : connection.problem === "agent_unavailable" ? tx("Your Dot is connected. This agent must be available in Paperclip before it can receive assignments.")
               : connection.phase === "finishing" ? tx("Your Dot has connected and confirmed task updates. Paperclip is preparing it for assignments.")
               : connecting ? tx("Your Dot has connected. We’re checking that task updates can travel both ways.")
               : dot ? tx("Copy the setup prompt and send it to your Dot in ChatGPT. Your Dot will connect itself; we’ll watch for it here.")
-              : tx("Copy the invitation prompt and send it to your {{value}}agent. Approve its join request in Paperclip when it’s ready.", { value: preset === "hermes" ? "Hermes " : "" })}
+              : preset === "hermes" ? tx("Copy the invitation prompt and send it to your Hermes agent. Approve its join request in Paperclip when it’s ready.") : tx("Copy the invitation prompt and send it to your agent. Approve its join request in Paperclip when it’s ready.")}
           </DialogDescription>
         </div>
       </div>
       {error && <div role="alert" className="space-y-3 text-sm text-destructive"><p>{error}</p>{!museAwaitingInvitation && <Button variant="outline" disabled={busy} onClick={onRetry}>{tx("Try again")}</Button>}</div>}
       {!provider ? <><ExternalAgentPresetPicker onSelect={onSelect} dotDisabledReason={dotDisabledReason} grokDisabledReason={grokDisabledReason} museEnabled={museEnabled} />
         {dotDisabledReason && <p className="text-sm text-muted-foreground">{dotDisabledReason}</p>}{grokDisabledReason && grokDisabledReason !== dotDisabledReason && <p className="text-sm text-muted-foreground">{grokDisabledReason}</p>}</>
-        : approvalHref ? <p className="text-sm text-muted-foreground">An organization admin needs to approve this agent before {muse ? "Muse" : "Dot"} can connect. This page will update after approval.</p>
+        : approvalHref ? <p className="text-sm text-muted-foreground">{tx("An organization admin needs to approve this agent before")} {muse ? "Muse" : "Dot"} {tx("can connect. This page will update after approval.")}</p>
         : museAwaitingInvitation ? busy ? <p role="status" className="text-sm text-muted-foreground">{tx("Loading Muse invitation…")}</p> : null
         : muse && busy && !museDetails && !prompt && !museConnection?.paired ? <p role="status" className="text-sm text-muted-foreground">{tx("Loading Muse setup…")}</p>
         : museDetails ? <form id={detailsId} className="space-y-4" onSubmit={event => { event.preventDefault(); if (museDraft.name.trim() && !busy) onMuseContinue?.(); }}>
@@ -233,12 +233,12 @@ export function ExternalAgentInviteContent({
           {connection.phase === "waiting" && <p className="mt-4 text-xs text-muted-foreground">{tx("Dot uses your OpenAI account. Provider usage and cost aren’t reported to Paperclip.")}</p>}</div>
         {connection.problem === "event_timeout" && <Button variant="outline" disabled={busy} onClick={onRetry}>{tx("Retry test event")}</Button>}
         {connection.problem === "offline" && <Button variant="outline" disabled={busy} onClick={onRetry}>{tx("Reconnect updates")}</Button>}
-      </> : <p className="text-sm leading-relaxed text-muted-foreground">The invitation includes everything your agent needs to join {companyName}. You can review its request before granting access.</p>}
+      </> : <p className="text-sm leading-relaxed text-muted-foreground">{tx("The invitation includes everything your agent needs to join {{companyName}}. You can review its request before granting access.", { companyName })}</p>}
     </div>
     <div className="flex items-center justify-between gap-3 border-t px-6 py-4 sm:px-8">
       <div className="flex items-center gap-2">
         <Button variant="ghost" onClick={muse ? onClose : provider ? onBack : onClose}>
-          {provider && !muse && <ArrowLeft className="size-4" />}{muse ? ready ? "Close" : "Save & exit" : provider ? "Back" : "Cancel"}
+          {provider && !muse && <ArrowLeft className="size-4" />}{muse ? ready ? tx("Close") : tx("Save & exit") : provider ? tx("Back") : tx("Cancel")}
         </Button>
       </div>
       {provider && (approvalHref ? <Button asChild><Link to={approvalHref} onClick={onClose}>{tx("Review approval")}</Link></Button>

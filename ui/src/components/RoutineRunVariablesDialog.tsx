@@ -544,9 +544,7 @@ export function RoutineRunVariablesDialog({
           {!selection.assigneeAgentId ? (
             <p className="mr-auto text-xs text-amber-600">{tx("Default agent required for this run.")}</p>
           ) : missingRequired.length > 0 ? (
-            <p className="mr-auto text-xs text-amber-600">
-              Missing: {missingRequired.join(", ")}
-            </p>
+            <p className="mr-auto text-xs text-amber-600">{tx("Missing: {{join}}", { join: missingRequired.join(", ") })}</p>
           ) : workspaceSelectionEnabled && !workspaceConfigValid ? (
             <p className="mr-auto text-xs text-amber-600">
               {tx("Choose an existing workspace before running.")}
@@ -590,7 +588,7 @@ export function RoutineRunVariablesDialog({
             }}
             disabled={isPending || !canSubmit}
           >
-            {isPending ? "Running..." : tx("Run routine")}
+            {isPending ? tx("Running...") : tx("Run routine")}
           </Button>
         </DialogFooter>
       </DialogContent>

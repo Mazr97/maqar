@@ -61,7 +61,7 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border px-4 py-3">
         <h2 id="connected-app-skills-heading" className="text-sm font-semibold">{tx("Skills from connected apps")}</h2>
         <p className="text-xs text-muted-foreground">
-          {waiting ? `${waiting} waiting for review. ` : ""}Agents that use an app get its skills only after you approve them.
+          {waiting ? tx("{{waiting}} waiting for review.", { waiting }) : ""}{tx("Agents that use an app get its skills only after you approve them.")}
         </p>
       </div>
       <ul className="divide-y divide-border">
@@ -77,20 +77,18 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
             <li key={skill.id} className="flex flex-col gap-2 px-4 py-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{skill.name}</span>
-                <span className="text-xs text-muted-foreground">from {skill.appName}</span>
+                <span className="text-xs text-muted-foreground">{tx("from {{appName}}", { appName: skill.appName })}</span>
                 <Badge variant={skill.status === "pending_review" ? "default" : "outline"}>{STATUS_LABEL[skill.status]}</Badge>
               </div>
               <p className="line-clamp-2 text-sm text-muted-foreground">{skill.description}</p>
               {skill.fileCount !== null && skill.totalBytes !== null ? (
                 <p className="text-xs text-muted-foreground">
-                  {skill.fileCount === 1 ? "1 file" : `${skill.fileCount} files`} · {formatBytes(skill.totalBytes)}
+                  {skill.fileCount === 1 ? tx("1 file") : `${skill.fileCount} files`} · {formatBytes(skill.totalBytes)}
                 </p>
               ) : null}
               {note ? <p className="text-sm">{note}</p> : null}
               {skill.nameCollision ? (
-                <p className="text-xs text-muted-foreground">
-                  Another skill uses this name. Agents get this one under {skill.appName}'s name, so neither replaces the other.
-                </p>
+                <p className="text-xs text-muted-foreground">{tx("Another skill uses this name. Agents get this one under {{appName}}'s name, so neither replaces the other.", { appName: skill.appName })}</p>
               ) : null}
               {skill.requestedTools.length ? (
                 reviewable ? (
@@ -99,7 +97,7 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
                       checked={allowTools[skill.id] === true}
                       onCheckedChange={(checked) => setAllowTools((current) => ({ ...current, [skill.id]: checked === true }))}
                     />
-                    Also let it use: {skill.requestedTools.join(", ")}
+                    {tx("Also let it use:")} {skill.requestedTools.join(", ")}
                   </label>
                 ) : (
                   <p className="text-xs text-muted-foreground">
@@ -125,9 +123,7 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
                 </div>
               ) : null}
               {reviewable ? (
-                <p className="text-xs text-muted-foreground">
-                  Approving lets agents that use {skill.appName} follow these instructions, including commands they describe.
-                </p>
+                <p className="text-xs text-muted-foreground">{tx("Approving lets agents that use {{appName}} follow these instructions, including commands they describe.", { appName: skill.appName })}</p>
               ) : null}
               {showing ? (
                 preview?.error ? <p className="text-sm text-destructive">{preview.error}</p>
@@ -177,9 +173,7 @@ export function ConnectedAppSkills({ companyId }: { companyId: string | null | u
   });
   if (listQuery.error) {
     return (
-      <p role="alert" className="mx-4 mt-4 text-sm text-destructive">
-        Couldn't load skills from connected apps. {describeError(listQuery.error).body}
-      </p>
+      <p role="alert" className="mx-4 mt-4 text-sm text-destructive">{uiText("Couldn't load skills from connected apps. {{body}}", { body: describeError(listQuery.error).body })}</p>
     );
   }
   const pendingSkillId = approve.isPending ? approve.variables?.skill.id : decline.isPending ? decline.variables?.id : null;

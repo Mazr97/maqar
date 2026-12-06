@@ -26,11 +26,11 @@ export function ArcadeDiscoverySetup({ connection, onClose }: { connection: Tool
   });
   return <Dialog open onOpenChange={open => { if (!open && !save.isPending) onClose(); }}><DialogContent className={ANALYTICS_MASK_CLASS}>
     <DialogHeader><DialogTitle>{tx("Sync Arcade accounts")}</DialogTitle>
-      <DialogDescription>{tx("See apps available through")}{" "}<span className={ANALYTICS_MASK_CLASS}>“{connection.name}”</span>. Your gateway works without account sync.</DialogDescription>
+      <DialogDescription>{tx("See apps available through")}{" "}<span className={ANALYTICS_MASK_CLASS}>“{connection.name}”</span>{tx(". Your gateway works without account sync.")}</DialogDescription>
     </DialogHeader>
     <form className="space-y-4" onSubmit={event => { event.preventDefault(); save.mutate(); }}>
       <div className="space-y-2"><Label htmlFor="arcade-discovery-key">{tx("Project API key")}</Label>
-        <p className="text-xs text-muted-foreground">{tx("Create a key in")}{" "}<a className="underline" href="https://app.arcade.dev" target="_blank" rel="noopener noreferrer">{tx("Arcade")}</a> for the same project as this gateway. The key is stored securely and used only for account sync.</p>
+        <p className="text-xs text-muted-foreground">{tx("Create a key in")}{" "}<a className="underline" href="https://app.arcade.dev" target="_blank" rel="noopener noreferrer">{tx("Arcade")}</a> {tx("for the same project as this gateway. The key is stored securely and used only for account sync.")}</p>
         <Input id="arcade-discovery-key" type="password" autoComplete="off" required value={apiKey} onChange={event => setApiKey(event.target.value)} />
       </div>
       <div className="space-y-2"><Label htmlFor="arcade-discovery-user">{tx("Arcade user ID")}</Label>

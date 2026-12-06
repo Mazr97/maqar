@@ -146,7 +146,7 @@ export function BudgetOverridePayload({ payload }: { payload: Record<string, unk
       <PayloadField label={tx("Metric")} value={payload.metric} />
       {(budgetAmount !== null || observedAmount !== null) ? (
         <div className="rounded-md bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-          Limit {budgetAmount !== null ? formatCents(budgetAmount) : "—"} · Observed {observedAmount !== null ? formatCents(observedAmount) : "—"}
+          {tx("Limit")} {budgetAmount !== null ? formatCents(budgetAmount) : "—"} {tx("· Observed")} {observedAmount !== null ? formatCents(observedAmount) : "—"}
         </div>
       ) : null}
       {!!payload.guidance && (

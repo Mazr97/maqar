@@ -90,7 +90,7 @@ function LatestChange({
       <p className="min-w-0 flex-1 text-sm text-muted-foreground">{dashboardChangeLine(change)}</p>
       <Button type="button" size="xs" variant="outline" disabled={busy} onClick={onUndo} data-dashboard-undo="">
         {busy ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}
-        Undo
+        {tx("Undo")}
       </Button>
       <Button
         type="button"
@@ -145,7 +145,7 @@ export function DashboardVersionList({
               onClick={() => onRestore(version.id)}
             >
               {restoringId === version.id ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}
-              Restore
+              {tx("Restore")}
             </Button>
           )}
         </li>
@@ -198,7 +198,7 @@ function VersionsDialog({
           <Loader2 aria-label={tx("Loading")} className="size-4 animate-spin text-muted-foreground" />
         )}
         {restore.error ? (
-          <p role="alert" className="text-sm text-destructive">Couldn’t restore it. {describeError(restore.error).body}</p>
+          <p role="alert" className="text-sm text-destructive">{tx("Couldn’t restore it. {{body}}", { body: describeError(restore.error).body })}</p>
         ) : null}
       </DialogContent>
     </Dialog>
@@ -246,9 +246,9 @@ export function DashboardEditModuleView({
     </Link>
   ) : null;
   const error = startError ? (
-    <p role="alert" className="text-sm text-destructive">Couldn’t start it. {describeError(startError).body}</p>
+    <p role="alert" className="text-sm text-destructive">{tx("Couldn’t start it. {{body}}", { body: describeError(startError).body })}</p>
   ) : undoError ? (
-    <p role="alert" className="text-sm text-destructive">Couldn’t undo it. {describeError(undoError).body}</p>
+    <p role="alert" className="text-sm text-destructive">{tx("Couldn’t undo it. {{body}}", { body: describeError(undoError).body })}</p>
   ) : null;
   const undo = latest?.previousVersionId ? (
     <LatestChange change={latest} busy={undoing} onUndo={() => onUndo(latest.previousVersionId!)} />
@@ -269,7 +269,7 @@ export function DashboardEditModuleView({
         {card}
         {talking ? (
           <p className="text-sm text-muted-foreground" data-dashboard-talking="">
-            Talking it through with {talkingWith}. {conversationLink}
+            {tx("Talking it through with")} {talkingWith}. {conversationLink}
           </p>
         ) : null}
         {!card && !talking ? (
@@ -279,7 +279,7 @@ export function DashboardEditModuleView({
             <div>
               <Button disabled={!loaded || starting} onClick={onStart} data-dashboard-start="">
                 {starting ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}
-                Start with {agentName}
+                {tx("Start with")} {agentName}
               </Button>
             </div>
           )
@@ -309,7 +309,7 @@ export function DashboardEditModuleView({
       <div className="flex min-h-11 items-center gap-2 rounded-lg border border-dashed border-border pl-2 pr-2">
         {talking ? (
           <p className="min-w-0 flex-1 px-3 text-sm text-muted-foreground" data-dashboard-talking="">
-            Editing it with {talkingWith}. {conversationLink}
+            {tx("Editing it with")} {talkingWith}. {conversationLink}
           </p>
         ) : noAgent ? (
           <p className="min-w-0 flex-1 px-3 text-sm text-muted-foreground">{tx("No agent is free to edit your dashboard.")}</p>
@@ -322,7 +322,7 @@ export function DashboardEditModuleView({
             data-dashboard-edit=""
           >
             {starting ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}
-            Edit your dashboard
+            {tx("Edit your dashboard")}
           </Button>
         )}
         <Button size="xs" variant="ghost" className="shrink-0 text-muted-foreground" onClick={onOpenVersions} data-dashboard-versions-open="">

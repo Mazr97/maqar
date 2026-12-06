@@ -1780,7 +1780,7 @@ export function Secrets() {
               else openUserDefinition(row.definition);
             }}
           >
-            <KeyRound className="h-4 w-4" /> Details and agent access
+            <KeyRound className="h-4 w-4" /> {tx("Details and agent access")}
           </DropdownMenuItem>
           {row.kind === "company" ? (
             <>
@@ -1819,7 +1819,7 @@ export function Secrets() {
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={() => setDeleteConfirm(row.secret)}>
-                <Trash2 className="h-4 w-4" /> Delete secret
+                <Trash2 className="h-4 w-4" /> {tx("Delete secret")}
               </DropdownMenuItem>
             </>
           ) : (
@@ -1841,7 +1841,7 @@ export function Secrets() {
                   : tx("Set my value")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => openEditDefinition(row.definition)}>
-                <Pencil className="h-4 w-4" /> Edit
+                <Pencil className="h-4 w-4" /> {tx("Edit")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -1878,7 +1878,7 @@ export function Secrets() {
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={() => setDefinitionDeleteConfirm(row.definition)}>
-                <Trash2 className="h-4 w-4" /> Delete secret
+                <Trash2 className="h-4 w-4" /> {tx("Delete secret")}
               </DropdownMenuItem>
             </>
           )}
@@ -1965,7 +1965,7 @@ export function Secrets() {
         )}
       >
         <CornerLeftUp className="h-4 w-4 shrink-0" />
-        <span className="truncate">Up to {parentLabel}</span>
+        <span className="truncate">{tx("Up to {{parentLabel}}", { parentLabel })}</span>
       </Link>
     );
   }
@@ -2222,15 +2222,15 @@ export function Secrets() {
                     setNewFolderError(null);
                   }}
                 >
-                  <FolderPlus className="h-4 w-4" /> New folder
+                  <FolderPlus className="h-4 w-4" /> {tx("New folder")}
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => openImportFromVault()} data-testid="import-from-vault-button">
-                  <Cloud className="h-4 w-4" /> Import from a vault
+                  <Cloud className="h-4 w-4" /> {tx("Import from a vault")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <Button data-toolbar-primary onClick={openCreateSecret} size="sm">
-              <Plus className="mr-1 h-3.5 w-3.5" /> New secret
+              <Plus className="mr-1 h-3.5 w-3.5" /> {tx("New secret")}
             </Button>
           </div>
         </div>
@@ -2257,7 +2257,7 @@ export function Secrets() {
                     value: "proposals",
                     label: (
                       <span className="inline-flex items-center gap-1.5">
-                        Proposals
+                        {tx("Proposals")}
                         {pendingProposalCount > 0 ? (
                           <Badge
                             variant="outline"
@@ -2363,7 +2363,7 @@ export function Secrets() {
               <EmptyState placement="upper"
                 icon={KeyRound}
                 title={tx("No secrets yet")}
-                message={"Add an API key or token once,\nthen choose which agents can use it."}
+                message={tx("Add an API key or token once, then choose which agents can use it.")}
                 action={tx("New secret")}
                 onAction={openCreateSecret}
               />
@@ -2378,7 +2378,7 @@ export function Secrets() {
                   </div>
                 ) : searching ? (
                   <div className="mb-3 text-xs text-muted-foreground">
-                    {filteredRows.length} {filteredRows.length === 1 ? "match" : "matches"} across all folders
+                    {filteredRows.length} {filteredRows.length === 1 ? "match" : "matches"} {tx("across all folders")}
                   </div>
                 ) : null}
                 {noTeamRows ? (
@@ -2456,7 +2456,7 @@ export function Secrets() {
                       <span className="shrink-0 text-sm font-medium">{tx("Managed by Paperclip")}</span>
                       <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{managedCount}</span>
                       <span className="hidden min-w-0 truncate text-sm text-muted-foreground @min-[40rem]:inline">
-                        · Saved by your connections and sign-ins, and kept up to date for you
+                        {tx("· Saved by your connections and sign-ins, and kept up to date for you")}
                       </span>
                     </button>
                     {managedExpanded
@@ -2556,9 +2556,7 @@ export function Secrets() {
                     </span>
                   ) : null}
                 </SheetTitle>
-                <SheetDescription className="sr-only">
-                  {providerLabel(providers, selectedSecret.provider)} secret {selectedSecret.key}
-                </SheetDescription>
+                <SheetDescription className="sr-only">{tx("{{providerLabel}} secret {{key}}", { providerLabel: providerLabel(providers, selectedSecret.provider), key: selectedSecret.key })}</SheetDescription>
                 <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
                   <span className="shrink-0">{tx("Key")}</span>
                   <code className="min-w-0 truncate font-mono text-foreground">{selectedSecret.key}</code>
@@ -2586,7 +2584,7 @@ export function Secrets() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" className="w-52">
                       <DropdownMenuItem onSelect={copyDetailLink}>
-                        <Link2 className="h-4 w-4" /> Copy link
+                        <Link2 className="h-4 w-4" /> {tx("Copy link")}
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
@@ -2623,7 +2621,7 @@ export function Secrets() {
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem variant="destructive" onSelect={() => setDeleteConfirm(selectedSecret)}>
-                        <Trash2 className="h-4 w-4" /> Delete secret
+                        <Trash2 className="h-4 w-4" /> {tx("Delete secret")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -2682,9 +2680,7 @@ export function Secrets() {
                     </span>
                   ) : null}
                 </SheetTitle>
-                <SheetDescription className="sr-only">
-                  Secret each user provides, {selectedDefinition.key}
-                </SheetDescription>
+                <SheetDescription className="sr-only">{tx("Secret each user provides, {{key}}", { key: selectedDefinition.key })}</SheetDescription>
                 <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
                   <span className="shrink-0">{tx("Key")}</span>
                   <code className="min-w-0 truncate font-mono text-foreground">{selectedDefinition.key}</code>
@@ -2721,10 +2717,10 @@ export function Secrets() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" className="w-52">
                       <DropdownMenuItem onSelect={() => openEditDefinition(selectedDefinition)}>
-                        <Pencil className="h-4 w-4" /> Edit
+                        <Pencil className="h-4 w-4" /> {tx("Edit")}
                       </DropdownMenuItem>
                       <DropdownMenuItem onSelect={copyDetailLink}>
-                        <Link2 className="h-4 w-4" /> Copy link
+                        <Link2 className="h-4 w-4" /> {tx("Copy link")}
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
@@ -2761,7 +2757,7 @@ export function Secrets() {
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem variant="destructive" onSelect={() => setDefinitionDeleteConfirm(selectedDefinition)}>
-                        <Trash2 className="h-4 w-4" /> Delete secret
+                        <Trash2 className="h-4 w-4" /> {tx("Delete secret")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -2885,12 +2881,12 @@ export function Secrets() {
                   createNameError
                 ) : createEnvKey && createEnvKey !== createLeafName.trim() ? (
                   <>
-                    Agents read it as <code className="font-mono text-foreground">{createEnvKey}</code>.
+                    {tx("Agents read it as")} <code className="font-mono text-foreground">{createEnvKey}</code>.
                   </>
                 ) : editingDefinition || secretValueProvider !== "company" || createMode !== "managed" ? (
-                  "Use a slash to put it in a folder, like staging/API_KEY."
+                  tx("Use a slash to put it in a folder, like staging/API_KEY.")
                 ) : (
-                  "Tip: paste NAME=value and both fields fill in."
+                  tx("Tip: paste NAME=value and both fields fill in.")
                 )}
               </p>
             </div>
@@ -2899,7 +2895,7 @@ export function Secrets() {
               <div className="flex flex-col gap-1.5">
                 <p className="text-sm font-medium">{tx("Who provides the value")}</p>
                 <RadioCardGroup
-                  ariaLabel="Who provides the value"
+                  ariaLabel={tx("Who provides the value")}
                   className="grid-cols-1 sm:grid-cols-2"
                   disabled={createMutation.isPending}
                   value={secretValueProvider}
@@ -2978,7 +2974,7 @@ export function Secrets() {
                 </p>
                 {awsManagedPathPreview ? (
                   <p className="text-xs text-muted-foreground">
-                    It will be created in AWS at <code className="break-all font-mono">{awsManagedPathPreview}</code>.
+                    {tx("It will be created in AWS at")} <code className="break-all font-mono">{awsManagedPathPreview}</code>.
                   </p>
                 ) : null}
                 {createCanLink ? (
@@ -2986,18 +2982,14 @@ export function Secrets() {
                     type="button"
                     className="self-start text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
                     onClick={() => setCreateMode("external")}
-                  >
-                    Use a secret that already exists in {createVaultLabel} instead
-                  </button>
+                  >{tx("Use a secret that already exists in {{createVaultLabel}} instead", { createVaultLabel })}</button>
                 ) : null}
               </div>
             ) : null}
 
             {secretValueProvider === "company" && createMode === "external" ? (
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium" htmlFor="new-secret-ref">
-                  Existing secret in {createVaultLabel}
-                </label>
+                <label className="text-sm font-medium" htmlFor="new-secret-ref">{tx("Existing secret in {{createVaultLabel}}", { createVaultLabel })}</label>
                 <Input
                   id="new-secret-ref"
                   value={createForm.externalRef}
@@ -3033,7 +3025,7 @@ export function Secrets() {
             {secretValueProvider === "user" ? (
               <div className="flex flex-col gap-1.5">
                 <label className="text-sm font-medium" htmlFor="new-secret-usage-guidance">
-                  Instructions for members <span className="font-normal text-muted-foreground">(optional)</span>
+                  {tx("Instructions for members")} <span className="font-normal text-muted-foreground">{tx("(optional)")}</span>
                 </label>
                 <Textarea
                   id="new-secret-usage-guidance"
@@ -3075,16 +3067,16 @@ export function Secrets() {
                   {createVaultOptions.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
-                      {option.blockReason ? " — unavailable" : ""}
+                      {option.blockReason ? tx("— unavailable") : ""}
                     </option>
                   ))}
                 </select>
                 {createProviderBlockReason ? (
                   <p id="new-secret-vault-hint" className="text-xs text-destructive" role="alert">
-                    {createProviderBlockReason} Choose another vault
+                    {createProviderBlockReason} {tx("Choose another vault")}
                     {hideVaultsTab ? null : (
                       <>
-                        , or{" "}
+                        {tx(", or")}{" "}
                         <button
                           type="button"
                           className="underline underline-offset-4"
@@ -3094,7 +3086,7 @@ export function Secrets() {
                             setActiveTab("vaults");
                           }}
                         >
-                          fix it in Vaults
+                          {tx("fix it in Vaults")}
                         </button>
                       </>
                     )}
@@ -3115,7 +3107,7 @@ export function Secrets() {
             {!editingDefinition ? (
               <div className="flex flex-col gap-1.5">
                 <p className="text-sm font-medium">
-                  Agents that can use it <span className="font-normal text-muted-foreground">(optional)</span>
+                  {tx("Agents that can use it")} <span className="font-normal text-muted-foreground">{tx("(optional)")}</span>
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   {(agentsQuery.data ?? EMPTY_AGENTS)
@@ -3194,7 +3186,7 @@ export function Secrets() {
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <label className="text-sm font-medium" htmlFor="new-secret-key">
-                      {secretValueProvider === "user" ? tx("Environment variable") : "Key"}
+                      {secretValueProvider === "user" ? tx("Environment variable") : tx("Key")}
                     </label>
                     <Input
                       id="new-secret-key"
@@ -3324,7 +3316,7 @@ export function Secrets() {
               <p className="text-sm text-muted-foreground">
                 {vaultForm.status === "disabled"
                   ? tx("This vault is disabled. Enable it from the vault's menu to use it for secrets.")
-                  : `${providerLabel(providers, vaultForm.provider)} vaults can be saved, but Paperclip can't store or read secrets in them yet.`}
+                  : tx("{{providerLabel}} vaults can be saved, but Paperclip can't store or read secrets in them yet.", { providerLabel: providerLabel(providers, vaultForm.provider) })}
               </p>
             ) : (
               <label className="flex items-start gap-2.5 text-sm">
@@ -3438,7 +3430,7 @@ export function Secrets() {
                 return (
                   <option key={config.id} value={config.id} disabled={Boolean(blockReason)}>
                     {config.displayName}
-                    {config.isDefault ? " (default)" : ""}
+                    {config.isDefault ? tx("(default)") : ""}
                     {blockReason ? ` (${blockReason})` : ""}
                   </option>
                 );
@@ -3479,7 +3471,7 @@ export function Secrets() {
               />
               {selectedSecret?.managedMode === "external_reference" ? (
                 <p className="mt-1 text-(length:--text-micro) text-muted-foreground">
-                  Written to <code className="font-mono">{selectedSecret.externalRef}</code> in the provider.
+                  {tx("Written to")} <code className="font-mono">{selectedSecret.externalRef}</code> {tx("in the provider.")}
                 </p>
               ) : null}
             </div>
@@ -3516,7 +3508,7 @@ export function Secrets() {
           <DialogHeader>
             <DialogTitle>{tx("Delete secret")}</DialogTitle>
             <DialogDescription>
-              Permanently removes <strong>{deleteConfirm?.name}</strong>. Agents and projects that use it will fail until you give them another secret.
+              {tx("Permanently removes")} <strong>{deleteConfirm?.name}</strong>{tx(". Agents and projects that use it will fail until you give them another secret.")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -3527,7 +3519,7 @@ export function Secrets() {
               disabled={deleteMutation.isPending}
             >
               {deleteMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : null}
-              Delete secret
+              {tx("Delete secret")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -3541,8 +3533,7 @@ export function Secrets() {
           <DialogHeader>
             <DialogTitle>{tx("Delete secret")}</DialogTitle>
             <DialogDescription>
-              Permanently removes <strong>{definitionDeleteConfirm?.name}</strong> for the whole organization.
-              Members' saved values stop being used, and agents that rely on it will fail until you give them another secret.
+              {tx("Permanently removes")} <strong>{definitionDeleteConfirm?.name}</strong> {tx("for the whole organization. Members' saved values stop being used, and agents that rely on it will fail until you give them another secret.")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -3555,7 +3546,7 @@ export function Secrets() {
               disabled={deleteDefinitionMutation.isPending}
             >
               {deleteDefinitionMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : null}
-              Delete secret
+              {tx("Delete secret")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -3574,13 +3565,13 @@ export function Secrets() {
       <Dialog open={Boolean(removeVaultConfirm)} onOpenChange={(open) => !open && setRemoveVaultConfirm(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Remove {removeVaultConfirm?.displayName}</DialogTitle>
+            <DialogTitle>{tx("Remove {{displayName}}", { displayName: removeVaultConfirm?.displayName })}</DialogTitle>
             <DialogDescription>
-              This removes the vault from Paperclip only.{" "}
+              {tx("This removes the vault from Paperclip only.")}{" "}
               {removeVaultConfirm?.provider === "aws_secrets_manager"
                 ? tx("Nothing is deleted in AWS.")
                 : tx("Nothing is deleted in the vault itself.")}{" "}
-              Secrets stored in it stop working until you move them to another vault.
+              {tx("Secrets stored in it stop working until you move them to another vault.")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -3591,7 +3582,7 @@ export function Secrets() {
               disabled={removeVaultMutation.isPending}
             >
               {removeVaultMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : null}
-              Remove vault
+              {tx("Remove vault")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -3653,7 +3644,7 @@ function SecretsFiltersPopover({
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm">
-          <Filter className="mr-1 h-3.5 w-3.5" /> Filter
+          <Filter className="mr-1 h-3.5 w-3.5" /> {tx("Filter")}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="flex w-64 flex-col gap-4 p-3">
@@ -3829,7 +3820,7 @@ export function ProviderVaultsTab({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm">
-              <Plus className="mr-1 h-3.5 w-3.5" /> Add vault
+              <Plus className="mr-1 h-3.5 w-3.5" /> {tx("Add vault")}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-64">
@@ -3929,7 +3920,7 @@ function ProviderVaultCard({
           {isOverallDefault ? (
             <Badge variant="secondary">{tx("Default")}</Badge>
           ) : config.isDefault && config.provider !== "local_encrypted" ? (
-            <Badge variant="outline" className="text-muted-foreground">Default for {providerName}</Badge>
+            <Badge variant="outline" className="text-muted-foreground">{tx("Default for {{providerName}}", { providerName })}</Badge>
           ) : null}
           {config.status === "disabled" ? (
             <Badge variant="outline" className="text-muted-foreground">{tx("Disabled")}</Badge>
@@ -3950,7 +3941,7 @@ function ProviderVaultCard({
               {blockReason}
               <Button variant="outline" size="xs" className="text-foreground" onClick={onHealthCheck} disabled={pending}>
                 {pending ? <Loader2 className="animate-spin" /> : null}
-                Check again
+                {tx("Check again")}
               </Button>
             </p>
             {details?.guidance?.length ? (
@@ -3968,7 +3959,7 @@ function ProviderVaultCard({
             ) : (
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
             )}
-            {config.healthStatus === "warning" ? config.healthMessage ?? tx("Working, with a warning") : tx("Working")} · checked{" "}
+            {config.healthStatus === "warning" ? config.healthMessage ?? tx("Working, with a warning") : tx("Working")} {tx("· checked")}{" "}
             {formatRelative(config.healthCheckedAt)}
           </p>
         ) : (
@@ -3994,10 +3985,10 @@ function ProviderVaultCard({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuItem onSelect={onEdit}>
-            <Edit3 className="h-4 w-4" /> Edit connection
+            <Edit3 className="h-4 w-4" /> {tx("Edit connection")}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={onHealthCheck}>
-            <RefreshCw className="h-4 w-4" /> Check connection
+            <RefreshCw className="h-4 w-4" /> {tx("Check connection")}
           </DropdownMenuItem>
           {config.provider === "aws_secrets_manager" ? (
             <DropdownMenuItem
@@ -4005,28 +3996,28 @@ function ProviderVaultCard({
               disabled={Boolean(blockReason)}
               data-testid={`provider-vault-refresh-secrets-${config.id}`}
             >
-              <Cloud className="h-4 w-4" /> Import secrets from it
+              <Cloud className="h-4 w-4" /> {tx("Import secrets from it")}
             </DropdownMenuItem>
           ) : null}
           {config.isDefault || blockReason ? null : (
             <DropdownMenuItem onSelect={onSetDefault}>
-              <Star className="h-4 w-4" /> Make default
+              <Star className="h-4 w-4" /> {tx("Make default")}
             </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
           {config.status === "disabled" ? (
             onEnable ? (
               <DropdownMenuItem onSelect={onEnable}>
-                <CheckCircle2 className="h-4 w-4" /> Enable
+                <CheckCircle2 className="h-4 w-4" /> {tx("Enable")}
               </DropdownMenuItem>
             ) : null
           ) : (
             <DropdownMenuItem onSelect={onDisable}>
-              <Ban className="h-4 w-4" /> Disable
+              <Ban className="h-4 w-4" /> {tx("Disable")}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem variant="destructive" onSelect={onRemove}>
-            <Trash2 className="h-4 w-4" /> Remove vault
+            <Trash2 className="h-4 w-4" /> {tx("Remove vault")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -4119,8 +4110,7 @@ function AwsProviderVaultDiscoveryPanel({
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium">{tx("Check access")}</p>
           <p className="text-xs text-muted-foreground">
-            Looks at secret names and tags in this region to confirm Paperclip can reach it and to suggest naming
-            settings. Values are not read.
+            {tx("Looks at secret names and tags in this region to confirm Paperclip can reach it and to suggest naming settings. Values are not read.")}
           </p>
         </div>
         <Button
@@ -4136,7 +4126,7 @@ function AwsProviderVaultDiscoveryPanel({
           ) : (
             <Search className="h-3.5 w-3.5 mr-1" />
           )}
-          Check AWS
+          {tx("Check AWS")}
         </Button>
       </div>
 
@@ -4176,10 +4166,7 @@ function AwsProviderVaultDiscoveryPanel({
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Database className="h-3.5 w-3.5" />
-            <span>
-              {preview.candidates.length} candidate{preview.candidates.length === 1 ? "" : "s"} from{" "}
-              {preview.sampledSecretCount} sampled secret{preview.sampledSecretCount === 1 ? "" : "s"}
-            </span>
+            <span>{(preview.candidates.length === 1) ? ((preview.sampledSecretCount === 1) ? tx("{{length}} candidate from {{sampledSecretCount}} {{text}}", { length: preview.candidates.length, sampledSecretCount: preview.sampledSecretCount, text: tx("sampled secret") }) : tx("{{length}} candidate from {{sampledSecretCount}} {{text}}s", { length: preview.candidates.length, sampledSecretCount: preview.sampledSecretCount, text: tx("sampled secret") })) : ((preview.sampledSecretCount === 1) ? tx("{{length}} candidates from {{sampledSecretCount}} {{text}}", { length: preview.candidates.length, sampledSecretCount: preview.sampledSecretCount, text: tx("sampled secret") }) : tx("{{length}} candidates from {{sampledSecretCount}} {{text}}s", { length: preview.candidates.length, sampledSecretCount: preview.sampledSecretCount, text: tx("sampled secret") }))}</span>
           </div>
           <div className="space-y-2" data-testid="aws-vault-discovery-candidates">
             {preview.candidates.map((candidate, index) => (
@@ -4252,14 +4239,14 @@ function AwsProviderVaultDiscoveryError({
             <p className="mt-1 leading-relaxed text-destructive/85">
               {isAccessDenied
                 ? details?.actionableMessage ??
-                  "Discovery needs secretsmanager:ListSecrets in the selected region for the Paperclip server runtime/provider credential path."
+                  tx("Discovery needs secretsmanager:ListSecrets in the selected region for the Paperclip server runtime/provider credential path.")
                 : message}
             </p>
           </div>
           {isAccessDenied ? (
             <p className="leading-relaxed text-destructive/85">
               {details?.safeAlternative ??
-                "If you already know the exact AWS Secrets Manager ARN, paste/link that ARN instead of using discovery. Exact-resource DescribeSecret and runtime read permissions are still required."}
+                tx("If you already know the exact AWS Secrets Manager ARN, paste/link that ARN instead of using discovery. Exact-resource DescribeSecret and runtime read permissions are still required.")}
             </p>
           ) : null}
           <dl className="grid gap-1 text-destructive/80 sm:grid-cols-2">
@@ -4367,7 +4354,7 @@ function SecretCreateError({
             ) : null}
             <div>
               <dt className="font-medium">{tx("Provider vault")}</dt>
-              <dd className="break-all">{details?.providerConfigId ?? providerConfigId ?? "Deployment default"}</dd>
+              <dd className="break-all">{details?.providerConfigId ?? providerConfigId ?? tx("Deployment default")}</dd>
             </div>
             <div>
               <dt className="font-medium">{tx("Operation")}</dt>
@@ -4409,9 +4396,7 @@ function AwsProviderVaultDiscoveryCandidateRow({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-medium leading-snug">{candidate.displayName}</p>
-            <span className="text-xs text-muted-foreground">
-              {candidate.sampleCount} sample{candidate.sampleCount === 1 ? "" : "s"}
-            </span>
+            <span className="text-xs text-muted-foreground">{(candidate.sampleCount === 1) ? tx("{{sampleCount}} sample", { sampleCount: candidate.sampleCount }) : tx("{{sampleCount}} samples", { sampleCount: candidate.sampleCount })}</span>
           </div>
           <p className="mt-1 truncate text-xs text-muted-foreground">
             {fieldSummary.length > 0 ? fieldSummary.join(" / ") : tx("No stable namespace or prefix detected")}
@@ -4458,7 +4443,7 @@ function TextField({
     <div>
       <label className="text-sm font-medium" htmlFor={id}>
         {label}
-        {required ? null : <span className="font-normal text-muted-foreground"> (optional)</span>}
+        {required ? null : <span className="font-normal text-muted-foreground"> {uiText("(optional)")}</span>}
       </label>
       <Input id={id} className="mt-1.5" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
     </div>
@@ -4490,9 +4475,7 @@ function CoverageInline({
     if (!summary) return null;
     const total = summary.configuredCount + summary.missingCount + summary.inactiveCount;
     return (
-      <>
-        {summary.configuredCount} of {total} added
-      </>
+      <>{tx("{{configuredCount}} of {{total}} added", { configuredCount: summary.configuredCount, total })}</>
     );
   }
   return (
@@ -4500,7 +4483,7 @@ function CoverageInline({
       <Users className="h-3 w-3" />
       <span className="truncate">{coverageSummaryLabel(summary)}</span>
       {summary && summary.missingCount > 0 ? (
-        <span className="shrink-0">· {summary.missingCount} missing</span>
+        <span className="shrink-0">{tx("· {{missingCount}} missing", { missingCount: summary.missingCount })}</span>
       ) : null}
     </span>
   );
@@ -4559,16 +4542,15 @@ function UserSecretCoverageTab({
   return (
     <div className="flex flex-col gap-1 text-sm">
       <p>
-        {summary.configuredCount} of {total} {total === 1 ? "member has" : "members have"} added their value.
+        {summary.configuredCount} {tx("of")} {total} {total === 1 ? tx("member has") : tx("members have")} {tx("added their value.")}
       </p>
       {summary.inactiveCount > 0 ? (
         <p className="text-muted-foreground">
-          {summary.inactiveCount} {summary.inactiveCount === 1 ? "value is" : "values are"} turned off.
+          {summary.inactiveCount} {summary.inactiveCount === 1 ? tx("value is") : tx("values are")} {tx("turned off.")}
         </p>
       ) : null}
       <p className="text-xs text-muted-foreground">
-        Members without a value are asked for one when an agent working for them needs it. Each person adds theirs
-        under My secrets.
+        {tx("Members without a value are asked for one when an agent working for them needs it. Each person adds theirs under My secrets.")}
       </p>
     </div>
   );
@@ -4682,7 +4664,7 @@ function AgentAccessSection({
           <Popover open={addOpen} onOpenChange={setAddOpen}>
             <PopoverTrigger asChild>
               <Button type="button" variant="ghost" size="xs">
-                <Plus /> Add agent
+                <Plus /> {tx("Add agent")}
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="flex w-72 flex-col gap-3 p-3">
@@ -4728,7 +4710,7 @@ function AgentAccessSection({
                   onClick={() => grantMutation.mutate({ agentId: selectedAgentId, key: effectiveEnvKey })}
                 >
                   {grantMutation.isPending ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : null}
-                  Give access
+                  {tx("Give access")}
                 </Button>
               </div>
             </PopoverContent>
@@ -4821,7 +4803,7 @@ function SecretDetailsTab({
         {blockReason ? (
           <span className="mt-1 flex items-start gap-1.5 text-xs text-destructive">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-            {blockReason} Agents can&apos;t read this secret until the vault is fixed.
+            {blockReason} {tx("Agents can't read this secret until the vault is fixed.")}
           </span>
         ) : null}
       </DetailRow>
@@ -4840,7 +4822,7 @@ function SecretDetailsTab({
       </DetailRow>
       <DetailRow label={linked && !canWriteExternalValue ? tx("Reference changed") : tx("Value replaced")}>
         {formatRelative(secret.lastRotatedAt)}
-        <span className="text-muted-foreground"> · version {secret.latestVersion}</span>
+        <span className="text-muted-foreground">{tx("· version {{latestVersion}}", { latestVersion: secret.latestVersion })}</span>
       </DetailRow>
       <DetailRow label={tx("Last used")}>{formatRelative(secret.lastResolvedAt)}</DetailRow>
       <DetailRow label={tx("Created")}>{formatRelative(secret.createdAt)}</DetailRow>
@@ -4890,7 +4872,7 @@ export function SecretUsageTab({ loading, bindings }: { loading: boolean; bindin
               <span className="font-mono">
                 {deliveryMode === "api" ? aliasFromConfigPath(binding.configPath) : binding.configPath}
               </span>
-              {binding.required ? "" : " · optional"}
+              {binding.required ? "" : tx("· optional")}
             </span>
           </li>
         );
@@ -4964,10 +4946,10 @@ export function SecretEventsTab({
             <span className={cn("min-w-0", event.outcome !== "success" && event.outcome !== "optional_omitted" && "text-destructive")}>
               {actorLabel(event)} {ACCESS_OUTCOME_TEXT[event.outcome] ?? event.outcome}
               {event.responsibleUserId ? (
-                <span className="text-muted-foreground"> · for {userLabel(event.responsibleUserId)}</span>
+                <span className="text-muted-foreground">{tx("· for {{userLabel}}", { userLabel: userLabel(event.responsibleUserId) })}</span>
               ) : null}
               {event.credentialOwnerUserId && event.credentialOwnerUserId !== event.responsibleUserId ? (
-                <span className="text-muted-foreground"> · value from {userLabel(event.credentialOwnerUserId)}</span>
+                <span className="text-muted-foreground">{tx("· value from {{userLabel}}", { userLabel: userLabel(event.credentialOwnerUserId) })}</span>
               ) : null}
               {event.errorCode ? <span className="block font-mono text-xs">{event.errorCode}</span> : null}
             </span>

@@ -14,7 +14,7 @@ import { useUiText, uiText } from "../i18n/ui-text";
 const explanations: Record<CostDataQualityReason, { label: string; description: string }> = {
   unknown_billing: {
     label: uiText("Billing category unknown"),
-    description: "This run did not identify API or subscription billing. Any recorded charges are included in the inference ledger. For future runs, select an AI connection in the agent’s configuration so Paperclip can identify its billing.",
+    description: uiText("This run did not identify API or subscription billing. Any recorded charges are included in the inference ledger. For future runs, select an AI connection in the agent’s configuration so Paperclip can identify its billing."),
   },
   missing_model: {
     label: uiText("Model not reported"),
@@ -70,8 +70,8 @@ export function CostDataQualityNotice({ companyId, from, to, reportKey, unpriced
     },
   });
   const label = unavailableCount > 0
-    ? `${unavailableCount} run ${unavailableCount === 1 ? "cost" : "costs"} unavailable`
-    : `${unknownBillingCount} billing ${unknownBillingCount === 1 ? "type" : "types"} unknown`;
+    ? (unavailableCount === 1 ? tx("1 run cost unavailable") : tx("{{n}} run costs unavailable", { n: unavailableCount }))
+    : (unknownBillingCount === 1 ? tx("1 billing type unknown") : tx("{{n}} billing types unknown", { n: unknownBillingCount }));
 
   const groups = new Map<string | null, {
     agent: { id?: string; name: string; appearance?: CostDataQualityItem["agentAppearance"] };
@@ -129,7 +129,7 @@ export function CostDataQualityNotice({ companyId, from, to, reportKey, unpriced
               <AgentAvatar agent={group.agent} size={20} />
               {group.agent.id ? <Link className="text-primary underline underline-offset-4 hover:text-primary/80" to={`/agents/${group.agent.id}/configuration`}>{group.agent.name}</Link> : group.agent.name}
             </h3>
-            <ul aria-label={`${group.agent.name} cost details`}>{group.items.map(({ item, source }) => itemRow(item, source))}</ul>
+            <ul aria-label={tx("{{name}} cost details", { name: group.agent.name })}>{group.items.map(({ item, source }) => itemRow(item, source))}</ul>
           </li>)}
         </ul>
         {(data.hasMoreEvents || data.hasMoreRuns) && <p className="text-xs">{tx("Showing the 25 most recent entries in each category. Select a shorter date range to inspect more.")}</p>}

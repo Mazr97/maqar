@@ -14,12 +14,10 @@ export function EmailSafetyNotice() {
             {tx("Anyone can email an unrestricted inbox")}
           </p>
           <p className="text-sm text-muted-foreground">
-            Incoming email can create tasks and trigger agent work. Set up an
-            allowlist in AgentMail to limit who can contact this inbox.
+            {tx("Incoming email can create tasks and trigger agent work. Set up an allowlist in AgentMail to limit who can contact this inbox.")}
           </p>
           <p className="text-xs text-muted-foreground">
-            Paperclip does not verify sender restrictions. AgentMail controls
-            new messages and replies separately; check both lists.
+            {tx("Paperclip does not verify sender restrictions. AgentMail controls new messages and replies separately; check both lists.")}
           </p>
         </div>
       </div>

@@ -331,7 +331,7 @@ export function CompanyAccess() {
                   {tx("Review pending join requests before they become active organization members.")}
                 </p>
               </div>
-              <Badge variant="outline">{pendingHumanJoinRequests.length} pending</Badge>
+              <Badge variant="outline">{tx("{{length}} pending", { length: pendingHumanJoinRequests.length })}</Badge>
             </div>
             <div className="space-y-3">
               {pendingHumanJoinRequests.map((request) => (
@@ -341,13 +341,13 @@ export function CompanyAccess() {
                     request.requesterUser?.name ||
                     request.requestEmailSnapshot ||
                     request.requestingUserId ||
-                    "Unknown human requester"
+                    tx("Unknown human requester")
                   }
                   subtitle={
                     request.requesterUser?.email ||
                     request.requestEmailSnapshot ||
                     request.requestingUserId ||
-                    "No email available"
+                    tx("No email available")
                   }
                   context={
                     request.invite
@@ -447,7 +447,7 @@ export function CompanyAccess() {
           <DialogHeader>
             <DialogTitle>{tx("Edit member")}</DialogTitle>
             <DialogDescription>
-              Update organization role and membership status for {editingMember?.user?.name || editingMember?.user?.email || editingMember?.principalId}.
+              {tx("Update organization role and membership status for")} {editingMember?.user?.name || editingMember?.user?.email || editingMember?.principalId}.
             </DialogDescription>
           </DialogHeader>
           {editingMember && (
@@ -512,9 +512,7 @@ export function CompanyAccess() {
         <DialogContent className="max-w-xl">
           <DialogHeader>
             <DialogTitle>{tx("Remove member")}</DialogTitle>
-            <DialogDescription>
-              Archive {memberDisplayName(removingMember)} and move active assignments before hiding this user from assignment fields.
-            </DialogDescription>
+            <DialogDescription>{tx("Archive {{memberDisplayName}} and move active assignments before hiding this user from assignment fields.", { memberDisplayName: memberDisplayName(removingMember) })}</DialogDescription>
           </DialogHeader>
           {removingMember && (
             <div className="space-y-5">
@@ -524,7 +522,7 @@ export function CompanyAccess() {
                 <div className="mt-2 text-sm text-muted-foreground">
                   {assignedIssuesQuery.isLoading
                     ? tx("Checking assigned tasks...")
-                    : `${assignedIssues.length} open assigned task${assignedIssues.length === 1 ? "" : "s"}`}
+                    : (assignedIssues.length === 1) ? tx("{{length}} open assigned task", { length: assignedIssues.length }) : tx("{{length}} open assigned tasks", { length: assignedIssues.length })}
                 </div>
               </div>
 
@@ -565,7 +563,7 @@ export function CompanyAccess() {
                     ))}
                     {assignedIssues.length > 6 ? (
                       <div className="px-3 py-2 text-sm text-muted-foreground">
-                        {assignedIssues.length - 6} more task{assignedIssues.length - 6 === 1 ? "" : "s"}
+                        {assignedIssues.length - 6} {tx("more task")}{assignedIssues.length - 6 === 1 ? "" : "s"}
                       </div>
                     ) : null}
                   </div>
@@ -588,7 +586,7 @@ export function CompanyAccess() {
               }}
               disabled={archiveMemberMutation.isPending || assignedIssuesQuery.isLoading}
             >
-              {archiveMemberMutation.isPending ? "Removing..." : tx("Remove member")}
+              {archiveMemberMutation.isPending ? tx("Removing...") : tx("Remove member")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -649,7 +647,7 @@ export function CompanyAccessLegacyRoute() {
             {tx("Core Paperclip keeps enforcing organization boundaries and any existing restrictive policy data, but editing advanced permissions requires an installed extension.")}
           </p>
           {errorMessage ? (
-            <p className="text-sm text-destructive">Plugin extensions unavailable: {errorMessage}</p>
+            <p className="text-sm text-destructive">{tx("Plugin extensions unavailable: {{errorMessage}}", { errorMessage })}</p>
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2">

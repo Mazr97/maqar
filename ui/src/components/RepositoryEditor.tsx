@@ -19,7 +19,7 @@ function RepoRow({ repo, onRemove }: { repo: ProjectRepository; onRemove: () => 
         </span>}
       </div>
       {repo.private && <LockKeyhole className="size-3 shrink-0 text-muted-foreground" aria-label={tx("Private repository")} />}
-      <Button type="button" variant="ghost" size="icon-sm" aria-label={`Remove ${repo.fullName}`} onClick={onRemove}><X className="size-4" /></Button>
+      <Button type="button" variant="ghost" size="icon-sm" aria-label={tx("Remove {{fullName}}", { fullName: repo.fullName })} onClick={onRemove}><X className="size-4" /></Button>
     </div>
   );
 }
@@ -77,7 +77,7 @@ export function RepositoryEditor({ selected, onChange, state = "ready", availabl
               : { render: () => <><Plus className="size-4" />{tx("Connect another GitHub account")}</>, onSelect: onConnect }}
           />
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs text-muted-foreground">{"All GitHub connections you can use."}</p>
+            <p className="text-xs text-muted-foreground">{tx("All GitHub connections you can use.")}</p>
             <Button type="button" variant="ghost" size="sm" onClick={() => setShowPicker(false)}>{tx("Cancel")}</Button>
           </div>
         </div>

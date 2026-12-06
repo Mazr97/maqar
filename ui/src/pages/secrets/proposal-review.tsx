@@ -187,7 +187,7 @@ export function ProposedBadge({ className }: { className?: string }) {
         className,
       )}
     >
-      <ShieldAlert className="size-3" /> Proposed
+      <ShieldAlert className="size-3" /> {uiText("Proposed")}
     </Badge>
   );
 }
@@ -519,11 +519,11 @@ function ApproveDialog({
                   </div>
                 </div>
                 <p className="text-(length:--text-micro) text-muted-foreground">
-                  Saved as{" "}
+                  {tx("Saved as")}{" "}
                   {previewName ? (
                     <SecretPathName name={previewName} className="font-mono" />
                   ) : (
-                    <span className="italic">enter a name</span>
+                    <span className="italic">{tx("enter a name")}</span>
                   )}
                 </p>
 
@@ -645,9 +645,8 @@ function BindingApproveBody({
             aria-label={tx("Also approve the proposed secret")}
           />
           <span className="text-foreground/90">
-            Also approve the proposed secret{" "}
-            <span className="font-medium">{secret.name}</span> and save it in the same step. Access
-            can’t be approved without it.
+            {tx("Also approve the proposed secret")}{" "}
+            <span className="font-medium">{secret.name}</span> {tx("and save it in the same step. Access can’t be approved without it.")}
           </span>
         </label>
       ) : null}
@@ -686,9 +685,8 @@ function RejectDialog({
             <DialogHeader>
               <DialogTitle>{tx("Reject proposal")}</DialogTitle>
               <DialogDescription>
-                The reason is sent back to{" "}
-                <AgentRefChip agent={proposal.proposedBy} className="text-foreground" />. Requests to
-                use this secret are rejected too.
+                {tx("The reason is sent back to")}{" "}
+                <AgentRefChip agent={proposal.proposedBy} className="text-foreground" />{tx(". Requests to use this secret are rejected too.")}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-1">

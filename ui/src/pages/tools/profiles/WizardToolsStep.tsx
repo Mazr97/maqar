@@ -86,8 +86,7 @@ export function WizardToolsStep(props: WizardToolsStepProps) {
         <div>
           <p className="text-sm font-medium text-foreground">{tx("App connections are coming soon")}</p>
           <p className="mx-auto max-w-sm text-sm text-muted-foreground">
-            Profiles will be available once app connections are ready. Browse the planned integrations in the
-            meantime.
+            {tx("Profiles will be available once app connections are ready. Browse the planned integrations in the meantime.")}
           </p>
         </div>
         <Button asChild variant="outline">
@@ -131,7 +130,7 @@ export function WizardToolsStep(props: WizardToolsStepProps) {
       {filteredGroups.length === 0 ? (
         // Cold state B (AP17): a search/filter that matches nothing.
         <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border py-10 text-center">
-          <p className="text-sm font-medium text-foreground">No tools match “{search}”.</p>
+          <p className="text-sm font-medium text-foreground">{tx("No tools match “{{search}}”.", { search })}</p>
           <button
             type="button"
             onClick={() => {
@@ -205,9 +204,7 @@ function AppRow({
             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
           )}
           <span className="flex flex-col">
-            <span className="text-sm font-medium text-foreground">
-              All {group.name} tools ({group.tools.length})
-            </span>
+            <span className="text-sm font-medium text-foreground">{tx("All {{name}} tools ({{length}})", { name: group.name, length: group.tools.length })}</span>
             <span className="text-xs text-muted-foreground">
               {state === "indeterminate"
                 ? appSelectionLabel(group, selection)
@@ -293,7 +290,7 @@ function NewToolsRadio({
                     {tx("Recommended")}
                   </Badge>
                 ) : (
-                  <span className="text-xs font-normal text-amber-600">(risky)</span>
+                  <span className="text-xs font-normal text-amber-600">{tx("(risky)")}</span>
                 )}
               </span>
               <span className="text-xs text-muted-foreground">{opt.hint}</span>
@@ -359,8 +356,7 @@ function AdvancedRules({
       </CollapsibleTrigger>
       <CollapsibleContent className="space-y-3 border-t border-border px-4 py-3">
         <p className="text-xs text-muted-foreground">
-          Match tools by a name pattern, a risk level, or a specific tool ID. These run on top of the choices
-          above.
+          {tx("Match tools by a name pattern, a risk level, or a specific tool ID. These run on top of the choices above.")}
         </p>
 
         {rules.length > 0 ? (
@@ -421,7 +417,7 @@ function AdvancedRules({
             <Input
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              placeholder={kind === "tool_name" ? "e.g. gmail.send*" : "tool ID"}
+              placeholder={kind === "tool_name" ? tx("e.g. gmail.send*") : tx("tool ID")}
               className="w-44"
             />
           )}

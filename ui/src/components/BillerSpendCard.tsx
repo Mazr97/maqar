@@ -65,13 +65,13 @@ export function BillerSpendCard({
               {providerDisplayName(row.biller)}
             </CardTitle>
             <CardDescription className="text-xs mt-0.5">
-              <span className="font-mono">{formatTokens(row.inputTokens + row.cachedInputTokens)}</span> in
+              <span className="font-mono">{formatTokens(row.inputTokens + row.cachedInputTokens)}</span> {tx("in")}
               {" · "}
-              <span className="font-mono">{formatTokens(row.outputTokens)}</span> out
+              <span className="font-mono">{formatTokens(row.outputTokens)}</span> {tx("out")}
               {" · "}
-              {row.providerCount} provider{row.providerCount === 1 ? "" : "s"}
+              {row.providerCount} {tx("provider")}{row.providerCount === 1 ? "" : "s"}
               {" · "}
-              {row.modelCount} model{row.modelCount === 1 ? "" : "s"}
+              {row.modelCount} {tx("model")}{row.modelCount === 1 ? "" : "s"}
             </CardDescription>
           </div>
           <div className="text-xl shrink-0">
@@ -87,18 +87,18 @@ export function BillerSpendCard({
             label={tx("Period spend")}
             percentUsed={budgetPct}
             leftLabel={formatCents(row.costCents)}
-            rightLabel={`${Math.round(budgetPct)}% of company budget`}
+            rightLabel={tx("{{budgetPct}}% of company budget", { budgetPct: Math.round(budgetPct) })}
           />
         )}
 
         <div className="text-xs text-muted-foreground">
-          {row.apiRunCount > 0 ? `${row.apiRunCount} metered run${row.apiRunCount === 1 ? "" : "s"}` : "0 metered runs"}
+          {row.apiRunCount > 0 ? (row.apiRunCount === 1) ? tx("{{apiRunCount}} metered run", { apiRunCount: row.apiRunCount }) : tx("{{apiRunCount}} metered runs", { apiRunCount: row.apiRunCount }) : tx("0 metered runs")}
           {" · "}
           {row.subscriptionRunCount > 0
-            ? `${row.subscriptionRunCount} subscription run${row.subscriptionRunCount === 1 ? "" : "s"}`
-            : "0 subscription runs"}
+            ? (row.subscriptionRunCount === 1) ? tx("{{subscriptionRunCount}} subscription run", { subscriptionRunCount: row.subscriptionRunCount }) : tx("{{subscriptionRunCount}} subscription runs", { subscriptionRunCount: row.subscriptionRunCount })
+            : tx("0 subscription runs")}
           {" · "}
-          {formatCents(weekSpendCents)} this week
+          {formatCents(weekSpendCents)} {tx("this week")}
         </div>
 
         {billingTypeBreakdown.length > 0 && (
@@ -133,9 +133,7 @@ export function BillerSpendCard({
                     <span className="text-muted-foreground">{providerDisplayName(entry.provider)}</span>
                     <div className="text-right tabular-nums">
                       <div className="font-medium">{formatCents(entry.costCents)}</div>
-                      <div className="text-muted-foreground">
-                        {formatTokens(entry.inputTokens + entry.outputTokens)} tok
-                      </div>
+                      <div className="text-muted-foreground">{tx("{{tokens}} tok", { tokens: formatTokens(entry.inputTokens + entry.outputTokens) })}</div>
                     </div>
                   </div>
                 ))}

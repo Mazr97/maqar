@@ -360,7 +360,7 @@ function NewToolsReviewBanner({
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
       <div>
         <p className="font-medium">
-          {loading ? tx("New tools need review") : `${appLabel} added ${count} new ${count === 1 ? "tool" : "tools"} since your last review`}
+          {loading ? tx("New tools need review") : (count === 1) ? tx("{{appLabel}} added {{count}} new tool since your last review", { appLabel, count }) : tx("{{appLabel}} added {{count}} new tools since your last review", { appLabel, count })}
         </p>
         <p className="text-amber-900/80">{tx("Choose which ones this profile should allow.")}</p>
       </div>
@@ -502,7 +502,7 @@ function AllowList({ rows, total }: { rows: AllowRow[]; total: number }) {
               </td>
               <td className="px-3 py-2">
                 <span>{row.app}</span>
-                {row.degraded ? <span className="ml-2 text-xs text-muted-foreground">{row.app} is disconnected</span> : null}
+                {row.degraded ? <span className="ml-2 text-xs text-muted-foreground">{tx("{{app}} is disconnected", { app: row.app })}</span> : null}
               </td>
               <td className="px-3 py-2 text-muted-foreground">{row.capabilities}</td>
               <td className="px-3 py-2">
@@ -512,9 +512,7 @@ function AllowList({ rows, total }: { rows: AllowRow[]; total: number }) {
                   <span className="text-muted-foreground">{row.source}</span>
                 )}
                 {row.autoAddedAt ? (
-                  <div className="mt-0.5 text-xs text-muted-foreground">
-                    added automatically · {formatShortDate(row.autoAddedAt)}
-                  </div>
+                  <div className="mt-0.5 text-xs text-muted-foreground">{tx("added automatically · {{shortDate}}", { shortDate: formatShortDate(row.autoAddedAt) })}</div>
                 ) : null}
               </td>
             </tr>
@@ -522,13 +520,9 @@ function AllowList({ rows, total }: { rows: AllowRow[]; total: number }) {
         </tbody>
       </table>
       {rows.length > 80 ? (
-        <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">
-          Showing 80 of {rows.length} allowed tools.
-        </p>
+        <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">{tx("Showing 80 of {{length}} allowed tools.", { length: rows.length })}</p>
       ) : (
-        <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">
-          Allows {rows.length} of {total} known tools.
-        </p>
+        <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">{tx("Allows {{length}} of {{total}} known tools.", { length: rows.length, total })}</p>
       )}
     </div>
   );
@@ -562,7 +556,7 @@ function Assignments({
         <div key={binding.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
-              {binding.targetType === "company" ? "Or" : binding.targetType.slice(0, 2).toUpperCase()}
+              {binding.targetType === "company" ? tx("Or") : binding.targetType.slice(0, 2).toUpperCase()}
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-foreground">{assignmentLabel(binding, companyId, maps)}</p>

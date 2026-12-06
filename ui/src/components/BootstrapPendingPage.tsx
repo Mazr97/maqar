@@ -81,13 +81,11 @@ export function BootstrapPendingPage({
       <StateChrome>
         <h1 className="text-xl font-semibold">{tx("This Paperclip is waiting on its first admin")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          This instance runs in invite-only mode. The operator must generate a one-time first-admin invite URL
-          from the host. Once you have the link, open it from this browser to finish setup.
+          {tx("This instance runs in invite-only mode. The operator must generate a one-time first-admin invite URL from the host. Once you have the link, open it from this browser to finish setup.")}
         </p>
         <CliFallback hasActiveInvite={hasActiveInvite} />
         <p className="mt-4 text-xs text-muted-foreground">
-          Browser-based claim is intentionally disabled in public mode so anyone on the network can't promote
-          themselves.
+          {tx("Browser-based claim is intentionally disabled in public mode so anyone on the network can't promote themselves.")}
         </p>
       </StateChrome>
     );
@@ -109,7 +107,7 @@ export function BootstrapPendingPage({
         </div>
         <div className="mt-5 flex items-center gap-3">
           <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden />
-          <span className="text-sm text-muted-foreground">Redirecting...</span>
+          <span className="text-sm text-muted-foreground">{tx("Redirecting...")}</span>
         </div>
         <div className="mt-5">
           <Button asChild variant="outline">
@@ -125,8 +123,7 @@ export function BootstrapPendingPage({
       <StateChrome>
         <h1 className="text-xl font-semibold">{tx("Finish setting up this Paperclip")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          No admin has claimed this instance yet. Sign in or create your Paperclip account to become the first
-          admin from this browser.
+          {tx("No admin has claimed this instance yet. Sign in or create your Paperclip account to become the first admin from this browser.")}
         </p>
         <div className="mt-5">
           <Button asChild>
@@ -149,14 +146,14 @@ export function BootstrapPendingPage({
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <Button onClick={onClaim} disabled={isClaiming}>
           {isClaiming && <Loader2 className="mr-2 size-4 animate-spin" aria-hidden />}
-          {isClaiming ? "Claiming..." : tx("Claim this instance")}
+          {isClaiming ? tx("Claiming...") : tx("Claim this instance")}
         </Button>
         <span className="text-sm text-muted-foreground">
-          Signed in as <span className="font-medium text-foreground">{displayIdentity(session)}</span>
+          {tx("Signed in as")} <span className="font-medium text-foreground">{displayIdentity(session)}</span>
         </span>
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
-        Wrong account?{" "}
+        {tx("Wrong account?")}{" "}
         <Link to="/auth?next=/" className="underline underline-offset-2">
           {tx("Switch account")}
         </Link>

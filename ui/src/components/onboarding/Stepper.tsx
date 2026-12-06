@@ -135,9 +135,7 @@ export function Stepper({
         );
       })}
       {/* Out of flow, so it neither takes a row nor picks up the gap. */}
-      <span className="sr-only">
-        Step {step} of {total}
-      </span>
+      <span className="sr-only">{tx("Step {{step}} of {{total}}", { step, total })}</span>
     </div>
   );
 }

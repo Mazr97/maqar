@@ -1175,7 +1175,7 @@ function EnvironmentImageTemplatePanel({
           <div className="min-w-0 space-y-1">
             <div className="text-xs font-medium">{sessionStatusCopy(session.status)}</div>
             <div className="text-xs text-muted-foreground">
-              {providerDisplayName}{sessionExpiresAt ? ` · expires ${sessionExpiresAt}` : ""}
+              {providerDisplayName}{sessionExpiresAt ? tx("· expires {{sessionExpiresAt}}", { sessionExpiresAt }) : ""}
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -1249,8 +1249,8 @@ function EnvironmentImageTemplatePanel({
               >
                 {templateRef ?? `id ${formatShortId(activeTemplate.id)}`}
               </span>
-              {capturedAt ? ` · captured ${capturedAt}` : ""}
-              {lastUsedAt ? ` · last used ${lastUsedAt}` : ""}
+              {capturedAt ? tx("· captured {{capturedAt}}", { capturedAt }) : ""}
+              {lastUsedAt ? tx("· last used {{lastUsedAt}}", { lastUsedAt }) : ""}
             </div>
             {templateOutOfSync ? (
               <div
@@ -1259,7 +1259,7 @@ function EnvironmentImageTemplatePanel({
               >
                 {bootSourceDriftSummary
                   ? tx("Not in use — {{bootSourceDriftSummary}}. Runs fall back to the base configuration until you relink this image or capture a new one.", { bootSourceDriftSummary })
-                  : "Not in use — the environment configuration changed since this image was captured. Runs fall back to the base configuration until you relink this image or capture a new one."}
+                  : tx("Not in use — the environment configuration changed since this image was captured. Runs fall back to the base configuration until you relink this image or capture a new one.")}
               </div>
             ) : null}
           </div>
@@ -2126,7 +2126,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                         disabled={testingEnvironmentId === environment.id}
                       >
                         {testingEnvironmentId === environment.id
-                          ? "Testing..."
+                          ? tx("Testing...")
                           : environment.driver === "ssh"
                             ? tx("Test connection")
                             : tx("Test provider")}
@@ -2207,8 +2207,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
               {editingEnvironment.description ?? tx("Your agent runs on a computer managed by Paperclip.")}
             </p>
             <p className="mt-1 max-w-3xl text-xs text-muted-foreground">
-              This environment is provisioned and maintained for you. You can add environment
-              variables for your agents; its name and configuration are managed by Paperclip.
+              {tx("This environment is provisioned and maintained for you. You can add environment variables for your agents; its name and configuration are managed by Paperclip.")}
             </p>
           </div>
           <div className="py-4">
@@ -2245,7 +2244,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
               onClick={() => managedEnvironmentEnvVarsMutation.mutate(flushEnvironmentForm().envVars)}
               disabled={managedEnvironmentEnvVarsMutation.isPending}
             >
-              {managedEnvironmentEnvVarsMutation.isPending ? "Saving..." : tx("Save environment variables")}
+              {managedEnvironmentEnvVarsMutation.isPending ? tx("Saving...") : tx("Save environment variables")}
             </Button>
           </div>
         </div>
@@ -2281,7 +2280,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                 </Button>
               ) : null}
             </div>
-            <h1 className="text-lg font-semibold">{editingEnvironmentId ? "Edit environment" : "Add environment"}</h1>
+            <h1 className="text-lg font-semibold">{editingEnvironmentId ? tx("Edit environment") : tx("Add environment")}</h1>
           </div>
 
           <div className="py-4">
@@ -2349,7 +2348,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                     </Field> : null}
                     {tailscaleConnections.error ? <p role="alert" className="text-sm text-destructive">{describeError(tailscaleConnections.error, { action: "load Tailscale connections" }).body}</p> : null}
                     {tailscaleConnections.data !== undefined && !hasConnectedTailnet && environmentForm.sshNetwork === "direct" ?
-                      <p className="text-sm text-muted-foreground"><Link className="underline" to="/apps/tailscale">{tx("Connect Tailscale Network")}</Link> to choose machines from your tailnet.</p> : null}
+                      <p className="text-sm text-muted-foreground"><Link className="underline" to="/apps/tailscale">{tx("Connect Tailscale Network")}</Link> {tx("to choose machines from your tailnet.")}</p> : null}
                   </div>
                   {environmentForm.sshNetwork === "tailscale" && selectedCompanyId ? (
                     <div className="md:col-span-2">
@@ -2526,8 +2525,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                 <div className="space-y-2 py-3">
                   <div className="text-sm font-medium">{tx("Custom image")}</div>
                   <div className="text-xs text-muted-foreground">
-                    Start a setup sandbox, SSH in to customize the instance, then capture the
-                    running machine as a reusable image for future runs.
+                    {tx("Start a setup sandbox, SSH in to customize the instance, then capture the running machine as a reusable image for future runs.")}
                   </div>
                   <EnvironmentImageTemplatePanel
                     environment={editingEnvironment}
@@ -2582,7 +2580,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                 disabled={draftEnvironmentProbeMutation.isPending || !environmentFormValid || (environmentForm.driver === "ssh" && environmentForm.sshNetwork === "tailscale")}
                 title={environmentForm.driver === "ssh" && environmentForm.sshNetwork === "tailscale" ? tx("Save this environment, then test its connection from the list.") : undefined}
               >
-                {draftEnvironmentProbeMutation.isPending ? "Testing..." : tx("Test")}
+                {draftEnvironmentProbeMutation.isPending ? tx("Testing...") : tx("Test")}
               </Button>
             ) : null}
             <Button
@@ -2591,8 +2589,8 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
             >
               {environmentMutation.isPending
                 ? editingEnvironmentId
-                  ? "Saving..."
-                  : "Creating..."
+                  ? tx("Saving...")
+                  : tx("Creating...")
                 : editingEnvironmentId
                   ? tx("Save environment")
                   : tx("Create environment")}
@@ -2609,7 +2607,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
             >
               <AlertDialogContent data-testid="environment-delete-dialog">
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Delete {editingEnvironment.name}?</AlertDialogTitle>
+                  <AlertDialogTitle>{tx("Delete {{name}}?", { name: editingEnvironment.name })}</AlertDialogTitle>
                   <AlertDialogDescription>
                     {deleteUsageLoading
                       ? tx("Checking what uses this environment...")
@@ -2650,7 +2648,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                           )}
                           <span className="text-xs text-muted-foreground">
                             {" "}
-                            · {group.leaseCount === 1 ? "1 sandbox lease" : `${group.leaseCount} sandbox leases`}
+                            · {group.leaseCount === 1 ? tx("1 sandbox lease") : tx("{{leaseCount}} sandbox leases", { leaseCount: group.leaseCount })}
                             {group.issueLabels.length > 0 ? ` · ${group.issueLabels.join(", ")}` : ""}
                           </span>
                         </li>
@@ -2667,9 +2665,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                   <div className="space-y-3">
                     {agentsUsingEnvironment.length > 0 ? (
                       <label className="block space-y-1.5 text-sm">
-                        <span className="font-medium">
-                          Reassign {agentsUsingEnvironment.length === 1 ? "agent" : "agents"} to
-                        </span>
+                        <span className="font-medium">{(agentsUsingEnvironment.length === 1) ? tx("{{text}} agent to", { text: tx("Reassign") }) : tx("{{text}} agents to", { text: tx("Reassign") })}</span>
                         <select
                           aria-label={tx("Reassign agents to environment")}
                           data-testid="environment-delete-reassign-select"
@@ -2678,7 +2674,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                           onChange={(event) => setReassignEnvironmentTargetId(event.target.value)}
                         >
                           <option value="">
-                            Default: {instanceDefaultEnvironment
+                            {tx("Default:")} {instanceDefaultEnvironment
                               ? `${instanceDefaultEnvironment.name} · ${instanceDefaultEnvironment.driver}`
                               : tx("Local")}
                           </option>
@@ -2688,9 +2684,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                             </option>
                           ))}
                         </select>
-                        <span className="block text-xs text-muted-foreground">
-                          Affected: {agentsUsingEnvironment.map((agent) => agent.name).join(", ")}
-                        </span>
+                        <span className="block text-xs text-muted-foreground">{tx("Affected: {{join}}", { join: agentsUsingEnvironment.map((agent) => agent.name).join(", ") })}</span>
                       </label>
                     ) : null}
                     {deleteImpactNotes.length > 0 ? (
@@ -2724,7 +2718,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                     }}
                   >
                     {deleteEnvironmentMutation.isPending
-                      ? "Deleting..."
+                      ? tx("Deleting...")
                       : reusableLeaseOnlyBlock && deleteBlastRadius
                         ? `Destroy ${deleteBlastRadius.reusableSandboxLeaseCount === 1 ? "1 sandbox" : `${deleteBlastRadius.reusableSandboxLeaseCount} sandboxes`} and delete`
                         : tx("Delete environment")}

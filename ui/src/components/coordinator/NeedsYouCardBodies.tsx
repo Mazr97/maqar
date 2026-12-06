@@ -98,7 +98,7 @@ export function BlockedTaskCardBody({ item, companyId, agentMap, userLabelMap, l
       : [status, assignee].filter(Boolean).join(" · ") || undefined;
   const note = stalledReview ? tx("No reviewer, approval or run is moving this review.")
     : blocked ? `Blocks ${taskLine(blocked)}${blockedCount > 1 ? ` and ${blockedCount - 1} more` : ""}`
-      : blockedCount > 0 ? tx("Blocks {{blockedCount}} {{value}}", { blockedCount, value: blockedCount === 1 ? "task" : "tasks" })
+      : blockedCount > 0 ? (blockedCount === 1 ? tx("Blocks 1 task") : tx("Blocks {{blockedCount}} tasks", { blockedCount }))
         : null;
   const panel = <NeedsYouPanel>
     {/* Without a separate blocker the task is the footer's, so the row only says its state (IA4). */}

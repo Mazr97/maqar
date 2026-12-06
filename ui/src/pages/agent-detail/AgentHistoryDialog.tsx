@@ -109,10 +109,10 @@ export function AgentHistoryDialog({
       <DialogContent className="flex max-h-(--agent-detail-dialog-max-h) flex-col gap-5 sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle className="text-base">{tx("Agent history")}</DialogTitle>
-          <DialogDescription>Every saved change to {agent.name}&rsquo;s identity and configuration. Restore any version.</DialogDescription>
+          <DialogDescription>{tx("Every saved change to {{name}}’s identity and configuration. Restore any version.", { name: agent.name })}</DialogDescription>
         </DialogHeader>
         {error ? (
-          <p role="alert" className="text-sm text-destructive">{error instanceof Error ? error.message : "Could not load agent history."}</p>
+          <p role="alert" className="text-sm text-destructive">{error instanceof Error ? error.message : tx("Could not load agent history.")}</p>
         ) : isLoading ? (
           <p role="status" className="text-sm text-muted-foreground">{tx("Loading agent history…")}</p>
         ) : (revisions ?? []).length === 0 ? (
@@ -174,9 +174,7 @@ export function AgentHistoryDialog({
           </AlertDialogHeader>
           {pending ? (
             <div className="flex flex-col gap-2 rounded-lg bg-(--agent-detail-tile) p-4">
-              <span className="text-xs text-muted-foreground">
-                {formatDate(pending.createdAt)} · By: {authorOf(pending)}
-              </span>
+              <span className="text-xs text-muted-foreground">{tx("{{date}} · By: {{authorOf}}", { date: formatDate(pending.createdAt), authorOf: authorOf(pending) })}</span>
               <span className="text-sm text-foreground">{revisionSummary(pending)}</span>
               {pending.changedKeys.length > 0 ? (
                 <span className="flex flex-wrap gap-1">

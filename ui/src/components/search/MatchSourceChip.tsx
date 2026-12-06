@@ -5,7 +5,7 @@ export type MatchSourceChipKind = "title" | "identifier" | "comment" | "document
 
 const chipStyles: Record<MatchSourceChipKind, string> = {
   title:
-    "bg-(--chip-match-title-bg) text-(--chip-match-title-fg) border-(--chip-match-title-border)",
+    uiText("bg-(--chip-match-title-bg) text-(--chip-match-title-fg) border-(--chip-match-title-border)"),
   identifier:
     "bg-(--chip-match-identifier-bg) text-(--chip-match-identifier-fg) border-(--chip-match-identifier-border)",
   comment:

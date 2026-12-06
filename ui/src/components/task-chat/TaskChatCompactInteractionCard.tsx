@@ -278,7 +278,7 @@ function Details({ children }: { children?: ReactNode }) {
   return (
     <details className="mt-2">
       <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted-foreground">
-        <ChevronDown aria-hidden className="h-3.5 w-3.5" /> Details
+        <ChevronDown aria-hidden className="h-3.5 w-3.5" /> {uiText("Details")}
       </summary>
       <div className="mt-2 rounded-sm bg-muted/40 px-2.5 py-2 text-sm text-muted-foreground">
         {children}
@@ -394,7 +394,7 @@ function PlanReviewPreview({
       }}
       href={coordinator ? decisionReceiptHref({ issueHref: `/issues/${interaction.issueId}`, interactionId: interaction.id, target }) : "#document-plan"}
       testId="plan-review-preview"
-      ariaLabel={`Open ${target.label ?? (targetRevision == null ? "plan" : `plan revision ${targetRevision}`)}`}
+      ariaLabel={uiText("Open {{label}}", { label: target.label ?? (targetRevision == null ? "plan" : `plan revision ${targetRevision}`) })}
     />
   );
 }
@@ -477,7 +477,7 @@ function ReceiptDisclosure({
                 </p>
               ) : null}
               <p className="mt-1 text-sm font-medium text-foreground">
-                Answer: {values.length > 0 ? values.join(", ") : tx("No answer")}
+                {tx("Answer:")} {values.length > 0 ? values.join(", ") : tx("No answer")}
               </p>
             </div>
           );
@@ -496,7 +496,7 @@ function ReceiptDisclosure({
         </MarkdownBody>
         {interaction.status === "accepted" ? (
           <p className="mt-1 text-sm font-medium text-foreground">
-            Answer:{" "}
+            {tx("Answer:")}{" "}
             {selectedLabels.length > 0
               ? selectedLabels.join(", ")
               : tx("No options selected")}
@@ -574,16 +574,11 @@ function ReceiptDisclosure({
     );
   } else if (interaction.kind === "connection_intent") {
     request = (
-      <p className="text-sm text-foreground">
-        {interaction.payload.requestingAgentName} requested access to{" "}
-        {interaction.payload.serviceName}.
-      </p>
+      <p className="text-sm text-foreground">{tx("{{requestingAgentName}} requested access to {{serviceName}}.", { requestingAgentName: interaction.payload.requestingAgentName, serviceName: interaction.payload.serviceName })}</p>
     );
   } else if (interaction.kind === "suggest_routine") {
     request = (
-      <p className="text-sm text-foreground">
-        Repeat {interaction.payload.title}: {interaction.payload.cadenceLabel}.
-      </p>
+      <p className="text-sm text-foreground">{tx("Repeat {{title}}: {{cadenceLabel}}.", { title: interaction.payload.title, cadenceLabel: interaction.payload.cadenceLabel })}</p>
     );
   } else if (interaction.kind === "propose_responsibility_bar") {
     request = (
@@ -600,7 +595,7 @@ function ReceiptDisclosure({
   } else if (interaction.kind === "propose_dashboard_changes") {
     request = (
       <p className="text-sm text-foreground">
-        {interaction.payload.message ?? (interaction.payload.changes.length === 1 ? "1 change to the dashboard." : `${interaction.payload.changes.length} changes to the dashboard.`)}
+        {interaction.payload.message ?? (interaction.payload.changes.length === 1 ? tx("1 change to the dashboard.") : tx("{{length}} changes to the dashboard.", { length: interaction.payload.changes.length }))}
       </p>
     );
   } else {
@@ -620,14 +615,11 @@ function ReceiptDisclosure({
           <div className="rounded-sm bg-muted/45 px-3 py-2.5 text-sm">
             <p>
               <strong>{interaction.payload.toolAction.toolDisplayName}</strong>{" "}
-              · {interaction.payload.toolAction.risk} risk
+              · {interaction.payload.toolAction.risk} {tx("risk")}
             </p>
-            {interaction.payload.toolAction.expiresAt ? <p className="mt-1">
-              Expires{" "}
-              {new Date(
+            {interaction.payload.toolAction.expiresAt ? <p className="mt-1">{tx("Expires {{localeString}}", { localeString: new Date(
                 interaction.payload.toolAction.expiresAt,
-              ).toLocaleString()}
-            </p> : null}
+              ).toLocaleString() })}</p> : null}
             <div className="mt-2">
               <MarkdownBody externalReferences={externalReferences}>
                 {interaction.payload.toolAction.previewMarkdown}
@@ -993,15 +985,10 @@ function ConfirmationCard({
                   ? "text-destructive"
                   : "text-muted-foreground",
               )}
-            >
-              {interaction.payload.toolAction.risk} risk
-            </span>
-            {interaction.payload.toolAction.expiresAt ? <span className="ml-auto text-xs text-muted-foreground">
-              Expires{" "}
-              {new Date(
+            >{tx("{{risk}} risk", { risk: interaction.payload.toolAction.risk })}</span>
+            {interaction.payload.toolAction.expiresAt ? <span className="ml-auto text-xs text-muted-foreground">{tx("Expires {{localeString}}", { localeString: new Date(
                 interaction.payload.toolAction.expiresAt,
-              ).toLocaleString()}
-            </span> : null}
+              ).toLocaleString() })}</span> : null}
           </div>
           <MarkdownBody externalReferences={externalReferences}>
             {interaction.payload.toolAction.previewMarkdown}
@@ -1051,7 +1038,7 @@ function ConfirmationCard({
             className="text-xs font-medium leading-4 text-foreground"
           >
             {interaction.payload.rejectReasonLabel ?? tx("What should change?")}
-            {interaction.payload.rejectRequiresReason ? "" : " (optional)"}
+            {interaction.payload.rejectRequiresReason ? "" : tx("(optional)")}
           </p>
           {isPlanConfirmation ? (
             <TaskChatRichInput
@@ -1059,7 +1046,7 @@ function ConfirmationCard({
               onChange={setReason}
               placeholder={
                 interaction.payload.declineReasonPlaceholder ??
-                "Describe what should change"
+                tx("Describe what should change")
               }
               imageUploadHandler={onUploadImage}
               mentions={mentions}
@@ -1080,7 +1067,7 @@ function ConfirmationCard({
               onChange={(event) => setReason(event.target.value)}
               placeholder={
                 interaction.payload.declineReasonPlaceholder ??
-                "Add a short note"
+                tx("Add a short note")
               }
               className={TAKEOVER_TEXTAREA_CLASS}
               autoFocus
@@ -1318,7 +1305,7 @@ function CheckboxConfirmationCard({
             className="text-xs font-medium text-foreground"
           >
             {interaction.payload.rejectReasonLabel ?? tx("What should change?")}
-            {interaction.payload.rejectRequiresReason ? "" : " (optional)"}
+            {interaction.payload.rejectRequiresReason ? "" : tx("(optional)")}
           </label>
           <Textarea
             id={`${interaction.id}-reject-reason`}
@@ -1427,9 +1414,7 @@ function SuggestedTaskRow({
             {node.task.title}
           </span>
           {hiddenCount > 0 ? (
-            <span className="block text-xs text-muted-foreground">
-              + {hiddenCount} hidden follow-up
-            </span>
+            <span className="block text-xs text-muted-foreground">{uiText("+ {{hiddenCount}} hidden follow-up", { hiddenCount })}</span>
           ) : null}
         </span>
       </label>
@@ -1597,7 +1582,7 @@ function SuggestedTasksCard({
       ) : null}
       <InteractionActionError message={actionError} />
       {coordinator && interaction.payload.tasks.length > 1 ? (
-        <p className="mt-3 text-xs text-muted-foreground">{selected.size} of {interaction.payload.tasks.length} selected</p>
+        <p className="mt-3 text-xs text-muted-foreground">{tx("{{size}} of {{length}} selected", { size: selected.size, length: interaction.payload.tasks.length })}</p>
       ) : null}
       <ActionRow
         hint={coordinator ? null : `${selected.size} of ${interaction.payload.tasks.length} selected`}
@@ -1822,7 +1807,7 @@ function ItemVerdictsCard({
   return (
     <div>
       <div className="mb-2 flex items-center text-xs text-muted-foreground">
-        <span>{drafts.size + resolvedById.size} decided</span>
+        <span>{drafts.size + resolvedById.size} {tx("decided")}</span>
         <TaskChatComposerTakeoverControls>
           <nav
             className="flex shrink-0 items-center gap-1"
@@ -1839,7 +1824,7 @@ function ItemVerdictsCard({
               <ChevronLeft aria-hidden />
             </Button>
             <span className="min-w-10 text-center tabular-nums">
-              {page + 1} of {items.length}
+              {page + 1} {tx("of")} {items.length}
             </span>
             <Button
               type="button"

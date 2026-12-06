@@ -10,7 +10,7 @@ import { Link } from "@/lib/router";
 import { cn, formatDateTime } from "@/lib/utils";
 import { formatProviderLimitTime } from "@/lib/provider-limit-message";
 import { useProviderLimitClock } from "@/hooks/useProviderLimitMessage";
-import { useUiText } from "../i18n/ui-text";
+import { uiText, useUiText } from "../i18n/ui-text";
 
 type Tone = ProviderRateLimitSummary["tone"];
 
@@ -33,6 +33,16 @@ function Bar({ pct, tone, className }: { pct: number; tone: Tone; className?: st
       <span className={cn("absolute inset-y-0 left-0 rounded-full", fillClass[tone])} style={{ width: `${clamped}%` }} />
     </span>
   );
+}
+
+/** Provider windows arrive as English labels ("5-hour window", "Weekly"); show them in the UI language. */
+function providerWindowLabel(label: string): string {
+  const hours = /^(\d+)-hour window$/i.exec(label);
+  if (hours) return uiText("{{n}}-hour window", { n: hours[1] });
+  if (/^weekly$/i.test(label)) return uiText("Weekly");
+  const weekly = /^weekly \((.+)\)$/i.exec(label);
+  if (weekly) return uiText("Weekly ({{detail}})", { detail: weekly[1] });
+  return label;
 }
 
 function windowTone(pct: number, reached: boolean): Tone {
@@ -58,12 +68,12 @@ export function AgentRateLimitPanel({ snapshot, summary, now }: {
         return (
           <div key={window.id} className="space-y-1">
             <div className="flex items-baseline justify-between gap-3 text-xs">
-              <span className="truncate text-muted-foreground">{window.label}</span>
+              <span className="truncate text-muted-foreground">{providerWindowLabel(window.label)}</span>
               <span className={cn("shrink-0 tabular-nums", textClass[tone])}>
                 {Math.round(pct)}%
               </span>
             </div>
-            {window.resetsAt && <div className="text-xs tabular-nums text-muted-foreground">Resets {formatProviderLimitTime(window.resetsAt, now)}</div>}
+            {window.resetsAt && <div className="text-xs tabular-nums text-muted-foreground">{tx("Resets {{providerLimitTime}}", { providerLimitTime: formatProviderLimitTime(window.resetsAt, now) })}</div>}
             <Bar pct={pct} tone={tone} className="w-full" />
           </div>
         );
@@ -101,11 +111,15 @@ export function AgentRateLimitPropertyValue({ snapshot, now: fixedNow, defaultOp
   const summary = summarizeProviderRateLimits(snapshot, now);
   if (!snapshot || !summary) return null;
   const { window, tone } = summary;
+  const windowLabel = window ? providerWindowLabel(window.shortLabel) : "";
+  const percent = Math.round(window?.usedPercent ?? 0);
   const label = summary.limited
-    ? `Limited${summary.limitedUntil ? ` · resets ${formatProviderLimitTime(summary.limitedUntil, now)}` : ""}`
+    ? (summary.limitedUntil ? tx("Limited · resets {{when}}", { when: formatProviderLimitTime(summary.limitedUntil, now) }) : tx("Limited"))
     : summary.usingCredits
-      ? `${window!.shortLabel} ${Math.round(window!.usedPercent ?? 0)}% · using credits`
-      : `${window!.shortLabel} ${Math.round(window!.usedPercent ?? 0)}%${window!.resetsAt ? ` · resets ${formatProviderLimitTime(window!.resetsAt, now)}` : ""}`;
+      ? tx("{{label}} {{percent}}% · using credits", { label: windowLabel, percent })
+      : window!.resetsAt
+        ? tx("{{label}} {{percent}}% · resets {{when}}", { label: windowLabel, percent, when: formatProviderLimitTime(window!.resetsAt, now) })
+        : `${windowLabel} ${percent}%`;
   return (
     <Popover defaultOpen={defaultOpen}>
       <PopoverTrigger asChild>
@@ -127,10 +141,10 @@ export function AgentRateLimitPropertyValue({ snapshot, now: fixedNow, defaultOp
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 space-y-3 p-3">
-        <div className="text-xs font-medium">{snapshot.provider === "openai" ? "Codex" : "Claude"} usage limits</div>
+        <div className="text-xs font-medium">{snapshot.provider === "openai" ? tx("Codex usage limits") : tx("Claude usage limits")}</div>
         <AgentRateLimitPanel snapshot={snapshot} summary={summary} now={now} />
         <div className="flex flex-wrap items-center justify-between gap-3 text-(length:--text-micro) text-muted-foreground">
-          <span>Reported {formatDateTime(snapshot.observedAt, { includeTimeZone: true })}</span>
+          <span>{tx("Reported {{date}}", { date: formatDateTime(snapshot.observedAt, { includeTimeZone: true }) })}</span>
           {detailsHref && <Link to={detailsHref} className="shrink-0 hover:text-foreground hover:underline">{tx("View agent")}</Link>}
         </div>
       </PopoverContent>

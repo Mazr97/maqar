@@ -31,7 +31,7 @@ export function TailscaleDeviceSignIn({ connection, cancel, disabled }: {
     return () => window.clearTimeout(timer);
   }, [status.data?.expiresAt]);
   return <div className="space-y-3">
-    <p className="text-sm text-muted-foreground" role="status">{expired ? "Sign-in expired. Cancel and connect again."
+    <p className="text-sm text-muted-foreground" role="status">{expired ? tx("Sign-in expired. Cancel and connect again.")
       : status.data?.needsApproval ? tx("Waiting for a Tailscale administrator to approve this device.")
         : tx("Approve the connection in Tailscale. This page will update when you finish.")}</p>
     {status.error && <p role="alert" className="text-sm text-destructive">{describeError(status.error, { action: "check Tailscale sign-in" }).body}</p>}

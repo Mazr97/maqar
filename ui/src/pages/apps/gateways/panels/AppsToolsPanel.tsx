@@ -20,9 +20,9 @@ export function AppsToolsPanel({
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        These apps go through this gateway. The bound profile
-        {profile ? ` (${profile.name})` : ""} decides which tools are allowed
-        {profile ? ` — ${allowedToolsLabel(profile)}.` : "."} Change the profile under Advanced.
+        {tx("These apps go through this gateway. The bound profile")}
+        {profile ? ` (${profile.name})` : ""} {tx("decides which tools are allowed")}
+        {profile ? ` — ${allowedToolsLabel(profile)}.` : "."} {tx("Change the profile under Advanced.")}
       </p>
 
       {apps.length === 0 ? (

@@ -57,7 +57,7 @@ export function CompanySettingsPluginPage() {
   }
 
   if (!settingsRoutePath || isLoading) {
-    return <div className="text-sm text-muted-foreground">Loading...</div>;
+    return <div className="text-sm text-muted-foreground">{tx("Loading...")}</div>;
   }
 
   // Only a real failure reaches here; an outage keeps `isLoading` true above.
@@ -68,7 +68,7 @@ export function CompanySettingsPluginPage() {
   if (pageSlots.length > 1) {
     return (
       <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-        Multiple plugins declare the company settings route <code>{settingsRoutePath}</code>. Disable one plugin or change its route.
+        {tx("Multiple plugins declare the company settings route")} <code>{settingsRoutePath}</code>{tx(". Disable one plugin or change its route.")}
       </div>
     );
   }

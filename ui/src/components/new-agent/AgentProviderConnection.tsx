@@ -319,8 +319,8 @@ export function AgentProviderConnection({
       </> : <>
       {!opened && savedKeys.options.length > 0 && (
         <p className="mt-2 text-sm text-muted-foreground">
-          {savedKeys.options.length} saved API{" "}
-          {savedKeys.options.length === 1 ? "key available" : "keys available"}.
+          {savedKeys.options.length} {tx("saved API")}{" "}
+          {savedKeys.options.length === 1 ? tx("key available") : tx("keys available")}.
         </p>
       )}
       {method === "subscription" &&

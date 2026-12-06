@@ -102,7 +102,7 @@ function CompactDecision({ decision, resolveIssue, targetChanged, busy, errorMes
       <NeedsYouPanel>
         {(decision.inputs ?? []).map((field) => (
           <label key={field.id} className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-muted-foreground">{field.label}{field.required ? " · Required" : ""}</span>
+            <span className="text-xs font-medium text-muted-foreground">{field.label}{field.required ? tx("· Required") : ""}</span>
             <Textarea
               value={inputValues[field.id] ?? ""}
               onChange={(event) => setInputValues((current) => ({ ...current, [field.id]: event.target.value }))}
@@ -125,7 +125,7 @@ function CompactDecision({ decision, resolveIssue, targetChanged, busy, errorMes
                   {selected ? <span className="size-2 rounded-full bg-foreground" /> : null}
                 </span>
                 <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-(length:--text-compact) leading-5">{option.label}{blocked(option.id) ? " · Target changed" : ""}</span>
+                  <span className="text-(length:--text-compact) leading-5">{option.label}{blocked(option.id) ? tx("· Target changed") : ""}</span>
                   {option.description ? <span className="text-xs leading-4.5 text-muted-foreground">{option.description}</span> : null}
                   {effects.length > 0 ? <span className="text-xs leading-4.5 text-muted-foreground">{effects.join(" · ")}</span> : null}
                 </span>
@@ -138,7 +138,7 @@ function CompactDecision({ decision, resolveIssue, targetChanged, busy, errorMes
       {errorMessage ? <p className="text-xs text-destructive">{errorMessage}</p> : null}
       <DecisionCardFooter leading={leading}>
         <Button size="sm" disabled={!optionId || busy || requiredUnmet || blocked(optionId)} onClick={() => { if (optionId) onDecide(optionId, inputValues); }}>
-          {busy ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{tx("Submitting…")}</> : "Submit choice"}
+          {busy ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{tx("Submitting…")}</> : tx("Submit choice")}
         </Button>
       </DecisionCardFooter>
     </div>
@@ -266,7 +266,7 @@ export function DecisionResolver({ companyId, decisionId, originIssue, agentMap,
   if (!recordedDecision && detail.isLoading) {
     const loading = (
       <div className="flex items-center gap-2 py-3 text-xs text-muted-foreground">
-        <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading decision…
+        <Loader2 className="h-3.5 w-3.5 animate-spin" /> {tx("Loading decision…")}
       </div>
     );
     return compact ? <div className="space-y-3">{loading}<DecisionCardFooter leading={leading} /></div> : loading;

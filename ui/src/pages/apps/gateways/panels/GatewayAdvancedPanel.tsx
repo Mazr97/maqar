@@ -114,8 +114,7 @@ export function GatewayAdvancedPanel({
       <section className="space-y-2 rounded-lg border border-destructive/40 p-4">
         <h3 className="text-sm font-semibold text-destructive">{tx("Danger zone")}</h3>
         <p className="text-sm text-muted-foreground">
-          Archiving takes the gateway offline for every client. Existing tokens stop working. Type the
-          gateway name to confirm.
+          {tx("Archiving takes the gateway offline for every client. Existing tokens stop working. Type the gateway name to confirm.")}
         </p>
         {confirming ? (
           <div className="space-y-2">

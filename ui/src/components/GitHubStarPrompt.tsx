@@ -112,7 +112,7 @@ export function GitHubStarPrompt() {
           <div className="mb-2 flex size-14 items-center justify-center rounded-full border border-border bg-muted">
             <PaperclipMark decorative className="size-7" />
           </div>
-          <DialogTitle>You completed {STAR_PROMPT_COMPLETED_TASKS} tasks!</DialogTitle>
+          <DialogTitle>{tx("You completed {{STAR_PROMPT_COMPLETED_TASKS}} tasks!", { STAR_PROMPT_COMPLETED_TASKS })}</DialogTitle>
           <DialogDescription className="max-w-xs">
             {tx("If you're enjoying Paperclip, consider giving us a star on GitHub!")}
           </DialogDescription>

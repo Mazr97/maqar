@@ -129,7 +129,7 @@ export function PluginConnector({ name, host, signIn }: { name: string; host: st
         <div className="flex min-w-0 flex-1 flex-col">
           <p className="truncate text-sm font-semibold text-foreground">{name}</p>
           <p className="truncate text-sm text-muted-foreground">
-            Connector{host ? <> · <span className="font-mono text-xs">{host}</span></> : null}
+            {tx("Connector")}{host ? <> · <span className="font-mono text-xs">{host}</span></> : null}
           </p>
         </div>
         {signIn ? <span className="shrink-0 text-sm text-muted-foreground">{signIn}</span> : null}

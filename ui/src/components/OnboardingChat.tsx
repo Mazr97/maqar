@@ -298,7 +298,7 @@ export function OnboardingChat({
                       : "text-foreground/70",
                   )}
                 >
-                  {isAgent ? agentName : "You"}
+                  {isAgent ? agentName : tx("You")}
                 </span>
                 {isPlan && (
                   <span className="inline-flex items-center gap-0.5 text-(length:--text-nano) text-green-600 dark:text-green-400 font-medium">
@@ -351,9 +351,7 @@ export function OnboardingChat({
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0" />
               <div>
-                <p className="text-sm font-medium">
-                  {agentName} has prepared a hiring plan
-                </p>
+                <p className="text-sm font-medium">{tx("{{agentName}} has prepared a hiring plan", { agentName })}</p>
                 <p className="text-(length:--text-micro) text-muted-foreground">
                   {tx("Review it, make edits, then approve.")}
                 </p>
@@ -435,10 +433,10 @@ function WelcomeMessage({
             </span>
           </div>
           <p>
-            Hi! Thanks for bringing me on to lead <strong>{companyName}</strong>.
+            {tx("Hi! Thanks for bringing me on to lead")} <strong>{companyName}</strong>.
           </p>
           <p className="mt-1">
-            Our mission is: <em>{companyGoal}</em>
+            {tx("Our mission is:")} <em>{companyGoal}</em>
           </p>
           <p className="mt-1">
             {tx("I'm ready to put together a plan for who we should bring on. Want me to get started?")}
@@ -475,8 +473,8 @@ function WelcomeMessage({
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-500" />
           </span>
           {phase === "waking"
-            ? `${agentName} is waking up...`
-            : `${agentName} is composing a message...`}
+            ? tx("{{agentName}} is waking up...", { agentName })
+            : tx("{{agentName}} is composing a message...", { agentName })}
         </div>
       )}
     </>

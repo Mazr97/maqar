@@ -52,9 +52,9 @@ export function FinanceTimelineCard({
                   {(row.description || row.externalInvoiceId || row.region || row.pricingTier) && (
                     <div className="space-y-1 text-xs text-muted-foreground">
                       {row.description ? <div>{row.description}</div> : null}
-                      {row.externalInvoiceId ? <div>invoice {row.externalInvoiceId}</div> : null}
-                      {row.region ? <div>region {row.region}</div> : null}
-                      {row.pricingTier ? <div>tier {row.pricingTier}</div> : null}
+                      {row.externalInvoiceId ? <div>{tx("invoice {{externalInvoiceId}}", { externalInvoiceId: row.externalInvoiceId })}</div> : null}
+                      {row.region ? <div>{tx("region {{region}}", { region: row.region })}</div> : null}
+                      {row.pricingTier ? <div>{tx("tier {{pricingTier}}", { pricingTier: row.pricingTier })}</div> : null}
                     </div>
                   )}
                 </div>

@@ -35,7 +35,7 @@ export function storedContentSummary(content: ToolConnectionStoredContent, appNa
   ].filter((part): part is string => part !== null);
   if (parts.length === 0) return uiText("Paperclip found no saved data from {{appName}}'s tool calls. You can still delete to check again.", { appName });
   const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
-  return uiText("Paperclip will delete what it saved from {{list}} that used {{appName}}{{value}}.", { list, appName, value: runs > 0 ? " or received its results" : "" });
+  return runs > 0 ? uiText("Paperclip will delete what it saved from {{list}} that used {{appName}} or received its results.", { list, appName }) : uiText("Paperclip will delete what it saved from {{list}} that used {{appName}}.", { list, appName });
 }
 
 export function storedContentStatus(content: ToolConnectionStoredContent): string | null {
@@ -145,7 +145,7 @@ export function StoredContentDeletionDialog({
             <p>{tx("Whole transcripts are deleted, including other steps of those runs. Call times, sizes and outcomes stay in the activity history.")}</p>
             <p className="font-medium text-foreground">{tx("This does not remove anything your agents wrote into tasks, such as comments, documents and files. Delete or edit those yourself.")}</p>
             {inProgress > 0 ? (
-              <p>{`${plural(inProgress, "run is", "runs are")} still working and will be skipped. Delete again after ${inProgress === 1 ? "it finishes" : "they finish"}.`}</p>
+              <p>{(inProgress === 1) ? tx("{{plural}} still working and will be skipped. Delete again after it finishes.", { plural: plural(inProgress, "run is", "runs are") }) : tx("{{plural}} still working and will be skipped. Delete again after they finish.", { plural: plural(inProgress, "run is", "runs are") })}</p>
             ) : null}
             <p className="font-medium text-foreground">{tx("This cannot be undone.")}</p>
           </div>
@@ -168,7 +168,7 @@ export function StoredContentDeletionDialog({
               }}
             >
               {pending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
-              Delete data
+              {tx("Delete data")}
             </AlertDialogAction>
           ) : null}
         </AlertDialogFooter>

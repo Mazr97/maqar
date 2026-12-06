@@ -34,7 +34,7 @@ export function ApiKeyCredentialField({ options, connectionId, onConnectionChang
       type="password" autoComplete="off" value={value} disabled={disabled}
       onChange={event => { onConnectionChange(""); onChange(event.target.value); }} placeholder={tx("Paste your {{providerName}} API key", { providerName })} />}
     {loading && <p role="status" className="text-sm text-muted-foreground">{tx("Checking saved API keys…")}</p>}
-    {error && <p role="alert" className="text-sm text-destructive">Could not load saved API keys. {error}</p>}
-    <a href={keysUrl} target="_blank" rel="noreferrer" className="text-sm underline">Get an {providerName} API key ↗</a>
+    {error && <p role="alert" className="text-sm text-destructive">{tx("Could not load saved API keys. {{error}}", { error })}</p>}
+    <a href={keysUrl} target="_blank" rel="noreferrer" className="text-sm underline">{tx("Get an {{providerName}} API key ↗", { providerName })}</a>
   </div>;
 }

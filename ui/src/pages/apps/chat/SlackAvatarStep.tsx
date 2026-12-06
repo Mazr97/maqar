@@ -61,7 +61,7 @@ export function SlackAvatarContent({
           src={avatarUrl}
           width={512}
           height={512}
-          alt={`${agentName}’s Cliptoon avatar`}
+          alt={tx("{{agentName}}’s Cliptoon avatar", { agentName })}
           className="size-40 shrink-0 rounded-lg bg-muted object-contain"
         />
         <div className="space-y-3">
@@ -69,7 +69,7 @@ export function SlackAvatarContent({
             <h2 id={`${id}-download`} className="text-sm font-semibold">
               {compact
                 ? tx("Download your agent’s avatar")
-                : "1. Download your agent’s avatar"}
+                : tx("1. Download your agent’s avatar")}
             </h2>
             <p className="text-xs text-muted-foreground">
               {tx("PNG · 512 × 512 · Ready for Slack")}
@@ -90,7 +90,7 @@ export function SlackAvatarContent({
               ) : (
                 <Download className="size-4" />
               )}
-              Download avatar
+              {tx("Download avatar")}
             </a>
           </Button>
           {downloadError && (
@@ -114,11 +114,10 @@ export function SlackAvatarContent({
         <section aria-labelledby={`${id}-upload`} className="space-y-4">
           <div className="space-y-1">
             <h2 id={`${id}-upload`} className="text-sm font-semibold">
-              {compact ? tx("Upload it in Slack") : "2. Upload it in Slack"}
+              {compact ? tx("Upload it in Slack") : tx("2. Upload it in Slack")}
             </h2>
             <p className="text-sm text-muted-foreground">
-              You’ll upload the downloaded image directly in Slack’s app
-              settings.
+              {tx("You’ll upload the downloaded image directly in Slack’s app settings.")}
             </p>
           </div>
           <ol className="list-decimal space-y-3 pl-5 text-sm">
@@ -129,23 +128,21 @@ export function SlackAvatarContent({
                 rel="noopener noreferrer"
                 className="underline underline-offset-4"
               >
-                Open Slack app Settings{" "}
+                {tx("Open Slack app Settings")}{" "}
                 <ExternalLink className="inline size-3" />
               </a>{" "}
-              and choose <strong>{appName}</strong>.
+              {tx("and choose")} <strong>{appName}</strong>.
             </li>
             <li>
-              Choose <strong>{tx("Basic Information")}</strong>, then scroll to{" "}
+              {tx("Choose")} <strong>{tx("Basic Information")}</strong>{tx(", then scroll to")}{" "}
               <strong>{tx("Display Information")}</strong>.
             </li>
             <li>
-              Under <strong>{tx("App icon & Preview")}</strong>, click the app icon
-              and upload{" "}
+              {tx("Under")} <strong>{tx("App icon & Preview")}</strong>{tx(", click the app icon and upload")}{" "}
               <span className="break-all font-mono text-xs">{filename}</span>.
             </li>
             <li>
-              Confirm the crop, then click <strong>{tx("Save Changes")}</strong> in
-              Slack.
+              {tx("Confirm the crop, then click")} <strong>{tx("Save Changes")}</strong> {tx("in Slack.")}
             </li>
           </ol>
         </section>
@@ -161,9 +158,7 @@ export function SlackAvatarSettings(props: SlackAvatarProps) {
     <section className="space-y-4" aria-label={tx("Slack avatar")}>
       <div className="space-y-1">
         <h2 className="text-lg font-semibold">{tx("Agent avatar")}</h2>
-        <p className="text-sm text-muted-foreground">
-          Use {props.agentName}’s avatar so your team recognizes the agent
-        </p>
+        <p className="text-sm text-muted-foreground">{tx("Use {{agentName}}’s avatar so your team recognizes the agent", { agentName: props.agentName })}</p>
       </div>
       <SlackAvatarContent {...props} compact />
     </section>

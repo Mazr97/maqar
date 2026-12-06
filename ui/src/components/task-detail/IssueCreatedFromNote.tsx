@@ -41,7 +41,7 @@ export function IssueCreatedFromNote({ createdFrom, issueLinkState, className }:
       >
         {issue.identifier ? `${issue.identifier} ${issue.title}` : issue.title}
       </Link>
-      {agent && <span className="shrink-0">by {agent.name}</span>}
+      {agent && <span className="shrink-0">{tx("by {{name}}", { name: agent.name })}</span>}
     </p>
   );
 }

@@ -346,9 +346,7 @@ export function DecisionQueuePage() {
               open={agingOpen}
               onToggle={() => setAgingOpen((prev) => !prev)}
             >
-              <p className="text-xs text-muted-foreground">
-                Idle past {ATTENTION_AGING_DAYS} days — kept off the queue. Keep any you still want surfaced.
-              </p>
+              <p className="text-xs text-muted-foreground">{tx("Idle past {{ATTENTION_AGING_DAYS}} days — kept off the queue. Keep any you still want surfaced.", { ATTENTION_AGING_DAYS })}</p>
               {agingItems.map((item) => (
                 <AgingItemRow
                   key={item.id}
@@ -397,7 +395,7 @@ function SeedRulesCard({
         <div className="flex min-w-0 items-start gap-2">
           <Settings2 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0 space-y-1">
-            <p className="text-sm font-medium text-foreground">Auto-seeding is {enabled ? "on" : "off"}</p>
+            <p className="text-sm font-medium text-foreground">{tx("Auto-seeding is")} {enabled ? "on" : "off"}</p>
             <p className="text-xs text-muted-foreground">
               {enabled
                 ? tx("This queue fills itself automatically. Decisions are added the moment they match any of its rules:")
@@ -512,7 +510,7 @@ function QueueItemRow({
                 onClick={() => exclude.mutate()}
               >
                 {exclude.isPending && <Loader2 className="h-3 w-3 animate-spin" />}
-                Exclude
+                {tx("Exclude")}
               </Button>
             </div>
           </PopoverContent>

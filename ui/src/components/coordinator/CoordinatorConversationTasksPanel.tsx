@@ -31,7 +31,7 @@ export function CoordinatorConversationTasksPanel({ conversationIssueId }: { con
     {waiting && <p role="status" className="text-sm text-muted-foreground">{tx("Loading tasks…")}</p>}
     {(tasksView.kind === "error") && <div role="alert" className="space-y-2"><p className="text-sm">{tx("Tasks couldn’t load.")}</p><Button variant="outline" onClick={() => void tasks.refetch()}>{tx("Retry")}</Button></div>}
     <div className="space-y-3">{visible.map(task => <div key={task.id} className="overflow-hidden rounded-xl border border-border bg-card"><CoordinatorCreatedTaskLink task={task} /></div>)}</div>
-    {!waiting && !(tasksView.kind === "error") && !visible.length && <p className="py-4 text-sm text-muted-foreground">{query || status ? "No loaded tasks match these filters." : "Tasks created from this conversation will appear here."}</p>}
+    {!waiting && !(tasksView.kind === "error") && !visible.length && <p className="py-4 text-sm text-muted-foreground">{query || status ? tx("No loaded tasks match these filters.") : tx("Tasks created from this conversation will appear here.")}</p>}
     {tasks.hasNextPage && <Button variant="outline" disabled={tasks.isFetchingNextPage} onClick={() => void tasks.fetchNextPage()}>{tasks.isFetchingNextPage ? tx("Loading…") : tx("Load more tasks")}</Button>}
   </section>;
 }

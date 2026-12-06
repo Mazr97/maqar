@@ -65,7 +65,7 @@ export function ResponsibilityWhatsMoving({ responsibility, agentsById, now, not
 
       <section aria-labelledby="moving-work-heading" className="flex flex-col gap-2">
         <h2 id="moving-work-heading" className="text-base font-semibold text-foreground">
-          The work <span className="text-sm font-normal tabular-nums text-muted-foreground">{work.items.length}</span>
+          {tx("The work")} <span className="text-sm font-normal tabular-nums text-muted-foreground">{work.items.length}</span>
         </h2>
         {work.items.length > 0 ? (
           <Card elevation="low" className="gap-0 overflow-hidden py-0">
@@ -80,7 +80,7 @@ export function ResponsibilityWhatsMoving({ responsibility, agentsById, now, not
         )}
         {work.finished > 0 || responsibility.tasksTruncated ? (
           <p className="text-xs text-muted-foreground">
-            {work.finished > 0 ? `${work.finished} finished ${work.finished === 1 ? "item is" : "items are"} not listed.` : null}
+            {work.finished > 0 ? (work.finished === 1) ? tx("{{finished}} finished item is not listed.", { finished: work.finished }) : tx("{{finished}} finished items are not listed.", { finished: work.finished }) : null}
             {work.finished > 0 && responsibility.tasksTruncated ? " " : null}
             {responsibility.tasksTruncated ? tx("Only the first {{RESPONSIBILITY_DETAIL_TASK_LIMIT}} tasks are listed.", { RESPONSIBILITY_DETAIL_TASK_LIMIT }) : null}
           </p>

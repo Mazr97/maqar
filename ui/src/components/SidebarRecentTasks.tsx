@@ -341,7 +341,7 @@ function RecentTasksList({
                 type="submit"
                 disabled={pendingAction === "rename" || !renameValue.trim()}
               >
-                {pendingAction === "rename" ? "Saving..." : tx("Save")}
+                {pendingAction === "rename" ? tx("Saving...") : tx("Save")}
               </Button>
             </DialogFooter>
           </form>

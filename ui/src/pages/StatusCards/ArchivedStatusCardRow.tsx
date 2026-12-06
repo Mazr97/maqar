@@ -36,10 +36,10 @@ export function ArchivedStatusCardRow({
   return (
     <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-muted/30 px-4 py-3">
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold">{card.title ?? "Untitled card"}</p>
+        <p className="truncate text-sm font-semibold">{card.title ?? tx("Untitled card")}</p>
         <p className="mt-0.5 text-xs text-muted-foreground" title={card.archivedAt ? formatDateTime(card.archivedAt) : undefined}>
-          archived {shortDate(card.archivedAt)} · last summary {shortDate(card.lastGeneratedAt)}
-          {rollup ? ` · lifetime ${formatTokens(rollup.totalTokens)} / ${formatCents(rollup.totalCostCents)}` : ""}
+          {tx("archived")} {shortDate(card.archivedAt)} {tx("· last summary")} {shortDate(card.lastGeneratedAt)}
+          {rollup ? tx("· lifetime {{tokens}} / {{cents}}", { tokens: formatTokens(rollup.totalTokens), cents: formatCents(rollup.totalCostCents) }) : ""}
         </p>
       </div>
       {/* View is the more common intent on an archived row (reading the last
@@ -51,7 +51,7 @@ export function ArchivedStatusCardRow({
         </Button>
         <Button variant="outline" size="sm" onClick={onRestore} disabled={restorePending}>
           {restorePending ? <Loader2 className="animate-spin" /> : null}
-          Restore
+          {tx("Restore")}
         </Button>
       </div>
     </div>

@@ -73,7 +73,7 @@ function ProvenanceLine({
   return (
     <p className="text-xs text-muted-foreground">
       {name ? tx("Drafted by {{name}} during onboarding.", { name }) : tx("Drafted during onboarding.")}
-      {provenance.confirmedAt ? ` Confirmed by you on ${formatShortDate(provenance.confirmedAt)}.` : null}
+      {provenance.confirmedAt ? tx("Confirmed by you on {{shortDate}}.", { shortDate: formatShortDate(provenance.confirmedAt) }) : null}
     </p>
   );
 }
@@ -226,9 +226,7 @@ function OwnerDashboard({ selectedCompanyId, ownerUserId }: { selectedCompanyId:
       </header>
 
       {restore.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          Couldn’t restore the area. {describeError(restore.error).body}
-        </p>
+        <p role="alert" className="text-sm text-destructive">{tx("Couldn’t restore the area. {{body}}", { body: describeError(restore.error).body })}</p>
       ) : null}
 
       <QueryView

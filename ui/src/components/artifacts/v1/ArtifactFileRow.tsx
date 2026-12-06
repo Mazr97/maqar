@@ -70,12 +70,12 @@ export function ArtifactFileRow({
         </Button>
       ) : null}
       {openPath ? (
-        <a href={openPath} target="_blank" rel="noreferrer" aria-label={`Open raw ${filename}`} title={tx("Open raw")} className={ROW_ACTION_CLASS}>
+        <a href={openPath} target="_blank" rel="noreferrer" aria-label={tx("Open raw {{filename}}", { filename })} title={tx("Open raw")} className={ROW_ACTION_CLASS}>
           <ExternalLink className="h-3 w-3" aria-hidden />
         </a>
       ) : null}
       {downloadPath ? (
-        <a href={downloadPath} download={filename} aria-label={`Download ${filename}`} title={tx("Download")} className={ROW_ACTION_CLASS}>
+        <a href={downloadPath} download={filename} aria-label={tx("Download {{filename}}", { filename })} title={tx("Download")} className={ROW_ACTION_CLASS}>
           <Download className="h-3 w-3" aria-hidden />
         </a>
       ) : null}

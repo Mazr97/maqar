@@ -162,15 +162,14 @@ export function ConfigureBuiltInAgentModal({
     <Dialog open={open} onOpenChange={(next) => (provision.isPending ? undefined : onOpenChange(next))}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Set up the {definition.displayName}</DialogTitle>
+          <DialogTitle>{tx("Set up the {{displayName}}", { displayName: definition.displayName })}</DialogTitle>
           <DialogDescription>{definition.shortPurpose}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <InlineBanner tone="info" compact>
-            Creates <strong>{definition.displayName}</strong> in your roster, badged{" "}
-            <strong>{tx("Built-in")}</strong>. Organizations that require hire approval will queue this for the
-            board.
+            {tx("Creates")} <strong>{definition.displayName}</strong> {tx("in your roster, badged")}{" "}
+            <strong>{tx("Built-in")}</strong>{tx(". Organizations that require hire approval will queue this for the board.")}
           </InlineBanner>
 
           <Field label={tx("Harness")}>
@@ -208,8 +207,7 @@ export function ConfigureBuiltInAgentModal({
 
           {!setupSupportedInModal && (
             <InlineBanner tone="warning" compact>
-              This adapter needs command or endpoint fields before it can run. Provision the
-              built-in row now, then finish those fields from the full agent configuration.
+              {tx("This adapter needs command or endpoint fields before it can run. Provision the built-in row now, then finish those fields from the full agent configuration.")}
             </InlineBanner>
           )}
 

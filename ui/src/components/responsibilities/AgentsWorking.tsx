@@ -42,7 +42,7 @@ export function AgentsWorkingLabel({
   }
   const names = agentIds.map((id) => agentsById.get(id)?.name ?? tx("An agent"));
   return (
-    <span className={cn("inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground", className)} aria-label={`Agents on this: ${names.join(", ")}`}>
+    <span className={cn("inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground", className)} aria-label={tx("Agents on this: {{join}}", { join: names.join(", ") })}>
       <span className="flex shrink-0 -space-x-1" aria-hidden="true">
         {agentIds.slice(0, 3).map((id) => (
           <AgentAvatar key={id} agent={agentsById.get(id) ?? { id }} name={agentsById.get(id)?.name} size={16} />
@@ -72,7 +72,7 @@ export function AgentsAtWorkList({
         return (
           <li key={work.agentId} className="flex items-center gap-1.5 text-sm">
             <AgentAvatar agent={agent ?? { id: work.agentId }} name={agent?.name} size={20} />
-            <span className="text-foreground">{agent?.name ?? "An agent"}</span>
+            <span className="text-foreground">{agent?.name ?? tx("An agent")}</span>
             <span className="text-xs text-muted-foreground">{describeAgentWork(work)}</span>
           </li>
         );

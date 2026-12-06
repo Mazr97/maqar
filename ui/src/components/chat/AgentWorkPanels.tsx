@@ -23,7 +23,7 @@ import { cn, formatDate, relativeTime } from "@/lib/utils";
 import { taskStatusIconProps } from "@/lib/task-status-presentation";
 import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { useIssueUpdatedFilterNow } from "@/hooks/useIssueUpdatedFilterNow";
-import { useUiText } from "../../i18n/ui-text";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 const EMPTY_AGENT_TASKS: Issue[] = [];
 
@@ -238,9 +238,7 @@ export function AgentTasksPanel({
         <div className="flex flex-col gap-2">
           {visible.map((task) => <AgentTaskCard key={task.id} task={task} />)}
           {capped ? (
-            <p className="px-1 text-xs text-muted-foreground">
-              Showing the {AGENT_TASK_LIMIT} most recently updated tasks.
-            </p>
+            <p className="px-1 text-xs text-muted-foreground">{tx("Showing the {{AGENT_TASK_LIMIT}} most recently updated tasks.", { AGENT_TASK_LIMIT })}</p>
           ) : null}
         </div>
       )}
@@ -277,7 +275,7 @@ export function AgentArtifactCard({ artifact }: { artifact: CompanyArtifact }) {
         </span>
       </div>
       <div className="flex items-center gap-1.5 pl-6 text-xs text-muted-foreground">
-        <span>Updated {formatDate(artifact.updatedAt)}</span>
+        <span>{uiText("Updated {{date}}", { date: formatDate(artifact.updatedAt) })}</span>
         <span aria-hidden>·</span>
         <span className="font-mono">{artifact.issue.identifier}</span>
       </div>
@@ -332,7 +330,7 @@ export function AgentArtifactsPanel({ companyId, agentId }: { companyId: string;
     <section className="flex flex-col gap-2" aria-label={tx("Agent artifacts")}>
       {artifacts.map((artifact) => <AgentArtifactCard key={artifact.id} artifact={artifact} />)}
       {truncated ? (
-        <p className="px-1 text-xs text-muted-foreground">Showing this agent's {artifacts.length} most recent artifacts.</p>
+        <p className="px-1 text-xs text-muted-foreground">{tx("Showing this agent's {{length}} most recent artifacts.", { length: artifacts.length })}</p>
       ) : null}
     </section>
   );

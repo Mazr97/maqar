@@ -83,7 +83,7 @@ export function AgentBudgetsPanel({ agent, companyId }: { agent: BudgetAgent; co
         <p role="alert" className="text-sm text-destructive">{tx("Budget data could not be loaded. Showing the agent's saved monthly budget.")}</p>
       ) : null}
       {policy.error ? (
-        <p role="alert" className="text-sm text-destructive">Could not update {agent.name}'s budget. Review the amount and try again.</p>
+        <p role="alert" className="text-sm text-destructive">{tx("Could not update {{name}}'s budget. Review the amount and try again.", { name: agent.name })}</p>
       ) : null}
       {incidents.map((entry) => (
         <div key={entry.id} className="space-y-2">

@@ -143,9 +143,7 @@ export function RemovableIssueReferencePill({
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{tx("Remove blocker?")}</DialogTitle>
-            <DialogDescription>
-              Remove {confirmLabel} as a blocker for this task.
-            </DialogDescription>
+            <DialogDescription>{tx("Remove {{confirmLabel}} as a blocker for this task.", { confirmLabel })}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <DialogClose asChild>

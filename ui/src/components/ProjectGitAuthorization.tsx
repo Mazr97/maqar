@@ -29,17 +29,11 @@ export function ProjectGitAuthorization({ project }: { project: Project }) {
     <section aria-label={tx("Background GitHub authorization")} className="flex flex-col gap-3 py-4">
       <h3 className="text-sm font-medium">{tx("Background GitHub authorization")}</h3>
       <p className="text-sm text-muted-foreground">
-        Allow this project’s workspace provider to use your GitHub Connector for repository provisioning and maintenance
-        until revoked. This shares the Connector credential with the provider using its existing GitHub permissions.
-        Project repository editors can add repositories covered by this connection. Manage repository access in the GitHub connection.
-        Task runs continue to use their own identity.
+        {tx("Allow this project’s workspace provider to use your GitHub Connector for repository provisioning and maintenance until revoked. This shares the Connector credential with the provider using its existing GitHub permissions. Project repository editors can add repositories covered by this connection. Manage repository access in the GitHub connection. Task runs continue to use their own identity.")}
       </p>
       {data?.grantId && (
-        <p role="status" className={cn("text-sm", ANALYTICS_MASK_CLASS)}>
-          Authorized:{" "}
-          {data.options.find((option) => option.grantId === data.grantId)?.login ??
-            "selected grant (unavailable or owned by another member)"}
-        </p>
+        <p role="status" className={cn("text-sm", ANALYTICS_MASK_CLASS)}>{tx("Authorized: {{login}}", { login: data.options.find((option) => option.grantId === data.grantId)?.login ??
+            "selected grant (unavailable or owned by another member)" })}</p>
       )}
       {data && (
         <div className="flex flex-wrap gap-2">

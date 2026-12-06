@@ -172,7 +172,7 @@ export function ResponsibilityDelegateDialog({
                 {tx("Task created")}
               </DialogTitle>
               <DialogDescription>
-                {assignee ? `${assignee.name} has it.` : tx("The agent has it.")} It is filed under {responsibility.title}.
+                {assignee ? tx("{{name}} has it.", { name: assignee.name }) : tx("The agent has it.")} {tx("It is filed under")} {responsibility.title}.
               </DialogDescription>
             </DialogHeader>
             <Link
@@ -196,7 +196,7 @@ export function ResponsibilityDelegateDialog({
           <form className="flex flex-col gap-5" onSubmit={submit}>
             <DialogHeader>
               <DialogTitle>{tx("New task for an agent")}</DialogTitle>
-              <DialogDescription>Creates a task under {responsibility.title} and gives it to the agent.</DialogDescription>
+              <DialogDescription>{tx("Creates a task under {{title}} and gives it to the agent.", { title: responsibility.title })}</DialogDescription>
             </DialogHeader>
 
             <div className="flex flex-col gap-2">
@@ -226,7 +226,7 @@ export function ResponsibilityDelegateDialog({
             <div className="flex flex-col gap-2">
               <span className="text-sm font-medium text-foreground">{tx("How")}</span>
               <RadioCardGroup
-                ariaLabel="How the agent works"
+                ariaLabel={tx("How the agent works")}
                 value={mode}
                 onValueChange={(value) => setMode(value as ResponsibilityDelegationMode)}
                 options={RESPONSIBILITY_DELEGATION_MODE_OPTIONS.map((option) => ({
@@ -244,14 +244,14 @@ export function ResponsibilityDelegateDialog({
                 ref={titleInput}
                 value={title}
                 maxLength={200}
-                placeholder="e.g. Draft the investor update"
+                placeholder={tx("e.g. Draft the investor update")}
                 onChange={(event) => setTitle(event.target.value)}
                 required
               />
             </label>
             <label className="flex flex-col gap-2 text-sm">
               <span className="font-medium text-foreground">
-                Anything else <span className="font-normal text-muted-foreground">(optional)</span>
+                {tx("Anything else")} <span className="font-normal text-muted-foreground">{tx("(optional)")}</span>
               </span>
               <Textarea
                 rows={3}
@@ -262,9 +262,7 @@ export function ResponsibilityDelegateDialog({
             </label>
 
             {delegate.error ? (
-              <p role="alert" className="text-sm text-destructive">
-                Couldn’t create the task. {describeError(delegate.error).body}
-              </p>
+              <p role="alert" className="text-sm text-destructive">{tx("Couldn’t create the task. {{body}}", { body: describeError(delegate.error).body })}</p>
             ) : null}
 
             <DialogFooter className="sm:justify-between">

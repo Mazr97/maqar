@@ -33,17 +33,11 @@ export function RemoteMcpAccountChoice({
             : tx("Connect {{providerName}}", { providerName })}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Use an existing connection or connect a new account. Existing access
-          stays unchanged.
+          {tx("Use an existing connection or connect a new account. Existing access stays unchanged.")}
         </p>
       </div>
       {upstreamServiceName && (
-        <InlineBanner compact>
-          {providerName} is an external service that handles the connection and
-          requests to {upstreamServiceName}. Reusing this account does not yet
-          verify app access; the agent will check it and guide any additional
-          authorization.
-        </InlineBanner>
+        <InlineBanner compact>{tx("{{providerName}} is an external service that handles the connection and requests to {{upstreamServiceName}}. Reusing this account does not yet verify app access; the agent will check it and guide any additional authorization.", { providerName, upstreamServiceName })}</InlineBanner>
       )}
       <ConnectionChoiceList
         choices={connections.map((connection) => ({

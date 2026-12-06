@@ -45,7 +45,7 @@ function ImageAttachment({ image, disabled, onRemove, onRetry }: {
         {image.status === "uploading" ? (
           <div className="absolute inset-0 flex items-center justify-center bg-background/60" role="status">
             <Loader2 className="size-5 animate-spin" aria-hidden />
-            <span className="sr-only">Uploading {image.name}…</span>
+            <span className="sr-only">{tx("Uploading {{name}}…", { name: image.name })}</span>
           </div>
         ) : null}
         <Button
@@ -68,7 +68,7 @@ function ImageAttachment({ image, disabled, onRemove, onRetry }: {
         ) : null}
       </div>
       {image.status === "error" ? (
-        <p className="mt-1 text-xs text-destructive" role="alert">{image.error ?? "Upload failed"}</p>
+        <p className="mt-1 text-xs text-destructive" role="alert">{image.error ?? tx("Upload failed")}</p>
       ) : null}
     </div>
   );

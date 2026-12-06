@@ -44,8 +44,8 @@ function tomorrowMorningIso(): string {
 
 /** Snooze presets, resolved to a future ISO timestamp at click time. */
 const SNOOZE_PRESETS: ReadonlyArray<{ label: string; resolve: () => string }> = [
-  { label: "1 hour", resolve: () => new Date(Date.now() + HOUR_MS).toISOString() },
-  { label: "4 hours", resolve: () => new Date(Date.now() + 4 * HOUR_MS).toISOString() },
+  { label: uiText("1 hour"), resolve: () => new Date(Date.now() + HOUR_MS).toISOString() },
+  { label: uiText("4 hours"), resolve: () => new Date(Date.now() + 4 * HOUR_MS).toISOString() },
   { label: uiText("Tomorrow morning"), resolve: tomorrowMorningIso },
   { label: uiText("Next week"), resolve: () => new Date(Date.now() + 7 * DAY_MS).toISOString() },
 ];
@@ -198,9 +198,7 @@ export function AttentionCloseMenu({
           <DialogContent showCloseButton={false} onClick={(event) => event.stopPropagation()}>
             <DialogHeader>
               <DialogTitle>{attentionForOtherText(otherName, "continue")}</DialogTitle>
-              <DialogDescription>
-                The card leaves the list of @{otherName} and goes to @{transferTo.label}. The history records the transfer.
-              </DialogDescription>
+              <DialogDescription>{tx("The card leaves the list of @{{otherName}} and goes to @{{label}}. The history records the transfer.", { otherName, label: transferTo.label })}</DialogDescription>
             </DialogHeader>
             <DialogFooter className="sm:justify-between">
               <Button type="button" variant="outline" onClick={() => setTransferTo(null)}>{tx("Cancel")}</Button>
@@ -210,9 +208,7 @@ export function AttentionCloseMenu({
                   onTransfer?.(item, transferTo.userId);
                   setTransferTo(null);
                 }}
-              >
-                Transfer to @{transferTo.label}
-              </Button>
+              >{tx("Transfer to @{{label}}", { label: transferTo.label })}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -248,7 +244,7 @@ function WithdrawRequestDialog({
           <DialogTitle>{otherName ? attentionForOtherText(otherName, "withdraw") : tx("Withdraw this request?")}</DialogTitle>
           <DialogDescription>
             {title ? <><span className="font-medium text-foreground">{title}</span>{" — "}</> : null}
-            This closes the request for everyone and tells the agent it is out of date. It is not an approval. You cannot undo it.
+            {tx("This closes the request for everyone and tells the agent it is out of date. It is not an approval. You cannot undo it.")}
           </DialogDescription>
         </DialogHeader>
         <Textarea
@@ -325,7 +321,7 @@ export function AttentionStaleChip({ item }: { item: AttentionItem }) {
   return (
     <Badge variant="outline" data-attention-stale={item.stale.reason} className="text-muted-foreground">
       <Clock aria-hidden="true" />
-      Stale · {text}
+      {uiText("Stale ·")} {text}
     </Badge>
   );
 }
@@ -550,7 +546,7 @@ export function AttentionStaleGroup({
       <Dialog open={confirmOpen} onOpenChange={(next) => { if (!next) closeDialog(); }}>
         <DialogContent showCloseButton={false} data-attention-stale-withdraw-dialog>
           <DialogHeader>
-            <DialogTitle>Withdraw {withdrawable.length} stale {noun}?</DialogTitle>
+            <DialogTitle>{tx("Withdraw {{length}} stale {{noun}}?", { length: withdrawable.length, noun })}</DialogTitle>
             <DialogDescription>
               {tx("Each request closes for everyone and its agent is told it is out of date. None of them counts as approved. You cannot undo this.")}
             </DialogDescription>
@@ -559,7 +555,7 @@ export function AttentionStaleGroup({
             <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm" data-attention-stale-for-others>
               {forOthers.length === 1
                 ? attentionForOtherText(attentionUserLabel(attentionOtherAudienceUserId(forOthers[0]!, currentUserId)!, userLabelMap), "continue")
-                : `${forOthers.length} of these are for other people. Continue?`}
+                : tx("{{length}} of these are for other people. Continue?", { length: forOthers.length })}
             </p>
           )}
           <StaleItemList items={withdrawable} currentUserId={currentUserId} userLabelMap={userLabelMap} titleOf={titleOf} label={tx("Will be withdrawn")} />
@@ -587,9 +583,7 @@ export function AttentionStaleGroup({
                 closeDialog();
                 void onWithdrawAll?.(withdrawable, confirmedReason);
               }}
-            >
-              Withdraw {withdrawable.length} {noun}
-            </Button>
+            >{tx("Withdraw {{length}} {{noun}}", { length: withdrawable.length, noun })}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -627,7 +621,7 @@ function StaleItemList({
               <span className="min-w-0 truncate font-medium text-foreground">{titleOf(item)}</span>
               {task && <span className="font-mono text-xs text-muted-foreground">{task}</span>}
               <span className="text-xs text-muted-foreground">{attentionStaleChipText(item)}</span>
-              {otherUserId && <span className="text-xs text-muted-foreground">For @{attentionUserLabel(otherUserId, userLabelMap)}</span>}
+              {otherUserId && <span className="text-xs text-muted-foreground">{uiText("For @{{attentionUserLabel}}", { attentionUserLabel: attentionUserLabel(otherUserId, userLabelMap) })}</span>}
             </li>
           );
         })}

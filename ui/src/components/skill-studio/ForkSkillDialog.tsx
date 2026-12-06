@@ -116,7 +116,9 @@ export function ForkSkillDialog({
         title: tx("Editing a copy"),
         body:
           switched > 0
-            ? tx("Created a copy of {{name}} and switched {{switched}} {{value}} to it.", { name: skill.name, switched, value: switched === 1 ? "agent" : "agents" })
+            ? switched === 1
+              ? tx("Created a copy of {{name}} and switched 1 agent to it.", { name: skill.name })
+              : tx("Created a copy of {{name}} and switched {{switched}} agents to it.", { name: skill.name, switched })
             : tx("Created a copy of {{name}}. It's now editable.", { name: skill.name }),
       });
       onOpenChange(false);
@@ -134,7 +136,9 @@ export function ForkSkillDialog({
   const busy = forkMutation.isPending;
   const forkLabel =
     reassign && agentCount > 0
-      ? tx("Create copy & switch {{agentCount}} {{value}}", { agentCount, value: agentCount === 1 ? "agent" : "agents" })
+      ? agentCount === 1
+        ? tx("Create copy & switch 1 agent")
+        : tx("Create copy & switch {{agentCount}} agents", { agentCount })
       : tx("Create copy");
 
   const openExisting = () => {
@@ -149,21 +153,16 @@ export function ForkSkillDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <GitFork className="h-4 w-4" />
-            Edit a copy of {skill.name}
+            {tx("Edit a copy of")} {skill.name}
           </DialogTitle>
-          <DialogDescription>
-            {skill.name} is read-only because it comes from an external source.
-            Creating a fully editable copy in your workspace leaves the original
-            untouched and still updatable.
-          </DialogDescription>
+          <DialogDescription>{tx("{{name}} is read-only because it comes from an external source. Creating a fully editable copy in your workspace leaves the original untouched and still updatable.", { name: skill.name })}</DialogDescription>
         </DialogHeader>
 
         {reusableFork ? (
           <div className="rounded-md border border-primary/40 bg-primary/5 p-3 text-sm">
             <p className="font-medium text-foreground">{tx("You already have a copy")}</p>
             <p className="mt-0.5 text-muted-foreground">
-              An unedited copy of this skill already exists. Open it instead of
-              making another.
+              {tx("An unedited copy of this skill already exists. Open it instead of making another.")}
             </p>
             <Button
               type="button"
@@ -222,8 +221,7 @@ export function ForkSkillDialog({
             </>
           ) : (
             <p className="mt-1 text-xs text-muted-foreground">
-              Nothing is assigned to it, so your copy won't change any agent's
-              behaviour.
+              {tx("Nothing is assigned to it, so your copy won't change any agent's behaviour.")}
             </p>
           )}
         </div>

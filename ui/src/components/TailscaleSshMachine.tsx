@@ -51,7 +51,7 @@ export function TailscaleSshMachine(props: {
           props.onChange({ connectionId: props.connectionId, deviceId: device?.id ?? "", host: device?.address ?? "" });
         }}>
         <option value="">{devices.isPending ? tx("Loading machines…") : tx("Choose a machine")}</option>
-        {(devices.data ?? []).map(device => <option key={device.id} value={device.id} disabled={!device.online}>{device.name}{device.hostname ? ` — ${device.hostname}` : ""} ({device.os}){device.online ? "" : " — Offline"}</option>)}
+        {(devices.data ?? []).map(device => <option key={device.id} value={device.id} disabled={!device.online}>{device.name}{device.hostname ? ` — ${device.hostname}` : ""} ({device.os}){device.online ? "" : tx("— Offline")}</option>)}
       </select>
     </Field> : null}
     {props.deviceId ? <div className="grid gap-3">

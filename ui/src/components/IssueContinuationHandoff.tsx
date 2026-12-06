@@ -65,8 +65,8 @@ export function IssueContinuationHandoff({
             </Badge>
           </div>
           <div className="text-(length:--text-micro) text-muted-foreground">
-            Updated {relativeTime(document.updatedAt)}
-            {document.latestRevisionNumber > 0 ? ` - revision ${document.latestRevisionNumber}` : ""}
+            {tx("Updated")} {relativeTime(document.updatedAt)}
+            {document.latestRevisionNumber > 0 ? tx("- revision {{latestRevisionNumber}}", { latestRevisionNumber: document.latestRevisionNumber }) : ""}
           </div>
         </div>
         <AgentSetupPrompt

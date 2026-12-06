@@ -54,3 +54,10 @@ export function applyDocumentLanguage(language: UiLanguage): void {
   document.documentElement.lang = language;
   document.documentElement.dir = uiLanguageDirection(language);
 }
+
+/** BCP 47 tag for Intl date formatting. Arabic keeps Latin digits so numbers read the same across the UI. */
+export function uiLocale(): string {
+  const fromDocument = typeof document !== "undefined" ? document.documentElement.lang : "";
+  const language = isUiLanguage(fromDocument) ? fromDocument : readStoredLanguage() ?? DEFAULT_UI_LANGUAGE;
+  return language === "ar" ? "ar-u-nu-latn" : "en-US";
+}

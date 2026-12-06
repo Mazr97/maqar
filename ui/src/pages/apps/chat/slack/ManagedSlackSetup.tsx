@@ -127,10 +127,10 @@ export function ManagedSlackSetup({ endpoint, disabled, saveDetails, onSaved, on
   return <div className="space-y-5">
     {authorizationWindow.fallback}
     {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-    {busy || choices.isPending || creating ? <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{busy ? needsAuthorization ? "Opening Slack…" : "Connecting your agent…" : creating ? "Setting up your Slack app…" : "Loading Slack…"}</p>
+    {busy || choices.isPending || creating ? <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{busy ? needsAuthorization ? tx("Opening Slack…") : tx("Connecting your agent…") : creating ? tx("Setting up your Slack app…") : tx("Loading Slack…")}</p>
       : !choices.data?.managedAvailable ? <p className="text-sm">{tx("Managed Slack setup is unavailable. Try again later.")}</p>
       : reconnectWorkspace ? null : <>
-        {workspaces.length === 1 && <p className={cn("text-sm", ANALYTICS_MASK_CLASS)}>{tx("Add")}{" "}<strong>{endpoint.assignedAgentName}</strong> to <strong>{workspaces[0]!.workspaceName}</strong>.</p>}
+        {workspaces.length === 1 && <p className={cn("text-sm", ANALYTICS_MASK_CLASS)}>{tx("Add")}{" "}<strong>{endpoint.assignedAgentName}</strong> {tx("to")} <strong>{workspaces[0]!.workspaceName}</strong>.</p>}
         {workspaces.length > 1 && <Select value={grantId ?? ""} onValueChange={setSelectedGrant} disabled={busy || started}>
           <SelectTrigger className={ANALYTICS_MASK_CLASS} aria-label={tx("Slack workspace")}><SelectValue placeholder={tx("Choose a Slack workspace")} /></SelectTrigger>
           <SelectContent className={ANALYTICS_MASK_CLASS}>{workspaces.map(workspace => <SelectItem key={workspace.grantId} value={workspace.grantId}>{workspace.workspaceName}</SelectItem>)}</SelectContent>
@@ -143,7 +143,7 @@ export function ManagedSlackSetup({ endpoint, disabled, saveDetails, onSaved, on
     </div>}
     <SetupWizardFooter onSaveExit={onSaveExit} disabled={busy}>
       {(choicesView.kind === "error") || !choices.isPending && !choices.data?.managedAvailable ? <Button disabled={busy || choices.isFetching} onClick={() => void choices.refetch()}>{tx("Retry")}</Button> : <Button disabled={busy || disabled || creating || choices.isPending || !choices.data?.managedAvailable || (workspaces.length > 1 && !grantId && !reconnectWorkspace) || (uncertain && !confirmed)} onClick={() => void run(connect)}>
-        {busy && <Loader2 className="size-4 animate-spin" />}{reconnectWorkspace ? "Reconnect Slack workspace" : registration?.appId ? "Continue in Slack" : "Continue"}
+        {busy && <Loader2 className="size-4 animate-spin" />}{reconnectWorkspace ? tx("Reconnect Slack workspace") : registration?.appId ? tx("Continue in Slack") : tx("Continue")}
       </Button>}
     </SetupWizardFooter>
   </div>;

@@ -194,9 +194,7 @@ function GoogleSheetsAllowlistSection({
                   <span className="block truncate font-mono text-xs font-normal text-muted-foreground">
                     {sheetUrl}
                   </span>
-                  <span className="block truncate font-mono text-(length:--text-micro) font-normal text-muted-foreground/80">
-                    ID: {id}
-                  </span>
+                  <span className="block truncate font-mono text-(length:--text-micro) font-normal text-muted-foreground/80">{tx("ID: {{id}}", { id })}</span>
                 </a>
                 <Button
                   type="button"
@@ -268,9 +266,7 @@ export function QuarantinedActionsReview({
     <section className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-sm font-semibold text-amber-800 dark:text-amber-200">
-            Review {count} new {count === 1 ? "action" : "actions"}
-          </div>
+          <div className="text-sm font-semibold text-amber-800 dark:text-amber-200">{(count === 1) ? tx("{{text}} {{count}} new action", { text: tx("Review"), count }) : tx("{{text}} {{count}} new actions", { text: tx("Review"), count })}</div>
           <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">
             {tx("Turn on the actions agents may use. Anything left off stays blocked when you save.")}
           </p>
@@ -329,9 +325,7 @@ export function QuarantinedActionsReview({
         </Button>
       ) : null}
       <div className="flex items-center justify-between gap-3">
-        <span className="text-xs text-amber-700 dark:text-amber-300">
-          {selectedIds.length} of {count} will be on
-        </span>
+        <span className="text-xs text-amber-700 dark:text-amber-300">{tx("{{length}} of {{count}} will be on", { length: selectedIds.length, count })}</span>
         <Button size="sm" disabled={disabled} onClick={() => onSubmit(selectedIds)}>
           {disabled ? tx("Saving…") : tx("Save choices")}
         </Button>

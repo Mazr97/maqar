@@ -23,7 +23,7 @@ export function ProviderFailureNotice({ failure, actions, children, className }:
           {/* Provider codes and HTTP statuses stay in the run's diagnostics, not in front of people. */}
           {failure.phase === "startup" ? tx("Failed before work started") : tx("Failed during work")}
         </p>
-        {failure.requestId && <p className="font-mono text-xs text-muted-foreground">Request: {failure.requestId}</p>}
+        {failure.requestId && <p className="font-mono text-xs text-muted-foreground">{tx("Request: {{requestId}}", { requestId: failure.requestId })}</p>}
         {children}
       </div>
     </InlineBanner>

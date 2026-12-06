@@ -146,8 +146,7 @@ export function AiConnectionField({
     <div className="space-y-4">
       {value && value.mode !== "router" && !isAiConnectionCompatibleForSelection(value, adapterType, model) && (
         <p role="alert" className="text-sm text-destructive">
-          This connection does not support the current harness and model. Choose
-          a compatible connection before saving.
+          {tx("This connection does not support the current harness and model. Choose a compatible connection before saving.")}
         </p>
       )}
       {(compatiblePools.length > 0 || value?.mode === "router") && <label className="block space-y-1 text-sm">
@@ -157,7 +156,7 @@ export function AiConnectionField({
           else changeBinding({ mode: "responsible_user", provider, method });
         }}>
           <option value="">{tx("Individual account")}</option>
-          {compatiblePools.map(pool => <option key={pool.id} value={pool.id}>{pool.name} · Experimental pool</option>)}
+          {compatiblePools.map(pool => <option key={pool.id} value={pool.id}>{tx("{{name}} · Experimental pool", { name: pool.name })}</option>)}
           {value?.mode === "router" && !compatiblePools.some(pool => pool.id === value.connectionId) && <option value={value.connectionId}>{tx("Pool unavailable — enable routing and the pool")}</option>}
         </select>
         {value?.mode === "router" && <span className="text-muted-foreground">{tx("New tasks rotate. Existing tasks keep their account.")}</span>}
@@ -190,7 +189,7 @@ export function AiConnectionField({
       >
         <DialogContent className={cn("max-h-(--sz-85vh) overflow-y-auto sm:max-w-2xl", ANALYTICS_MASK_CLASS)} onCloseAutoFocus={restoreFocus}>
           <DialogHeader>
-            <DialogTitle className={ANALYTICS_MASK_CLASS}>{pendingAdoption?.mode === "router" ? `Use ${accounts.data?.pools?.find(pool => pool.id === pendingAdoption.connectionId)?.name ?? "this pool"}?` : `Adopt Connections for ${agentName}`}</DialogTitle>
+            <DialogTitle className={ANALYTICS_MASK_CLASS}>{pendingAdoption?.mode === "router" ? tx("Use {{name}}?", { name: accounts.data?.pools?.find(pool => pool.id === pendingAdoption.connectionId)?.name ?? "this pool" }) : tx("Adopt Connections for {{agentName}}", { agentName })}</DialogTitle>
             <DialogDescription>
               {pendingAdoption?.mode === "router" ? tx("Reset existing sessions that use an account outside this pool.") : tx("Saving validates access to the selected connection. Existing sessions keep their account or require an explicit reset before adoption.")}
             </DialogDescription>
@@ -201,8 +200,7 @@ export function AiConnectionField({
               : pendingAccount && aiConnectionDisplayLabel(pendingAccount)}
           </p>}
           {pendingAdoption?.mode !== "router" && <p className="text-xs text-muted-foreground">
-            After adoption, missing credentials block execution. Previous
-            authentication will not be used as a fallback.
+            {tx("After adoption, missing credentials block execution. Previous authentication will not be used as a fallback.")}
           </p>}
           <DialogFooter>
             <Button
@@ -257,7 +255,9 @@ export function AiConnectionField({
             initialMethod={reconnecting?.method ?? method}
             fixedMethod={Boolean(reconnecting)}
             connectionId={reconnecting?.id}
-            name={reconnecting?.name ?? tx("My {{value}} {{value2}}", { value: provider === "anthropic" ? "Claude" : provider === "openai" ? "OpenAI" : provider === "xai" ? "Grok" : provider === "google" ? "Gemini" : provider === "github" ? "GitHub Copilot" : "OpenRouter", value2: method === "subscription" ? "subscription" : "API" })}
+            name={reconnecting?.name ?? (method === "subscription"
+              ? provider === "anthropic" ? tx("My Claude subscription") : provider === "openai" ? tx("My OpenAI subscription") : provider === "xai" ? tx("My Grok subscription") : provider === "google" ? tx("My Gemini subscription") : provider === "github" ? tx("My GitHub Copilot subscription") : tx("My OpenRouter subscription")
+              : provider === "anthropic" ? tx("My Claude API") : provider === "openai" ? tx("My OpenAI API") : provider === "xai" ? tx("My Grok API") : provider === "google" ? tx("My Gemini API") : provider === "github" ? tx("My GitHub Copilot API") : tx("My OpenRouter API"))}
             ownership="personal"
             agentIds={agentId ? [agentId] : []}
             allAgents={allAgents}

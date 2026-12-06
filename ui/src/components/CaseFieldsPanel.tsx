@@ -359,7 +359,7 @@ export function CaseFieldsPanel({ fields }: { fields: Record<string, unknown> })
     <section className="space-y-2">
       <div className="flex items-baseline gap-2">
         <h2 className="text-sm font-semibold">{tx("Fields")}</h2>
-        <span className="text-xs text-muted-foreground">from the skill&apos;s schema — rendered generically</span>
+        <span className="text-xs text-muted-foreground">{tx("from the skill's schema — rendered generically")}</span>
       </div>
       <Card className="gap-0 py-0">
         {entries.length === 0 ? (

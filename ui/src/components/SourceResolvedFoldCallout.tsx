@@ -86,7 +86,7 @@ export function SourceResolvedFoldCallout({
             <span className="text-emerald-900 dark:text-emerald-200">{tx("SOURCE-RESOLVED FOLD")}</span>
             <span className="text-muted-foreground/60" aria-hidden>·</span>
             <span className="font-medium normal-case tracking-normal text-muted-foreground">
-              system audit
+              {tx("system audit")}
             </span>
             {finalizedRelative ? (
               <>
@@ -134,7 +134,7 @@ export function SourceResolvedFoldCallout({
               {evidenceShort}
             </code>
             {evidenceAt ? (
-              <span className="text-(length:--text-micro) text-muted-foreground">at {evidenceAt}</span>
+              <span className="text-(length:--text-micro) text-muted-foreground">{tx("at {{evidenceAt}}", { evidenceAt })}</span>
             ) : null}
           </span>
         </MetaRow>
@@ -143,7 +143,7 @@ export function SourceResolvedFoldCallout({
             <span>
               {silenceAgeLabel}
               {silenceStartedLabel ? (
-                <span className="text-muted-foreground"> (silence started {silenceStartedLabel})</span>
+                <span className="text-muted-foreground">{tx("(silence started {{silenceStartedLabel}})", { silenceStartedLabel })}</span>
               ) : null}
             </span>
           ) : (

@@ -123,7 +123,7 @@ function ExternalObjectsSection({
 
       {isError ? ( // query-error-ok: set only for a real failure (useIssueExternalObjects keeps data through outages)
         <p className="text-xs text-muted-foreground">
-          Couldn't load external objects.{" "}
+          {tx("Couldn't load external objects.")}{" "}
           {onRetry ? (
             <button
               type="button"

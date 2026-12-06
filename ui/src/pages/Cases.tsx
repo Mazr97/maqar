@@ -143,7 +143,7 @@ export function Cases() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-4" data-testid="case-pages">
-      <CollectionToolbar ariaLabel="Case controls" search={<div className="flex min-w-0 items-center gap-3">
+      <CollectionToolbar ariaLabel={tx("Case controls")} search={<div className="flex min-w-0 items-center gap-3">
         <div className="relative min-w-0 flex-1 sm:max-w-xs">
           <Search aria-hidden className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input aria-label={tx("Search cases")} placeholder={tx("Search cases…")} value={query}
@@ -152,7 +152,7 @@ export function Cases() {
         <p role="status" className="whitespace-nowrap text-xs text-muted-foreground">
           {casesWaiting ? tx("Loading cases…") : casesQuery.isFetching ? tx("Updating cases…")
             : (casesQueryView.kind === "error") ? ""
-              : page > 1 && records.length > 0 ? `${offset + 1}–${offset + records.length} cases`
+              : page > 1 && records.length > 0 ? tx("{{offset}}–{{offset2}} cases", { offset: offset + 1, offset2: offset + records.length })
                 : `${records.length}${hasNext ? "+" : ""} ${records.length === 1 && !hasNext ? "case" : "cases"}`}
         </p>
       </div>} controls={<CaseListControls activeFilterCount={activeFilterCount} columns={view.columns}

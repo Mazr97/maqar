@@ -1,6 +1,6 @@
 import { ToolbarSearch } from "@/components/ToolbarSearch";
 import type { ReactNode } from "react";
-import { ChevronDown, Compass, FolderSearch, Globe, Pencil, Plus, RefreshCw } from "lucide-react";
+import { ChevronDown, Compass, FolderSearch, Globe, Pencil, Plus, RefreshCw, Settings2 } from "lucide-react";
 import { Link } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import { GithubIcon } from "@/components/icons/github-icon";
@@ -79,8 +79,8 @@ export function SkillsToolbar({ viewTitle, viewDescription, searchLabel, search,
               <span className="text-muted-foreground">{tx("Source")}</span>
               <span>
                 {sourceBadgeFilter === "all"
-                  ? "All"
-                  : availableSources.find((source) => source.value === sourceBadgeFilter)?.label ?? "All"}
+                  ? tx("All")
+                  : availableSources.find((source) => source.value === sourceBadgeFilter)?.label ?? tx("All")}
               </span>
               <ChevronDown className="ml-1 h-3.5 w-3.5" />
             </Button>
@@ -129,21 +129,21 @@ export function SkillsToolbar({ viewTitle, viewDescription, searchLabel, search,
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={onCreate}>
-            <Pencil className="mr-2 h-4 w-4" />
+            <Pencil className="me-2 h-4 w-4" />
             {tx("Create new skill")}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={onBrowseDiscover}>
-            <Compass className="mr-2 h-4 w-4" />
+            <Compass className="me-2 h-4 w-4" />
             {tx("Discover skills")}
           </DropdownMenuItem>
-          <DropdownMenuItem asChild><Link to="/skills/sources/new"><GithubIcon className="mr-2 h-4 w-4" />{tx("Import from GitHub")}</Link></DropdownMenuItem>
-          <DropdownMenuItem asChild><Link to="/skills/sources">{tx("Manage sources")}</Link></DropdownMenuItem>
+          <DropdownMenuItem asChild><Link to="/skills/sources/new"><GithubIcon className="me-2 h-4 w-4" />{tx("Import from GitHub")}</Link></DropdownMenuItem>
+          <DropdownMenuItem asChild><Link to="/skills/sources"><Settings2 className="me-2 h-4 w-4" />{tx("Manage sources")}</Link></DropdownMenuItem>
           <DropdownMenuItem onSelect={onImport}>
-            <Globe className="mr-2 h-4 w-4" />
+            <Globe className="me-2 h-4 w-4" />
             {tx("Import from path or URL")}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={onImportFromProject}>
-            <FolderSearch className="mr-2 h-4 w-4" />
+            <FolderSearch className="me-2 h-4 w-4" />
             {tx("Import skills from project")}
           </DropdownMenuItem>
         </DropdownMenuContent>

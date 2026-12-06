@@ -124,7 +124,7 @@ export function IssuePrivacyActions({
                 setShareOpen(true);
               }}
             >
-              <Users className="h-4 w-4" aria-hidden="true" /> Share…
+              <Users className="h-4 w-4" aria-hidden="true" /> {tx("Share…")}
             </button>,
           )}
           {withTooltip(
@@ -137,7 +137,7 @@ export function IssuePrivacyActions({
                 setMakePublicOpen(true);
               }}
             >
-              <Globe className="h-4 w-4" aria-hidden="true" /> Make public
+              <Globe className="h-4 w-4" aria-hidden="true" /> {tx("Make public")}
             </button>,
             publicBlockedReason,
           )}
@@ -158,7 +158,7 @@ export function IssuePrivacyActions({
               visibilityMutation.mutate("private");
             }}
           >
-            <Lock className="h-4 w-4" aria-hidden="true" /> Make private
+            <Lock className="h-4 w-4" aria-hidden="true" /> {tx("Make private")}
           </button>,
         )
       ))}
@@ -177,8 +177,7 @@ export function IssuePrivacyActions({
           <AlertDialogHeader>
             <AlertDialogTitle>{tx("Make this task public?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Everyone in the company will be able to read this task, its comments, documents, and
-              run history. Existing private subtasks keep their privacy.{" "}
+              {tx("Everyone in the company will be able to read this task, its comments, documents, and run history. Existing private subtasks keep their privacy.")}{" "}
               {constraintsQuery.data?.leavesPersonalProject
                 ? `${tx("This task will also leave its personal project.")} ` : null}
               <span className="font-semibold text-foreground">{tx("Content already seen by others cannot be taken back.")}</span>

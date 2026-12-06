@@ -43,7 +43,7 @@ function ProposedMetricSet({ interaction }: { interaction: ProposeResponsibility
     <section aria-label={tx("Proposed metrics")} className="flex flex-col gap-3 border-t border-border pt-3" data-proposed-metrics="">
       <div className="flex flex-col gap-0.5">
         <h4 className="text-xs font-medium text-muted-foreground">
-          {preview.metrics.length === 1 ? tx("The metric") : `${preview.metrics.length} metrics`} on the page
+          {preview.metrics.length === 1 ? tx("The metric") : `${preview.metrics.length} metrics`} {tx("on the page")}
         </h4>
         {preview.keepsSupporting ? (
           <p className="text-xs text-muted-foreground">{tx("Keeps the supporting metrics it has.")}</p>
@@ -65,7 +65,7 @@ function ProposedMetricSet({ interaction }: { interaction: ProposeResponsibility
         ))}
       </div>
       {evidence.length > 0 ? (
-        <p className="text-xs text-muted-foreground">Starting readings: {evidence.join(" ")}</p>
+        <p className="text-xs text-muted-foreground">{tx("Starting readings: {{join}}", { join: evidence.join(" ") })}</p>
       ) : null}
     </section>
   );
@@ -157,7 +157,7 @@ export function NotRightForm({
         </Button>
         <Button type="submit" size="sm" variant="outline" disabled={busy}>
           {sending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : null}
-          Send
+          {tx("Send")}
         </Button>
       </div>
     </form>
@@ -212,7 +212,7 @@ export function BarProposalCard({
         className="flex min-w-0 items-start gap-2 text-sm text-muted-foreground">
         <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
         <span className="min-w-0">
-          Bar set{responsibilityLink ? <> for {responsibilityLink}</> : null}: {payload.bar.standard}
+          {tx("Bar set")}{responsibilityLink ? <> {tx("for")} {responsibilityLink}</> : null}: {payload.bar.standard}
           {keptSupporting > 0
             ? ` With ${keptSupporting === 1 ? "1 supporting metric" : `${keptSupporting} supporting metrics`}.`
             : null}
@@ -240,7 +240,7 @@ export function BarProposalCard({
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex min-w-0 flex-col gap-1">
             <p className="text-sm font-medium text-foreground">
-              {agentName} proposed a bar{responsibilityLink ? <> for {responsibilityLink}</> : null}
+              {agentName} {tx("proposed a bar")}{responsibilityLink ? <> {tx("for")} {responsibilityLink}</> : null}
             </p>
             {payload.message ? <p className="text-sm text-foreground">{payload.message}</p> : null}
           </div>
@@ -291,7 +291,7 @@ export function BarProposalCard({
               </Button>
               <Button type="button" size="sm" disabled={busy} onClick={() => accept.mutate(undefined)}>
                 {accept.isPending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : <Check aria-hidden className="h-4 w-4" />}
-                Use this bar
+                {tx("Use this bar")}
               </Button>
             </div>
           )}

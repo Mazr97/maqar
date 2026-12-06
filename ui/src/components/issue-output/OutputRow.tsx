@@ -44,12 +44,12 @@ export function OutputRow({ item, creatorName }: OutputRowProps) {
       {meta ? (
         <div className="flex shrink-0 items-center gap-1">
           <Button asChild variant="ghost" size="icon-sm" title={tx("Open in new tab")}>
-            <a href={meta.openPath} target="_blank" rel="noreferrer" aria-label={`Open ${filename}`}>
+            <a href={meta.openPath} target="_blank" rel="noreferrer" aria-label={tx("Open {{filename}}", { filename })}>
               <ExternalLink className="h-4 w-4" />
             </a>
           </Button>
           <Button asChild variant="ghost" size="icon-sm" title={tx("Download")}>
-            <a href={meta.downloadPath} aria-label={`Download ${filename}`}>
+            <a href={meta.downloadPath} aria-label={tx("Download {{filename}}", { filename })}>
               <Download className="h-4 w-4" />
             </a>
           </Button>

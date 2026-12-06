@@ -169,8 +169,7 @@ export function LooseWorkSection({
           {tx("Outside your responsibilities")}
         </h2>
         <p className="text-sm text-muted-foreground">
-          Work in the company that is not filed under a responsibility. Not everything needs to be: a daily standup
-          or a one-off errand can live here.
+          {tx("Work in the company that is not filed under a responsibility. Not everything needs to be: a daily standup or a one-off errand can live here.")}
         </p>
       </div>
       {notice ? <p role="status" className="text-sm text-muted-foreground">{notice}</p> : null}
@@ -189,7 +188,7 @@ export function LooseWorkSection({
                     leading={<FolderOpen className="size-4 text-muted-foreground" aria-hidden="true" />}
                     title={project.name}
                     to={projectUrl(project)}
-                    meta={due ? <span className="text-xs tabular-nums text-muted-foreground">Due {due.label}</span> : null}
+                    meta={due ? <span className="text-xs tabular-nums text-muted-foreground">{tx("Due {{label}}", { label: due.label })}</span> : null}
                     trailing={<StatusBadge status={project.status} />}
                   />
                 </div>

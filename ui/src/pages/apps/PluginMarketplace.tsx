@@ -126,7 +126,7 @@ export function PluginShelf({ id, title, count, onSeeAll, children }: { id: stri
           {count === undefined ? null : <span className="font-normal text-muted-foreground tabular-nums"> ({count.toLocaleString()})</span>}
         </h2>
         {onSeeAll ? (
-          <Button type="button" variant="ghost" size="sm" className="-mr-3 h-8 text-muted-foreground" aria-label={`See all ${title}`} onClick={onSeeAll}>
+          <Button type="button" variant="ghost" size="sm" className="-mr-3 h-8 text-muted-foreground" aria-label={tx("See all {{title}}", { title })} onClick={onSeeAll}>
             {tx("See all")}
           </Button>
         ) : null}

@@ -452,8 +452,7 @@ export function OpenClawGatewayConfigFields({
 
       <Field label={tx("Device auth")}>
         <div className="text-xs text-muted-foreground leading-relaxed">
-          When enabled, Paperclip persists a device key during onboarding so pairing approvals
-          remain stable across runs.
+          {tx("When enabled, Paperclip persists a device key during onboarding so pairing approvals remain stable across runs.")}
         </div>
       </Field>
     </>

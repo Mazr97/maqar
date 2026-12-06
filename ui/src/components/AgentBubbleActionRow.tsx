@@ -318,7 +318,7 @@ export function IssueChatFeedbackButtons({
               disabled={isSaving || !downvoteReason.trim()}
               onClick={handleSubmitReason}
             >
-              {isSaving ? "Saving..." : tx("Save note")}
+              {isSaving ? tx("Saving...") : tx("Save note")}
             </Button>
           </div>
         </PopoverContent>
@@ -337,17 +337,14 @@ export function IssueChatFeedbackButtons({
           <DialogHeader>
             <DialogTitle>{tx("Save your feedback sharing preference")}</DialogTitle>
             <DialogDescription>
-              Choose whether voted AI outputs can be shared with Paperclip Labs. This
-              answer becomes the default for future thumbs up and thumbs down votes.
+              {tx("Choose whether voted AI outputs can be shared with Paperclip Labs. This answer becomes the default for future thumbs up and thumbs down votes.")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 text-sm text-muted-foreground">
             <p>{tx("This vote is always saved locally.")}</p>
             <p>
-              Choose <span className="font-medium text-foreground">{tx("Always allow")}</span> to share
-              this vote and future voted AI outputs. Choose{" "}
-              <span className="font-medium text-foreground">{tx("Don't allow")}</span> to keep this vote
-              and future votes local.
+              {tx("Choose")} <span className="font-medium text-foreground">{tx("Always allow")}</span> {tx("to share this vote and future voted AI outputs. Choose")}{" "}
+              <span className="font-medium text-foreground">{tx("Don't allow")}</span> {tx("to keep this vote and future votes local.")}
             </p>
             <p>{tx("You can change this later in Settings > General.")}</p>
             {termsUrl ? (
@@ -374,7 +371,7 @@ export function IssueChatFeedbackButtons({
                 ).then(() => setPendingSharingDialog(null));
               }}
             >
-              {isSaving ? "Saving..." : tx("Don't allow")}
+              {isSaving ? tx("Saving...") : tx("Don't allow")}
             </Button>
             <Button
               type="button"
@@ -387,7 +384,7 @@ export function IssueChatFeedbackButtons({
                 }).then(() => setPendingSharingDialog(null));
               }}
             >
-              {isSaving ? "Saving..." : tx("Always allow")}
+              {isSaving ? tx("Saving...") : tx("Always allow")}
             </Button>
           </DialogFooter>
         </DialogContent>

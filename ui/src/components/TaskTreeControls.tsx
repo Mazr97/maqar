@@ -133,9 +133,9 @@ export function TaskTreeControlDialog({
             {loading
               ? tx("Loading…")
               : cancel
-                ? `${tasks} will be cancelled.`
+                ? tx("{{tasks}} will be cancelled.", { tasks })
                 : mode === "restore"
-                  ? `${tasks} will be restored.`
+                  ? tx("{{tasks}} will be restored.", { tasks })
                   : tx("The pause will be removed from {{tasks}}.", { tasks })}
           </DialogDescription>
         </DialogHeader>
@@ -162,7 +162,7 @@ export function TaskTreeControlDialog({
               disabled={pending || loading || affectedAgentCount === 0}
               onChange={(event) => onWakeAgentsChange(event.target.checked)}
             />
-            Wake affected agents ({affectedAgentCount})
+            {tx("Wake affected agents (")}{affectedAgentCount})
           </label>
         ) : null}
         {!loading ? warnings.map((warning) => (

@@ -73,21 +73,21 @@ interface SourceBadgeSpec {
 
 // Source labels and icons distinguish access reasons; colors use semantic tokens.
 const SOURCE_BADGES: Record<IssueAccessGrantSource, SourceBadgeSpec> = {
-  owner: { label: "task owner", icon: Lock, className: "border-border bg-muted text-muted-foreground" },
+  owner: { label: uiText("task owner"), icon: Lock, className: "border-border bg-muted text-muted-foreground" },
   explicit: {
-    label: "shared directly",
+    label: uiText("shared directly"),
     icon: UserPlus,
     className:
       "border-primary/30 bg-primary/10 text-primary",
   },
   assignment: {
-    label: "via assignment",
+    label: uiText("via assignment"),
     icon: Check,
     className:
       "border-border bg-secondary text-secondary-foreground",
   },
   project: {
-    label: "via project",
+    label: uiText("via project"),
     icon: Folder,
     className:
       "border-border bg-accent text-accent-foreground",
@@ -412,7 +412,7 @@ export function IssueShareSheet({
                   onClick={() => setView("add")}
                   disabled={isLoading}
                 >
-                  <UserPlus className="h-3.5 w-3.5" aria-hidden="true" /> Add someone
+                  <UserPlus className="h-3.5 w-3.5" aria-hidden="true" /> {tx("Add someone")}
                 </Button>
               </div>
             ) : null}
@@ -442,9 +442,7 @@ export function IssueShareSheet({
               >
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>
-                  <span className="font-semibold">{tx("Shared agent.")}</span> {selectedSharedAgentName}'s
-                  memory &amp; workspace may carry residual private context from this task into its
-                  later runs for other people. Grant only if that's acceptable.
+                  <span className="font-semibold">{tx("Shared agent.")}</span> {selectedSharedAgentName}{tx("'s memory & workspace may carry residual private context from this task into its later runs for other people. Grant only if that's acceptable.")}
                 </span>
               </div>
             ) : null}
@@ -461,7 +459,7 @@ export function IssueShareSheet({
                 {tx("Back")}
               </Button>
               <Button size="sm" onClick={submitAdd} disabled={!addSelection || addMutation.isPending}>
-                {addMutation.isPending ? tx("Adding…") : "Add"}
+                {addMutation.isPending ? tx("Adding…") : tx("Add")}
               </Button>
             </div>
           </div>
@@ -476,14 +474,9 @@ export function IssueShareSheet({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              Remove {revokeTarget?.subjectDisplayName ?? "this subject"}'s saved grant?
-            </AlertDialogTitle>
+            <AlertDialogTitle>{tx("Remove {{subjectDisplayName}}'s saved grant?", { subjectDisplayName: revokeTarget?.subjectDisplayName ?? "this subject" })}</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes this grant and the access it supplies to this task's descendants.
-              Ownership, current assignment, project membership, inherited access, or another grant
-              can still provide access. Revoking access does <span className="font-semibold">not</span> erase
-              content already seen or retained in an agent's memory.
+              {tx("This removes this grant and the access it supplies to this task's descendants. Ownership, current assignment, project membership, inherited access, or another grant can still provide access. Revoking access does")} <span className="font-semibold">not</span> {tx("erase content already seen or retained in an agent's memory.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

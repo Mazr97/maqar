@@ -191,9 +191,7 @@ function SortableQueuedMessage({
 
       {autoSteerSecondsLeft !== null ? (
         <span className="flex shrink-0 items-center gap-1" data-testid={`task-chat-queued-auto-steer-${entry.comment.id}`}>
-          <span className="px-1 text-xs text-muted-foreground tabular-nums">
-            Sending in {autoSteerSecondsLeft}s
-          </span>
+          <span className="px-1 text-xs text-muted-foreground tabular-nums">{tx("Sending in {{autoSteerSecondsLeft}}s", { autoSteerSecondsLeft })}</span>
           <button
             type="button"
             onClick={onEdit}
@@ -246,7 +244,7 @@ function SortableQueuedMessage({
           ) : (
             <CornerDownRight className="h-3.5 w-3.5" aria-hidden />
           )}
-          Steer
+          {tx("Steer")}
         </button>
       ))}
 

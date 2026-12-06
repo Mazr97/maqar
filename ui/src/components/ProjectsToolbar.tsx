@@ -31,7 +31,7 @@ export function ProjectsToolbar({ query, onQueryChange, sortField, sortDir, onSo
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" title={tx("Sort")}>
           <ArrowUpDown className="h-3.5 w-3.5 sm:h-3 sm:w-3 sm:mr-1" />
-          <span>Sort: {sortLabel}</span>
+          <span>{tx("Sort: {{sortLabel}}", { sortLabel })}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-44 p-0">
@@ -55,7 +55,7 @@ export function ProjectsToolbar({ query, onQueryChange, sortField, sortDir, onSo
               {sortField === option.field ? (
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
                   <Check className="h-3 w-3" />
-                  {sortDir === "asc" ? "Asc" : tx("Desc")}
+                  {sortDir === "asc" ? tx("Asc") : tx("Desc")}
                 </span>
               ) : null}
             </button>

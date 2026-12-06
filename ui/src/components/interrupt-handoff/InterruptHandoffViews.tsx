@@ -208,8 +208,7 @@ export function ComposerMentionCoach({
     >
       <Info className="h-3.5 w-3.5 shrink-0" aria-hidden />
       <span className="min-w-0 flex-1">
-        Did you mean <span className="font-medium">@{candidate.matchedText}</span>? Plain text won't
-        notify or assign an agent.
+        {tx("Did you mean")} <span className="font-medium">@{candidate.matchedText}</span>{tx("? Plain text won't notify or assign an agent.")}
       </span>
       <button
         type="button"
@@ -330,8 +329,7 @@ export function PauseAffectsSummaryView({
       </div>
       {summary.nothingLive ? (
         <p role="status" className="text-xs text-muted-foreground" data-testid="pause-nothing-live">
-          Nothing live to pause — no agent run is in flight or queued. This records a hold so new work
-          won't start until you resume.
+          {tx("Nothing live to pause — no agent run is in flight or queued. This records a hold so new work won't start until you resume.")}
         </p>
       ) : null}
       {visibleBuckets.length > 0 ? (

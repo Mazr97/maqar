@@ -62,11 +62,11 @@ export function SlackIdentityStep({ endpointId, command, testStartedAt, onConnec
         <code className="text-sm">{connectCommand}</code>
         <Button variant="ghost" size="sm" onClick={() => {
           void copyTextToClipboard(connectCommand).then(() => { setCopied(true); setCopyError(false); }, () => setCopyError(true));
-        }}><Copy className="size-4" />{copied ? "Copied" : "Copy command"}</Button>
+        }}><Copy className="size-4" />{copied ? tx("Copied") : tx("Copy command")}</Button>
       </div>
       {copyError && <p role="alert" className="text-sm text-destructive">{tx("Couldn't copy the command. Select and copy it above.")}</p>}
       <p className="text-sm">
-        <a href="https://app.slack.com/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{tx("Open Slack")}{" "}<ExternalLink className="inline size-3" /></a>, send the command in your workspace, then return here.
+        <a href="https://app.slack.com/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{tx("Open Slack")}{" "}<ExternalLink className="inline size-3" /></a>{tx(", send the command in your workspace, then return here.")}
       </p>
       {identitiesView.kind === "error" ? (
         <p role="alert" className="text-sm text-destructive">{tx("Couldn't check for your Slack account. We'll keep trying.")}</p>
@@ -76,7 +76,7 @@ export function SlackIdentityStep({ endpointId, command, testStartedAt, onConnec
         <div className={`space-y-3 rounded-lg border p-4 ${linkedToMe
           ? "border-(--status-task-done)/30 bg-(--status-task-done)/10"
           : "border-(--status-task-todo)/30 bg-(--status-task-todo)/10"}`}>
-          <p className="text-sm">{tx("Choose your Slack account below to link it to")}{" "}<strong>{userLabel ?? "your Paperclip account"}</strong>. Only confirm an account that belongs to you. Future messages will use your Paperclip permissions.</p>
+          <p className="text-sm">{tx("Choose your Slack account below to link it to")}{" "}<strong>{userLabel ?? tx("your Paperclip account")}</strong>{tx(". Only confirm an account that belongs to you. Future messages will use your Paperclip permissions.")}</p>
           {candidates.map((identity) => {
             const mine = identity.status === "linked" && identity.paperclipUserId === userId;
             return (
@@ -86,9 +86,9 @@ export function SlackIdentityStep({ endpointId, command, testStartedAt, onConnec
                   <p className="text-xs text-muted-foreground">{identity.externalDetail}</p>
                 </div>
                 {mine ? <p role="status" className="flex items-center gap-2 text-sm"><CheckCircle2 className="size-4 text-(--status-task-done)" />{tx("Linked to you")}</p>
-                  : identity.status === "linked" ? <p className="text-sm text-muted-foreground">Linked to {identity.paperclipUserLabel ?? "another Paperclip account"}</p>
+                  : identity.status === "linked" ? <p className="text-sm text-muted-foreground">{tx("Linked to {{paperclipUserLabel}}", { paperclipUserLabel: identity.paperclipUserLabel ?? "another Paperclip account" })}</p>
                   : <Button variant="outline" disabled={!userId || link.isPending} onClick={() => link.mutate(identity.principalId)} aria-label={tx("Link {{externalLabel}} to my Paperclip account", { externalLabel: identity.externalLabel })}>
-                    {link.isPending && link.variables === identity.principalId && <Loader2 className="size-4 animate-spin" />}This is my Slack account
+                    {link.isPending && link.variables === identity.principalId && <Loader2 className="size-4 animate-spin" />}{tx("This is my Slack account")}
                   </Button>}
               </div>
             );

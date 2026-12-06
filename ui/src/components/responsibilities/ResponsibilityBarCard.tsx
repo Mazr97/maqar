@@ -106,7 +106,7 @@ export function RecordReading({ responsibility }: { responsibility: Responsibili
     });
   };
   const failed = update.error ? (
-    <p role="alert" className="text-xs text-destructive">Couldn’t record it. {describeError(update.error).body}</p>
+    <p role="alert" className="text-xs text-destructive">{tx("Couldn’t record it. {{body}}", { body: describeError(update.error).body })}</p>
   ) : null;
   if (responsibility.metricKind === "yes_no") {
     return (
@@ -130,7 +130,7 @@ export function RecordReading({ responsibility }: { responsibility: Responsibili
   return (
     <form className="flex flex-col gap-1.5" onSubmit={submit} aria-label={tx("Record a new reading")}>
       <label htmlFor={inputId} className="text-xs text-muted-foreground">
-        New reading{unit ? ` (${unit})` : ""}
+        {tx("New reading")}{unit ? ` (${unit})` : ""}
       </label>
       <div className="flex items-center gap-2">
         <Input
@@ -197,11 +197,11 @@ export function EditBarDialog({
         <form className="flex flex-col gap-5" onSubmit={submit} noValidate>
           <DialogHeader>
             <DialogTitle>{responsibility.standard?.trim() ? tx("Edit the bar") : tx("Set the bar")}</DialogTitle>
-            <DialogDescription>How is success measured for {responsibility.title}? The status follows from the reading, by the kind of measure you choose.</DialogDescription>
+            <DialogDescription>{tx("How is success measured for {{title}}? The status follows from the reading, by the kind of measure you choose.", { title: responsibility.title })}</DialogDescription>
           </DialogHeader>
           <ResponsibilityBarFields draft={draft} onChange={setDraft} missing={missing} invalid={invalid} problems={problems} />
           {update.error ? (
-            <p role="alert" className="text-sm text-destructive">Couldn’t save the bar. {describeError(update.error).body}</p>
+            <p role="alert" className="text-sm text-destructive">{tx("Couldn’t save the bar. {{body}}", { body: describeError(update.error).body })}</p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>{tx("Cancel")}</Button>
@@ -280,7 +280,7 @@ function BarConversationNotice({
   return (
     <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground" data-testid="bar-conversation-open">
       <MessageSquare aria-hidden className="h-4 w-4 shrink-0" />
-      <span>You are talking the bar through with {agentName ?? "an agent"}.</span>
+      <span>{tx("You are talking the bar through with {{agentName}}.", { agentName: agentName ?? "an agent" })}</span>
       <Link
         to={`/issues/${state.conversation.identifier ?? state.conversation.issueId}`}
         className="font-medium text-foreground underline-offset-4 hover:underline"
@@ -302,9 +302,9 @@ function StatusOverride({ responsibility }: { responsibility: ResponsibilityDeta
       {rollup.healthOverridden ? (
         <>
           <p className="text-xs text-muted-foreground">
-            Set by hand.
+            {tx("Set by hand.")}
             {rollup.computedHealth !== rollup.health
-              ? ` From the number alone it is ${RESPONSIBILITY_HEALTH_LABEL[rollup.computedHealth].toLowerCase()}.`
+              ? tx("From the number alone it is {{lowerCase}}.", { lowerCase: RESPONSIBILITY_HEALTH_LABEL[rollup.computedHealth].toLowerCase() })
               : ""}
           </p>
           <InlineEditor
@@ -338,7 +338,7 @@ function StatusOverride({ responsibility }: { responsibility: ResponsibilityDeta
         </DropdownMenuContent>
       </DropdownMenu>
       {update.error ? (
-        <p role="alert" className="text-xs text-destructive">Couldn’t change the status. {describeError(update.error).body}</p>
+        <p role="alert" className="text-xs text-destructive">{tx("Couldn’t change the status. {{body}}", { body: describeError(update.error).body })}</p>
       ) : null}
     </div>
   );
@@ -410,9 +410,7 @@ export function ResponsibilityBarCard({
         ) : null}
       </div>
       {conversation.start.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          Couldn’t start the conversation. {describeError(conversation.start.error).body} You can still edit the bar by hand.
-        </p>
+        <p role="alert" className="text-sm text-destructive">{tx("Couldn’t start the conversation. {{body}} You can still edit the bar by hand.", { body: describeError(conversation.start.error).body })}</p>
       ) : null}
       {conversation.loadError ? (
         <QueryErrorState error={conversation.loadError} size="inline" action="load the bar conversation"

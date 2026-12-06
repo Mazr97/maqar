@@ -12,6 +12,6 @@ export function SkillBinaryFile({ file }: { file: CompanySkillFileDetail }) {
   }, [file.content]);
   return <div className="flex flex-col items-start gap-3 py-6">
     <p className="text-sm text-muted-foreground">{tx("This asset is stored in its original binary format.")}</p>
-    <Button asChild variant="outline" className="max-w-full"><a href={url} download={file.path.split('/').at(-1)} title={`Download ${file.path.split('/').at(-1)}`}><span className="truncate">Download {file.path.split('/').at(-1)}</span></a></Button>
+    <Button asChild variant="outline" className="max-w-full"><a href={url} download={file.path.split('/').at(-1)} title={tx("Download {{at}}", { at: file.path.split('/').at(-1) })}><span className="truncate">{tx("Download {{at}}", { at: file.path.split('/').at(-1) })}</span></a></Button>
   </div>;
 }

@@ -74,10 +74,8 @@ export function StageSecretsPanel({
           <KeyRound className="h-3.5 w-3.5 mt-0.5 shrink-0" />
         )}
         <p>
-          These env vars are injected when{" "}
-          <span className="font-medium text-foreground">{displayName}</span> runs this step. They override
-          matching project and agent env on collisions. <span className="font-mono">{tx("PAPERCLIP_*")}</span> names
-          are reserved.
+          {tx("These env vars are injected when")}{" "}
+          <span className="font-medium text-foreground">{displayName}</span> {tx("runs this step. They override matching project and agent env on collisions.")} <span className="font-mono">{tx("PAPERCLIP_*")}</span> {tx("names are reserved.")}
         </p>
       </div>
 

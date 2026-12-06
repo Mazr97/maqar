@@ -1020,8 +1020,7 @@ function Setup({
           !envs.isPending &&
           !environmentId && (
             <p role="alert" className="text-sm text-destructive">
-              No managed environment is available. Configure an environment
-              before continuing.
+              {tx("No managed environment is available. Configure an environment before continuing.")}
             </p>
           )}
         <div className="flex flex-col gap-8 md:flex-row">
@@ -1353,7 +1352,7 @@ function Setup({
                                       rel="noopener noreferrer"
                                       className="shrink-0 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
                                     >
-                                      get api key
+                                      {tx("get api key")}
                                     </a>
                                   )}
                                 </div>
@@ -1390,10 +1389,9 @@ function Setup({
                               </div>
                             )}
                             <p className="text-xs text-muted-foreground sm:col-span-2">
-                              New keys are saved as organization secrets when
-                              you finish setup.
-                              {isKimi && " Use a Kimi Code API key for this runner."}
-                              {multiProvider && ` Use a ${provider}/model ID.`}
+                              {tx("New keys are saved as organization secrets when you finish setup.")}
+                              {isKimi && tx("Use a Kimi Code API key for this runner.")}
+                              {multiProvider && tx("Use a {{provider}}/model ID.", { provider })}
                             </p>
                           </div>
                         )}
@@ -1498,9 +1496,7 @@ function Setup({
                               void changeEnvironment(event.target.value);
                             }}
                           >
-                            <option value="">
-                              Default: {environmentLabel}
-                            </option>
+                            <option value="">{tx("Default: {{environmentLabel}}", { environmentLabel })}</option>
                             {(envs.data ?? [])
                               .filter((env) => env.status === "active" && (!managedOnly || env.driver !== "local"))
                               .map((env) => (

@@ -128,7 +128,7 @@ export function AgentObservabilitySettingsView(props: AgentObservabilitySettings
             {headers.length === 0 && <p className="text-sm text-muted-foreground">{tx("No authentication headers.")}</p>}
             {headers.map(row => <div key={row.id} className="flex flex-wrap items-center gap-2">
               <Input className="min-w-0 flex-1" aria-label={tx("Header name")} value={row.name} onChange={event => setHeaders(rows => rows.map(item => item.id === row.id ? { ...item, name: event.target.value } : item))} autoComplete="off" />
-              <Input className="min-w-0 flex-1" aria-label={`Value for ${row.name || "header"}`} type="password" value={row.value} placeholder={row.originalName && !requireFreshHeaders ? "Keep saved value" : "Header value"}
+              <Input className="min-w-0 flex-1" aria-label={uiText("Value for {{name}}", { name: row.name || uiText("header") })} type="password" value={row.value} placeholder={row.originalName && !requireFreshHeaders ? tx("Keep saved value") : tx("Header value")}
                 onChange={event => setHeaders(rows => rows.map(item => item.id === row.id ? { ...item, value: event.target.value } : item))} autoComplete="new-password" />
               <Button type="button" size="sm" variant="ghost" aria-label={tx("Remove {{name}}", { name: row.name || "header" })} onClick={() => setHeaders(rows => rows.filter(item => item.id !== row.id))}>{tx("Remove")}</Button>
             </div>)}
@@ -142,11 +142,11 @@ export function AgentObservabilitySettingsView(props: AgentObservabilitySettings
           </div>
         </details>
       </fieldset>
-      {(validation || error || hasConflict) && <p role="alert" className="text-sm text-destructive">{validation || error || "Another administrator changed these settings. Reload the saved settings to continue."}</p>}
+      {(validation || error || hasConflict) && <p role="alert" className="text-sm text-destructive">{validation || error || tx("Another administrator changed these settings. Reload the saved settings to continue.")}</p>}
       {hasConflict && <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => { reset(); onReload?.(); }}>{tx("Reload saved settings")}</Button>}
       {!dirty && receipt && <div role="status" className="space-y-1 text-sm">
-        <p className="font-medium">{receipt.status === "accepted" ? "Test payload accepted" : receipt.status === "partial" ? "Some test records were rejected" : "Test payload failed"}</p>
-        <p className="text-xs text-muted-foreground">{new Date(receipt.finishedAt).toLocaleString()} · Sent from the Paperclip server.</p>
+        <p className="font-medium">{receipt.status === "accepted" ? tx("Test payload accepted") : receipt.status === "partial" ? tx("Some test records were rejected") : tx("Test payload failed")}</p>
+        <p className="text-xs text-muted-foreground">{tx("{{localeString}} · Sent from the Paperclip server.", { localeString: new Date(receipt.finishedAt).toLocaleString() })}</p>
         {(["logs", "traces"] as const).map(signal => receipt.signals[signal].message && <p key={signal}>{signal === "logs" ? tx("Logs") : tx("Traces")}: {receipt.signals[signal].message}</p>)}
       </div>}
       <div className="flex items-center justify-between gap-3">

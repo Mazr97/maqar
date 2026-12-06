@@ -226,8 +226,7 @@ export function TaskBrowserPanel({
                     {tx("The live view did not load")}
                   </p>
                   <p className="max-w-sm text-sm text-muted-foreground">
-                    Reconnect the view or open this task in another browser. The
-                    remote browser is still running.
+                    {tx("Reconnect the view or open this task in another browser. The remote browser is still running.")}
                   </p>
                   <Button
                     variant="outline"
@@ -291,8 +290,7 @@ export function TaskBrowserPanel({
       )}
       {viewable && presenceError && (
         <p role="alert" className="px-3 py-2 text-xs text-destructive">
-          Could not keep this browser open. Check your connection before the
-          timer runs out.
+          {tx("Could not keep this browser open. Check your connection before the timer runs out.")}
         </p>
       )}
       {viewable && viewport.error && (

@@ -108,7 +108,7 @@ export function MetricGlance({
         </span>
         <span className={cn("text-muted-foreground", hero ? "text-sm" : "text-xs")}>{reading.targetLabel}</span>
       </p>
-      <MetricMeter reading={reading} health={health} label={`${metric.name}, toward its bar`} />
+      <MetricMeter reading={reading} health={health} label={tx("{{name}}, toward its bar", { name: metric.name })} />
       <p className={cn("flex min-w-0 flex-wrap items-center gap-x-2 text-muted-foreground", hero ? "text-sm" : "text-xs")}>
         <span className={cn(!hero && "truncate")}>{metric.name}</span>
         {metric.stale && metric.updatedAt ? <StaleFlag label={describeStale(metric.updatedAt, now)} /> : null}

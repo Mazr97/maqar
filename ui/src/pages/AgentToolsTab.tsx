@@ -81,9 +81,7 @@ function GitHubIdentitySection({
                 <p className="mt-0.5 text-sm font-medium text-foreground">
                   {dedicatedLogin ? `@${dedicatedLogin}` : tx("Dedicated GitHub account")}
                 </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  Used only by {agentName}. This dedicated connection takes precedence over the responsible person&apos;s GitHub.
-                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{tx("Used only by {{agentName}}. This dedicated connection takes precedence over the responsible person's GitHub.", { agentName })}</p>
               </>
             ) : (
               <>
@@ -93,7 +91,7 @@ function GitHubIdentitySection({
                 </p>
                 {personalIdentity ? (
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Your account is connected{personalLogin ? ` as @${personalLogin}` : ""}.
+                    {tx("Your account is connected")}{personalLogin ? ` as @${personalLogin}` : ""}.
                   </p>
                 ) : null}
               </>
@@ -205,9 +203,7 @@ function InstalledAppsSection({
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-3 py-2.5">
         <div>
           <h3 className="text-sm font-semibold text-foreground">{tx("Installed apps")}</h3>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Installed apps load tools into {agentName}'s context on every run. Permitted-only apps do not add context cost.
-          </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{tx("Installed apps load tools into {{agentName}}'s context on every run. Permitted-only apps do not add context cost.", { agentName })}</p>
         </div>
         <InstallSaveStatusChip pending={saving} unsaved={unsaved} error={error} />
       </div>
@@ -242,7 +238,7 @@ function InstalledAppsSection({
                       <span className="flex flex-wrap items-center gap-2">
                         <span className={cn("truncate text-sm font-medium text-foreground", ANALYTICS_MASK_CLASS)}>{connection.name}</span>
                         <InstallBadge installed={checked} installedForAll={installedForAll} permitted={permitted} />
-                        {rowPending ? <span className="text-xs text-muted-foreground">Saving...</span> : null}
+                        {rowPending ? <span className="text-xs text-muted-foreground">{tx("Saving...")}</span> : null}
                       </span>
                       <span className="mt-0.5 block text-xs text-muted-foreground">
                         {installedForAll
@@ -314,7 +310,7 @@ function InstallSaveStatusChip({
   error: boolean;
 }) {
   const tx = useUiText();
-  if (pending) return <span className="text-xs text-muted-foreground">Saving...</span>;
+  if (pending) return <span className="text-xs text-muted-foreground">{tx("Saving...")}</span>;
   if (error) return <span className="text-xs text-destructive">{tx("Could not save")}</span>;
   if (unsaved) return <span className="text-xs text-muted-foreground">{tx("Unsaved changes")}</span>;
   return <span className="text-xs text-muted-foreground">{tx("Saved")}</span>;
@@ -573,11 +569,9 @@ export function AgentToolsTab({ agent, companyId }: { agent: AgentDetailRecord; 
         title={tx("Effective access")}
         body={
           <>
-            This is exactly the tool set Paperclip will accept for{" "}
-            <span className="font-medium">{agent.name}</span>. Profile and policy edits are
-            reflected within ~5 seconds. The agent's prompt can narrow this list but{" "}
-            <span className="font-medium">cannot expand it</span> — everything else is blocked by
-            default.
+            {tx("This is exactly the tool set Paperclip will accept for")}{" "}
+            <span className="font-medium">{agent.name}</span>{tx(". Profile and policy edits are reflected within ~5 seconds. The agent's prompt can narrow this list but")}{" "}
+            <span className="font-medium">{tx("cannot expand it")}</span> {tx("— everything else is blocked by default.")}
           </>
         }
       />
@@ -778,7 +772,7 @@ export function AgentToolsTab({ agent, companyId }: { agent: AgentDetailRecord; 
                   </div>
                   {deniedTools.length > DENIED_TOOLS_DISPLAY_LIMIT ? (
                     <p className="text-(length:--text-micro) text-muted-foreground">
-                      +{deniedTools.length - DENIED_TOOLS_DISPLAY_LIMIT} more
+                      +{deniedTools.length - DENIED_TOOLS_DISPLAY_LIMIT} {tx("more")}
                     </p>
                   ) : null}
                 </>

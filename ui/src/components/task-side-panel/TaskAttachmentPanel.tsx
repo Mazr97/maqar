@@ -41,7 +41,7 @@ export function TextAttachmentPreview({ title, text, markdown, html = false, csv
         <h2 className="min-w-0 flex-1 truncate text-sm font-medium" title={title}>{title}</h2>
         {markdown || html || csv ? <FilePreviewModeToggle mode={mode} onChange={setMode} label={html ? tx("HTML view") : csv ? tx("CSV view") : tx("Markdown view")} /> : null}
         <Button asChild variant="ghost" size="icon-sm">
-          <a href={downloadUrl} download aria-label={`Download ${title}`} title={`Download ${title}`}><Download aria-hidden /></a>
+          <a href={downloadUrl} download aria-label={tx("Download {{title}}", { title })} title={tx("Download {{title}}", { title })}><Download aria-hidden /></a>
         </Button>
       </header>
       <div className={cn(renderHtml || renderCsv ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "min-h-0 min-w-0 flex-1 overflow-auto p-4", ANALYTICS_MASK_CLASS)}>
@@ -50,7 +50,7 @@ export function TextAttachmentPreview({ title, text, markdown, html = false, csv
           : renderHtml ? <HtmlArtifactPreview html={text} title={title} />
           : markdown && mode === "rendered" ? <MarkdownBody mediaMode="reference">{text}</MarkdownBody>
           : patch ? <pre className={cn("paperclip-patch-source m-0 min-w-0 whitespace-pre-wrap wrap-anywhere font-mono text-sm", ANALYTICS_MASK_CLASS)} aria-label={`${title} patch`}><code><PatchLines text={text} /></code></pre>
-          : <pre className={cn("whitespace-pre-wrap wrap-anywhere font-mono text-sm", ANALYTICS_MASK_CLASS)} aria-label={`${title} raw text`}>{text}</pre>}
+          : <pre className={cn("whitespace-pre-wrap wrap-anywhere font-mono text-sm", ANALYTICS_MASK_CLASS)} aria-label={tx("{{title}} raw text", { title })}>{text}</pre>}
       </div>
     </div>
   );
@@ -92,7 +92,7 @@ export function TaskAttachmentPanel({ issueId, attachmentId }: { issueId: string
   if (!eligible || contentView.kind === "error") {
     return (
       <div className="space-y-3 p-4" role="alert">
-        <p className="text-sm">{contentView.kind === "error" ? "Could not preview this file. Retry or download it." : "This file is too large or is not supported for text preview. Download it instead."}</p>
+        <p className="text-sm">{contentView.kind === "error" ? tx("Could not preview this file. Retry or download it.") : tx("This file is too large or is not supported for text preview. Download it instead.")}</p>
         {eligible ? <Button onClick={() => void content.refetch()}>{tx("Retry")}</Button> : null}
         <Button asChild variant="outline"><a href={downloadUrl} download>{tx("Download file")}</a></Button>
       </div>

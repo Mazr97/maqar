@@ -90,7 +90,7 @@ export function QuickAddResponsibilityDialog({
               rows={2}
               value={text}
               maxLength={200}
-              placeholder="e.g. Every customer question gets an answer within a day."
+              placeholder={tx("e.g. Every customer question gets an answer within a day.")}
               onChange={(event) => setText(event.target.value)}
               onKeyDown={onKeyDown}
             />
@@ -107,9 +107,7 @@ export function QuickAddResponsibilityDialog({
             </label>
           ) : null}
           {create.error ? (
-            <p role="alert" className="text-sm text-destructive">
-              Couldn’t add the responsibility. {describeError(create.error).body}
-            </p>
+            <p role="alert" className="text-sm text-destructive">{tx("Couldn’t add the responsibility. {{body}}", { body: describeError(create.error).body })}</p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>

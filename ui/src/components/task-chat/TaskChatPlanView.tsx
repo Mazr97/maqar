@@ -27,10 +27,8 @@ export function TaskChatPlanView({ plan }: { plan: TaskChatPlan }) {
     <div className="flex flex-col gap-2 py-2">
       <div className="flex items-center gap-2 px-1 text-xs text-muted-foreground">
         <span className="font-medium text-foreground">{tx("Plan")}</span>
-        <span>· rev {plan.revision}</span>
-        <span className="ml-auto">
-          {done}/{plan.entries.length} done
-        </span>
+        <span>{tx("· rev {{revision}}", { revision: plan.revision })}</span>
+        <span className="ml-auto">{tx("{{done}}/{{length}} done", { done, length: plan.entries.length })}</span>
       </div>
       <ul className="flex flex-col gap-1">
         {plan.entries.map((entry, i) => {

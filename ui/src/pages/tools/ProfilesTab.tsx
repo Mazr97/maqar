@@ -508,9 +508,7 @@ export function EffectiveAgentPanel({ companyId, agentOptions }: { companyId: st
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-foreground">{tx("Can use")}</h3>
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {(effective.data?.allowedToolNames ?? []).length} tools
-              </span>
+              <span className="text-xs text-muted-foreground tabular-nums">{tx("{{length}} tools", { length: (effective.data?.allowedToolNames ?? []).length })}</span>
             </div>
             {(effective.data?.allowedToolNames ?? []).length === 0 ? (
               <div className="rounded-lg border border-dashed border-border px-4 py-5 text-sm text-muted-foreground">
@@ -555,12 +553,12 @@ function SourceBadge({ source }: { source: AllowSource }) {
     return <Badge variant="secondary">explicit</Badge>;
   }
   if (source.kind === "default") {
-    return <Badge variant="outline">default allow</Badge>;
+    return <Badge variant="outline">{uiText("default allow")}</Badge>;
   }
   return (
     <Badge variant="outline" className="gap-1 border-amber-500/50 text-amber-700 dark:text-amber-400">
       <AlertTriangle className="h-3 w-3" />
-      <span className="font-mono text-(length:--text-micro)">pattern {source.label}</span>
+      <span className="font-mono text-(length:--text-micro)">{uiText("pattern {{label}}", { label: source.label })}</span>
     </Badge>
   );
 }
@@ -576,10 +574,10 @@ function AllowList({ rows, catalogLoading }: { rows: AllowListRow[]; catalogLoad
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-sm font-semibold text-foreground">{tx("Allow list")}</h4>
         <p className="text-xs text-muted-foreground">
-          {rows.length} tool{rows.length === 1 ? "" : "s"}
-          {explicitCount > 0 ? ` · ${explicitCount} explicit` : ""}
-          {patternCount > 0 ? ` · ${patternCount} via pattern` : ""}
-          {defaultCount > 0 ? ` · ${defaultCount} via default` : ""}
+          {rows.length} {tx("tool")}{rows.length === 1 ? "" : "s"}
+          {explicitCount > 0 ? tx("· {{explicitCount}} explicit", { explicitCount }) : ""}
+          {patternCount > 0 ? tx("· {{patternCount}} via pattern", { patternCount }) : ""}
+          {defaultCount > 0 ? tx("· {{defaultCount}} via default", { defaultCount }) : ""}
         </p>
       </div>
       {rows.length === 0 ? (
@@ -637,8 +635,7 @@ function AllowList({ rows, catalogLoading }: { rows: AllowListRow[]; catalogLoad
       {patternCount > 0 ? (
         <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
           <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-amber-500" />
-          Tools marked <span className="font-medium">pattern</span> were pulled in by a wildcard, application,
-          connection, or risk selector rather than named explicitly — review them when the catalog changes.
+          {tx("Tools marked")} <span className="font-medium">pattern</span> {tx("were pulled in by a wildcard, application, connection, or risk selector rather than named explicitly — review them when the catalog changes.")}
         </p>
       ) : null}
     </div>
@@ -982,9 +979,7 @@ export function ProfilesTab({ companyId }: { companyId: string }) {
                             </Badge>
                           ) : null}
                         </span>
-                        <span className="text-xs text-muted-foreground">
-                          {toolCount} tool{toolCount === 1 ? "" : "s"} · {bindingsSubtitle(profile.bindings)}
-                        </span>
+                        <span className="text-xs text-muted-foreground">{(toolCount === 1) ? tx("{{toolCount}} tool · {{bindingsSubtitle}}", { toolCount, bindingsSubtitle: bindingsSubtitle(profile.bindings) }) : tx("{{toolCount}} tools · {{bindingsSubtitle}}", { toolCount, bindingsSubtitle: bindingsSubtitle(profile.bindings) })}</span>
                       </button>
                     </li>
                   );
@@ -1121,7 +1116,7 @@ export function ProfilesTab({ companyId }: { companyId: string }) {
               {tx("Cancel")}
             </Button>
             <Button disabled={!name.trim() || createProfile.isPending || updateProfile.isPending} onClick={saveProfile}>
-              {editProfile ? tx("Save") : createProfile.isPending ? "Creating..." : tx("Create")}
+              {editProfile ? tx("Save") : createProfile.isPending ? tx("Creating...") : tx("Create")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1289,15 +1284,13 @@ function ProfileDetail({
               <span className="font-medium text-foreground">{profile.name}</span>
               <Badge variant="outline">{profile.profileKey}</Badge>
               <Badge variant={statusVariant(profile.status)}>{profile.status}</Badge>
-              <Badge variant={profile.defaultAction === "allow" ? "secondary" : "outline"}>
-                default {profile.defaultAction}
-              </Badge>
+              <Badge variant={profile.defaultAction === "allow" ? "secondary" : "outline"}>{tx("default {{defaultAction}}", { defaultAction: profile.defaultAction })}</Badge>
             </div>
             {profile.description ? (
               <p className="mt-1 text-sm text-muted-foreground">{profile.description}</p>
             ) : null}
             <p className="mt-1 text-xs text-muted-foreground">
-              updated <RelativeTime value={profile.updatedAt} />
+              {tx("updated")} <RelativeTime value={profile.updatedAt} />
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-1.5">
@@ -1345,14 +1338,14 @@ function ProfileDetail({
           <h4 className="text-sm font-semibold text-foreground">{tx("Effective scope")}</h4>
           <div className="flex flex-wrap gap-2 text-xs">
             <span className="rounded-md border border-border px-2 py-1 text-muted-foreground">
-              Default <span className="font-medium text-foreground">{profile.defaultAction}</span>
+              {tx("Default")} <span className="font-medium text-foreground">{profile.defaultAction}</span>
             </span>
             <span className="rounded-md border border-border px-2 py-1 text-muted-foreground">
-              <span className="font-medium text-foreground">{rows.length}</span> tools allowed
+              <span className="font-medium text-foreground">{rows.length}</span> {tx("tools allowed")}
             </span>
             <span className="rounded-md border border-border px-2 py-1 text-muted-foreground">
               <span className="font-medium text-foreground">{includeCount}</span> include /{" "}
-              <span className="font-medium text-foreground">{excludeCount}</span> exclude
+              <span className="font-medium text-foreground">{excludeCount}</span> {tx("exclude")}
             </span>
           </div>
         </div>

@@ -41,7 +41,7 @@ function runDuration(run: HeartbeatRun) {
 }
 
 function readableSource(source: string) {
-  return source.replaceAll("_", " ");
+  return uiText(source.replaceAll("_", " "));
 }
 
 function routineRunTitle(run: RoutineRunSummary) {
@@ -70,7 +70,7 @@ function RoutineScopedRuns({
     return (
       <QueryErrorState
         error={view.error}
-        action="load routine runs"
+        action={tx("load routine runs")}
         onRetry={view.retry}
         retrying={view.isFetching}
       />
@@ -124,7 +124,7 @@ function RoutineScopedRuns({
           );
         })}
       </ul>
-      <p className="text-xs text-muted-foreground">Showing the {RUN_LIMIT} most recent routine runs.</p>
+      <p className="text-xs text-muted-foreground">{tx("Showing the {{n}} most recent routine runs.", { n: RUN_LIMIT })}</p>
     </div>
   );
 }
@@ -219,8 +219,7 @@ export function AuditRuns({
         <div>
           <h2 className="text-lg font-semibold text-foreground">{tx("Runs")}</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Recent agent executions across the organization. Open a run to inspect its transcript,
-            output, and task context.
+            {tx("Recent agent executions across the organization. Open a run to inspect its transcript, output, and task context.")}
           </p>
         </div>
       )}
@@ -272,7 +271,7 @@ export function AuditRuns({
       ) : runsView.kind === "error" ? (
         <QueryErrorState
           error={runsView.error}
-          action="load runs"
+          action={tx("load runs")}
           onRetry={runsView.retry}
           retrying={runsView.isFetching}
         />
@@ -304,7 +303,7 @@ export function AuditRuns({
                       <StatusBadge status={run.status} />
                     </div>
                     <p className="mt-1 truncate text-sm text-muted-foreground">
-                      {summary ?? `${readableSource(run.invocationSource)} run`}
+                      {summary ?? tx("{{source}} run", { source: readableSource(run.invocationSource) })}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground sm:justify-end">
@@ -321,7 +320,7 @@ export function AuditRuns({
         </ul>
       )}
 
-      <p className="text-xs text-muted-foreground">Showing the {RUN_LIMIT} most recent runs.</p>
+      <p className="text-xs text-muted-foreground">{tx("Showing the {{n}} most recent runs.", { n: RUN_LIMIT })}</p>
     </div>
   );
 }

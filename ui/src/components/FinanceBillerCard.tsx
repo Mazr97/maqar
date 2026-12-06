@@ -14,9 +14,7 @@ export function FinanceBillerCard({ row }: FinanceBillerCardProps) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <CardTitle className="text-base">{providerDisplayName(row.biller)}</CardTitle>
-            <CardDescription className="mt-1 text-xs">
-              {row.eventCount} event{row.eventCount === 1 ? "" : "s"} across {row.kindCount} kind{row.kindCount === 1 ? "" : "s"}
-            </CardDescription>
+            <CardDescription className="mt-1 text-xs">{(row.eventCount === 1) ? ((row.kindCount === 1) ? uiText("{{eventCount}} event across {{kindCount}} kind", { eventCount: row.eventCount, kindCount: row.kindCount }) : uiText("{{eventCount}} event across {{kindCount}} kinds", { eventCount: row.eventCount, kindCount: row.kindCount })) : ((row.kindCount === 1) ? uiText("{{eventCount}} events across {{kindCount}} kind", { eventCount: row.eventCount, kindCount: row.kindCount }) : uiText("{{eventCount}} events across {{kindCount}} kinds", { eventCount: row.eventCount, kindCount: row.kindCount }))}</CardDescription>
           </div>
           <div className="text-right">
             <div className="text-lg font-semibold tabular-nums">{formatCents(row.netCents, row.currency)}</div>

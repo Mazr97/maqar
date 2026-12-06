@@ -290,7 +290,7 @@ export function RichWorkProductCard({ workProduct, href, variant = "card" }: Ric
         {expandable && detailsOpen ? (
           <div className="mt-2 flex flex-col gap-1 text-xs text-muted-foreground">
             {workProduct.type !== "branch" ? <p>{tx("No link was provided for this work product.")}</p> : null}
-            <p>{workProduct.provider} · {workProduct.status.replaceAll("_", " ")} · Updated {formatDateTime(workProduct.updatedAt)}</p>
+            <p>{tx("{{provider}} · {{replaceAll}} · Updated {{dateTime}}", { provider: workProduct.provider, replaceAll: workProduct.status.replaceAll("_", " "), dateTime: formatDateTime(workProduct.updatedAt) })}</p>
             {linklessBranch && summary ? (
               <details className="relative z-10 mt-1">
                 <summary className="w-fit cursor-pointer font-medium text-foreground">{tx("Saved description")}</summary>

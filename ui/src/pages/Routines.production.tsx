@@ -670,8 +670,8 @@ export function Routines() {
               {folderSelection === "all" ? <FolderIconHeader label={tx("All routines")} count={sortedRoutines.length} /> : (
                 <div className="flex min-w-0 items-center gap-2 text-sm">
                   <FolderSwatch color={activeFolder?.color} />
-                  <span className="truncate font-medium">{folderSelection === "unfiled" ? "Unfiled" : activeFolder?.name ?? "Folder"}</span>
-                  <span className="text-muted-foreground">{sortedRoutines.length} routine{sortedRoutines.length === 1 ? "" : "s"}</span>
+                  <span className="truncate font-medium">{folderSelection === "unfiled" ? tx("Unfiled") : activeFolder?.name ?? tx("Folder")}</span>
+                  <span className="text-muted-foreground">{(sortedRoutines.length === 1) ? tx("{{length}} routine", { length: sortedRoutines.length }) : tx("{{length}} routines", { length: sortedRoutines.length })}</span>
                 </div>
               )}
             </div>
@@ -851,7 +851,7 @@ function FolderIconHeader({ label, count }: { label: string; count: number }) {
     <div className="flex min-w-0 items-center gap-2 text-sm">
       <Repeat className="h-3.5 w-3.5 text-muted-foreground" />
       <span className="truncate font-medium">{label}</span>
-      <span className="text-muted-foreground">{count} routine{count === 1 ? "" : "s"}</span>
+      <span className="text-muted-foreground">{(count === 1) ? uiText("{{count}} routine", { count }) : uiText("{{count}} routines", { count })}</span>
     </div>
   );
 }

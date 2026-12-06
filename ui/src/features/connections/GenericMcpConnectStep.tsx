@@ -69,7 +69,7 @@ export function genericMcpAuthSummary(input: {
       const count = input.headers.filter((row) => row.name.trim() && row.value.trim()).length;
       return count === 0
         ? uiText("Signs in with custom headers.")
-        : uiText("Signs in with {{n}} custom {{value}}.", { n: count, value: count === 1 ? "header" : "headers" });
+        : count === 1 ? uiText("Signs in with 1 custom header.") : uiText("Signs in with {{n}} custom headers.", { n: count });
     }
     case "oauth":
       return input.oauthClientId.trim()
@@ -292,8 +292,7 @@ export function GenericMcpConnectStep({
       return (
         <div className="space-y-4">
           <p className="text-xs text-muted-foreground">
-            Paperclip sets sign-in up on its own whenever the server allows it. Fill these in only when the
-            server’s docs tell you to register Paperclip yourself first.
+            {tx("Paperclip sets sign-in up on its own whenever the server allows it. Fill these in only when the server’s docs tell you to register Paperclip yourself first.")}
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -340,11 +339,9 @@ export function GenericMcpConnectStep({
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-3 py-2">
             <div className="flex min-w-0 items-center gap-2 text-sm">
               <AppLogo name={matchedEntry.name} logoUrl={matchedEntry.branding.logoUrl} darkLogoUrl={matchedEntry.branding.darkLogoUrl} size={24} />
-              <span className="truncate">Paperclip has a guided setup for {matchedEntry.name}.</span>
+              <span className="truncate">{tx("Paperclip has a guided setup for {{name}}.", { name: matchedEntry.name })}</span>
             </div>
-            <Button type="button" size="sm" variant="outline" onClick={onUseMatchedEntry}>
-              Use {matchedEntry.name}
-            </Button>
+            <Button type="button" size="sm" variant="outline" onClick={onUseMatchedEntry}>{tx("Use {{name}}", { name: matchedEntry.name })}</Button>
           </div>
         ) : null}
 

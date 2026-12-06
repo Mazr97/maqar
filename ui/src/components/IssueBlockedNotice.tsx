@@ -33,7 +33,7 @@ import {
   readRecoveryRetryLineage,
 } from "../lib/recovery-lineage";
 import { StatusGlyph } from "./StatusGlyph";
-import { useUiText } from "../i18n/ui-text";
+import { useUiText, uiText } from "../i18n/ui-text";
 
 function BlockerRecoveryIndicator({
   action,
@@ -99,7 +99,7 @@ function SuccessfulRunRetryNowControl({
         <div className="min-w-0 text-xs leading-5 text-amber-900 dark:text-amber-100">
           {retryNow.data?.outcome === "waiting" && retryNow.data.scheduledRetry?.runId === scheduledRetry.runId
             ? retryNow.data.message
-            : <>Paperclip will ask the assignee to choose the next step {scheduleLabel}. Retry now starts that follow-up immediately.</>}
+            : <>{tx("Paperclip will ask the assignee to choose the next step {{scheduleLabel}}. Retry now starts that follow-up immediately.", { scheduleLabel })}</>}
         </div>
         <Button
           type="button"
@@ -113,7 +113,7 @@ function SuccessfulRunRetryNowControl({
           {retryNow.isPending ? (
             <span className="inline-flex items-center gap-1.5">
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              Retrying...
+              {tx("Retrying...")}
             </span>
           ) : success ? (
             <span className="inline-flex items-center gap-1.5">
@@ -219,8 +219,7 @@ function SuccessfulRunHandoffInFlightNotice({
           <span className="h-2 w-2 animate-pulse rounded-full bg-blue-400" />
         </span>
         <p className="min-w-0 leading-5">
-          A correction run is in progress — the agent is working. This alert returns if the run
-          stops without choosing a next step.
+          {uiText("A correction run is in progress — the agent is working. This alert returns if the run stops without choosing a next step.")}
           {shortRunId ? (
             <>
               {" "}
@@ -228,11 +227,9 @@ function SuccessfulRunHandoffInFlightNotice({
                 <Link
                   to={`/agents/${assigneeAgentId}/runs/${liveRunId}`}
                   className="font-mono underline underline-offset-2 hover:text-foreground"
-                >
-                  run {shortRunId}
-                </Link>
+                >{uiText("run {{shortRunId}}", { shortRunId })}</Link>
               ) : (
-                <span className="font-mono">run {shortRunId}</span>
+                <span className="font-mono">{uiText("run {{shortRunId}}", { shortRunId })}</span>
               )}
             </>
           ) : null}
@@ -296,17 +293,13 @@ function WaitingOnLiveWorkNotice({
         <div className="min-w-0 flex-1 space-y-2">
           <div className="space-y-1">
             <p className="font-medium leading-5">{tx("Waiting on live work")}</p>
-            <p className="leading-5">
-              Queued behind {total} {queuedNoun} being worked in order. This task
-              resumes automatically when the chain is done. Comments still notify the
-              assignee.
-            </p>
+            <p className="leading-5">{tx("Queued behind {{total}} {{queuedNoun}} being worked in order. This task resumes automatically when the chain is done. Comments still notify the assignee.", { total, queuedNoun })}</p>
           </div>
 
           <div className="space-y-1" data-testid="issue-blocked-notice-progress">
             <div className="text-xs font-medium text-blue-800 dark:text-blue-200">
-              {doneCount} of {total} done
-              {runningCount > 0 ? ` · ${runningCount} running` : null}
+              {doneCount} {tx("of")} {total} {tx("done")}
+              {runningCount > 0 ? tx("· {{runningCount}} running", { runningCount }) : null}
             </div>
             <div
               role="progressbar"
@@ -628,8 +621,7 @@ export function IssueBlockedNotice({
             <>
               <p className="font-medium leading-5">{tx("This task still needs a next step.")}</p>
               <p className="leading-5">
-                A run finished successfully, but the task is still open. Paperclip needs someone to choose
-                what happens next.
+                {tx("A run finished successfully, but the task is still open. Paperclip needs someone to choose what happens next.")}
               </p>
               <ul className="list-disc space-y-1 pl-5 text-xs leading-5 text-amber-900 dark:text-amber-100">
                 <li>{tx("Mark it done or cancelled.")}</li>
@@ -642,22 +634,14 @@ export function IssueBlockedNotice({
                   <Link
                     to={`/agents/${successfulRunHandoff.assigneeAgentId}/runs/${successfulRunHandoff.sourceRunId}`}
                     className="rounded-md border border-amber-300/70 bg-background/80 px-2 py-1 font-mono text-amber-950 hover:border-amber-500 hover:bg-amber-100 hover:underline dark:border-amber-500/40 dark:bg-background/40 dark:text-amber-100 dark:hover:bg-amber-500/15"
-                  >
-                    run {successfulRunHandoff.sourceRunId.slice(0, 8)}
-                  </Link>
+                  >{tx("run {{slice}}", { slice: successfulRunHandoff.sourceRunId.slice(0, 8) })}</Link>
                 ) : successfulRunHandoff.sourceRunId ? (
-                  <span className="rounded-md border border-amber-300/70 bg-background/80 px-2 py-1 font-mono text-amber-950 dark:border-amber-500/40 dark:bg-background/40 dark:text-amber-100">
-                    run {successfulRunHandoff.sourceRunId.slice(0, 8)}
-                  </span>
+                  <span className="rounded-md border border-amber-300/70 bg-background/80 px-2 py-1 font-mono text-amber-950 dark:border-amber-500/40 dark:bg-background/40 dark:text-amber-100">{tx("run {{slice}}", { slice: successfulRunHandoff.sourceRunId.slice(0, 8) })}</span>
                 ) : null}
-                <span className="rounded-md border border-amber-300/70 bg-background/80 px-2 py-1 text-amber-900 dark:border-amber-500/40 dark:bg-background/40 dark:text-amber-100">
-                  Asked {agentName ?? "the assignee"} to choose the next step
-                </span>
+                <span className="rounded-md border border-amber-300/70 bg-background/80 px-2 py-1 text-amber-900 dark:border-amber-500/40 dark:bg-background/40 dark:text-amber-100">{tx("Asked {{agentName}} to choose the next step", { agentName: agentName ?? "the assignee" })}</span>
               </div>
               {successfulRunHandoff.detectedProgressSummary ? (
-                <p className="text-xs leading-5 text-amber-800 dark:text-amber-200">
-                  Detected progress: {successfulRunHandoff.detectedProgressSummary}
-                </p>
+                <p className="text-xs leading-5 text-amber-800 dark:text-amber-200">{tx("Detected progress: {{detectedProgressSummary}}", { detectedProgressSummary: successfulRunHandoff.detectedProgressSummary })}</p>
               ) : null}
               {successfulRunRetryNow ? (
                 <SuccessfulRunRetryNowControl
@@ -676,11 +660,11 @@ export function IssueBlockedNotice({
                 {blockers.length > 0
                   ? isStalled
                     ? stalledLeafBlockers.length > 1
-                      ? <>Work on this task is blocked by {blockerLabel}, but the chain is stalled in review without a clear next step. Resolve the stalled reviews below or remove them as blockers.</>
-                      : <>Work on this task is blocked by {blockerLabel}, but the chain is stalled in review without a clear next step. Resolve the stalled review below or remove it as a blocker.</>
+                      ? <>{tx("Work on this task is blocked by {{blockerLabel}}, but the chain is stalled in review without a clear next step. Resolve the stalled reviews below or remove them as blockers.", { blockerLabel })}</>
+                      : <>{tx("Work on this task is blocked by {{blockerLabel}}, but the chain is stalled in review without a clear next step. Resolve the stalled review below or remove it as a blocker.", { blockerLabel })}</>
                     : reopenSuppressed
-                      ? <>A message won&rsquo;t restart this task yet — it stays blocked by {blockerLabel} until {blockers.length === 1 ? "it is" : "they are"} done, then it reopens automatically. Comments still notify {responsibleName} for questions or triage in the meantime.</>
-                      : <>Work on this task is blocked by {blockerLabel} until {blockers.length === 1 ? "it is" : "they are"} complete. Comments still notify the assignee for questions or triage.</>
+                      ? <>{tx("A message won’t restart this task yet — it stays blocked by")} {blockerLabel} {tx("until")} {blockers.length === 1 ? tx("it is") : tx("they are")} {tx("done, then it reopens automatically. Comments still notify")} {responsibleName} {tx("for questions or triage in the meantime.")}</>
+                      : <>{tx("Work on this task is blocked by")} {blockerLabel} {tx("until")} {blockers.length === 1 ? tx("it is") : tx("they are")} {tx("complete. Comments still notify the assignee for questions or triage.")}</>
                   : <>{tx("Work on this task is blocked until someone moves it back to To do. Comments still notify the assignee for questions or triage.")}</>}
               </p>
               {reopenSuppressed && reopenSuppressedLeafId ? (
@@ -688,13 +672,11 @@ export function IssueBlockedNotice({
                   data-testid="issue-blocked-notice-reopen-suppressed"
                   className="text-xs font-medium leading-5 text-amber-900 dark:text-amber-100"
                 >
-                  Still blocked by{" "}
+                  {tx("Still blocked by")}{" "}
                   <span className="font-mono">{reopenSuppressedLeafId}</span>
                   {reopenSuppressedLeafStatus ? <> ({reopenSuppressedLeafStatus})</> : null}
                   {reopenSuppressedOtherCount > 0
-                    ? ` and ${reopenSuppressedOtherCount} other ${
-                        reopenSuppressedOtherCount === 1 ? "task" : "tasks"
-                      }`
+                    ? (reopenSuppressedOtherCount === 1) ? tx("and {{reopenSuppressedOtherCount}} other task", { reopenSuppressedOtherCount }) : tx("and {{reopenSuppressedOtherCount}} other tasks", { reopenSuppressedOtherCount })
                     : null}
                   .
                 </p>

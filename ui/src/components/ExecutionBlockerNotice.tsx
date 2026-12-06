@@ -143,9 +143,9 @@ export function ExecutionBlockerNotice({ presentation, canRetry, onRetry, optimi
             : presentation.setupFailure ? `${presentation.setupFailure.message}. ${retryIn}` : retryIn
           : presentation.retryWait ? presentation.retryWait.message
           : presentation.workspaceFailure
-            ? <>Couldn’t prepare the task folders. {presentation.workspaceFailure.message}</>
+            ? <>{tx("Couldn’t prepare the task folders. {{message}}", { message: presentation.workspaceFailure.message })}</>
           : presentation.setupFailure
-            ? <>Couldn’t set up the task workspace. {presentation.setupFailure.message}. Fix the command in the project’s workspace settings, then retry.</>
+            ? <>{tx("Couldn’t set up the task workspace. {{message}}. Fix the command in the project’s workspace settings, then retry.", { message: presentation.setupFailure.message })}</>
             : tx("Couldn’t finish this attempt. Your message is saved.")}</span>
         {canRetry && presentation.canRetry && <Button variant="outline" size="sm" className="shrink-0" onClick={onRetry} data-testid="task-execution-retry">{tx("Retry")}</Button>}
       </div>

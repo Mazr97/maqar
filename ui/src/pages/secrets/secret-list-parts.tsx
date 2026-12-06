@@ -13,7 +13,7 @@ export function SecretUsedBy({ agents, otherUseCount = 0 }: { agents: readonly A
   if (agents.length === 0) {
     return (
       <span className="truncate text-sm text-muted-foreground">
-        {otherUseCount > 0 ? tx("Set in {{otherUseCount}} {{value}}", { otherUseCount, value: otherUseCount === 1 ? "place" : "places" }) : tx("Not used yet")}
+        {otherUseCount > 0 ? (otherUseCount === 1 ? tx("Set in 1 place") : tx("Set in {{otherUseCount}} places", { otherUseCount })) : tx("Not used yet")}
       </span>
     );
   }
@@ -61,8 +61,8 @@ export function HowSecretsWork() {
           <li>{tx("Add a secret once. The organization provides one shared value, or each user adds their own.")}</li>
           <li>{tx("Choose which agents can use it, here or in an agent's settings. A project can set it for every task in that project.")}</li>
           <li>
-            When a run starts, the agent finds it as an environment variable, such as{" "}
-            <code className="font-mono text-foreground">GITHUB_TOKEN</code>. The value is never shown again.
+            {tx("When a run starts, the agent finds it as an environment variable, such as")}{" "}
+            <code className="font-mono text-foreground">GITHUB_TOKEN</code>{tx(". The value is never shown again.")}
           </li>
         </ol>
       </PopoverContent>

@@ -17,7 +17,7 @@ export type LowTrustBoundaryTarget =
   | { type: "issue"; id: string };
 
 export const TRUST_PRESET_LABELS: Record<TrustPreset, string> = {
-  standard: "Standard",
+  standard: uiText("Standard"),
   low_trust_review: uiText("Low-trust review"),
 };
 
@@ -167,8 +167,8 @@ export function summarizeLowTrustBoundaryTarget(
   if (target?.type === "project") return uiText("Project {{value}}", { value: target.id.slice(0, 8) });
   if (target?.type === "root_issue") return uiText("Root issue {{value}}", { value: target.id.slice(0, 8) });
   if (target?.type === "issue") return uiText("Issue {{value}}", { value: target.id.slice(0, 8) });
-  if (!boundary || countBoundaryTargets(boundary) === 0) return "No boundary selected";
-  return `${countBoundaryTargets(boundary)} boundaries`;
+  if (!boundary || countBoundaryTargets(boundary) === 0) return uiText("No boundary selected");
+  return uiText("{{n}} boundaries", { n: countBoundaryTargets(boundary) });
 }
 
 export function lowTrustBoundaryHasScope(boundary: LowTrustBoundary | null | undefined) {
@@ -177,6 +177,6 @@ export function lowTrustBoundaryHasScope(boundary: LowTrustBoundary | null | und
 
 export function sourceTrustLabel(sourceTrust: SourceTrustMetadata | null | undefined) {
   if (!sourceTrust || sourceTrust.preset !== LOW_TRUST_REVIEW_PRESET) return null;
-  if (sourceTrust.disposition === "promoted") return "Promoted from low-trust";
-  return "Low-trust source";
+  if (sourceTrust.disposition === "promoted") return uiText("Promoted from low-trust");
+  return uiText("Low-trust source");
 }

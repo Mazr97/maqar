@@ -10,7 +10,7 @@ import {
   type BarDraft,
   type BarField,
 } from "@/lib/responsibilities";
-import { useUiText } from "../../i18n/ui-text";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 function Field({
   label,
@@ -29,7 +29,7 @@ function Field({
     <label className="flex min-w-0 flex-col gap-1.5 text-sm">
       <span className="font-medium text-foreground">
         {label}
-        {optional ? <span className="font-normal text-muted-foreground"> (optional)</span> : null}
+        {optional ? <span className="font-normal text-muted-foreground"> {uiText("(optional)")}</span> : null}
       </span>
       {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
       {children}
@@ -84,7 +84,7 @@ export function ResponsibilityBarFields({
       <Input
         value={draft.metricUnit}
         maxLength={40}
-        placeholder={kind === "range" ? "e.g. months, $" : "e.g. $, days"}
+        placeholder={kind === "range" ? tx("e.g. months, $") : tx("e.g. $, days")}
         onChange={(event) => set({ metricUnit: event.target.value })}
       />
     </Field>
@@ -112,7 +112,7 @@ export function ResponsibilityBarFields({
         <Textarea
           rows={2}
           value={draft.standard}
-          placeholder="e.g. Every investor conversation has a next step within a week"
+          placeholder={tx("e.g. Every investor conversation has a next step within a week")}
           aria-invalid={missing?.has("standard") || undefined}
           onChange={(event) => set({ standard: event.target.value })}
         />
@@ -135,7 +135,7 @@ export function ResponsibilityBarFields({
         <Input
           value={draft.metricName}
           maxLength={200}
-          placeholder={kind === "yes_no" ? "e.g. Board pack sent a week before the meeting" : kind === "range" ? "e.g. Runway" : "e.g. Investors contacted"}
+          placeholder={kind === "yes_no" ? tx("e.g. Board pack sent a week before the meeting") : kind === "range" ? tx("e.g. Runway") : tx("e.g. Investors contacted")}
           aria-invalid={missing?.has("metricName") || undefined}
           onChange={(event) => set({ metricName: event.target.value })}
         />

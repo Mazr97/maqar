@@ -613,8 +613,7 @@ export function IssuePropertiesArtifactsTab({
     }
     return withUploads(
       <div className="px-1 py-6 text-sm text-muted-foreground">
-        No artifacts yet. Work products, documents, and agent-produced files
-        will appear here.
+        {tx("No artifacts yet. Work products, documents, and agent-produced files will appear here.")}
       </div>,
       true,
     );

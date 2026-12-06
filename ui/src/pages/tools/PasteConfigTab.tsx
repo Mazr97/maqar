@@ -303,11 +303,11 @@ export function PasteConfigTab({ companyId }: { companyId: string }) {
         <McpConfigHelpDialog />
       </div>
       <p className="text-xs text-muted-foreground">
-        Just a URL?{" "}
+        {tx("Just a URL?")}{" "}
         <Link to="/apps" className="text-primary hover:underline">
           {tx("Browse planned app connections")}
         </Link>{" "}
-        instead.
+        {tx("instead.")}
       </p>
 
       <div className="space-y-2">
@@ -356,7 +356,7 @@ export function PasteConfigTab({ companyId }: { companyId: string }) {
           <div className="space-y-3">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
               <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              We found {drafts.length} {drafts.length === 1 ? "app" : "apps"} in that config
+              {tx("We found")} {drafts.length} {drafts.length === 1 ? "app" : "apps"} {tx("in that config")}
             </h3>
             {drafts.map((draft, index) => {
               const url = draftConnectUrl(draft);
@@ -381,13 +381,11 @@ export function PasteConfigTab({ companyId }: { companyId: string }) {
             })}
             {drafts.some((d) => draftConnectUrl(d)) ? (
               <p className="text-xs text-muted-foreground">
-                Checking a remote app creates a draft connection, stores any header replacements as Paperclip secrets,
-                and runs health/catalog discovery before activation.
+                {tx("Checking a remote app creates a draft connection, stores any header replacements as Paperclip secrets, and runs health/catalog discovery before activation.")}
               </p>
             ) : (
               <p className="text-xs text-muted-foreground">
-                We humanized the field names from the config. These run-in-your-workspace tools stay as drafts until an
-                admin maps them to an approved template.
+                {tx("We humanized the field names from the config. These run-in-your-workspace tools stay as drafts until an admin maps them to an approved template.")}
               </p>
             )}
           </div>
@@ -447,7 +445,7 @@ function DraftCard({
         {onCheck ? (
           <Button size="sm" className="shrink-0" onClick={onCheck} disabled={checking || !canCheck}>
             {checking ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
-            Check actions
+            {tx("Check actions")}
           </Button>
         ) : null}
       </div>
@@ -535,7 +533,7 @@ function CatalogReview({
         <div>
           <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
             <ShieldCheck className="h-4 w-4 text-emerald-600" />
-            Review actions for {result.application.name}
+            {tx("Review actions for")} {result.application.name}
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
             {tx("Health and catalog checks passed. Every discovered action starts allowed; you can narrow access after activation.")}
@@ -543,7 +541,7 @@ function CatalogReview({
         </div>
         <Button size="sm" onClick={onFinish} disabled={finishing || enabledCount === 0 || Boolean(activatedName)}>
           {finishing ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
-          Activate {enabledCount} of {total}
+          {tx("Activate")} {enabledCount} {tx("of")} {total}
         </Button>
       </div>
       <ActionGroup
@@ -563,7 +561,7 @@ function CatalogReview({
         askFirstLevels={askFirstLevels}
       />
       {activatedName ? (
-        <p className="text-xs font-medium text-emerald-700">{activatedName} is active for all agents.</p>
+        <p className="text-xs font-medium text-emerald-700">{tx("{{activatedName}} is active for all agents.", { activatedName })}</p>
       ) : null}
     </div>
   );

@@ -182,18 +182,16 @@ function AwaitingJoinApprovalPanel({
             companyLogoUrl={companyLogoUrl}
             className="h-12 w-12 border border-zinc-800 rounded-none"
           />
-          <h1 className="text-lg font-semibold">Request to join {companyDisplayName}</h1>
+          <h1 className="text-lg font-semibold">{tx("Request to join {{companyDisplayName}}", { companyDisplayName })}</h1>
         </div>
         <div className="mt-4 space-y-3">
-          <p className="text-sm text-zinc-400">
-            Your request is still awaiting approval. {approverLabel} must approve your request to join.
-          </p>
+          <p className="text-sm text-zinc-400">{tx("Your request is still awaiting approval. {{approverLabel}} must approve your request to join.", { approverLabel })}</p>
           <div className="border border-zinc-800 p-3">
             <p className="text-xs text-zinc-500 mb-1">{tx("Approval page")}</p>
             <p className="text-sm text-zinc-200">{tx("Settings → Members")}</p>
           </div>
           <p className="text-sm text-zinc-400">
-            Ask them to visit <span className="text-zinc-200">{tx("Settings → Members")}</span> to approve your request.
+            {tx("Ask them to visit")} <span className="text-zinc-200">{tx("Settings → Members")}</span> {tx("to approve your request.")}
           </p>
           <p className="text-xs text-zinc-500">
             {tx("Refresh this page after you've been approved — you'll be redirected automatically.")}
@@ -208,7 +206,7 @@ function AwaitingJoinApprovalPanel({
         ) : null}
         {onboardingTextUrl ? (
           <div className="mt-4 text-xs text-zinc-400">
-            Onboarding: <span className={cn("font-mono break-all", ANALYTICS_NO_CAPTURE_CLASS)}>{onboardingTextUrl}</span>
+            {tx("Onboarding:")} <span className={cn("font-mono break-all", ANALYTICS_NO_CAPTURE_CLASS)}>{onboardingTextUrl}</span>
           </div>
         ) : null}
       </div>
@@ -599,7 +597,7 @@ export function InviteLandingPage() {
               </div>
               <div className="border border-zinc-800 p-3">
                 <div className="text-xs uppercase tracking-(--tracking-caps) text-zinc-500">{tx("Invited by")}</div>
-                <div className="mt-1 text-sm text-zinc-100">{invitedByUserName ?? "Paperclip board"}</div>
+                <div className="mt-1 text-sm text-zinc-100">{invitedByUserName ?? tx("Paperclip board")}</div>
               </div>
               <div className="border border-zinc-800 p-3">
                 <div className="text-xs uppercase tracking-(--tracking-caps) text-zinc-500">{tx("Requested access")}</div>
@@ -622,7 +620,7 @@ export function InviteLandingPage() {
 
             {sessionQuery.data ? (
               <div className="border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm text-emerald-50">
-                Signed in as <span className="font-medium">{sessionLabel}</span>.
+                {tx("Signed in as")} <span className="font-medium">{sessionLabel}</span>.
               </div>
             ) : null}
           </section>
@@ -632,9 +630,7 @@ export function InviteLandingPage() {
               <div className="space-y-4">
                 <div>
                   <h2 className="text-lg font-semibold">{tx("Submit agent details")}</h2>
-                  <p className="mt-1 text-sm text-zinc-400">
-                    This invite will create an approval request for a new agent in {companyDisplayName}.
-                  </p>
+                  <p className="mt-1 text-sm text-zinc-400">{tx("This invite will create an approval request for a new agent in {{companyDisplayName}}.", { companyDisplayName })}</p>
                 </div>
                 <label className="block text-sm">
                   <span className="mb-1 block text-zinc-400">{tx("Agent name")}</span>
@@ -655,7 +651,7 @@ export function InviteLandingPage() {
                     {!selectedAdapterType && <option value="" disabled>{tx("No available adapter")}</option>}
                     {availableJoinAdapterOptions.map((type) => (
                       <option key={type} value={type} disabled={!ENABLED_INVITE_ADAPTERS.has(type)}>
-                        {getAdapterLabel(type)}{!ENABLED_INVITE_ADAPTERS.has(type) ? " (Coming soon)" : ""}
+                        {getAdapterLabel(type)}{!ENABLED_INVITE_ADAPTERS.has(type) ? tx("(Coming soon)") : ""}
                       </option>
                     ))}
                   </select>
@@ -675,7 +671,7 @@ export function InviteLandingPage() {
                   disabled={acceptMutation.isPending || agentName.trim().length === 0 || !selectedAdapterType}
                   onClick={() => acceptMutation.mutate()}
                 >
-                  {acceptMutation.isPending ? "Working..." : joinButtonLabel}
+                  {acceptMutation.isPending ? tx("Working...") : joinButtonLabel}
                 </Button>
               </div>
             ) : requiresHumanAccount ? (
@@ -815,7 +811,7 @@ export function InviteLandingPage() {
                     aria-disabled={!authCanSubmit || authMutation.isPending}
                   >
                     {authMutation.isPending
-                      ? "Working..."
+                      ? tx("Working...")
                       : authMode === "sign_in"
                         ? tx("Sign in and continue")
                         : tx("Create account and continue")}
@@ -869,7 +865,7 @@ export function InviteLandingPage() {
                       acceptMutation.mutate();
                     }}
                   >
-                    {acceptMutation.isPending ? "Working..." : joinButtonLabel}
+                    {acceptMutation.isPending ? tx("Working...") : joinButtonLabel}
                   </Button>
                 )}
               </div>

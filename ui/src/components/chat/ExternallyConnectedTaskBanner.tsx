@@ -558,9 +558,7 @@ function ConnectedTaskComposer({
         <div className="flex min-w-0 flex-1 basis-64 items-center gap-3">
           <Radio className="h-4 w-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0 flex-1">
-            <p className="font-medium">
-              Connected to {providerNames[binding.provider]}
-            </p>
+            <p className="font-medium">{tx("Connected to {{providerNames}}", { providerNames: providerNames[binding.provider] })}</p>
             <p className={cn("truncate text-xs text-muted-foreground", ANALYTICS_MASK_CLASS)}>
               {binding.externalLabel} · {binding.provider === "slack"
                 ? tx("Messages you send here and agent replies are also posted to Slack.")
@@ -572,7 +570,7 @@ function ConnectedTaskComposer({
           {binding.externalUrl && (
             <Button asChild size="sm" variant="outline">
               <a href={binding.externalUrl} target="_blank" rel="noreferrer">
-                Open {providerNames[binding.provider]} <ExternalLink />
+                {tx("Open")} {providerNames[binding.provider]} <ExternalLink />
               </a>
             </Button>
           )}
@@ -655,9 +653,7 @@ function ConnectedTaskComposer({
           )}
           {selectionNotice && (
             <p role="status" className="text-xs text-muted-foreground">
-              A file already attached to another comment was removed from this
-              selection. Attach a new copy or share the task link; your message
-              is unchanged.
+              {tx("A file already attached to another comment was removed from this selection. Attach a new copy or share the task link; your message is unchanged.")}
             </p>
           )}
           {visibleAttachments.length > 0 && (
@@ -679,10 +675,10 @@ function ConnectedTaskComposer({
               </legend>
               <p className="text-xs text-muted-foreground">
                 {binding.provider === "github"
-                  ? "GitHub Apps cannot upload file bytes in comments. Checked files stay on the Paperclip task; GitHub receives an authenticated task link when this Board has a public URL, or a private-task notice otherwise."
+                  ? tx("GitHub Apps cannot upload file bytes in comments. Checked files stay on the Paperclip task; GitHub receives an authenticated task link when this Board has a public URL, or a private-task notice otherwise.")
                   : binding.provider === "microsoft-teams" &&
                       !showingRetainedFiles
-                    ? "In personal Teams chats, recipients accept each file before upload. Channels and group chats receive supported images directly; other files stay on the task, with a task link or private-task notice."
+                    ? tx("In personal Teams chats, recipients accept each file before upload. Channels and group chats receive supported images directly; other files stay on the task, with a task link or private-task notice.")
                     : showingRetainedFiles
                       ? tx("These are the files selected for this send. Selection is locked until delivery is resolved.")
                       : tx("Only checked files will be published to the external conversation.")}
@@ -741,9 +737,7 @@ function ConnectedTaskComposer({
             >
               <p className="font-medium">{tx("Update was not sent")}</p>
               <p className="text-muted-foreground">
-                A selected file already belongs to another comment. This request
-                was rejected before any channel message was queued. Your exact
-                draft is kept.
+                {tx("A selected file already belongs to another comment. This request was rejected before any channel message was queued. Your exact draft is kept.")}
               </p>
               <Button
                 size="sm"
@@ -844,7 +838,7 @@ function ConnectedTaskComposer({
                           ? [`${batch.cancelled} cancelled`]
                           : []),
                       ].join(" · ")
-                    : `${batch.published} of ${batch.total} parts published.`}
+                    : tx("{{published}} of {{total}} parts published.", { published: batch.published, total: batch.total })}
                 </p>
               )}
               {batch?.parts?.some((part) => part.fileTransfer) && (
@@ -864,14 +858,11 @@ function ConnectedTaskComposer({
               )}
               {publicationStatusView.kind === "error" && (
                 <p role="alert" className="text-muted-foreground">
-                  Delivery status could not be refreshed. Your draft is kept;
-                  Paperclip will check again without sending another update.
+                  {tx("Delivery status could not be refreshed. Your draft is kept; Paperclip will check again without sending another update.")}
                 </p>
               )}
               {currentPublication.redactedError && (
-                <p className="text-muted-foreground">
-                  Provider detail: {currentPublication.redactedError}
-                </p>
+                <p className="text-muted-foreground">{tx("Provider detail: {{redactedError}}", { redactedError: currentPublication.redactedError })}</p>
               )}
               <Link
                 className="inline-block font-medium underline underline-offset-4"

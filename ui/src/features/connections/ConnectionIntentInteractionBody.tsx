@@ -347,12 +347,9 @@ export function ConnectionIntentInteractionBody({
         >
           <Clock className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
           <div>
-            <p className="font-medium text-foreground">
-              Waiting for {addresseeLabel}
-            </p>
+            <p className="font-medium text-foreground">{tx("Waiting for {{addresseeLabel}}", { addresseeLabel })}</p>
             {!accessRequest ? <p className="mt-1 text-sm text-muted-foreground">
-              Only the addressed person can choose an identity or authorize this
-              connection.
+              {tx("Only the addressed person can choose an identity or authorize this connection.")}
             </p> : null}
           </div>
         </div>
@@ -376,11 +373,11 @@ export function ConnectionIntentInteractionBody({
           <ul aria-label={tx("Tool permissions")} className="flex max-h-48 flex-col gap-1 overflow-y-auto text-xs">
             {accessRequest.tools.map(tool => <li key={tool.catalogEntryId} className="flex items-start justify-between gap-3">
               <span className="min-w-0 break-all font-mono text-foreground">{tool.toolName}</span>
-              <span className="shrink-0 text-muted-foreground">{tool.permission === "allowed" ? "Allowed" : "Ask first"}</span>
+              <span className="shrink-0 text-muted-foreground">{tool.permission === "allowed" ? tx("Allowed") : tx("Ask first")}</span>
             </li>)}
           </ul>
           <NeedsYouPanelNote>
-            Access applies to {interaction.payload.requestingAgentName} only{askFirst > 0 ? ` · ${askFirst} still ${askFirst === 1 ? "asks" : "ask"} you first` : ""}.
+            {tx("Access applies to")} {interaction.payload.requestingAgentName} {tx("only")}{askFirst > 0 ? (askFirst === 1) ? tx("· {{askFirst}} still asks you first", { askFirst }) : tx("· {{askFirst}} still ask you first", { askFirst }) : ""}.
           </NeedsYouPanelNote>
         </NeedsYouPanel>
         {setupView.kind === "error" ? <QueryErrorState error={setupView.error} onRetry={setupView.retry} /> : null}
@@ -410,7 +407,7 @@ export function ConnectionIntentInteractionBody({
         <ul aria-label={tx("Tool permissions")} className="max-h-48 space-y-2 overflow-y-auto text-xs">
           {accessRequest.tools.map(tool => <li key={tool.catalogEntryId} className="flex items-start justify-between gap-3">
             <span className="min-w-0 break-all font-mono text-foreground">{tool.toolName}</span>
-            <span className="shrink-0 text-muted-foreground">{tool.permission === "allowed" ? "Allowed" : "Ask first"}</span>
+            <span className="shrink-0 text-muted-foreground">{tool.permission === "allowed" ? tx("Allowed") : tx("Ask first")}</span>
           </li>)}
         </ul>
         {setupView.kind === "error" ? <QueryErrorState size="inline" error={setupQuery.error} action="load this access request" onRetry={setupView.retry} retrying={setupView.isFetching} /> : null}
@@ -435,8 +432,7 @@ export function ConnectionIntentInteractionBody({
     : null;
   const setupContent = setupQuery.isLoading || setupView.kind === "reconnecting" ? (
                 <div className="flex min-h-48 items-center justify-center gap-2 text-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" /> Loading
-                  connection options…
+                  <Loader2 className="h-4 w-4 animate-spin" /> {tx("Loading connection options…")}
                 </div>
               ) : setupView.kind === "error" ? (
                 <div className="py-6">
@@ -455,10 +451,7 @@ export function ConnectionIntentInteractionBody({
   const aiProviderName = aiConnection ? AI_CONNECTION_CAPABILITIES[aiConnection.provider].name : serviceName;
   const inlineContent = setupUnavailable ? setupContent
     : readyForAdoption ? <div className="space-y-3">
-        <p className="text-sm">
-          Use your {aiProviderName} connection for {interaction.payload.requestingAgentName}? This replaces the agent’s existing authentication
-          with each responsible person’s own account. The model stays the same.
-        </p>
+        <p className="text-sm">{tx("Use your {{aiProviderName}} connection for {{requestingAgentName}}? This replaces the agent’s existing authentication with each responsible person’s own account. The model stays the same.", { aiProviderName, requestingAgentName: interaction.payload.requestingAgentName })}</p>
         <Button disabled={adoptMutation.isPending} onClick={() => adoptMutation.mutate(readyForAdoption)}>
           {adoptMutation.isPending ? tx("Checking connection…") : tx("Use connection and continue")}
         </Button>
@@ -538,7 +531,7 @@ export function ConnectionIntentInteractionBody({
             <NeedsYouPanelRow icon={serviceLogo} title={plainConnect ? interaction.payload.serviceName : headline}
               meta={plainConnect ? authorizing ? tx("Authorizing…") : tx("Not connected") : undefined} />
             {needsRetry ? <NeedsYouPanelNote>{retryMessage}</NeedsYouPanelNote>
-              : plainConnect ? <NeedsYouPanelNote>Requested by {interaction.payload.requestingAgentName}.</NeedsYouPanelNote> : null}
+              : plainConnect ? <NeedsYouPanelNote>{tx("Requested by {{requestingAgentName}}.", { requestingAgentName: interaction.payload.requestingAgentName })}</NeedsYouPanelNote> : null}
           </NeedsYouPanel>
         </div> : <div className="flex items-start gap-3">
           <AppLogo
@@ -590,7 +583,7 @@ export function ConnectionIntentInteractionBody({
               {tx("Not now")}
             </Button>}
             {isAi ? <Button type="button" disabled={completeMutation.isPending || adoptMutation.isPending || selectAiAccountMutation.isPending} onClick={() => open ? closeSetup() : setOpen(true)}>
-              <Plug className="h-4 w-4" />{open ? "Close setup" : readyForAdoption ? "Continue setup" : needsOwnAiConnection ? `Connect ${aiProviderName}` : "Fix connection"}
+              <Plug className="h-4 w-4" />{open ? tx("Close setup") : readyForAdoption ? tx("Continue setup") : needsOwnAiConnection ? tx("Connect {{aiProviderName}}", { aiProviderName }) : tx("Fix connection")}
             </Button> : <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
                 <Button type="button">
@@ -616,9 +609,7 @@ export function ConnectionIntentInteractionBody({
                 }}
               >
                 <DialogHeader className="sr-only">
-                  <DialogTitle>
-                    Connect {interaction.payload.serviceName}
-                  </DialogTitle>
+                  <DialogTitle>{tx("Connect {{serviceName}}", { serviceName: interaction.payload.serviceName })}</DialogTitle>
                   <DialogDescription>
                     {tx("Complete connection setup without leaving this task.")}
                   </DialogDescription>

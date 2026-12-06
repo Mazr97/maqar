@@ -26,7 +26,7 @@ export function ConnectionProvenanceChip({
         title={connectorUid ? tx("Credentials managed by Vercel Connect ({{connectorUid}})", { connectorUid }) : tx("Credentials managed by Vercel Connect")}
       >
         <Blocks className="h-3 w-3" />
-        via Vercel Connect
+        {tx("via Vercel Connect")}
       </span>
     );
   }

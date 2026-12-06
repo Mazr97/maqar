@@ -180,8 +180,7 @@ export function InvitesSection() {
   return (
     <div className="max-w-6xl space-y-8">
       <p className="max-w-3xl text-sm text-muted-foreground">
-        Invite people to request access to this organization. New invite links are copied to your clipboard when they are
-        generated.
+        {tx("Invite people to request access to this organization. New invite links are copied to your clipboard when they are generated.")}
       </p>
 
       <section className="space-y-4 rounded-xl border border-border p-5">

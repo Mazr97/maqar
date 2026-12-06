@@ -79,8 +79,7 @@ export function CreateStatusCardDialog({
         <DialogHeader>
           <DialogTitle>{tx("New card")}</DialogTitle>
           <DialogDescription>
-            One message sets up the whole card: say what you want to watch and what each update
-            should tell you. The agent builds the query from it and writes every update against it.
+            {tx("One message sets up the whole card: say what you want to watch and what each update should tell you. The agent builds the query from it and writes every update against it.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -132,7 +131,7 @@ export function CreateStatusCardDialog({
               disabled={prompt.trim().length === 0 || createMutation.isPending}
             >
               {createMutation.isPending ? <Loader2 className="animate-spin" /> : null}
-              Create card
+              {tx("Create card")}
             </Button>
           </div>
         </DialogFooter>

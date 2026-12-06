@@ -122,9 +122,7 @@ export function ClaudeSubscriptionPanel({
                   ) : null}
                 </div>
                 {window.usedPercent != null ? (
-                  <div className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
-                    {window.usedPercent}% used
-                  </div>
+                  <div className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{tx("{{usedPercent}}% used", { usedPercent: window.usedPercent })}</div>
                 ) : null}
               </div>
 

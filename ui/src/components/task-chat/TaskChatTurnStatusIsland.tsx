@@ -229,7 +229,7 @@ function PlanRow({ row, onShowAll }: { row: TaskChatTurnPlanRow; onShowAll: () =
           {row.allCompleted
             ? <CheckCircle2 className="size-4 shrink-0 text-(--status-task-icon-done)" aria-hidden />
             : <Circle className="size-4 shrink-0" aria-hidden />}
-          <span>{row.count} earlier {row.count === 1 ? "step" : "steps"}{row.allCompleted ? " done" : ""}</span>
+          <span>{(row.count === 1) ? ((row.allCompleted) ? uiText("{{count}} earlier step done", { count: row.count }) : uiText("{{count}} earlier step", { count: row.count })) : ((row.allCompleted) ? uiText("{{count}} earlier steps done", { count: row.count }) : uiText("{{count}} earlier steps", { count: row.count }))}</span>
         </button>
       </li>
     );
@@ -239,7 +239,7 @@ function PlanRow({ row, onShowAll }: { row: TaskChatTurnPlanRow; onShowAll: () =
       <li>
         <button type="button" className={ROW_BUTTON_CLASS_NAME} onClick={onShowAll} data-testid="task-chat-turn-plan-more">
           <Circle className="size-4 shrink-0 opacity-0" aria-hidden />
-          <span>+{row.count} more {row.count === 1 ? "step" : "steps"}</span>
+          <span>{(row.count === 1) ? uiText("+{{count}} more step", { count: row.count }) : uiText("+{{count}} more steps", { count: row.count })}</span>
         </button>
       </li>
     );
@@ -306,7 +306,7 @@ export function TaskChatTurnPlan({ plan, workspace = null, defaultCollapsed = fa
         data-testid="task-chat-turn-plan-progress"
       >
         <span aria-hidden>{completed}/{total}</span>
-        <span className="sr-only">{completed} of {total} steps done</span>
+        <span className="sr-only">{tx("{{completed}} of {{total}} steps done", { completed, total })}</span>
       </span>
     </>
   );

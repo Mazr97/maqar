@@ -1064,7 +1064,7 @@ export function WorkspaceFileBrowser({
             disabled={!queriesEnabled}
             onClick={() => void listQuery.refetch()}
           >
-            <RefreshCcw aria-hidden="true" className="mr-1 h-3 w-3" /> Retry
+            <RefreshCcw aria-hidden="true" className="mr-1 h-3 w-3" /> {tx("Retry")}
           </Button>
         ) : null}
       />
@@ -1151,7 +1151,7 @@ export function WorkspaceFileBrowser({
       {data?.state === "available" && data.workspace?.source ? (
         <p aria-label={tx("Workspace file source")} className="text-(length:--text-micro) text-muted-foreground">
           {data.workspace.source.kind === "live" ? tx("Live workspace") : (
-            <>Saved copy{data.workspace.source.savedAt ? <> from <time dateTime={data.workspace.source.savedAt}>{formatDateTime(data.workspace.source.savedAt)}</time></> : null}</>
+            <>{tx("Saved copy")}{data.workspace.source.savedAt ? <> {tx("from")} <time dateTime={data.workspace.source.savedAt}>{formatDateTime(data.workspace.source.savedAt)}</time></> : null}</>
           )}
         </p>
       ) : null}
@@ -1173,7 +1173,7 @@ export function WorkspaceFileBrowser({
               {tx("Load more from this folder")}
             </button>
           ) : (
-            <>Showing first {items.length} — refine the search to narrow.</>
+            <>{tx("Showing first {{length}} — refine the search to narrow.", { length: items.length })}</>
           )}
         </div>
       ) : null}

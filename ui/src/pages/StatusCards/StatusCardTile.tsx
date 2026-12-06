@@ -193,7 +193,7 @@ export function StatusCardTile({
               <span className="min-w-0 flex-1 truncate" title={draftStream.statusLine ?? undefined}>
                 {draftStream.statusLine
                   ?? (card.pendingChangeCount > 0
-                    ? tx("Integrating {{pendingChangeCount}} {{value}}…", { pendingChangeCount: card.pendingChangeCount, value: card.pendingChangeCount === 1 ? "change" : "changes" })
+                    ? (card.pendingChangeCount === 1 ? tx("Integrating 1 change…") : tx("Integrating {{pendingChangeCount}} changes…", { pendingChangeCount: card.pendingChangeCount }))
                     : tx("Updating now…"))}
               </span>
               {card.generatingIssueId ? (
@@ -218,7 +218,7 @@ export function StatusCardTile({
             className="flex w-full items-center justify-between gap-2 rounded-md border border-amber-500/40 bg-amber-500/5 px-3 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-amber-500/10 disabled:opacity-60"
           >
             <span>
-              {card.pendingChangeCount} {card.pendingChangeCount === 1 ? "change" : "changes"} since last update
+              {card.pendingChangeCount} {card.pendingChangeCount === 1 ? "change" : "changes"} {tx("since last update")}
             </span>
             <span className="shrink-0 font-medium text-amber-700 dark:text-amber-400">{tx("Refresh")}</span>
           </button>
@@ -275,7 +275,7 @@ export function StatusCardTile({
       <div className="mt-auto flex items-center justify-between gap-2 border-t border-border px-4 py-2.5">
         <span className="truncate text-(length:--text-micro) text-muted-foreground">
           {lifecycle === "compiling" ? (
-            "setting up · first summary pending"
+            tx("setting up · first summary pending")
           ) : (
             <>
               {freshnessLabel} · {policyLabel}

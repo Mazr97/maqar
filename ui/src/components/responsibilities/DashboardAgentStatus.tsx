@@ -53,7 +53,7 @@ import { ResponsibilitiesEmpty } from "./ResponsibilitiesEmpty";
 import { HEALTH_ICON, HealthDot, ProposalsNotice } from "./ResponsibilityViewParts";
 import { ViewSwitcher } from "./ViewSwitcher";
 import type { DashboardViewProps } from "./view-props";
-import { useUiText } from "../../i18n/ui-text";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 const AVATAR_LIMIT = 5;
 const STATUS_OPTIONS = RESPONSIBILITY_STATUS_REPORT_STATUSES.map((value) => ({ value, label: RESPONSIBILITY_STATUS_REPORT_LABEL[value] }));
@@ -94,7 +94,7 @@ export function AgentStatusChip({ kind, label, quiet, outOfDate, className }: {
       <HealthDot health={AGENT_STATUS_HEALTH[kind]} className="size-2" />
       {label}
       {outOfDate ? <Clock aria-hidden="true" className="size-3 shrink-0" /> : null}
-      {outOfDate ? <span className="sr-only"> (out of date)</span> : null}
+      {outOfDate ? <span className="sr-only"> {uiText("(out of date)")}</span> : null}
     </span>
   );
 }
@@ -123,7 +123,7 @@ function AgentStack({ agentIds, agentsById }: { agentIds: readonly string[]; age
   const shown = agentIds.slice(0, AVATAR_LIMIT);
   const names = agentIds.map((id) => agentsById.get(id)?.name ?? tx("An agent"));
   return (
-    <span className="flex shrink-0 items-center gap-1" aria-label={`Reporting here: ${names.join(", ")}`} role="img">
+    <span className="flex shrink-0 items-center gap-1" aria-label={tx("Reporting here: {{join}}", { join: names.join(", ") })} role="img">
       <span className="flex -space-x-1">
         {shown.map((id) => (
           <AgentAvatar key={id} agent={agentsById.get(id) ?? { id }} name={agentsById.get(id)?.name} size={20} />
@@ -199,7 +199,7 @@ const AgentStatusRowItem = memo(function AgentStatusRowItem({ row, actions }: { 
         </Link>
         <p className="text-xs text-muted-foreground" data-status-message="">
           {row.message}
-          {row.source === "number" ? <span className="text-muted-foreground"> · From the number, not from an agent</span> : null}
+          {row.source === "number" ? <span className="text-muted-foreground"> {tx("· From the number, not from an agent")}</span> : null}
         </p>
       </div>
       <div className="flex min-w-0 flex-col gap-0.5 @4xl:w-40 @4xl:shrink-0" data-status-metric="">
@@ -217,7 +217,7 @@ const AgentStatusRowItem = memo(function AgentStatusRowItem({ row, actions }: { 
       </div>
       <div className="@4xl:w-32 @4xl:shrink-0">
         <AgentStatusChip kind={row.kind} label={row.label} quiet={row.source === "number" || row.outOfDate} outOfDate={row.outOfDate} />
-        {row.source === "number" ? <span className="sr-only"> (from the number)</span> : null}
+        {row.source === "number" ? <span className="sr-only"> {tx("(from the number)")}</span> : null}
       </div>
       <div className="relative z-10 flex flex-col items-start gap-2 @4xl:w-48 @4xl:shrink-0">
         <ReporterCell row={row} actions={actions} />
@@ -282,7 +282,7 @@ function AreaTable({
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-base font-semibold text-foreground">
                 {group.area?.title ?? tx("Not in an area")}
-                {group.area?.status === "archived" ? <span className="font-normal text-muted-foreground"> · Archived</span> : null}
+                {group.area?.status === "archived" ? <span className="font-normal text-muted-foreground"> {tx("· Archived")}</span> : null}
               </span>
               <span className="line-clamp-2 text-sm font-normal text-muted-foreground" data-area-headline="">
                 {headline
@@ -382,7 +382,7 @@ export function StatusReportDialog({
           <DialogHeader>
             <DialogTitle>{tx("Edit the status")}</DialogTitle>
             <DialogDescription>
-              {row ? `${row.responsibility.title}: ` : ""}say where it stands and why. It shows as written by you until an agent writes a newer one.
+              {row ? `${row.responsibility.title}: ` : ""}{tx("say where it stands and why. It shows as written by you until an agent writes a newer one.")}
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-1.5 text-sm">
@@ -395,12 +395,12 @@ export function StatusReportDialog({
               autoFocus
               value={message}
               maxLength={RESPONSIBILITY_STATUS_REPORT_MESSAGE_MAX}
-              placeholder="e.g. Holding at 1.3 MB with the font cleanup still to land."
+              placeholder={tx("e.g. Holding at 1.3 MB with the font cleanup still to land.")}
               onChange={(event) => setMessage(event.target.value.replace(/[\r\n]+/g, " "))}
             />
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">{tx("More detail")}{" "}<span className="font-normal text-muted-foreground">(optional)</span></span>
+            <span className="font-medium text-foreground">{tx("More detail")}{" "}<span className="font-normal text-muted-foreground">{tx("(optional)")}</span></span>
             <Textarea
               value={detail}
               rows={3}
@@ -409,9 +409,7 @@ export function StatusReportDialog({
             />
           </label>
           {save.error ? (
-            <p role="alert" className="text-sm text-destructive">
-              Couldn’t save the status. {describeError(save.error).body}
-            </p>
+            <p role="alert" className="text-sm text-destructive">{tx("Couldn’t save the status. {{body}}", { body: describeError(save.error).body })}</p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
@@ -527,9 +525,7 @@ function AgentStatusBody({
       </Card>
 
       {ask.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          Couldn’t ask for an update. {describeError(ask.error).body}
-        </p>
+        <p role="alert" className="text-sm text-destructive">{tx("Couldn’t ask for an update. {{body}}", { body: describeError(ask.error).body })}</p>
       ) : null}
 
       <section aria-labelledby="agent-status-areas-heading" className="flex flex-col gap-5">

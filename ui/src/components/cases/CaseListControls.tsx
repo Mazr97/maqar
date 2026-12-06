@@ -50,7 +50,7 @@ export function CaseListControls({ filters, activeFilterCount, columns, onColumn
         {CASE_SORT_OPTIONS.map(([value, label]) => <button key={value} type="button" aria-pressed={sortField === value}
           className={cn("flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-sm", sortField === value ? "bg-accent/50 text-foreground" : "text-muted-foreground hover:bg-accent/50")}
           onClick={() => onSortChange(value, sortField === value ? sortDir === "asc" ? "desc" : "asc" : "asc")}>
-          <span>{label}</span>{sortField === value && <span aria-label={sortDir === "asc" ? "Ascending" : "Descending"} className="text-xs text-muted-foreground">{sortDir === "asc" ? "↑" : "↓"}</span>}
+          <span>{label}</span>{sortField === value && <span aria-label={sortDir === "asc" ? tx("Ascending") : tx("Descending")} className="text-xs text-muted-foreground">{sortDir === "asc" ? "↑" : "↓"}</span>}
         </button>)}
       </PopoverContent>
     </Popover>

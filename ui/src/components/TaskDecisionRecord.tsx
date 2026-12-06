@@ -33,7 +33,7 @@ export function TaskDecisionRecord({ companyId, issueId, viewerId, agentMap }: {
       <div role="alert" className="text-sm"><p>{tx("Could not load this decision.")}</p><Button size="sm" variant="ghost" onClick={() => void record.refetch()}>{tx("Retry")}</Button></div>
     ) : !matchesTask ? <p role="alert" className="text-sm text-muted-foreground">{tx("This decision is not available in this task.")}</p> : <>
       {decision.status !== "open" ? <dl className={cn("space-y-2 text-sm", ANALYTICS_MASK_CLASS)}>
-        <div><dt className="text-muted-foreground">{tx("Recorded choice")}</dt><dd>{choice?.label ?? (decision.chosenOptionId === "dismissed" ? "Dismissed" : decision.status)}</dd></div>
+        <div><dt className="text-muted-foreground">{tx("Recorded choice")}</dt><dd>{choice?.label ?? (decision.chosenOptionId === "dismissed" ? tx("Dismissed") : decision.status)}</dd></div>
         {(decision.inputs ?? []).filter((input) => decision.inputValues?.[input.id] !== undefined).map((input) => <div key={input.id}>
           <dt className="text-muted-foreground">{input.label}</dt><dd className="whitespace-pre-wrap">{decision.inputValues![input.id]}</dd>
         </div>)}

@@ -35,7 +35,7 @@ export function InboxRunHistory({ companyId, userId }: { companyId: string; user
             <td><Link to={`/issues/${run.identifier ?? run.taskId}`} className="block max-w-xs truncate hover:underline" title={run.taskTitle}>{run.taskTitle}</Link></td>
             <td className="font-mono text-muted-foreground">{run.identifier ?? "—"}</td>
             <td><div>{run.outcome}</div><div className="text-xs text-muted-foreground">{run.reason}</div></td>
-            <td><Link to={`/agents/${run.agentId}/runs/${run.runId}`} className="inline-flex items-center gap-1.5 hover:underline" aria-label={`${run.agentName} run log for ${run.identifier ?? run.taskTitle}`}>
+            <td><Link to={`/agents/${run.agentId}/runs/${run.runId}`} className="inline-flex items-center gap-1.5 hover:underline" aria-label={tx("{{agentName}} run log for {{identifier}}", { agentName: run.agentName, identifier: run.identifier ?? run.taskTitle })}>
               <FileText aria-hidden className="size-3.5 shrink-0 text-muted-foreground" /><span className="max-w-40 truncate">{run.agentName}</span>
             </Link></td>
             <td><time className="tabular-nums text-muted-foreground" dateTime={run.recordedAt} title={recordedAt.toLocaleString()}>{recordedTime.format(recordedAt)}</time></td>

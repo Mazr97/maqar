@@ -90,7 +90,7 @@ function CaseDocumentDiffModal({
         <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <DialogHeader className="min-w-0">
             <DialogTitle className="break-words pr-6">
-              Diff - <span className="font-mono text-sm">{documentKey}</span>
+              {tx("Diff -")} <span className="font-mono text-sm">{documentKey}</span>
             </DialogTitle>
           </DialogHeader>
           <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:gap-4">
@@ -263,7 +263,7 @@ export function CaseRevisionRail({
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-medium">
-                    rev {rev.revisionNumber}
+                    {tx("rev")} {rev.revisionNumber}
                     {index === 0 && (
                       <span className="ml-1.5 rounded bg-muted px-1 py-0.5 text-(length:--text-nano) text-muted-foreground">
                         latest
@@ -286,7 +286,7 @@ export function CaseRevisionRail({
 
       <Card className="min-w-0 px-4 py-3">
         <div className="mb-2 flex items-baseline justify-between border-b border-border pb-2">
-          <span className="text-sm font-medium">rev {selected.revisionNumber}</span>
+          <span className="text-sm font-medium">{tx("rev {{revisionNumber}}", { revisionNumber: selected.revisionNumber })}</span>
           <RevisionByline revision={selected} />
         </div>
         {selected.body ? (

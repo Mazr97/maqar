@@ -142,7 +142,7 @@ import {
   type TaskDetailRelationItem,
 } from "../task-detail/TaskDetailRelationsPanel";
 import { taskStatusIconProps } from "@/lib/task-status-presentation";
-import { useUiText } from "../../i18n/ui-text";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 function splitMiddleTruncation(value: string): { prefix: string; suffix: string } | null {
   const splitAt = Math.max(value.lastIndexOf("/"), value.lastIndexOf("\\"));
@@ -885,7 +885,7 @@ export function IssueProperties({
       return (
         <span
           className="min-w-0 truncate text-sm"
-          title={`Task-level model override — replaces the agent's primary model for this issue.${details.length > 0 ? ` (${details.join(" · ")})` : ""}`}
+          title={details.length > 0 ? uiText("Task-level model override — replaces the agent's primary model for this issue. ({{details}})", { details: details.join(" · ") }) : uiText("Task-level model override — replaces the agent's primary model for this issue.")}
         >
           {summary}
         </span>
@@ -929,7 +929,7 @@ export function IssueProperties({
               options={modelOverrideOptions}
               placeholder={tx("Default model")}
               disablePortal
-              noneLabel="Default model"
+              noneLabel={tx("Default model")}
               searchPlaceholder={tx("Search models...")}
               emptyMessage={tx("No models found.")}
               onChange={updateAssigneeOverrideModel}
@@ -1204,7 +1204,7 @@ export function IssueProperties({
         </span>
       ) : null}
       {issue.watchdog.status === "disabled" ? (
-        <span className="shrink-0 text-xs text-muted-foreground">(disabled)</span>
+        <span className="shrink-0 text-xs text-muted-foreground">{tx("(disabled)")}</span>
       ) : null}
     </span>
   ) : (
@@ -1230,7 +1230,7 @@ export function IssueProperties({
           value={watchdogAgentInput}
           options={watchdogAgentOptions}
           placeholder={tx("Select agent")}
-          noneLabel="No watchdog agent"
+          noneLabel={tx("No watchdog agent")}
           searchPlaceholder={tx("Search agents...")}
           emptyMessage={tx("No agents found.")}
           onChange={setWatchdogAgentInput}
@@ -1257,7 +1257,7 @@ export function IssueProperties({
       </div>
       <div className="space-y-1.5">
         <div className="text-xs font-medium text-foreground">
-          Instructions <span className="font-normal text-muted-foreground">(optional)</span>
+          {tx("Instructions")} <span className="font-normal text-muted-foreground">{tx("(optional)")}</span>
         </div>
         <Textarea
           value={watchdogInstructionsInput}
@@ -1269,7 +1269,7 @@ export function IssueProperties({
       </div>
       {watchdogIssueRef ? (
         <div className="text-xs text-muted-foreground">
-          Watchdog task:{" "}
+          {tx("Watchdog task:")}{" "}
           <Link to={`/issues/${watchdogIssueRef.id}`} className="text-primary hover:underline">
             {watchdogIssueRef.identifier ?? tx("View task")}
           </Link>
@@ -1404,13 +1404,13 @@ export function IssueProperties({
         >
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <span className="text-sm font-semibold">{tx("Monitor")}</span>
-            {monitorAttemptCount > 0 ? <span className="text-xs text-muted-foreground">Attempt {monitorAttemptCount}</span> : null}
+            {monitorAttemptCount > 0 ? <span className="text-xs text-muted-foreground">{tx("Attempt {{monitorAttemptCount}}", { monitorAttemptCount })}</span> : null}
           </div>
           <div className="space-y-3 px-4 py-3 text-left">
             <div>
               <div className="text-xs text-muted-foreground">{tx("Next check")}</div>
               <div className="text-sm">{formatMonitorAbsoluteFull(monitorNextCheckAt)}</div>
-              <div className="text-xs text-muted-foreground">{monitorPaused ? "Automatic checks paused" : monitorRelative}</div>
+              <div className="text-xs text-muted-foreground">{monitorPaused ? tx("Automatic checks paused") : monitorRelative}</div>
             </div>
             <div>
               <div className="text-xs text-muted-foreground">{tx("Watching")}</div>
@@ -1422,7 +1422,7 @@ export function IssueProperties({
             </div>
             <div>
               <div className="text-xs text-muted-foreground">{tx("Last triggered")}</div>
-              <div className="text-sm">{monitorLastTriggeredAt ? formatMonitorAbsoluteFull(monitorLastTriggeredAt) : "— not yet triggered"}</div>
+              <div className="text-sm">{monitorLastTriggeredAt ? formatMonitorAbsoluteFull(monitorLastTriggeredAt) : tx("— not yet triggered")}</div>
             </div>
           </div>
           <div className="flex gap-2 border-t border-border px-4 py-3">
@@ -1473,7 +1473,7 @@ export function IssueProperties({
   const scheduledRetryRetryNowSuccess = retryNow.isSuccess
     && (retryNow.data?.outcome === "promoted" || retryNow.data?.outcome === "already_promoted");
   const scheduledRetryAttemptBadge = scheduledRetryAttempt !== null ? (
-    <span className="whitespace-nowrap shrink-0 text-xs text-muted-foreground">Attempt {scheduledRetryAttempt}</span>
+    <span className="whitespace-nowrap shrink-0 text-xs text-muted-foreground">{tx("Attempt {{scheduledRetryAttempt}}", { scheduledRetryAttempt })}</span>
   ) : null;
   const scheduledRetryTrigger = (
     <span className="inline-flex min-w-0 items-center gap-1.5">
@@ -1498,9 +1498,7 @@ export function IssueProperties({
           {scheduledRetryIsContinuation ? tx("Scheduled continuation") : tx("Scheduled retry")}
         </span>
         {scheduledRetryAttempt !== null ? (
-          <span className="text-xs text-muted-foreground">
-            Attempt {scheduledRetryAttempt}
-          </span>
+          <span className="text-xs text-muted-foreground">{tx("Attempt {{scheduledRetryAttempt}}", { scheduledRetryAttempt })}</span>
         ) : null}
       </div>
       <dl className="grid grid-cols-(--gtc-15) gap-y-1">
@@ -1681,7 +1679,7 @@ export function IssueProperties({
       ))}
       {selectedIssueLabels.length > 3 && (
         <Badge variant="outline" className="border-border text-muted-foreground">
-          +{selectedIssueLabels.length - 3} more
+          +{selectedIssueLabels.length - 3} {tx("more")}
         </Badge>
       )}
     </div>
@@ -1920,7 +1918,7 @@ export function IssueProperties({
     <>
       <input
         className="w-full px-2 py-1.5 text-xs bg-transparent outline-none border-b border-border mb-1 placeholder:text-muted-foreground/50"
-        placeholder={tx("Search {{value}}...", { value: stageType === "review" ? "reviewers" : "approvers" })}
+        placeholder={stageType === "review" ? tx("Search reviewers...") : tx("Search approvers...")}
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         autoFocus={!inline}
@@ -1933,7 +1931,7 @@ export function IssueProperties({
           )}
           onClick={onClear}
         >
-          No {stageType === "review" ? "reviewers" : "approvers"}
+          {stageType === "review" ? tx("No reviewers") : tx("No approvers")}
         </button>
         {currentUserId && (
           <button
@@ -2097,7 +2095,7 @@ export function IssueProperties({
       ))}
       {blockedByRelations.length > 2 ? (
         <Badge asChild variant="outline" className="border-border text-muted-foreground hover:bg-accent/50">
-          <button type="button" onClick={() => setBlockedByOpen(true)}>+{blockedByRelations.length - 2} more</button>
+          <button type="button" onClick={() => setBlockedByOpen(true)}>+{blockedByRelations.length - 2} {tx("more")}</button>
         </Badge>
       ) : null}
     </div>
@@ -2111,7 +2109,7 @@ export function IssueProperties({
       ))}
       {childIssues.length > 2 ? (
         <Badge asChild variant="outline" className="border-border text-muted-foreground hover:bg-accent/50">
-          <button type="button" onClick={() => setSubtasksOpen(true)}>+{childIssues.length - 2} more</button>
+          <button type="button" onClick={() => setSubtasksOpen(true)}>+{childIssues.length - 2} {tx("more")}</button>
         </Badge>
       ) : null}
     </div>
@@ -2646,7 +2644,7 @@ export function IssueProperties({
               <IssuePullRequestLinks products={pullRequests} externalObjects={externalObjects?.map((entry) => entry.pill)} />
               {workProductsError ? (
                 <span className="text-xs text-muted-foreground">
-                  Couldn’t load pull requests. <button type="button" className="text-primary hover:underline" onClick={() => void refetchWorkProducts()}>{tx("Retry")}</button>
+                  {tx("Couldn’t load pull requests.")} <button type="button" className="text-primary hover:underline" onClick={() => void refetchWorkProducts()}>{tx("Retry")}</button>
                 </span>
               ) : null}
             </div>
@@ -2976,9 +2974,7 @@ export function IssueProperties({
                   size="sm"
                 />
                 {originatingViaAgentName ? (
-                  <span className="shrink-0 truncate text-xs text-muted-foreground">
-                    via {originatingViaAgentName}
-                  </span>
+                  <span className="shrink-0 truncate text-xs text-muted-foreground">{tx("via {{originatingViaAgentName}}", { originatingViaAgentName })}</span>
                 ) : null}
               </span>
             )}

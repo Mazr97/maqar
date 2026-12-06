@@ -34,8 +34,8 @@ export function AiConnectionAccountDetails({ account, grant }: {
         <dt className="text-muted-foreground">{AI_PROVIDERS[account.provider].name} account</dt>
         <dd className={cn("break-words", ANALYTICS_MASK_CLASS)}>{accountLabel ?? "Not available"}</dd>
         {(isChatGpt || identity.data?.organizationLabel) && <>
-          <dt className="text-muted-foreground">{isChatGpt ? "ChatGPT workspace" : "Organization"}</dt>
-          <dd className={cn("break-words", ANALYTICS_MASK_CLASS)}>{identity.data?.organizationLabel ?? (identity.isPending && canLookUp ? "Checking…" : "Not available")}</dd>
+          <dt className="text-muted-foreground">{isChatGpt ? tx("ChatGPT workspace") : tx("Organization")}</dt>
+          <dd className={cn("break-words", ANALYTICS_MASK_CLASS)}>{identity.data?.organizationLabel ?? (identity.isPending && canLookUp ? tx("Checking…") : tx("Not available"))}</dd>
         </>}
         <dt className="text-muted-foreground">{tx("Sign-in method")}</dt>
         <dd>{aiMethodLabel(account.provider, account.method)}</dd>

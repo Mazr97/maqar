@@ -43,7 +43,7 @@ export function AiDefaultError({ provider, pending, onRetry }: {
 }) {
   const tx = useUiText();
   return <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">
-    <p>Couldn’t change your {provider} default.</p>
+    <p>{tx("Couldn’t change your {{provider}} default.", { provider })}</p>
     <Button variant="outline" size="sm" disabled={pending} onClick={onRetry}>{tx("Retry")}</Button>
   </div>;
 }

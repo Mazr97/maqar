@@ -111,7 +111,7 @@ export function StalledReviewActions({
       ) : card ? null : (
         <Undo2 className="h-3.5 w-3.5" aria-hidden />
       )}
-      Send back to work
+      {tx("Send back to work")}
     </Button>
   );
   const requestChanges = (
@@ -130,7 +130,7 @@ export function StalledReviewActions({
       ) : card ? null : (
         <RotateCcw className="h-3.5 w-3.5" aria-hidden />
       )}
-      Request changes
+      {tx("Request changes")}
     </Button>
   );
   const approve = (

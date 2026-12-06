@@ -143,27 +143,22 @@ export function AwsRoleSetup({
   return (
     <div className="space-y-5" data-testid="aws-role-setup">
       <p className="text-sm text-foreground">
-        Paperclip saved this connection. Now create a role in your AWS account that trusts this connection only.
-        Paperclip stores no AWS keys: it proves who it is each time it needs access.
+        {tx("Paperclip saved this connection. Now create a role in your AWS account that trusts this connection only. Paperclip stores no AWS keys: it proves who it is each time it needs access.")}
       </p>
 
       {error ? <InlineBanner tone="warning" title={tx("AWS didn’t accept the connection yet")}>{error}</InlineBanner> : null}
       {loadError ? <InlineBanner tone="danger" title={tx("Couldn’t load the AWS setup")}>{loadError}</InlineBanner> : null}
       {setup?.available === false ? (
         setup.reason === "address_changed" ? (
-          <InlineBanner tone="warning" title={tx("Save the connection again")}>
-            {UNAVAILABLE_REASON[setup.reason]} Go back and click Connect to use the current address.
-          </InlineBanner>
+          <InlineBanner tone="warning" title={tx("Save the connection again")}>{tx("{{UNAVAILABLE_REASON}} Go back and click Connect to use the current address.", { UNAVAILABLE_REASON: UNAVAILABLE_REASON[setup.reason] })}</InlineBanner>
         ) : (
-          <InlineBanner tone="warning" title={tx("Use an access key instead")}>
-            {UNAVAILABLE_REASON[setup.reason]} Go back and choose Access key.
-          </InlineBanner>
+          <InlineBanner tone="warning" title={tx("Use an access key instead")}>{tx("{{UNAVAILABLE_REASON}} Go back and choose Access key.", { UNAVAILABLE_REASON: UNAVAILABLE_REASON[setup.reason] })}</InlineBanner>
         )
       ) : null}
 
       {!setup && !loadError ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Preparing the AWS setup…
+          <Loader2 className="h-4 w-4 animate-spin" /> {tx("Preparing the AWS setup…")}
         </p>
       ) : null}
 
@@ -172,12 +167,12 @@ export function AwsRoleSetup({
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
               <span className="text-foreground">{tx("Give this prompt to an agent on a computer signed in to your AWS account.")}</span>{" "}
-              {ready.savedRoleArn ? tx("It updates the existing role") : tx("It creates the role")} with the AWS CLI
-              {agentProgress.handoff ? ", shows its progress here," : ""} and tells you the role ARN to paste below.
+              {ready.savedRoleArn ? tx("It updates the existing role") : tx("It creates the role")} {tx("with the AWS CLI")}
+              {agentProgress.handoff ? tx(", shows its progress here,") : ""} {tx("and tells you the role ARN to paste below.")}
             </p>
             {agentProgress.error ? (
               <InlineBanner tone="warning" title={tx("Live progress isn’t available")}>
-                {agentProgress.error} The prompt still works; your agent just won’t show its steps here.{" "}
+                {agentProgress.error} {tx("The prompt still works; your agent just won’t show its steps here.")}{" "}
                 <Button type="button" variant="outline" size="sm" className="ml-1" onClick={agentProgress.renew}>{tx("Try again")}</Button>
               </InlineBanner>
             ) : null}
@@ -191,7 +186,7 @@ export function AwsRoleSetup({
               />
             ) : (
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" /> Preparing the prompt…
+                <Loader2 className="h-4 w-4 animate-spin" /> {tx("Preparing the prompt…")}
               </p>
             )}
             {agentProgress.handoff ? (
@@ -217,7 +212,7 @@ export function AwsRoleSetup({
                 spellCheck={false}
               />
               {arnInvalid ? (
-                <p className="text-xs text-destructive">Use the full role ARN, like arn:aws:iam::123456789012:role/{ready.roleName}.</p>
+                <p className="text-xs text-destructive">{tx("Use the full role ARN, like arn:aws:iam::123456789012:role/{{roleName}}.", { roleName: ready.roleName })}</p>
               ) : null}
             </div>
           </div>
@@ -238,7 +233,7 @@ export function AwsRoleSetup({
                       : tx("It is made for this connection; it only needs the access policy you choose in step 3.")}
                     <div className="mt-2">
                       <Button type="button" variant="outline" size="sm" onClick={() => downloadTemplate(ready)}>
-                        <Download className="mr-2 h-4 w-4" /> Download template
+                        <Download className="mr-2 h-4 w-4" /> {tx("Download template")}
                       </Button>
                     </div>
                   </li>
@@ -249,22 +244,18 @@ export function AwsRoleSetup({
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 text-foreground underline underline-offset-4"
                     >
-                      Open CloudFormation <ArrowUpRight className="h-3.5 w-3.5" />
+                      {tx("Open CloudFormation")} <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>{" "}
-                    in the AWS account agents should use, create a stack, choose Upload a template file, and select the downloaded file.
+                    {tx("in the AWS account agents should use, create a stack, choose Upload a template file, and select the downloaded file.")}
                   </li>
                   <li>
                     {ready.accessLevel === "read_only"
                       ? tx("Keep the defaults: AccessPolicyArn is ReadOnlyAccess, matching this read-only connection.")
                       : tx("Set AccessPolicyArn to the managed policy agents should have. This connection has full access, so there is no default.")}{" "}
-                    If this AWS account already has an identity provider for this Paperclip address, set
-                    CreateIdentityProvider to false. On the last page, tick the box that acknowledges the stack creates IAM
-                    resources.
+                    {tx("If this AWS account already has an identity provider for this Paperclip address, set CreateIdentityProvider to false. On the last page, tick the box that acknowledges the stack creates IAM resources.")}
                   </li>
                   <li>
-                    When the stack finishes, copy RoleArn from its Outputs tab into the field above. If this role came from
-                    this template before, update that stack (<span className="font-mono text-foreground">{ready.roleName}</span>)
-                    with the new template instead of creating another.
+                    {tx("When the stack finishes, copy RoleArn from its Outputs tab into the field above. If this role came from this template before, update that stack (")}<span className="font-mono text-foreground">{ready.roleName}</span>{tx(") with the new template instead of creating another.")}
                   </li>
                 </ol>
               </section>
@@ -276,8 +267,7 @@ export function AwsRoleSetup({
                   <li>
                     {ready.savedRoleArn ? `${tx("Update the role")} ` : `${tx("Create the role")} `}
                     <span className="font-mono text-foreground">{ready.savedRoleArn ?? ready.roleName}</span>{" "}
-                    {ready.savedRoleArn ? "so its trust policy is the one below" : "with the trust policy below"}, replacing
-                    ACCOUNT_ID with your AWS account ID. The CLI commands do either.
+                    {ready.savedRoleArn ? tx("so its trust policy is the one below") : tx("with the trust policy below")}{tx(", replacing ACCOUNT_ID with your AWS account ID. The CLI commands do either.")}
                   </li>
                   <li>{tx("Attach AWSMCPSignInOAuthAccessPolicy and the permissions agents should have, then paste the role ARN above.")}</li>
                 </ol>

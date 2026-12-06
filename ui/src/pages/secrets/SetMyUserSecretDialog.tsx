@@ -135,8 +135,7 @@ export function SetMyUserSecretDialog({
                   autoFocus
                 />
                 <p className="text-xs text-muted-foreground">
-                  Points to your own secret in your organization's vault. Paperclip saves the
-                  reference, not the value.
+                  {tx("Points to your own secret in your organization's vault. Paperclip saves the reference, not the value.")}
                 </p>
               </div>
             ) : (

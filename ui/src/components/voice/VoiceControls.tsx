@@ -39,10 +39,10 @@ export function VoiceControls({ state, agentName, muted = false, busy = false, p
     if (document.activeElement === document.body) startButton.current?.focus();
   }, [inactive]);
   return (
-    <section aria-label={`Voice conversation with ${agentName}`} className={cn("flex min-w-0 flex-col gap-3", className)}>
+    <section aria-label={tx("Voice conversation with {{agentName}}", { agentName })} className={cn("flex min-w-0 flex-col gap-3", className)}>
       <div className="flex min-w-0 flex-col gap-1">
-        <h3 className="break-words text-sm font-medium">Talk to {agentName}</h3>
-        <p role="status" className="text-sm text-muted-foreground">{labels[state]}{muted && !inactive ? " · Microphone muted" : ""}</p>
+        <h3 className="break-words text-sm font-medium">{tx("Talk to {{agentName}}", { agentName })}</h3>
+        <p role="status" className="text-sm text-muted-foreground">{labels[state]}{muted && !inactive ? tx("· Microphone muted") : ""}</p>
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex flex-wrap gap-2">

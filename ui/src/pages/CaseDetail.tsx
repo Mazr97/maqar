@@ -127,7 +127,7 @@ export function CaseDetail() {
       {caseData.attachments.length > 0 && <section className="space-y-3" aria-label={tx("Case attachments")}>
         <h2 className="text-sm font-semibold">{tx("Attachments")}</h2>
         {images.length > 0 && <CaseAttachmentsGallery attachments={images} />}
-        {files.length > 0 && <ul className={cn("space-y-2", ANALYTICS_MASK_CLASS)}>{files.map(attachment => <li key={attachment.id}><a href={caseAttachmentUrl(attachment)} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-2 text-sm text-primary hover:underline"><FileText aria-hidden className="size-4 shrink-0" /><span className="truncate">{attachment.asset.originalFilename ?? "Download attachment"}</span></a></li>)}</ul>}
+        {files.length > 0 && <ul className={cn("space-y-2", ANALYTICS_MASK_CLASS)}>{files.map(attachment => <li key={attachment.id}><a href={caseAttachmentUrl(attachment)} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-2 text-sm text-primary hover:underline"><FileText aria-hidden className="size-4 shrink-0" /><span className="truncate">{attachment.asset.originalFilename ?? tx("Download attachment")}</span></a></li>)}</ul>}
       </section>}
 
       {caseData.workIssueId && <CaseHandoffHistory caseId={caseData.id} task={caseData.workIssue} agents={agents} />}
@@ -140,7 +140,7 @@ export function CaseDetail() {
       {(caseData.parent || children.length > 0 || childrenQuery.isError) && <details className="space-y-3">
         <summary className="w-fit cursor-pointer text-sm font-semibold">{tx("Related cases")}</summary>
         {caseData.parent && <div className="space-y-1"><h3 className="text-xs text-muted-foreground">{tx("Parent")}</h3><CaseRelation item={caseData.parent} search={search} /></div>}
-        {children.length > 0 && <div className="space-y-1"><h3 className="text-xs text-muted-foreground">Children {children.length}</h3>{children.map(child => <CaseRelation key={child.id} item={child} search={search} />)}</div>}
+        {children.length > 0 && <div className="space-y-1"><h3 className="text-xs text-muted-foreground">{tx("Children {{length}}", { length: children.length })}</h3>{children.map(child => <CaseRelation key={child.id} item={child} search={search} />)}</div>}
         {queryViewKind(childrenQuery) === "error" && <p role="alert" className="text-sm text-destructive">{tx("Child cases couldn’t be loaded.")}</p>}
       </details>}
 

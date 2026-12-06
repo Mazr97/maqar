@@ -137,9 +137,9 @@ export function TaskChatRichInput({
             ) : (
               <ImagePlus aria-hidden className="h-3.5 w-3.5" />
             )}
-            Attach image
+            {tx("Attach image")}
           </Button>
-          <span>or drop/paste an image into the note</span>
+          <span>{tx("or drop/paste an image into the note")}</span>
         </div>
       ) : null}
       {uploadError ? (

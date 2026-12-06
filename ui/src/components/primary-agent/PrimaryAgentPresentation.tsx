@@ -155,9 +155,7 @@ export function PrimaryAgentCrownButton({ agent }: {
         </div>
         <AlertDialogHeader>
           <AlertDialogTitle>{tx("Change your primary agent?")}</AlertDialogTitle>
-          <AlertDialogDescription className="break-words">
-            This will make {agent.name} your primary agent, do you want to do this?
-          </AlertDialogDescription>
+          <AlertDialogDescription className="break-words">{tx("This will make {{name}} your primary agent, do you want to do this?", { name: agent.name })}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="flex-row justify-between sm:justify-between">
           <AlertDialogCancel>{tx("Cancel")}</AlertDialogCancel>

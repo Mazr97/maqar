@@ -3,6 +3,7 @@ import type { CostByAgent } from "@paperclipai/shared";
 import { formatCents } from "../lib/utils";
 import { CostEstimateLabel } from "./CostEstimateLabel";
 import { Badge } from "./ui/badge";
+import { uiText } from "../i18n/ui-text";
 
 export function CostAmount({
   costCents,
@@ -25,7 +26,7 @@ export function CostAmount({
       </div>
       <CostEstimateLabel eventCount={eventCount} estimatedEventCount={estimatedEventCount} />
       {showUnavailableCount && !!unpricedEventCount && <Badge variant="outline" className="font-normal text-muted-foreground">
-        {unpricedEventCount} {unpricedEventCount === 1 ? "cost" : "costs"} unavailable
+        {unpricedEventCount === 1 ? uiText("1 cost unavailable") : uiText("{{n}} costs unavailable", { n: unpricedEventCount })}
       </Badge>}
     </div>
   );

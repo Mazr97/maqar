@@ -393,9 +393,7 @@ export function AllUnfiledBanner({
   return (
     <div className="mb-3 flex flex-wrap items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm">
       <FolderIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-      <span className="min-w-0 flex-1 text-muted-foreground">
-        Group these {itemLabelPlural} into folders to keep things tidy.
-      </span>
+      <span className="min-w-0 flex-1 text-muted-foreground">{tx("Group these {{itemLabelPlural}} into folders to keep things tidy.", { itemLabelPlural })}</span>
       <Button size="sm" variant="outline" onClick={onCreateFolder}>
         {tx("Create your first folder")}
       </Button>
@@ -457,7 +455,7 @@ export function MobileFolderSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="max-h-(--sz-folder-sheet-max) rounded-t-lg pb-4">
         <SheetHeader className="border-b border-border px-4 py-3">
-          <SheetTitle>{itemLabelPlural} folders</SheetTitle>
+          <SheetTitle>{tx("{{itemLabelPlural}} folders", { itemLabelPlural })}</SheetTitle>
         </SheetHeader>
         <div className="overflow-y-auto px-3">
           <MobileFolderRow
@@ -592,7 +590,7 @@ function MoveToMenuItems({
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => onMove(null)}>
           <FolderSwatch color={null} />
-          Unfiled
+          {tx("Unfiled")}
           {currentFolderId == null ? <Check className="ml-auto h-3.5 w-3.5" /> : null}
         </DropdownMenuItem>
         {visibleFolders.map((folder) => (
@@ -696,7 +694,7 @@ export function FolderFormDialog({
             {tx("Cancel")}
           </Button>
           <Button onClick={() => onSubmit({ name: name.trim(), color })} disabled={pending || !name.trim()}>
-            {pending ? "Saving..." : isEdit ? tx("Save") : tx("Create folder")}
+            {pending ? tx("Saving...") : isEdit ? tx("Save") : tx("Create folder")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -725,9 +723,7 @@ export function DeleteFolderDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{tx("Delete folder")}</AlertDialogTitle>
-          <AlertDialogDescription>
-            The {folder?.itemCount ?? 0} {itemLabelPlural} in this folder won't be deleted. They'll move to Unfiled.
-          </AlertDialogDescription>
+          <AlertDialogDescription>{tx("The {{itemCount}} {{itemLabelPlural}} in this folder won't be deleted. They'll move to Unfiled.", { itemCount: folder?.itemCount ?? 0, itemLabelPlural })}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>{tx("Cancel")}</AlertDialogCancel>
@@ -739,7 +735,7 @@ export function DeleteFolderDialog({
               onConfirm();
             }}
           >
-            {pending ? "Deleting..." : tx("Delete folder")}
+            {pending ? tx("Deleting...") : tx("Delete folder")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -766,7 +762,7 @@ export function BulkBar({
   if (selectedCount === 0) return null;
   return (
     <div className="sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-md border border-border bg-background/95 px-3 py-2 shadow-sm backdrop-blur">
-      <span className="mr-auto text-sm text-muted-foreground">{selectedCount} selected</span>
+      <span className="mr-auto text-sm text-muted-foreground">{tx("{{selectedCount}} selected", { selectedCount })}</span>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button size="sm" variant="outline">{tx("Move to...")}</Button>

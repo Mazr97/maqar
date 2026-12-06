@@ -48,7 +48,7 @@ export function AreaRadioItems({
       {choices.map((area) => (
         <DropdownMenuRadioItem key={area.id} value={area.id} disabled={area.status === "archived"}>
           {area.title}
-          {area.status === "archived" ? " (archived)" : ""}
+          {area.status === "archived" ? tx("(archived)") : ""}
         </DropdownMenuRadioItem>
       ))}
       {choices.length > 0 ? <DropdownMenuSeparator /> : null}
@@ -80,7 +80,7 @@ export function AreaControl({
             aria-label={area ? tx("Area: {{title}}. Move to another area", { title: area.title }) : tx("No area. Choose one")}
           >
             {area ? area.title : <span className="text-muted-foreground">{tx("No area")}</span>}
-            {area?.status === "archived" ? <span className="text-muted-foreground">(archived)</span> : null}
+            {area?.status === "archived" ? <span className="text-muted-foreground">{tx("(archived)")}</span> : null}
             <ChevronDown aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
@@ -96,9 +96,7 @@ export function AreaControl({
         </DropdownMenuContent>
       </DropdownMenu>
       {move.error ? (
-        <span role="alert" className="text-xs text-destructive">
-          Couldn’t move it. {describeError(move.error).body}
-        </span>
+        <span role="alert" className="text-xs text-destructive">{tx("Couldn’t move it. {{body}}", { body: describeError(move.error).body })}</span>
       ) : null}
     </span>
   );

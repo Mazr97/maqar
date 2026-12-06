@@ -43,7 +43,7 @@ export function parseGitHubLink(href: string | null | undefined): GitHubLink | n
     return {
       kind: type === "pull" ? "pull_request" : "issue",
       label,
-      description: uiText("GitHub {{value}}: {{label}}", { value: type === "pull" ? "pull request" : "issue", label }),
+      description: uiText(type === "pull" ? "GitHub pull request: {{label}}" : "GitHub issue: {{label}}", { label }),
     };
   }
   if (segments.length === 2) {

@@ -116,7 +116,7 @@ export function OutputPrimaryCard({ item, creatorName, onMediaClick }: OutputPri
               </Button>
             ) : null}
             <Button asChild size="sm" className="max-md:flex-1">
-              <a href={meta.downloadPath} aria-label={`Download ${filename}`}>
+              <a href={meta.downloadPath} aria-label={tx("Download {{filename}}", { filename })}>
                 <Download className="h-4 w-4" />
                 {tx("Download")}
               </a>

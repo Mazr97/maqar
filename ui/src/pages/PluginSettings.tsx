@@ -357,9 +357,7 @@ export function PluginSettings() {
                                     <AlertTriangle className="h-3 w-3 text-amber-500" />
                                     {tx("Crashes")}
                                   </span>
-                                  <span className="text-xs">
-                                    {dashboardData.worker.consecutiveCrashes} consecutive / {dashboardData.worker.totalCrashes} total
-                                  </span>
+                                  <span className="text-xs">{tx("{{consecutiveCrashes}} consecutive / {{totalCrashes}} total", { consecutiveCrashes: dashboardData.worker.consecutiveCrashes, totalCrashes: dashboardData.worker.totalCrashes })}</span>
                                 </div>
                                 {dashboardData.worker.lastCrashAt && (
                                   <div className="flex justify-between col-span-2">
@@ -444,7 +442,7 @@ export function PluginSettings() {
 
                       <div className="flex items-center gap-1.5 border-t border-border/50 pt-2 text-xs text-muted-foreground">
                         <Clock className="h-3 w-3" />
-                        Last checked: {new Date(dashboardData.checkedAt).toLocaleTimeString()}
+                        {tx("Last checked:")} {new Date(dashboardData.checkedAt).toLocaleTimeString()}
                       </div>
                     </>
                   ) : (
@@ -462,7 +460,7 @@ export function PluginSettings() {
                       <ActivitySquare className="h-4 w-4" />
                       {tx("Recent Logs")}
                     </CardTitle>
-                    <CardDescription>Last {recentLogs.length} log entries</CardDescription>
+                    <CardDescription>{tx("Last {{length}} log entries", { length: recentLogs.length })}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="max-h-64 space-y-1 overflow-y-auto font-mono text-xs">
@@ -798,7 +796,7 @@ function PluginLocalFolderRow({ pluginId, companyId, declaration, status }: Plug
             ) : (
               <Save className="h-3.5 w-3.5" />
             )}
-            Save
+            {tx("Save")}
           </Button>
         </div>
       </div>
@@ -909,9 +907,7 @@ function RequirementList({
             {tx("Not inspected")}
           </Badge>
         ) : missingItems.length > 0 ? (
-          <Badge variant="destructive" className="text-(length:--text-nano)">
-            {missingItems.length} missing
-          </Badge>
+          <Badge variant="destructive" className="text-(length:--text-nano)">{tx("{{length}} missing", { length: missingItems.length })}</Badge>
         ) : (
           <Badge variant="outline" className="text-(length:--text-nano)">{tx("Present")}</Badge>
         )}
@@ -1142,10 +1138,10 @@ function PluginConfigForm({ pluginId, companyId, schema, initialValues, needsIni
           {saveMutation.isPending ? (
             <>
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Saving...
+              {tx("Saving...")}
             </>
           ) : (
-            "Save Configuration"
+            tx("Save Configuration")
           )}
         </Button>
         {pluginStatus === "ready" && supportsConfigTest && (
@@ -1158,10 +1154,10 @@ function PluginConfigForm({ pluginId, companyId, schema, initialValues, needsIni
             {testMutation.isPending ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Testing...
+                {tx("Testing...")}
               </>
             ) : (
-              "Test Configuration"
+              tx("Test Configuration")
             )}
           </Button>
         )}

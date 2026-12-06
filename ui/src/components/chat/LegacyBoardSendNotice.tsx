@@ -16,8 +16,7 @@ export function LegacyBoardSendNotice({ onDiscard }: { onDiscard: () => void }) 
       <AlertDialogHeader>
         <AlertDialogTitle>{tx("Discard saved delivery record?")}</AlertDialogTitle>
         <AlertDialogDescription>
-          First check Activity. Discarding this browser record does not cancel an update
-          that was already accepted. It lets you start a new update.
+          {tx("First check Activity. Discarding this browser record does not cancel an update that was already accepted. It lets you start a new update.")}
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>

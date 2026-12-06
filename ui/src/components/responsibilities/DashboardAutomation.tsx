@@ -171,7 +171,7 @@ function AutomationSummary({
           {tx("How much runs without you")}
         </h3>
         <p className="text-xs text-muted-foreground tabular-nums">
-          {total === 1 ? "1 responsibility" : `${total} responsibilities`}
+          {total === 1 ? tx("1 responsibility") : `${total} responsibilities`}
         </p>
       </div>
       <LevelBar counts={counts} />
@@ -204,9 +204,9 @@ function AutomationSummary({
         <p className="text-sm text-foreground" data-automation-sentence="">{sentence}</p>
         <p className="flex flex-wrap items-center gap-x-1 text-xs tabular-nums text-muted-foreground" data-automation-totals="">
           <span>
-            {automations === 1 ? "1 automation running" : `${automations} automations running`}
+            {automations === 1 ? tx("1 automation running") : tx("{{automations}} automations running", { automations })}
             <span aria-hidden="true"> · </span>
-            {manualTasks === 1 ? "1 manual task" : `${manualTasks} manual tasks`} in the last {read.recentDays} days
+            {manualTasks === 1 ? tx("1 manual task") : tx("{{manualTasks}} manual tasks", { manualTasks })} {tx("in the last")} {read.recentDays} {tx("days")}
           </span>
           {filter.size > 0 ? (
             <Button type="button" variant="link" size="xs" className="h-auto px-1 text-xs" onClick={onClear} data-automation-show-all="">
@@ -299,7 +299,7 @@ function CandidateRow({
         {offer ? (
           <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground" data-candidate-offer="">
             <AutomationStartIcon kind="schedule" />
-            <span className="truncate">{agentName(offer.agentId ?? "") ?? "Your agent"} offered to repeat it: {offer.cadenceLabel}</span>
+            <span className="truncate">{tx("{{agentName}} offered to repeat it: {{cadenceLabel}}", { agentName: agentName(offer.agentId ?? "") ?? "Your agent", cadenceLabel: offer.cadenceLabel })}</span>
           </p>
         ) : hint ? (
           <div className="flex min-w-0 flex-col gap-0.5" data-candidate-hint={hint.trigger}>
@@ -322,7 +322,7 @@ function CandidateRow({
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground" data-candidate-conversation={candidate.conversation.state}>
             <MessagesSquare aria-hidden="true" className="size-3 shrink-0" />
             {candidate.conversation.state === "proposal_waiting"
-              ? `${agentName(candidate.conversation.agentId ?? "") ?? tx("Your agent")} has proposed an automation`
+              ? tx("{{agentName}} has proposed an automation", { agentName: agentName(candidate.conversation.agentId ?? "") ?? tx("Your agent") })
               : tx("Talking it through with {{agentId}}", { agentId: agentName(candidate.conversation.agentId ?? "") ?? "your agent" })}
           </p>
         ) : null}
@@ -412,7 +412,7 @@ function StandingCheckActions({ routineId, title, paused }: { routineId: string;
       >
         <Trash2 aria-hidden="true" />
       </Button>
-      {change.error ? <span role="alert" className="sr-only">Couldn’t change it. {describeError(change.error).body}</span> : null}
+      {change.error ? <span role="alert" className="sr-only">{tx("Couldn’t change it. {{body}}", { body: describeError(change.error).body })}</span> : null}
     </span>
   );
 }
@@ -440,7 +440,7 @@ function AutomationEntry({ item, agentName, now }: { item: ResponsibilityAutomat
           {words.label}
           {words.detail ? ` · ${words.detail}` : null}
           {` · ${who}`}
-          {item.otherStarts > 0 ? ` · +${item.otherStarts} more ${item.otherStarts === 1 ? "way" : "ways"} to start` : null}
+          {item.otherStarts > 0 ? (item.otherStarts === 1) ? tx("· +{{otherStarts}} more way to start", { otherStarts: item.otherStarts }) : tx("· +{{otherStarts}} more ways to start", { otherStarts: item.otherStarts }) : null}
         </span>
         {words.status ? (
           <span className="text-xs text-muted-foreground" data-automation-status="">
@@ -551,7 +551,7 @@ const AutomationRow = memo(function AutomationRow({
               {running.map((item) => <AutomationEntry key={item.id} item={item} agentName={agentName} now={now} />)}
               {moreRunning > 0 ? (
                 <li className="pl-5.5 text-xs text-muted-foreground">
-                  <Link to={path} className="hover:underline">and {moreRunning} more {moreRunning === 1 ? "automation" : "automations"}</Link>
+                  <Link to={path} className="hover:underline">{(moreRunning === 1) ? tx("and {{moreRunning}} more automation", { moreRunning }) : tx("and {{moreRunning}} more automations", { moreRunning })}</Link>
                 </li>
               ) : null}
             </ul>
@@ -588,19 +588,13 @@ const AutomationRow = memo(function AutomationRow({
           ) : null}
           {tasks.more > 0 && !expanded ? (
             tasks.others.length > 0 ? (
-              <Button type="button" variant="link" size="xs" className="h-auto self-start px-0 text-xs text-muted-foreground" onClick={() => setExpanded(true)} data-automation-more="">
-                and {tasks.more} more manual {tasks.more === 1 ? "task" : "tasks"}
-              </Button>
+              <Button type="button" variant="link" size="xs" className="h-auto self-start px-0 text-xs text-muted-foreground" onClick={() => setExpanded(true)} data-automation-more="">{(tasks.more === 1) ? tx("and {{more}} {{text}} task", { more: tasks.more, text: tx("more manual") }) : tx("and {{more}} {{text}} tasks", { more: tasks.more, text: tx("more manual") })}</Button>
             ) : (
-              <Link to={path} className="text-xs text-muted-foreground hover:underline" data-automation-more="">
-                and {tasks.more} more manual {tasks.more === 1 ? "task" : "tasks"}
-              </Link>
+              <Link to={path} className="text-xs text-muted-foreground hover:underline" data-automation-more="">{(tasks.more === 1) ? tx("and {{more}} {{text}} task", { more: tasks.more, text: tx("more manual") }) : tx("and {{more}} {{text}} tasks", { more: tasks.more, text: tx("more manual") })}</Link>
             )
           ) : null}
           {expanded && tasks.unlisted > 0 ? (
-            <Link to={path} className="text-xs text-muted-foreground hover:underline" data-automation-more="">
-              and {tasks.unlisted} more on the responsibility’s page
-            </Link>
+            <Link to={path} className="text-xs text-muted-foreground hover:underline" data-automation-more="">{tx("and {{unlisted}} more on the responsibility’s page", { unlisted: tasks.unlisted })}</Link>
           ) : null}
         </section>
       </div>

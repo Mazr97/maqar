@@ -184,9 +184,7 @@ export function DashboardOutlineV2({
       {shown.length > 0 ? (
         shown.map(renderArea)
       ) : query ? (
-        <p className="text-sm text-muted-foreground" role="status" data-outline-v2-no-match="">
-          Nothing matches “{query}”.
-        </p>
+        <p className="text-sm text-muted-foreground" role="status" data-outline-v2-no-match="">{tx("Nothing matches “{{query}}”.", { query })}</p>
       ) : (
         <p className="text-sm text-muted-foreground">{tx("No areas yet.")}</p>
       )}

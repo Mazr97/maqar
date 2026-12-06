@@ -96,7 +96,7 @@ export function AgingItemRow({
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2 px-1">
         <span className="text-(length:--text-nano) text-muted-foreground">
-          Idle {idleDays} {idleDays === 1 ? "day" : "days"}
+          {tx("Idle")} {idleDays} {idleDays === 1 ? "day" : "days"}
         </span>
         <Button
           type="button"

@@ -21,11 +21,9 @@ function ReviewButton() {
     <Button asChild variant="ghost" className="h-9 shrink-0 gap-2 px-3 text-muted-foreground">
       <Link to="/apps/review" aria-label={count > 0 ? `${count} to review, open Review` : tx("Open Review")}>
         {count > 0 ? (
-          <span className="inline-flex h-6 items-center rounded-md bg-(--status-task-todo)/15 px-2 text-xs font-normal text-(--status-task-icon-todo) tabular-nums">
-            {count} to review
-          </span>
+          <span className="inline-flex h-6 items-center rounded-md bg-(--status-task-todo)/15 px-2 text-xs font-normal text-(--status-task-icon-todo) tabular-nums">{tx("{{count}} to review", { count })}</span>
         ) : (
-          "Review"
+          tx("Review")
         )}
         <ChevronRight className="size-4" aria-hidden />
       </Link>

@@ -42,7 +42,7 @@ export function planToolChanges(snapshot: AgentConfigurationSnapshot, document: 
         throw new Error(`Profile ${existing.name} is shared with other targets. Set updateSharedDefinition: true to change its shared definition, or create a separate profile with profileId: null.`);
       }
     }
-    add(uiText("Tool profile{{value}}: {{name}}", { value: row.updateSharedDefinition ? " (shared definition)" : "", name: row.configuration.name }), async () => {
+    add(row.updateSharedDefinition ? uiText("Tool profile (shared definition): {{name}}", { name: row.configuration.name }) : uiText("Tool profile: {{name}}", { name: row.configuration.name }), async () => {
       let profileId = row.profileId;
       if (!profileId) profileId = (await toolsApi.createProfile(companyId, row.configuration)).id;
       else if (existing && !equal(profileConfiguration(existing), row.configuration)) await toolsApi.updateProfile(profileId, row.configuration);

@@ -52,7 +52,7 @@ function RequestSentence({ proposal }: { proposal: SecretProposalView }) {
   if (proposal.kind === "secret") {
     return (
       <>
-        {proposer} wants to save a new secret,{" "}
+        {proposer} {uiText("wants to save a new secret,")}{" "}
         <span className="break-all font-medium">{proposal.proposedName ?? "unnamed"}</span>
       </>
     );
@@ -61,13 +61,13 @@ function RequestSentence({ proposal }: { proposal: SecretProposalView }) {
   if (proposal.target && proposal.target.id !== proposal.proposedBy.id) {
     return (
       <>
-        {proposer} wants <span className="font-medium">{proposal.target.name}</span> to use {secret}
+        {proposer} {uiText("wants")} <span className="font-medium">{proposal.target.name}</span> {uiText("to use")} {secret}
       </>
     );
   }
   return (
     <>
-      {proposer} wants to use {secret}
+      {proposer} {uiText("wants to use")} {secret}
     </>
   );
 }
@@ -81,13 +81,13 @@ function DeliveryLine({ proposal }: { proposal: SecretProposalView }) {
   return (
     <p className="text-xs text-muted-foreground">
       {mode === "env" ? (
-        <>It would be available in {agent}’s runs as the environment variable {code}.</>
+        <>{uiText("It would be available in")} {agent}{uiText("’s runs as the environment variable")} {code}.</>
       ) : mode === "api" ? (
-        <>{agent} could ask for it during a run as {code}. It is never written to the environment.</>
+        <>{agent} {uiText("could ask for it during a run as")} {code}{uiText(". It is never written to the environment.")}</>
       ) : (
-        <>It would be provided through {agent}’s settings.</>
+        <>{uiText("It would be provided through {{agent}}’s settings.", { agent })}</>
       )}{" "}
-      Access is granted with your permissions.
+      {uiText("Access is granted with your permissions.")}
     </p>
   );
 }
@@ -153,7 +153,7 @@ function PendingProposal({
           <p className="text-xs text-muted-foreground">
             {proposal.originIssue ? (
               <>
-                While working on{" "}
+                {tx("While working on")}{" "}
                 <Link
                   to={`/issues/${proposal.originIssue.key}`}
                   className="hover:text-foreground hover:underline"
@@ -247,7 +247,7 @@ function PendingProposal({
           <p className="text-xs text-muted-foreground">
             {readAs.length > 0 ? (
               <>
-                Agents given access will read it as{" "}
+                {tx("Agents given access will read it as")}{" "}
                 {readAs.map((key, index) => (
                   <span key={key}>
                     {index > 0 ? ", " : null}
@@ -257,8 +257,7 @@ function PendingProposal({
                 .{" "}
               </>
             ) : null}
-            The value stays hidden and is saved exactly as the agent recorded it. Its fingerprint
-            lets you confirm it with the agent:{" "}
+            {tx("The value stays hidden and is saved exactly as the agent recorded it. Its fingerprint lets you confirm it with the agent:")}{" "}
             <FingerprintChip
               fingerprint={proposal.valueFingerprintSha256}
               length={proposal.valueLength}
@@ -278,9 +277,7 @@ function PendingProposal({
                 aria-label={tx("Also save the new secret")}
               />
               <span>
-                <span className="font-medium text-foreground">{secretLabel}</span> is a new secret
-                that hasn’t been saved yet. Save it as part of this approval. Access can’t be
-                approved without it.
+                <span className="font-medium text-foreground">{secretLabel}</span> {tx("is a new secret that hasn’t been saved yet. Save it as part of this approval. Access can’t be approved without it.")}
               </span>
             </label>
           ) : null}
@@ -343,8 +340,8 @@ function PendingProposal({
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">
-            A reason is required. It is sent to {proposal.proposedBy.name}.
-            {isSecret ? " Requests to use this secret are rejected too." : null}
+            {tx("A reason is required. It is sent to")} {proposal.proposedBy.name}.
+            {isSecret ? tx("Requests to use this secret are rejected too.") : null}
           </p>
         </form>
       ) : (
@@ -457,7 +454,7 @@ export function ProposalsTab({
   ) {
     return (
       <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" /> Loading requests…
+        <Loader2 className="size-4 animate-spin" /> {tx("Loading requests…")}
       </div>
     );
   }
@@ -476,8 +473,7 @@ export function ProposalsTab({
     <div className="flex flex-col gap-6">
       <section aria-label={tx("Waiting for a decision")} className="flex flex-col gap-2">
         <p className="max-w-xl text-sm text-muted-foreground">
-          Agents ask here before they save a secret or use one they don’t have. Nothing changes
-          until you approve.
+          {tx("Agents ask here before they save a secret or use one they don’t have. Nothing changes until you approve.")}
         </p>
         {pending.length > 0 ? (
           <ul className="divide-y divide-border border-y border-border">

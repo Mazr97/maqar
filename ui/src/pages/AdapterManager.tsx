@@ -96,9 +96,7 @@ function AdapterRow({
               </Badge>
             )}
             {overriddenBy && (
-              <Badge variant="secondary" className="text-blue-600 border-blue-400">
-                Overridden by {overriddenBy}
-              </Badge>
+              <Badge variant="secondary" className="text-blue-600 border-blue-400">{tx("Overridden by {{overriddenBy}}", { overriddenBy })}</Badge>
             )}
             {adapter.disabled && (
               <Badge variant="secondary" className="text-amber-600 border-amber-400">
@@ -111,7 +109,7 @@ function AdapterRow({
             {adapter.packageName && adapter.packageName !== adapter.type && (
               <> · {adapter.packageName}</>
             )}
-            {" · "}{adapter.modelsCount} models
+            {" · "}{adapter.modelsCount} {tx("models")}
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -209,10 +207,8 @@ function ReinstallDialog({
         <DialogHeader>
           <DialogTitle>{tx("Reinstall Adapter")}</DialogTitle>
           <DialogDescription>
-            This will pull the latest version of{" "}
-            <strong>{adapter?.packageName}</strong> from npm and hot-swap
-            the running adapter module. Existing agents will use the new
-            version on their next run.
+            {tx("This will pull the latest version of")}{" "}
+            <strong>{adapter?.packageName}</strong> {tx("from npm and hot-swap the running adapter module. Existing agents will use the new version on their next run.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -249,7 +245,7 @@ function ReinstallDialog({
             {tx("Cancel")}
           </Button>
           <Button disabled={isReinstalling} onClick={onConfirm}>
-            {isReinstalling ? "Reinstalling..." : tx("Reinstall")}
+            {isReinstalling ? tx("Reinstalling...") : tx("Reinstall")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -422,7 +418,7 @@ export function AdapterManager() {
             <DialogHeader>
               <DialogTitle>{tx("Install External Adapter")}</DialogTitle>
               <DialogDescription>
-                Add an adapter from npm or a local path. The adapter package must export <code className="text-xs bg-muted px-1 py-0.5 rounded">createServerAdapter()</code>.
+                {tx("Add an adapter from npm or a local path. The adapter package must export")} <code className="text-xs bg-muted px-1 py-0.5 rounded">createServerAdapter()</code>.
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
@@ -439,7 +435,7 @@ export function AdapterManager() {
                   onClick={() => setIsLocalPath(false)}
                 >
                   <Package className="h-3.5 w-3.5" />
-                  npm package
+                  {tx("npm package")}
                 </button>
                 <button
                   type="button"
@@ -510,7 +506,7 @@ export function AdapterManager() {
                 }
                 disabled={!installPackage || installMutation.isPending}
               >
-                {installMutation.isPending ? "Installing..." : tx("Install")}
+                {installMutation.isPending ? tx("Installing...") : tx("Install")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -524,8 +520,7 @@ export function AdapterManager() {
           <div className="space-y-1 text-sm">
             <p className="font-medium text-foreground">{tx("External adapters are alpha.")}</p>
             <p className="text-muted-foreground">
-              The adapter plugin system is under active development. APIs and storage format may change.
-              Use the power icon to hide adapters from agent menus without removing them.
+              {tx("The adapter plugin system is under active development. APIs and storage format may change. Use the power icon to hide adapters from agent menus without removing them.")}
             </p>
           </div>
         </div>
@@ -649,12 +644,11 @@ export function AdapterManager() {
           <DialogHeader>
             <DialogTitle>{tx("Remove Adapter")}</DialogTitle>
             <DialogDescription>
-              Are you sure you want to remove the <strong>{removeType}</strong> adapter?
-              It will be unregistered and removed from the adapter store.
+              {tx("Are you sure you want to remove the")} <strong>{removeType}</strong> {tx("adapter? It will be unregistered and removed from the adapter store.")}
               {removeType && adapters?.find((a) => a.type === removeType)?.packageName && (
-                <> npm packages will be cleaned up from disk.</>
+                <> {tx("npm packages will be cleaned up from disk.")}</>
               )}
-              {" "}This action cannot be undone.
+              {" "}{tx("This action cannot be undone.")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -670,7 +664,7 @@ export function AdapterManager() {
                 }
               }}
             >
-              {removeMutation.isPending ? "Removing..." : tx("Remove")}
+              {removeMutation.isPending ? tx("Removing...") : tx("Remove")}
             </Button>
           </DialogFooter>
         </DialogContent>

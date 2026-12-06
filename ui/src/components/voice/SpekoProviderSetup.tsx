@@ -32,8 +32,8 @@ export function SpekoProviderSetup({ agentName, onSaveExit, credentials, onChang
   }
   return <div className="space-y-5">
     <div>
-      <h1 className="text-xl font-bold">Connect {agentName} to Speko</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Choose a dedicated Speko voice persona. Paperclip uses its voice while {agentName} keeps its existing runtime, tools, and task context.</p>
+      <h1 className="text-xl font-bold">{tx("Connect {{agentName}} to Speko", { agentName })}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{tx("Choose a dedicated Speko voice persona. Paperclip uses its voice while {{agentName}} keeps its existing runtime, tools, and task context.", { agentName })}</p>
     </div>
     <ol className="list-decimal space-y-2 pl-5 text-sm">
       <li>{tx("Create a dedicated agent in Speko and choose its voice. Keep only Speko’s default tools; Paperclip adds the task connection.")}</li>
@@ -41,11 +41,11 @@ export function SpekoProviderSetup({ agentName, onSaveExit, credentials, onChang
       <li>{tx("Review recording and retention settings in your Speko workspace before testing.")}</li>
     </ol>
     <Button asChild variant="outline"><a href="https://platform.speko.ai/agents" target="_blank" rel="noreferrer">{tx("Open Speko agents")}</a></Button>
-    <label className="grid gap-2 text-sm font-medium">{tx("Speko agent ID")}<Input autoComplete="off" value={credentials.agentId ?? ""} placeholder={repairing ? "Leave blank to keep the current persona" : "agent_…"} onChange={(event) => onChange({ ...credentials, agentId: event.target.value })} /></label>
-    <label className="grid gap-2 text-sm font-medium">{tx("Speko API key")}<Input type="password" autoComplete="new-password" value={credentials.apiKey ?? ""} placeholder={repairing ? "Leave blank to keep the saved key" : "Paste your Speko API key"} onChange={(event) => onChange({ ...credentials, apiKey: event.target.value })} /></label>
+    <label className="grid gap-2 text-sm font-medium">{tx("Speko agent ID")}<Input autoComplete="off" value={credentials.agentId ?? ""} placeholder={repairing ? tx("Leave blank to keep the current persona") : tx("agent_…")} onChange={(event) => onChange({ ...credentials, agentId: event.target.value })} /></label>
+    <label className="grid gap-2 text-sm font-medium">{tx("Speko API key")}<Input type="password" autoComplete="new-password" value={credentials.apiKey ?? ""} placeholder={repairing ? tx("Leave blank to keep the saved key") : tx("Paste your Speko API key")} onChange={(event) => onChange({ ...credentials, apiKey: event.target.value })} /></label>
     {!reachable && <p role="alert" className="text-sm text-destructive">{tx("Configure a public HTTPS callback origin for Paperclip first. Local instances need an explicitly configured tunnel or reverse proxy.")}</p>}
-    {reachable && <p className="break-all text-xs text-muted-foreground">Callback: {callbackUrl}</p>}
-    <p className="text-sm text-muted-foreground">Credentials and a generated callback signing secret are saved in the company vault. Speko charges for voice usage separately from agent work. Outgoing calls are experimental. After connecting, save your callback number to let this agent call you about your tasks.</p>
-    {onSaveExit ? <SetupWizardFooter onSaveExit={onSaveExit} disabled={pending}><Button disabled={!ready || !reachable || pending} onClick={connect}>{pending ? "Verifying Speko…" : repairing ? "Reconnect Speko" : "Connect Speko"}</Button></SetupWizardFooter> : <div className="flex justify-end"><Button disabled={!ready || !reachable || pending} onClick={connect}>{pending ? "Verifying Speko…" : repairing ? "Reconnect Speko" : "Connect Speko"}</Button></div>}
+    {reachable && <p className="break-all text-xs text-muted-foreground">{tx("Callback: {{callbackUrl}}", { callbackUrl })}</p>}
+    <p className="text-sm text-muted-foreground">{tx("Credentials and a generated callback signing secret are saved in the company vault. Speko charges for voice usage separately from agent work. Outgoing calls are experimental. After connecting, save your callback number to let this agent call you about your tasks.")}</p>
+    {onSaveExit ? <SetupWizardFooter onSaveExit={onSaveExit} disabled={pending}><Button disabled={!ready || !reachable || pending} onClick={connect}>{pending ? tx("Verifying Speko…") : repairing ? tx("Reconnect Speko") : tx("Connect Speko")}</Button></SetupWizardFooter> : <div className="flex justify-end"><Button disabled={!ready || !reachable || pending} onClick={connect}>{pending ? tx("Verifying Speko…") : repairing ? tx("Reconnect Speko") : tx("Connect Speko")}</Button></div>}
   </div>;
 }

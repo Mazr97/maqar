@@ -129,7 +129,7 @@ function OutlineArea({ group, onAddResponsibility }: { group: OutlineAreaGroup; 
           <div className="flex min-w-0 flex-col gap-0.5">
             <h3 id={headingId} className="truncate text-base font-semibold text-foreground">
               {group.area?.title ?? tx("Not in an area")}
-              {group.area?.status === "archived" ? <span className="font-normal text-muted-foreground"> · Archived</span> : null}
+              {group.area?.status === "archived" ? <span className="font-normal text-muted-foreground"> {tx("· Archived")}</span> : null}
             </h3>
             <p className="text-sm text-muted-foreground">{group.ownedLabel}</p>
           </div>

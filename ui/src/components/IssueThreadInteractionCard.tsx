@@ -777,8 +777,8 @@ function TaskTreeNode({
             <GitBranch className="h-3.5 w-3.5 shrink-0" />
             <span>
               {hiddenChildCount === 1
-                ? "1 follow-on task hidden in preview"
-                : `${hiddenChildCount} follow-on tasks hidden in preview`}
+                ? tx("1 follow-on task hidden in preview")
+                : tx("{{hiddenChildCount}} follow-on tasks hidden in preview", { hiddenChildCount })}
             </span>
           </div>
         ) : null}
@@ -974,17 +974,17 @@ function SuggestTasksCard({
             })}
           </div>
           <NeedsYouPanelNote>
-            {selectedCount} of {totalTasks} selected
-            {hiddenCount > 0 ? ` · ${hiddenCount} follow-on ${hiddenCount === 1 ? "task" : "tasks"} not shown` : ""}
-            {ownersShown ? " · Creates tasks with the owners shown" : ""}
+            {selectedCount} {tx("of")} {totalTasks} {tx("selected")}
+            {hiddenCount > 0 ? (hiddenCount === 1) ? tx("· {{hiddenCount}} follow-on task not shown", { hiddenCount }) : tx("· {{hiddenCount}} follow-on tasks not shown", { hiddenCount }) : ""}
+            {ownersShown ? tx("· Creates tasks with the owners shown") : ""}
           </NeedsYouPanelNote>
         </DecisionPanel>
         <DecisionCardFooter leading={footerSlot}>
           <Button size="sm" variant="ghost" disabled={!onRejectInteraction || working !== null} onClick={() => void handleReject()}>
-            {working === "reject" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{tx("Declining…")}</> : "Decline all"}
+            {working === "reject" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{tx("Declining…")}</> : tx("Decline all")}
           </Button>
           <Button size="sm" disabled={!onAcceptInteraction || working !== null || selectedCount === 0} onClick={() => void handleAccept()}>
-            {working === "accept" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{tx("Creating…")}</> : `Create ${selectedCount} ${selectedCount === 1 ? "task" : "tasks"}`}
+            {working === "accept" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{tx("Creating…")}</> : (selectedCount === 1) ? tx("Create {{selectedCount}} task", { selectedCount }) : tx("Create {{selectedCount}} tasks", { selectedCount })}
           </Button>
         </DecisionCardFooter>
         <InteractionActionError message={actionError} />
@@ -995,7 +995,7 @@ function SuggestTasksCard({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <span>{totalTasks === 1 ? "1 draft issue" : `${totalTasks} draft issues`}</span>
+        <span>{totalTasks === 1 ? tx("1 draft issue") : tx("{{totalTasks}} draft issues", { totalTasks })}</span>
         {interaction.payload.defaultParentId ? (
           <TaskField label={tx("Default parent")} value={interaction.payload.defaultParentId} tone="subtle" />
         ) : null}
@@ -1025,8 +1025,12 @@ function SuggestTasksCard({
           </div>
           <p className="mt-1 leading-6">
             {skippedCount > 0
-              ? tx("Created {{createdCount}} draft {{value}} and skipped {{skippedCount}} during review.", { createdCount, value: createdCount === 1 ? "issue" : "issues", skippedCount })
-              : tx("Created all {{createdCount}} draft {{value}}.", { createdCount, value: createdCount === 1 ? "issue" : "issues" })}
+              ? createdCount === 1
+                ? tx("Created 1 draft issue and skipped {{skippedCount}} during review.", { skippedCount })
+                : tx("Created {{createdCount}} draft issues and skipped {{skippedCount}} during review.", { createdCount, skippedCount })
+              : createdCount === 1
+                ? tx("Created all 1 draft issue.")
+                : tx("Created all {{createdCount}} draft issues.", { createdCount })}
           </p>
         </div>
       ) : null}
@@ -1051,12 +1055,12 @@ function SuggestTasksCard({
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <span>
                 {selectedCount === totalTasks
-                  ? tx("All {{totalTasks}} draft {{value}} selected", { totalTasks, value: totalTasks === 1 ? "issue" : "issues" })
-                  : `${selectedCount} of ${totalTasks} draft ${totalTasks === 1 ? "issue" : "issues"} selected`}
+                  ? (totalTasks === 1 ? tx("All 1 draft issue selected") : tx("All {{totalTasks}} draft issues selected", { totalTasks }))
+                  : (totalTasks === 1) ? tx("{{selectedCount}} of {{totalTasks}} draft issue selected", { selectedCount, totalTasks }) : tx("{{selectedCount}} of {{totalTasks}} draft issues selected", { selectedCount, totalTasks })}
               </span>
               {selectedCount < totalTasks ? (
                 <span>
-                  {totalTasks - selectedCount} will be skipped if you accept this interaction.
+                  {totalTasks - selectedCount} {tx("will be skipped if you accept this interaction.")}
                 </span>
               ) : null}
             </div>
@@ -1090,7 +1094,7 @@ function SuggestTasksCard({
                   {working === "accept" ? (
                     <>
                       <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                      Accepting...
+                      {tx("Accepting...")}
                     </>
                   ) : (
                     selectedCount === totalTasks ? tx("Accept drafts") : tx("Accept selected drafts")
@@ -1118,10 +1122,10 @@ function SuggestTasksCard({
                   {working === "reject" ? (
                     <>
                       <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                      Saving...
+                      {tx("Saving...")}
                     </>
                   ) : (
-                    "Save rejection"
+                    tx("Save rejection")
                   )}
                 </Button>
               </div>
@@ -1371,7 +1375,7 @@ function AskUserQuestionsCard({
         </Badge>
         <span>
           {questions.length === 1
-            ? "1 question"
+            ? tx("1 question")
             : `${questions.length} questions`}
         </span>
       </div> : interaction.status === "pending" ? <div className="space-y-3">
@@ -1430,7 +1434,7 @@ function AskUserQuestionsCard({
                 <div id={`${interaction.id}-${question.id}-prompt`} className="font-medium text-foreground">
                   {questions.length > 1 ? `${index + 1}. ` : ""}<PromptText>{question.prompt}</PromptText>
                 </div>
-                <span aria-hidden className="text-muted-foreground"> · {question.required ? "Required" : "Optional"}</span>
+                <span aria-hidden className="text-muted-foreground"> · {question.required ? tx("Required") : tx("Optional")}</span>
               </div>
               {question.helpText ? <span className="text-xs leading-4.5 text-muted-foreground">{question.helpText}</span> : null}
               <span className="sr-only" id={`${interaction.id}-${question.id}-requirements`}>
@@ -1495,7 +1499,7 @@ function AskUserQuestionsCard({
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-                    Question {index + 1}
+                    {tx("Question")} {index + 1}
                   </div>
                   <div
                     id={`${interaction.id}-${question.id}-prompt`}
@@ -1609,10 +1613,10 @@ function AskUserQuestionsCard({
                     {cancelling ? (
                       <>
                         <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                        Cancelling...
+                        {tx("Cancelling...")}
                       </>
                     ) : (
-                      "Cancel question"
+                      tx("Cancel question")
                     )}
                     </Button>
                   ) : null}
@@ -1624,7 +1628,7 @@ function AskUserQuestionsCard({
                   {working ? (
                     <>
                       <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                      Submitting...
+                      {tx("Submitting...")}
                     </>
                   ) : (
                     interaction.payload.submitLabel ?? tx("Submit answers")
@@ -1831,7 +1835,7 @@ function RequestConfirmationResolution({
             </p>
             {resumeFailure.errorCode ? (
               <p className="mt-1 leading-6">
-                Latest cause: <code className="font-mono text-(length:--text-micro)">{resumeFailure.errorCode}</code>
+                {tx("Latest cause:")} <code className="font-mono text-(length:--text-micro)">{resumeFailure.errorCode}</code>
               </p>
             ) : null}
           </div>
@@ -1968,7 +1972,7 @@ function ToolActionResolution({
     return <div role="status" className="space-y-2 text-sm text-muted-foreground">
       <p className="font-medium text-foreground">{tx("Approved · Sign-in needed")}</p>
       <p>{tx("Your approval is saved. Reconnect the app to continue. Paperclip will check the account and action again before it runs.")}</p>
-      {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>Reconnect {appName}</Link></Button> : null}
+      {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>{tx("Reconnect {{appName}}", { appName })}</Link></Button> : null}
     </div>;
   }
   if (state === "failed" && result?.errorCode === "github_access_denied") {
@@ -1984,7 +1988,7 @@ function ToolActionResolution({
     const connectionId = interaction.payload.toolAction?.connectionId;
     return <div role="alert" className="space-y-2 rounded-lg bg-destructive/10 p-3 text-sm text-foreground">
       <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />{tx("GitHub App installation suspended")}</p>
-      <p>The Paperclip GitHub App installation for this account or organization is suspended. Ask an administrator to unsuspend it on GitHub, refresh access on the Permissions page, then ask the agent to continue.</p>
+      <p>{tx("The Paperclip GitHub App installation for this account or organization is suspended. Ask an administrator to unsuspend it on GitHub, refresh access on the Permissions page, then ask the agent to continue.")}</p>
       {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>{tx("Manage GitHub access")}</Link></Button> : null}
       {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">{tx("Error details")}</summary><p className="mt-2 break-words">{detail}</p></details> : null}
     </div>;
@@ -1992,21 +1996,21 @@ function ToolActionResolution({
   if (state === "failed" && result?.errorCode === "github_repo_outside_app_installations") {
     return <div role="alert" className="space-y-2 rounded-lg bg-destructive/10 p-3 text-sm text-foreground">
       <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />{tx("Repository outside GitHub App access")}</p>
-      <p>The Paperclip GitHub App is not installed on this repository’s organization or account, so refreshing access cannot grant write permission here. Post on GitHub directly, use a personal access token connection, or have an administrator of that organization install the Paperclip GitHub App.</p>
+      <p>{tx("The Paperclip GitHub App is not installed on this repository’s organization or account, so refreshing access cannot grant write permission here. Post on GitHub directly, use a personal access token connection, or have an administrator of that organization install the Paperclip GitHub App.")}</p>
       {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">{tx("Error details")}</summary><p className="mt-2 break-words">{detail}</p></details> : null}
     </div>;
   }
   const status = <>
     <Icon className={cn("h-3.5 w-3.5 shrink-0", state === "running" && "animate-spin", state === "failed" && "text-destructive")} />
     {labels[state]}
-    {result?.rememberedAction ? " · Always allowed" : ""}
+    {result?.rememberedAction ? tx("· Always allowed") : ""}
   </>;
   return (
     <div className="space-y-1 text-sm text-muted-foreground" aria-live="polite">
       {output ? (
         <Collapsible open={resultOpen} onOpenChange={setResultOpen}>
           <CollapsibleTrigger asChild>
-            <button type="button" className="flex items-center gap-1.5 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={resultOpen ? "Hide result details" : "Show result details"}>
+            <button type="button" className="flex items-center gap-1.5 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={resultOpen ? tx("Hide result details") : tx("Show result details")}>
               {status}<ChevronDown className={cn("h-3 w-3", resultOpen && "rotate-180")} />
             </button>
           </CollapsibleTrigger>
@@ -2109,7 +2113,7 @@ function RequestToolActionCard({
             </details> : <p className="text-xs text-muted-foreground">{tx("Request arguments are unavailable.")}</p> : null}
             {isPending ? (
               <NeedsYouPanelNote>
-                {payload.risk === "destructive" ? `${tx("Destructive action.")} ` : ""}Runs once when you allow it · {payload.expiresAt ? <>Expires {formatShortDate(payload.expiresAt)}</> : null}
+                {payload.risk === "destructive" ? `${tx("Destructive action.")} ` : ""}{tx("Runs once when you allow it ·")} {payload.expiresAt ? <>{tx("Expires {{shortDate}}", { shortDate: formatShortDate(payload.expiresAt) })}</> : null}
               </NeedsYouPanelNote>
             ) : null}
           </DecisionPanel>
@@ -2121,7 +2125,7 @@ function RequestToolActionCard({
             </Button>
             <div className="inline-flex" role="group" aria-label={tx("Approve request")}>
               <Button size="sm" variant={payload.risk === "destructive" ? "destructive" : "default"} className={payload.rememberActionScope ? "rounded-r-none" : undefined} disabled={!onAcceptInteraction || working !== null} onClick={() => void decide("accept")}>
-                {working === "accept" || working === "always" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{working === "always" ? "Saving…" : "Allowing…"}</> : "Allow once"}
+                {working === "accept" || working === "always" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{working === "always" ? tx("Saving…") : tx("Allowing…")}</> : tx("Allow once")}
               </Button>
               {payload.rememberActionScope ? (
                 <DropdownMenu>
@@ -2175,7 +2179,7 @@ function RequestToolActionCard({
           </Button>
           <div className="inline-flex" role="group" aria-label={tx("Approve request")}>
             <Button size="sm" variant={variant} className={payload.rememberActionScope ? "rounded-r-none" : undefined} disabled={!onAcceptInteraction || working !== null} onClick={() => void decide("accept")}>
-              {working === "accept" || working === "always" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{working === "always" ? "Saving…" : "Approving…"}</> : "Approve & run"}
+              {working === "accept" || working === "always" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{working === "always" ? tx("Saving…") : tx("Approving…")}</> : tx("Approve & run")}
             </Button>
             {payload.rememberActionScope ? (
               <DropdownMenu>
@@ -2310,7 +2314,7 @@ function SecretProposalResolution({
       <div aria-live="polite" className="flex items-start gap-2 rounded-sm border border-amber-500/50 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-100">
         <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" />
         <div>
-          <div className="font-medium">Approved by {who} — creating the binding</div>
+          <div className="font-medium">{tx("Approved by {{who}} — creating the binding", { who })}</div>
           <p className="mt-1 text-amber-900/80 dark:text-amber-100/80">
             {tx("Paperclip is re-checking authority and the proposal snapshot before writing.")}
           </p>
@@ -2324,9 +2328,9 @@ function SecretProposalResolution({
       <div aria-live="polite" className="flex items-start gap-2 rounded-sm border border-green-500/50 bg-green-500/10 px-4 py-3 text-sm text-green-900 dark:text-green-100">
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
         <div>
-          <div className="font-medium">Binding created · approved by {who}</div>
+          <div className="font-medium">{tx("Binding created · approved by {{who}}", { who })}</div>
           <p className="mt-1 text-green-900/80 dark:text-green-100/80">
-            The target agent can now use the proposed config path{when ? ` · ${when}` : ""}.
+            {tx("The target agent can now use the proposed config path")}{when ? ` · ${when}` : ""}.
           </p>
         </div>
       </div>
@@ -2367,7 +2371,7 @@ function SecretProposalResolution({
         <div className="flex items-start gap-2">
           <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
-            <div className="font-medium">Rejected by {who}</div>
+            <div className="font-medium">{tx("Rejected by {{who}}", { who })}</div>
             <p className="mt-1 text-red-900/80 dark:text-red-100/80">{tx("The binding was not created.")}</p>
           </div>
         </div>
@@ -2384,7 +2388,7 @@ function SecretProposalResolution({
     <div className="flex items-start gap-2 rounded-sm border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
       <Clock className="mt-0.5 h-4 w-4 shrink-0" />
       <div>
-        <div className="font-medium text-foreground">Proposal expired{when ? ` · ${when}` : ""}</div>
+        <div className="font-medium text-foreground">{tx("Proposal expired")}{when ? ` · ${when}` : ""}</div>
         <p className="mt-1">{tx("The binding was not created. A fresh proposal is required.")}</p>
       </div>
     </div>
@@ -2454,9 +2458,9 @@ function RequestSecretProposalCard({
     return (
       <div className="space-y-4">
         <DecisionPanel>
-          <NeedsYouPanelRow icon={<Lock />} title={`Bind ${payload.sourceSecretLabel}`} meta={`${payload.targetAgentName} · ${payload.configPath}`} />
+          <NeedsYouPanelRow icon={<Lock />} title={tx("Bind {{sourceSecretLabel}}", { sourceSecretLabel: payload.sourceSecretLabel })} meta={`${payload.targetAgentName} · ${payload.configPath}`} />
           <NeedsYouPanelNote>
-            Credential: {payload.sourceSecretLabel} (hidden). Reason given: “{payload.justification}” · {payload.expiresAt ? <>Expires {formatShortDate(payload.expiresAt)}</> : null}
+            {tx("Credential:")} {payload.sourceSecretLabel} {tx("(hidden). Reason given: “")}{payload.justification}” · {payload.expiresAt ? <>{tx("Expires {{shortDate}}", { shortDate: formatShortDate(payload.expiresAt) })}</> : null}
           </NeedsYouPanelNote>
         </DecisionPanel>
         {isPending ? (
@@ -2493,7 +2497,7 @@ function RequestSecretProposalCard({
       <ProposalJustification justification={payload.justification} />
       <div className="flex items-center gap-2 text-(length:--text-micro) text-muted-foreground">
         <Clock className="h-3.5 w-3.5" />
-        Expires {formatDateTime(payload.expiresAt)}
+        {tx("Expires")} {formatDateTime(payload.expiresAt)}
       </div>
 
       {isPending ? (
@@ -2929,10 +2933,10 @@ function RequestConnectionAuthorizationCard({
           <DecisionCardFooter leading={footerSlot}>
             <div data-testid="connection-authorization-actions" className="flex flex-wrap items-center justify-end gap-1.5">
               <Button size="sm" variant="ghost" disabled={!onRejectInteraction || working} onClick={() => void handleNotNow()}>
-                {working ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{tx("Saving…")}</> : "Not now"}
+                {working ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{tx("Saving…")}</> : tx("Not now")}
               </Button>
               <Button asChild size="sm">
-                <a href={href} target="_blank" rel="noreferrer">Connect {providerName}<ArrowUpRight className="h-3.5 w-3.5" /></a>
+                <a href={href} target="_blank" rel="noreferrer">{tx("Connect")} {providerName}<ArrowUpRight className="h-3.5 w-3.5" /></a>
               </Button>
             </div>
           </DecisionCardFooter>
@@ -2968,7 +2972,7 @@ function RequestConnectionAuthorizationCard({
               >
                 <Button asChild size="sm" variant="cta" className="w-full sm:w-auto">
                   <a href={href} target="_blank" rel="noreferrer">
-                    Connect {providerName}
+                    {tx("Connect")} {providerName}
                     <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
                   </a>
                 </Button>
@@ -2985,7 +2989,7 @@ function RequestConnectionAuthorizationCard({
                       {tx("Saving…")}
                     </>
                   ) : (
-                    "Not now"
+                    tx("Not now")
                   )}
                 </Button>
               </div>
@@ -3016,7 +3020,7 @@ function RequestConnectionAuthorizationCard({
           headline={`${providerName} connected`}
           detail={
             <>
-              Connected by{" "}
+              {tx("Connected by")}{" "}
               <span className="font-medium text-foreground">
                 {/* "You" is display-cased for a badge; this is mid-sentence. */}
                 {(resolvedByLabel ?? addresseeLabel) === "You" ? "you" : resolvedByLabel ?? addresseeLabel}
@@ -3320,7 +3324,7 @@ function RequestConfirmationCard({
                   {uploading ? (
                     <>
                       <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                      Uploading...
+                      {tx("Uploading...")}
                     </>
                   ) : (
                     <>
@@ -3375,7 +3379,9 @@ function RequestCheckboxConfirmationResolution({
           <span className="font-medium">
             {selectedCount === 0
               ? tx("Confirmed with no options selected")
-              : tx("Confirmed {{selectedCount}} of {{totalOptions}} {{value}}", { selectedCount, totalOptions, value: totalOptions === 1 ? "option" : "options" })}
+              : totalOptions === 1
+                ? tx("Confirmed {{selectedCount}} of 1 option", { selectedCount })
+                : tx("Confirmed {{selectedCount}} of {{totalOptions}} options", { selectedCount, totalOptions })}
           </span>
           <RequestConfirmationTargetChip interaction={interaction} target={target} />
         </div>
@@ -3394,7 +3400,7 @@ function RequestCheckboxConfirmationResolution({
                 )}
                 aria-expanded={expanded}
               >
-                {expanded ? tx("Show less") : `+${hiddenCount} more`}
+                {expanded ? tx("Show less") : tx("+{{hiddenCount}} more", { hiddenCount })}
               </button>
             ) : null}
           </div>
@@ -3821,7 +3827,7 @@ function ItemVerdictDeepLink({ item, interaction }: { item: RequestItemVerdictsI
     "inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1";
   const label = (
     <>
-      Open
+      {uiText("Open")}
       {isInternal ? <ArrowUpRight className="h-3 w-3" aria-hidden /> : <ExternalLink className="h-3 w-3" aria-hidden />}
     </>
   );
@@ -3880,7 +3886,7 @@ function ItemVerdictSegmentedControl({
             variant={variant}
             disabled={disabled}
             aria-pressed={active}
-            aria-label={`${VERDICT_LABEL[verdict]} this item`}
+            aria-label={tx("{{VERDICT_LABEL}} this item", { VERDICT_LABEL: VERDICT_LABEL[verdict] })}
             className={compact ? undefined : "min-h-11 min-w-24"}
             onClick={() => onSelect(verdict)}
             data-verdict={verdict}
@@ -4039,7 +4045,9 @@ function RequestItemVerdictsCard({
 
   const applyLabel = draftCount === 0
     ? tx("Apply 0 decisions")
-    : tx("Apply {{draftCount}} decision{{value}}", { draftCount, value: draftCount === 1 ? "" : "s" });
+    : draftCount === 1
+      ? tx("Apply 1 decision")
+      : tx("Apply {{draftCount}} decisions", { draftCount });
 
   if (compact && !isTerminal) {
     return (
@@ -4083,7 +4091,7 @@ function RequestItemVerdictsCard({
                         className={cn("min-h-16 bg-card text-sm", attempted && invalidDraftIds.has(item.id) && "border-rose-500 focus-visible:ring-rose-500/25")}
                       />
                       {attempted && invalidDraftIds.has(item.id) ? (
-                        <span className="text-xs text-destructive">A reason is required to {VERDICT_LABEL[draft.verdict].toLowerCase()} this item.</span>
+                        <span className="text-xs text-destructive">{tx("A reason is required to {{lowerCase}} this item.", { lowerCase: VERDICT_LABEL[draft.verdict].toLowerCase() })}</span>
                       ) : null}
                     </div>
                   ) : null}
@@ -4092,7 +4100,7 @@ function RequestItemVerdictsCard({
             })}
           </ul>
           <NeedsYouPanelNote>
-            {progress.decided} of {progress.total} decided{draftCount > 0 ? ` · ${draftCount} ready to submit` : ""}
+            {progress.decided} {tx("of")} {progress.total} {tx("decided")}{draftCount > 0 ? tx("· {{draftCount}} ready to submit", { draftCount }) : ""}
           </NeedsYouPanelNote>
         </DecisionPanel>
         {progress.pendingItemIds.length > 0 ? (
@@ -4103,7 +4111,7 @@ function RequestItemVerdictsCard({
               </Button>
             ) : null}
             <Button type="button" size="sm" aria-disabled={!canApply} disabled={!hasDrafts} onClick={() => void handleApply()}>
-              {working ? <><Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />{tx("Submitting…")}</> : "Submit verdicts"}
+              {working ? <><Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />{tx("Submitting…")}</> : tx("Submit verdicts")}
             </Button>
           </DecisionCardFooter>
         ) : null}
@@ -4143,8 +4151,7 @@ function RequestItemVerdictsCard({
           </div>
           {progress.decided > 0 ? (
             <p className="mt-1 text-xs leading-5">
-              {progress.decided === 1 ? "1 item was" : `${progress.decided} items were`} already applied and cannot be
-              reverted. Remaining items were cancelled.
+              {progress.decided === 1 ? tx("1 item was") : tx("{{decided}} items were", { decided: progress.decided })} {tx("already applied and cannot be reverted. Remaining items were cancelled.")}
             </p>
           ) : null}
         </div>
@@ -4234,7 +4241,7 @@ function RequestItemVerdictsCard({
                     )}
                   />
                   {attempted && invalidDraftIds.has(item.id) ? (
-                    <p className="text-xs text-destructive">A reason is required to {VERDICT_LABEL[draft.verdict].toLowerCase()} this item.</p>
+                    <p className="text-xs text-destructive">{tx("A reason is required to {{lowerCase}} this item.", { lowerCase: VERDICT_LABEL[draft.verdict].toLowerCase() })}</p>
                   ) : null}
                 </div>
               ) : null}
@@ -4248,8 +4255,8 @@ function RequestItemVerdictsCard({
         <div className="flex flex-wrap items-center gap-2 rounded-sm border border-emerald-500/50 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-900 dark:text-emerald-100">
           <CheckCircle2 className="h-4 w-4" aria-hidden />
           <span className="font-medium">
-            {progress.decided} decided · {progress.approved} approved · {progress.rejected} rejected
-            {progress.deferred > 0 ? ` · ${progress.deferred} deferred` : ""}
+            {progress.decided} {tx("decided ·")} {progress.approved} {tx("approved ·")} {progress.rejected} {tx("rejected")}
+            {progress.deferred > 0 ? tx("· {{deferred}} deferred", { deferred: progress.deferred }) : ""}
           </span>
         </div>
       ) : null}
@@ -4260,7 +4267,7 @@ function RequestItemVerdictsCard({
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
             <div className="text-xs text-muted-foreground">
               {draftCount > 0
-                ? `${draftCount} draft verdict${draftCount === 1 ? "" : "s"} ready to apply`
+                ? (draftCount === 1) ? tx("{{draftCount}} draft verdict ready to apply", { draftCount }) : tx("{{draftCount}} draft verdicts ready to apply", { draftCount })
                 : tx("Mark verdicts, then apply them in one pass.")}
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -4327,7 +4334,7 @@ function VerdictProgressBadge({
         aria-valuemin={0}
         aria-valuemax={progress.total}
         aria-valuenow={progress.decided}
-        aria-label={`${progress.decided} of ${progress.total} decided`}
+        aria-label={tx("{{decided}} of {{total}} decided", { decided: progress.decided, total: progress.total })}
       >
         <div className="h-1.5 w-16 overflow-hidden rounded-full bg-muted">
           <div
@@ -4335,9 +4342,7 @@ function VerdictProgressBadge({
             style={{ width: `${pct}%` }}
           />
         </div>
-        <span className="whitespace-nowrap text-xs font-medium text-muted-foreground">
-          {progress.decided} of {progress.total} decided
-        </span>
+        <span className="whitespace-nowrap text-xs font-medium text-muted-foreground">{tx("{{decided}} of {{total}} decided", { decided: progress.decided, total: progress.total })}</span>
       </div>
     </div>
   );
@@ -4627,12 +4632,10 @@ export function IssueThreadInteractionCard({
                       data-testid="interaction-addressee-badge"
                     >
                       <Bot className="h-3 w-3" />
-                      For {addresseeLabel}
+                      {tx("For")} {addresseeLabel}
                     </Badge>
                   </TooltipTrigger>
-                  <TooltipContent side="bottom" className="max-w-xs text-xs">
-                    Directed to {addresseeLabel}. Agent-addressed interactions are owned by that agent and are kept out of the open organization attention feed.
-                  </TooltipContent>
+                  <TooltipContent side="bottom" className="max-w-xs text-xs">{tx("Directed to {{addresseeLabel}}. Agent-addressed interactions are owned by that agent and are kept out of the open organization attention feed.", { addresseeLabel })}</TooltipContent>
                 </Tooltip>
               ) : null}
             </div>
@@ -4658,12 +4661,10 @@ export function IssueThreadInteractionCard({
             <TooltipTrigger asChild>
               <div className="rounded-sm border border-border/70 bg-transparent px-3 py-2 text-right text-xs text-muted-foreground">
                 <div className="font-medium text-foreground">{formatShortDate(interaction.createdAt)}</div>
-                <div>proposed by {createdByLabel}</div>
+                <div>{tx("proposed by {{createdByLabel}}", { createdByLabel })}</div>
               </div>
             </TooltipTrigger>
-            <TooltipContent side="bottom" className="text-xs">
-              Created {formatDateTime(interaction.createdAt)}
-            </TooltipContent>
+            <TooltipContent side="bottom" className="text-xs">{tx("Created {{dateTime}}", { dateTime: formatDateTime(interaction.createdAt) })}</TooltipContent>
           </Tooltip>
         </div>}
 
@@ -4776,8 +4777,8 @@ export function IssueThreadInteractionCard({
             data-testid="interaction-withdrawn-footer"
           >
             <div>
-              Withdrawn by{" "}
-              <span className="font-medium text-foreground">{resolvedByLabel ?? "an agent"}</span>
+              {tx("Withdrawn by")}{" "}
+              <span className="font-medium text-foreground">{resolvedByLabel ?? tx("an agent")}</span>
               {resolvedByAgent ? <ResolvedByAgentChip /> : null}
               {interaction.resolvedAt ? ` on ${formatShortDate(interaction.resolvedAt)}` : ""}
             </div>
@@ -4802,7 +4803,7 @@ export function IssueThreadInteractionCard({
             className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-0.5 border-t border-border/60 pt-3 text-xs text-muted-foreground"
             data-testid="interaction-resolved-footer"
           >
-            Resolved by <span className="font-medium text-foreground">{resolvedByLabel}</span>
+            {tx("Resolved by")} <span className="font-medium text-foreground">{resolvedByLabel}</span>
             {resolvedByAgent ? <ResolvedByAgentChip /> : null}
             {interaction.resolvedAt ? ` on ${formatShortDate(interaction.resolvedAt)}` : ""}
           </div>

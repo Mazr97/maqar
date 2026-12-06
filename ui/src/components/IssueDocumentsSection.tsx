@@ -1195,7 +1195,7 @@ function AccountIssueDocumentsSection({
               onClick={() => void commitDraft(draft, { clearAfterSave: false, trackAutosave: false })}
               disabled={upsertDocument.isPending}
             >
-              {upsertDocument.isPending ? "Saving..." : tx("Create document")}
+              {upsertDocument.isPending ? tx("Saving...") : tx("Create document")}
             </Button>
           </div>
         </div>
@@ -1406,9 +1406,7 @@ function AccountIssueDocumentsSection({
                     <div className="rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-3">
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="space-y-1">
-                          <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
-                            Viewing revision {selectedHistoricalRevision.revisionNumber}
-                          </p>
+                          <p className="text-sm font-medium text-amber-800 dark:text-amber-200">{tx("Viewing revision {{revisionNumber}}", { revisionNumber: selectedHistoricalRevision.revisionNumber })}</p>
                           <p className="text-xs text-muted-foreground">
                             {tx("This is a historical preview. Restoring it creates a new latest revision and keeps history append-only.")}
                           </p>
@@ -1431,7 +1429,7 @@ function AccountIssueDocumentsSection({
                               disabled={restoreDocumentRevision.isPending}
                             >
                               {restoreDocumentRevision.isPending && restoreDocumentRevision.variables?.key === doc.key
-                                ? "Restoring..."
+                                ? tx("Restoring...")
                                 : tx("Restore this revision")}
                             </Button>
                           ) : null}
@@ -1481,16 +1479,16 @@ function AccountIssueDocumentsSection({
                             onClick={() => void overwriteDocumentFromDraft(doc.key)}
                             disabled={upsertDocument.isPending}
                           >
-                            {upsertDocument.isPending ? "Saving..." : tx("Overwrite remote")}
+                            {upsertDocument.isPending ? tx("Saving...") : tx("Overwrite remote")}
                           </Button>
                         </div>
                       </div>
                       {activeConflict.showRemote && (
                         <div className="mt-3 rounded-md border border-border/70 bg-background/60 p-3">
                           <div className="mb-2 flex items-center gap-2 text-(length:--text-micro) text-muted-foreground">
-                            <span>Remote revision {activeConflict.serverDocument.latestRevisionNumber}</span>
+                            <span>{tx("Remote revision {{latestRevisionNumber}}", { latestRevisionNumber: activeConflict.serverDocument.latestRevisionNumber })}</span>
                             <span>•</span>
-                            <span>updated {relativeTime(activeConflict.serverDocument.updatedAt)}</span>
+                            <span>{tx("updated {{relativeTime}}", { relativeTime: relativeTime(activeConflict.serverDocument.updatedAt) })}</span>
                           </div>
                           {!isPlanKey(doc.key) && activeConflict.serverDocument.title ? (
                             <p className="mb-2 text-sm font-medium">{activeConflict.serverDocument.title}</p>
@@ -1625,7 +1623,7 @@ function AccountIssueDocumentsSection({
                       onClick={() => deleteDocument.mutate(doc.key)}
                       disabled={deleteDocument.isPending}
                     >
-                      {deleteDocument.isPending ? "Deleting..." : tx("Delete")}
+                      {deleteDocument.isPending ? tx("Deleting...") : tx("Delete")}
                     </Button>
                   </div>
                 </div>

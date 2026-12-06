@@ -56,7 +56,7 @@ export function BudgetIncidentCard({
               <div className={isWarning
                 ? "text-(length:--text-micro) uppercase tracking-(--tracking-caps) text-amber-700 dark:text-amber-200"
                 : "text-(length:--text-micro) uppercase tracking-(--tracking-caps) text-red-700/90 dark:text-red-200/80"}>
-                {incident.scopeType} {isWarning ? "budget warning" : "hard stop"}
+                {tx(incident.scopeType)} {isWarning ? tx("budget warning") : tx("hard stop")}
               </div>
               <Badge variant={incident.status === "resolved" ? "outline" : "secondary"}>
                 {stateLabel}
@@ -118,7 +118,7 @@ export function BudgetIncidentCard({
               }}
             >
               <ArrowUpRight className="h-4 w-4" />
-              {isMutating ? "Applying..." : isWarning ? tx("Raise budget") : tx("Raise budget & resume")}
+              {isMutating ? tx("Applying...") : isWarning ? tx("Raise budget") : tx("Raise budget & resume")}
             </Button>
           </div>
           {parsed !== null && parsed <= incident.amountObserved ? (

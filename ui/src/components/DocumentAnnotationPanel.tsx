@@ -78,9 +78,7 @@ export function DocumentAnnotationPanel(props: AnnotationPanelProps) {
           showCloseButton={false}
           className="paperclip-doc-annotation-sheet z-(--z-60) flex max-h-(--sz-88vh) flex-col rounded-none border-t border-border bg-popover p-0 text-popover-foreground shadow-2xl"
         >
-          <SheetTitle className="sr-only">
-            Comments on {props.documentKey} revision {props.documentRevisionNumber}
-          </SheetTitle>
+          <SheetTitle className="sr-only">{tx("Comments on {{documentKey}} revision {{documentRevisionNumber}}", { documentKey: props.documentKey, documentRevisionNumber: props.documentRevisionNumber })}</SheetTitle>
           <div className="mx-auto mt-2 h-1.5 w-12 shrink-0 rounded-full bg-muted-foreground/30" aria-hidden="true" />
           <AnnotationPanelBody {...props} />
         </SheetContent>
@@ -181,9 +179,7 @@ export function AnnotationPanelBody(props: AnnotationPanelProps) {
         data-testid={bodyTestId}
         className="flex items-center justify-end gap-1 border-b border-border bg-popover px-2 py-1.5"
       >
-        <span className="text-(length:--text-micro) tabular-nums text-muted-foreground">
-          rev {props.documentRevisionNumber}
-        </span>
+        <span className="text-(length:--text-micro) tabular-nums text-muted-foreground">{tx("rev {{documentRevisionNumber}}", { documentRevisionNumber: props.documentRevisionNumber })}</span>
         <Button
           type="button"
           size="icon-xs"
@@ -412,11 +408,11 @@ export function ThreadCard(props: {
               >
                 {thread.status === "resolved" ? (
                   <>
-                    <RotateCcw className="h-3 w-3" /> Reopen
+                    <RotateCcw className="h-3 w-3" /> {tx("Reopen")}
                   </>
                 ) : (
                   <>
-                    <Check className="h-3 w-3" /> Resolve
+                    <Check className="h-3 w-3" /> {tx("Resolve")}
                   </>
                 )}
               </Button>
@@ -457,9 +453,7 @@ export function ThreadCard(props: {
           </div>
         ) : (
           <p className="px-3 py-2 text-xs text-muted-foreground">
-            <span className="font-medium text-foreground">
-              {thread.comments.length} comment{thread.comments.length === 1 ? "" : "s"}
-            </span>
+            <span className="font-medium text-foreground">{(thread.comments.length === 1) ? tx("{{length}} comment", { length: thread.comments.length }) : tx("{{length}} comments", { length: thread.comments.length })}</span>
             {latestComment ? <span className="ml-1">· {truncate(latestComment.body, 120)}</span> : null}
           </p>
         )}
@@ -504,7 +498,7 @@ function CommentRow({
           </Avatar>)}
           <span className="truncate font-medium text-foreground">{author.name}</span>
           {author.role === "agent" ? (
-            <span className="text-muted-foreground">· agent</span>
+            <span className="text-muted-foreground">{uiText("· agent")}</span>
           ) : null}
         </span>
         <span className="shrink-0 text-muted-foreground">{relativeTime(comment.createdAt)}</span>

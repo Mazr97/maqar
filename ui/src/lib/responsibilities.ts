@@ -233,7 +233,7 @@ export function describeReadingAge(updatedAt: Date | string, now: Date): string 
 /** The stale flag's words: "Not updated in 16 days". */
 export function describeStale(updatedAt: Date | string, now: Date): string {
   const days = daysBetween(updatedAt, now);
-  return uiText("Not updated in {{days}} {{value}}", { days, value: days === 1 ? "day" : "days" });
+  return days === 1 ? uiText("Not updated in 1 day") : uiText("Not updated in {{days}} days", { days });
 }
 
 /** How close (ms) an activity entry must be to `metricUpdatedAt` to be the same reading. */

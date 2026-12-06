@@ -326,7 +326,9 @@ function RetainedFilesRecovery({ action, issueId, companyId, className, onRecove
         await source.refetch();
       } catch (error) {
         setNotice(classifySendFailure(error) === "rejected"
-          ? tx("Recovery request was not confirmed: {{value}}", { value: error instanceof Error ? error.message : "Inspect its status." })
+          ? error instanceof Error
+            ? tx("Recovery request was not confirmed: {{value}}", { value: error.message })
+            : tx("Recovery request was not confirmed: Inspect its status.")
           : tx("The recovery request could not be confirmed. Check its status before trying again; the saved request will be reused."));
       }
     } catch (error) {
@@ -393,9 +395,7 @@ function RetainedFilesRecovery({ action, issueId, companyId, className, onRecove
       </p> : null}
       {current && recovery.status === "blocked" && (serverAcknowledged || recovery.retryable !== true)
         ? <p role="alert">{tx("File recovery has not finished. The saved files remain protected and are not applied.")}</p> : null}
-      {unverified ? <p role="status" className="text-muted-foreground">
-        {unverifiedSourceText(source.data?.sourceInspection)} Paperclip does not apply files it can’t verify.
-      </p> : null}
+      {unverified ? <p role="status" className="text-muted-foreground">{tx("{{unverifiedSourceText}} Paperclip does not apply files it can’t verify.", { unverifiedSourceText: unverifiedSourceText(source.data?.sourceInspection) })}</p> : null}
       {sourceReady && !current ? <p role="alert">{tx("This file recovery was replaced. Check its status to show the task’s current recovery.")}</p> : null}
     </> : accessView.kind === "error" ? <p role="alert" className="text-sm text-destructive">{tx("Task access could not be checked. Refresh before requesting file recovery.")}</p>
       : accessView.kind === "loading" || accessView.kind === "reconnecting" || !owner ? <p role="status" className="text-xs text-muted-foreground">{tx("Checking file recovery access…")}</p>

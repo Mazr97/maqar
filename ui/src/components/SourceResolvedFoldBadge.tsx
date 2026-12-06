@@ -27,7 +27,7 @@ export function SourceResolvedFoldBadge({
       aria-label={tx("Source-resolved watchdog fold")}
     >
       {showIcon ? <Sparkles className="h-3 w-3 text-emerald-700 dark:text-emerald-300" aria-hidden /> : null}
-      Source-resolved
+      {tx("Source-resolved")}
     </span>
   );
 }

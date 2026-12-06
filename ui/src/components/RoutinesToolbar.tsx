@@ -46,16 +46,16 @@ export function RoutinesToolbar({ query, onQueryChange, sortField, sortDir, grou
             {([["updated", "Updated"], ["created", "Created"], ["lastRun", "Last run"], ["title", "Title"]] as const).map(([field, label]) => (
               <button type="button" key={field} className={`flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-sm ${sortField === field ? "bg-accent/50 text-foreground" : "text-muted-foreground hover:bg-accent/50"}`}
                 onClick={() => onSortChange(field, sortField === field ? sortDir === "asc" ? "desc" : "asc" : field === "title" ? "asc" : "desc")}>
-                <span>{label}</span>{sortField === field ? <span className="text-xs text-muted-foreground">{sortDir === "asc" ? "Asc" : "Desc"}</span> : null}
+                <span>{label}</span>{sortField === field ? <span className="text-xs text-muted-foreground">{sortDir === "asc" ? tx("Asc") : tx("Desc")}</span> : null}
               </button>
             ))}
           </div>
         </PopoverContent>
       </Popover>
       <Popover>
-        <PopoverTrigger asChild><Button variant="outline" className="design-toolbar-button design-toolbar-icon" title={tx("Filter")} aria-label={activeFilters ? `Filter routines (${activeFilters})` : "Filter routines"} data-active={activeFilters > 0}><Filter aria-hidden /></Button></PopoverTrigger>
+        <PopoverTrigger asChild><Button variant="outline" className="design-toolbar-button design-toolbar-icon" title={tx("Filter")} aria-label={activeFilters ? `Filter routines (${activeFilters})` : tx("Filter routines")} data-active={activeFilters > 0}><Filter aria-hidden /></Button></PopoverTrigger>
         <PopoverContent align="end" className="task-filters-popover">
-          <FlyoutHeader className="task-filters-header"><span>Filters{activeFilters ? ` (${activeFilters})` : ""}</span>{activeFilters ? <Button variant="ghost" onClick={() => onFiltersChange?.(Object.fromEntries(routineFilterKeys.map(key => [key, []])))}>{tx("Clear")}</Button> : null}</FlyoutHeader>
+          <FlyoutHeader className="task-filters-header"><span>{tx("Filters")}{activeFilters ? ` (${activeFilters})` : ""}</span>{activeFilters ? <Button variant="ghost" onClick={() => onFiltersChange?.(Object.fromEntries(routineFilterKeys.map(key => [key, []])))}>{tx("Clear")}</Button> : null}</FlyoutHeader>
           <div className="task-filters-grid">
             {([["projects", "Project"], ["agents", "Agent"], ["statuses", "Enabled"], ["responsibleUsers", "Responsible user"], ["origins", "Source"]] as const).map(([key, title]) => {
               const selected = new Set(filters[key]);

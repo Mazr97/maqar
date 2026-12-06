@@ -62,9 +62,9 @@ export function GrokBotConnection({ companyId, agentId }: { companyId?: string; 
     {error && <p role="alert" className="text-destructive">{describeError(error).body}</p>}
     {state.data && !state.data.enabled && <p className="text-muted-foreground">{tx("Enable Grok Bot and Paperclip Runner on an authenticated public HTTPS instance.")}</p>}
     {binding?.connected ? <>
-      <p>Agent access connected. {routine?.verified && !recovering ? tx("Routine round trip verified.") : tx("Assignments require a verified routine round trip.")}</p>
-      <dl className="space-y-2 text-muted-foreground"><div><dt>{tx("Bot")}</dt><dd>{routine?.botName ?? "Not configured"}</dd></div><div><dt>{tx("Last verified exchange")}</dt><dd>{routine?.verifiedAt ? new Date(routine.verifiedAt).toLocaleString() : "Not yet verified"}</dd></div><div><dt>{tx("Last authenticated contact")}</dt><dd>{routine?.lastContactAt ? new Date(routine.lastContactAt).toLocaleString() : "Not yet observed"}</dd></div></dl>
-      {exchange && <p>Assignment delivered: {["accepted", "acknowledged"].includes(exchange.status) ? "Yes" : tx("Unconfirmed")}. Reply received: {exchange.acknowledgedAt ? "Yes" : "No"}.</p>}
+      <p>{tx("Agent access connected.")} {routine?.verified && !recovering ? tx("Routine round trip verified.") : tx("Assignments require a verified routine round trip.")}</p>
+      <dl className="space-y-2 text-muted-foreground"><div><dt>{tx("Bot")}</dt><dd>{routine?.botName ?? tx("Not configured")}</dd></div><div><dt>{tx("Last verified exchange")}</dt><dd>{routine?.verifiedAt ? new Date(routine.verifiedAt).toLocaleString() : tx("Not yet verified")}</dd></div><div><dt>{tx("Last authenticated contact")}</dt><dd>{routine?.lastContactAt ? new Date(routine.lastContactAt).toLocaleString() : tx("Not yet observed")}</dd></div></dl>
+      {exchange && <p>{tx("Assignment delivered:")} {["accepted", "acknowledged"].includes(exchange.status) ? tx("Yes") : tx("Unconfirmed")}{tx(". Reply received:")} {exchange.acknowledgedAt ? tx("Yes") : tx("No")}.</p>}
       {exchange?.status === "rejected" && <div className="space-y-2"><p>{tx("The routine rejected this delivery. Check the routine in Grok before retrying.")}</p><Button variant="outline" disabled={busy || recovering} onClick={() => retryDelivery.mutate(exchange.id)}>{tx("Retry rejected delivery")}</Button></div>}
       {!routine?.configured || replace ? <div className="space-y-3">
         <label className="block space-y-2"><span>{tx("Bot name in Grok")}</span><Input value={botName} onChange={e => setBotName(e.target.value)} maxLength={100} /></label>
@@ -84,13 +84,13 @@ export function GrokBotConnection({ companyId, agentId }: { companyId?: string; 
           <label htmlFor={pairingCodeId}>{tx("One-use pairing code")}</label>
           <div className="flex items-center gap-2">
             <Input id={pairingCodeId} type="password" autoComplete="off" readOnly value={pairing.pairingCode} onFocus={e => e.target.select()} />
-            <CopyText text={pairing.pairingCode} ariaLabel="Copy pairing code" className={buttonVariants({ variant: "outline", size: "sm" })}>{tx("Copy code")}</CopyText>
+            <CopyText text={pairing.pairingCode} ariaLabel={tx("Copy pairing code")} className={buttonVariants({ variant: "outline", size: "sm" })}>{tx("Copy code")}</CopyText>
           </div>
           <p className="text-xs text-muted-foreground">{tx("Copy this code into Paperclip’s authorization page. Keep it out of Bot chat.")}</p>
         </div>
       </>}
     </>}
-    {binding?.assignment && <div className="space-y-2"><p>{binding.assignment.status === "offered" ? "Awaiting acknowledgement" : "Working in a Paperclip work session"}</p><Button variant="outline" disabled={busy} onClick={() => stop.mutate(binding.assignment!.runId)}>{tx("Stop Paperclip work")}</Button><p className="text-xs text-muted-foreground">{tx("Revokes this session’s Paperclip authority and stops future dispatch. Remote execution may continue. Open Grok Bot to inspect it.")}</p></div>}
+    {binding?.assignment && <div className="space-y-2"><p>{binding.assignment.status === "offered" ? tx("Awaiting acknowledgement") : tx("Working in a Paperclip work session")}</p><Button variant="outline" disabled={busy} onClick={() => stop.mutate(binding.assignment!.runId)}>{tx("Stop Paperclip work")}</Button><p className="text-xs text-muted-foreground">{tx("Revokes this session’s Paperclip authority and stops future dispatch. Remote execution may continue. Open Grok Bot to inspect it.")}</p></div>}
     {recovering && <div className="space-y-3 rounded-md border border-border p-3">
       <p className="font-medium">{tx("Recovery needed")}</p><p className="text-muted-foreground">{tx("Paperclip cannot determine whether Grok is still working. Open Grok Bot, inspect this Bot and stop the old work before clearing the hold. The session must be stopped in Paperclip too.")}</p>
       <label className="flex items-start gap-2"><input type="checkbox" checked={inspected} onChange={e => setInspected(e.target.checked)} /><span>{tx("I inspected Grok and resolved the old work.")}</span></label>

@@ -17,10 +17,11 @@ interface MetricCardProps {
 export function MetricCard({ icon: Icon, value, label, description, to, onClick, appearance = "plain" }: MetricCardProps) {
   const isClickable = !!(to || onClick);
 
+  // Paperclip AR: in Arabic the number stays on the left with the icon opposite it; the label and description read from the right.
   const content = (
-    <div className="flex items-start justify-between gap-3">
+    <div className="flex items-start justify-between gap-3 rtl:flex-row-reverse">
       <div className="flex-1 min-w-0">
-        <p className={`text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums${appearance === "card" ? " text-foreground" : ""}`}>
+        <p className={`text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums rtl:text-left${appearance === "card" ? " text-foreground" : ""}`}>
           {value}
         </p>
         <p className="text-xs sm:text-sm font-medium text-muted-foreground mt-1">

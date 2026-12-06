@@ -182,20 +182,18 @@ export function IdentitiesSection({
         <h2 className="text-sm font-semibold text-foreground">{tx("GitHub identity")}</h2>
         <p className="text-sm text-muted-foreground">{tx("This agent uses this GitHub account for everyone’s work, instead of the person giving instructions.")}</p>
         <IdentityRow
-          title={github ? <span className={ANALYTICS_MASK_CLASS}>@{github.login}</span> : "Dedicated GitHub account"}
+          title={github ? <span className={ANALYTICS_MASK_CLASS}>@{github.login}</span> : tx("Dedicated GitHub account")}
           status={agentGrant?.status ?? null}
           detail={dedicatedAgent ? (
             <Link
               to={agentUrl(dedicatedAgent)}
               className="transition-colors hover:text-foreground hover:underline"
-            >
-              Used only by {dedicatedAgent.name}
-            </Link>
+            >{tx("Used only by {{name}}", { name: dedicatedAgent.name })}</Link>
           ) : tx("Dedicated to one agent")}
           actions={!agentGrant && dedicatedAgent && capabilities?.canConfigure ? (
             <Button size="sm" disabled={connectPending} onClick={() => onConnectAgent(dedicatedAgent.id)}>
               {connectPending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
-              Connect dedicated account
+              {tx("Connect dedicated account")}
             </Button>
           ) : null}
         />
@@ -242,7 +240,7 @@ export function IdentitiesSection({
               actions={capabilities?.canConnectAsCurrentUser ? (
                   <Button size="sm" disabled={connectPending} onClick={onConnectAsMe}>
                     {connectPending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
-                    Connect as me
+                    {tx("Connect as me")}
                   </Button>
                 ) : null}
             />
@@ -352,7 +350,7 @@ function GitHubConnectionSummary({
             ) : onRefreshAccess ? (
               <Button size="sm" variant="outline" disabled={refreshPending} onClick={onRefreshAccess}>
                 {refreshPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <RefreshCw aria-hidden="true" />}
-                Load GitHub configuration
+                {tx("Load GitHub configuration")}
               </Button>
             ) : null}
           </div>
@@ -375,7 +373,7 @@ function GitHubConnectionSummary({
           <p className="text-sm text-muted-foreground">{tx("Refresh access to load the current repository list.")}</p>
         )}
         {configurationUrl ? <p className="text-xs text-muted-foreground">
-          Missing an organization or repository? <a href={configurationUrl} target="_blank" rel="noreferrer" className="text-foreground hover:underline">{tx("Configure access on GitHub")}</a>, then refresh this list.
+          {tx("Missing an organization or repository?")} <a href={configurationUrl} target="_blank" rel="noreferrer" className="text-foreground hover:underline">{tx("Configure access on GitHub")}</a>{tx(", then refresh this list.")}
         </p> : null}
       </div>
     </div>
@@ -410,7 +408,7 @@ function HumanAccessCards({
   return (
     <div className="space-y-3">
       <RadioCardGroup
-        ariaLabel="Which humans can use this credential"
+        ariaLabel={tx("Which humans can use this credential")}
         value={personal ? "personal" : restricted ? "selected" : "company"}
         className="sm:grid-cols-2"
         onValueChange={(next) => {
@@ -525,7 +523,7 @@ export function AudienceDialog({
 
         <div className="space-y-3">
           <RadioCardGroup
-            ariaLabel="Who can use this identity"
+            ariaLabel={tx("Who can use this identity")}
             value={scope}
             onValueChange={(next) => setScope(next as "all" | "selected")}
             options={[
@@ -558,8 +556,7 @@ export function AudienceDialog({
           ) : null}
 
           <p className="text-xs text-muted-foreground">
-            This controls whose work can use the identity. It does not change which agents have the
-            connection.
+            {tx("This controls whose work can use the identity. It does not change which agents have the connection.")}
           </p>
 
           {error ? (
@@ -578,7 +575,7 @@ export function AudienceDialog({
             onClick={() => onSave(scope === "all" ? [] : [...selected])}
           >
             {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            Save audience
+            {tx("Save audience")}
           </Button>
         </DialogFooter>
       </DialogContent>

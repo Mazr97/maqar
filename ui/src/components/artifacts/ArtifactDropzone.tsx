@@ -74,7 +74,7 @@ export function ArtifactDropzone({ children, onUpload, enabled = true, target }:
     </div>
   ) : null;
   return (
-    <section ref={rootRef} aria-label={enabled ? "Artifact uploads" : undefined} className="relative h-full min-h-0">
+    <section ref={rootRef} aria-label={enabled ? tx("Artifact uploads") : undefined} className="relative h-full min-h-0">
       {children}
       {target && overlay ? createPortal(overlay, target) : overlay}
     </section>

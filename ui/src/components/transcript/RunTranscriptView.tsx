@@ -614,7 +614,7 @@ export function normalizeTranscript(entries: TranscriptEntry[], streaming: boole
     }
 
     if (entry.kind === "workspace_file_reference") {
-      blocks.push({ type: "event", ts: entry.ts, label: "file reference", tone: "info", text: entry.displayName, detail: entry.path });
+      blocks.push({ type: "event", ts: entry.ts, label: uiText("file reference"), tone: "info", text: entry.displayName, detail: entry.path });
       continue;
     }
 
@@ -1016,10 +1016,10 @@ function ToolDecisionDetails({ decision, compact }: { decision: ToolRunDecision 
         </div>
       )}
       <div className="mt-2 grid gap-1 font-mono text-muted-foreground sm:grid-cols-2">
-        <span>invocation {decision.invocation.id.slice(0, 8)}</span>
-        <span>audit {decision.auditEvents.length}</span>
-        {actionRequest && <span>action {actionRequest.status} {actionRequest.id.slice(0, 8)}</span>}
-        {actionRequest?.interactionId && <span>card {actionRequest.interactionId.slice(0, 8)}</span>}
+        <span>{tx("invocation {{slice}}", { slice: decision.invocation.id.slice(0, 8) })}</span>
+        <span>{tx("audit {{length}}", { length: decision.auditEvents.length })}</span>
+        {actionRequest && <span>{tx("action {{status}} {{slice}}", { status: actionRequest.status, slice: actionRequest.id.slice(0, 8) })}</span>}
+        {actionRequest?.interactionId && <span>{tx("card {{slice}}", { slice: actionRequest.interactionId.slice(0, 8) })}</span>}
       </div>
       {decision.pendingAction?.previewMarkdown && (
         <MarkdownBody className="mt-2 text-(length:--text-micro) leading-5 text-foreground/75 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
@@ -1639,9 +1639,7 @@ function TranscriptStderrGroup({
         onClick={() => setOpen((v) => !v)}
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen((v) => !v); } }}
       >
-        <span className={cn("text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-eyebrow)")}>
-          {block.lines.length} log {block.lines.length === 1 ? "line" : "lines"}
-        </span>
+        <span className={cn("text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-eyebrow)")}>{(block.lines.length === 1) ? uiText("{{length}} log line", { length: block.lines.length }) : uiText("{{length}} log lines", { length: block.lines.length })}</span>
         {open ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
       </div>
       {open && (
@@ -1676,9 +1674,7 @@ function TranscriptSystemGroup({
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen((v) => !v); } }}
       >
         <TerminalSquare className="h-3.5 w-3.5 shrink-0" />
-        <span className="text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-eyebrow)">
-          {block.lines.length} system {block.lines.length === 1 ? "message" : "messages"}
-        </span>
+        <span className="text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-eyebrow)">{(block.lines.length === 1) ? uiText("{{length}} system message", { length: block.lines.length }) : uiText("{{length}} system messages", { length: block.lines.length })}</span>
         {open ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
       </div>
       {open && (

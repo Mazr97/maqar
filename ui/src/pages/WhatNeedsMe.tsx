@@ -815,9 +815,7 @@ function ClassicWhatNeedsMe() {
               open={agingOpen}
               onToggle={() => setAgingOpen((prev) => !prev)}
             >
-              <p className="text-xs text-muted-foreground">
-                Idle past {ATTENTION_AGING_DAYS} days — kept off the desk. Keep any you still want surfaced.
-              </p>
+              <p className="text-xs text-muted-foreground">{tx("Idle past {{ATTENTION_AGING_DAYS}} days — kept off the desk. Keep any you still want surfaced.", { ATTENTION_AGING_DAYS })}</p>
               {agingItems.map((item) => (
                 <AgingItemRow
                   key={item.id}
@@ -911,12 +909,10 @@ export function DecisionBundleHeader({
   const noun = count === 1 ? "decision" : "decisions";
   return (
     <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-sm border-l-2 border-violet-500/60 bg-violet-500/5 px-3 py-1.5 text-xs">
-      <span className="font-semibold text-violet-800 dark:text-violet-200">
-        {agentName ?? tx("An agent")} proposed {count} {noun}
-      </span>
+      <span className="font-semibold text-violet-800 dark:text-violet-200">{tx("{{agentName}} proposed {{count}} {{noun}}", { agentName: agentName ?? tx("An agent"), count, noun })}</span>
       {originIssue && (originIssue.identifier || originIssue.title) && (
         <span className="text-muted-foreground">
-          {"· from "}
+          {tx("· from")}
           {originIssue.href ? (
             <a href={originIssue.href} className="hover:underline">
               {originIssue.identifier ?? originIssue.title}
@@ -927,7 +923,7 @@ export function DecisionBundleHeader({
         </span>
       )}
       {title && <span className="text-muted-foreground">· {title}</span>}
-      <span className="text-muted-foreground">· {count} pending</span>
+      <span className="text-muted-foreground">{tx("· {{count}} pending", { count })}</span>
     </div>
   );
 }
@@ -970,7 +966,7 @@ function ZeroState({ view }: { view: AttentionPersonalView }) {
       <div className="mb-4 rounded-full bg-green-500/10 p-4">
         <CheckCircle2 className="h-10 w-10 text-green-500" />
       </div>
-      <p className="text-lg font-semibold text-foreground">{view === "mine" ? "You're all caught up" : CAUGHT_UP_TEXT[view]}</p>
+      <p className="text-lg font-semibold text-foreground">{view === "mine" ? uiText("You're all caught up") : CAUGHT_UP_TEXT[view]}</p>
       <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
         <Inbox className="h-4 w-4" />
         {ZERO_STATE_DETAIL[view]}

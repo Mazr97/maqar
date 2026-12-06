@@ -73,9 +73,9 @@ export function PathInstructionsModal({
         <DialogHeader>
           <DialogTitle className="text-base">{tx("How to get a full path")}</DialogTitle>
           <DialogDescription>
-            Paste the absolute path (e.g.{" "}
+            {tx("Paste the absolute path (e.g.")}{" "}
             <code className="text-xs bg-muted px-1 py-0.5 rounded">/Users/you/project</code>
-            ) into the input field.
+            {tx(") into the input field.")}
           </DialogDescription>
         </DialogHeader>
 

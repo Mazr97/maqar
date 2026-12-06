@@ -122,7 +122,7 @@ export function IssueColumnPicker({
           title={tx("Columns")}
         >
           <Columns3 className={iconOnly ? "h-3.5 w-3.5" : "mr-1 h-3.5 w-3.5"} />
-          {!iconOnly && "Columns"}
+          {!iconOnly && tx("Columns")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-(--sz-300px) rounded-xl border-border/70 p-1.5 shadow-xl shadow-black/10">
@@ -178,7 +178,7 @@ export function IssueColumnPicker({
           className="rounded-lg px-3 py-2 text-sm"
         >
           {tx("Reset defaults")}
-          <span className="ml-auto text-xs text-muted-foreground">status, id, updated</span>
+          <span className="ml-auto text-xs text-muted-foreground">{tx("status, id, updated")}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -259,7 +259,7 @@ export function InboxIssueMetaLeading({
             "px-1.5 sm:gap-1.5 sm:px-2",
             "border-border bg-transparent",
           )}
-          title={`${subtreeLiveCount} sub-task${subtreeLiveCount === 1 ? "" : "s"} running below`}
+          title={(subtreeLiveCount === 1) ? tx("{{subtreeLiveCount}} sub-task running below", { subtreeLiveCount }) : tx("{{subtreeLiveCount}} sub-tasks running below", { subtreeLiveCount })}
         >
           <span
             className={cn(
@@ -268,9 +268,7 @@ export function InboxIssueMetaLeading({
             )}
             aria-hidden="true"
           />
-          <span className="hidden text-(length:--text-micro) font-medium text-muted-foreground sm:inline">
-            {subtreeLiveCount} live below
-          </span>
+          <span className="hidden text-(length:--text-micro) font-medium text-muted-foreground sm:inline">{tx("{{subtreeLiveCount}} live below", { subtreeLiveCount })}</span>
         </Badge>
       )}
     </>

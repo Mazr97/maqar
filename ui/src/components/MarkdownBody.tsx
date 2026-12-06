@@ -1007,7 +1007,7 @@ function MarkdownBodyImpl({
     } else if (mediaMode === "reference") {
       map.img = ({ src, alt, title }) => (
         <span data-markdown-image-reference title={title}>
-          Image: {alt || tx("Untitled image")}{src ? ` (${src})` : ""}
+          {tx("Image:")} {alt || tx("Untitled image")}{src ? ` (${src})` : ""}
         </span>
       );
     } else if (resolveImageSrc || onImageClick) {

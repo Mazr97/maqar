@@ -47,9 +47,9 @@ export const AGENT_DETAIL_NAVIGATION: ReadonlyArray<{
 ] as const;
 
 const HIDDEN_VIEW_LABELS: Partial<Record<AgentLocalDetailView, string>> = {
-  skills: "Skills",
-  tools: "Tools",
-  channels: "Channels",
+  skills: uiText("Skills"),
+  tools: uiText("Tools"),
+  channels: uiText("Channels"),
   "api-keys": uiText("API Keys"),
   revisions: uiText("Agent history"),
 };

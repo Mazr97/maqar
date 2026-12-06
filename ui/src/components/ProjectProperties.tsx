@@ -174,7 +174,7 @@ function ArchiveDangerZone({
       {archivePending ? (
         <Button size="sm" variant="destructive" disabled>
           <Loader2 className="h-3 w-3 animate-spin mr-1" />
-          {isArchive ? "Archiving..." : "Unarchiving..."}
+          {isArchive ? tx("Archiving...") : tx("Unarchiving...")}
         </Button>
       ) : confirming ? (
         <div className="flex items-center gap-2">
@@ -206,9 +206,9 @@ function ArchiveDangerZone({
           onClick={() => setConfirming(true)}
         >
           {isArchive ? (
-            <><Archive className="h-3 w-3 mr-1" />{action} project</>
+            <><Archive className="h-3 w-3 mr-1" />{action} {tx("project")}</>
           ) : (
-            <><ArchiveRestore className="h-3 w-3 mr-1" />{action} project</>
+            <><ArchiveRestore className="h-3 w-3 mr-1" />{action} {tx("project")}</>
           )}
         </Button>
       )}
@@ -440,9 +440,7 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
           <AlertDialogHeader>
             <AlertDialogTitle>{tx("Open this project to the company?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Everyone in the company will be able to discover this project. Its private tasks stay private.
-              Members who only have access through this project will lose access to those tasks.
-              Share tasks directly first if you want them to keep access.
+              {tx("Everyone in the company will be able to discover this project. Its private tasks stay private. Members who only have access through this project will lose access to those tasks. Share tasks directly first if you want them to keep access.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -774,11 +772,9 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
               <QueryErrorState error={projectEnvironmentView.error} size="inline" action="load project environments"
                 onRetry={projectEnvironmentView.retry} retrying={projectEnvironmentView.isFetching} />
             ) : (
-              <p className="text-sm">{storageEnvironmentNames.length ? storageEnvironmentNames.join(", ") : "No available environments"}</p>
+              <p className="text-sm">{storageEnvironmentNames.length ? storageEnvironmentNames.join(", ") : tx("No available environments")}</p>
             )}
-            <p className="text-xs text-muted-foreground">
-              {providerConfiguration?.displayName ?? tx("Core / local")} workspace storage was chosen when this project was created and does not change.
-            </p>
+            <p className="text-xs text-muted-foreground">{tx("{{displayName}} workspace storage was chosen when this project was created and does not change.", { displayName: providerConfiguration?.displayName ?? tx("Core / local") })}</p>
             {providerConfiguration?.error && !storagePluginUnavailable
               ? <p role="alert" className="text-xs text-destructive">{providerConfiguration.error}</p> : null}
           </div>
@@ -915,7 +911,7 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
                     {executionWorkspaceAdvancedOpen ? (
                       <div className="space-y-3">
                         <div className="text-xs text-muted-foreground">
-                          Host-managed implementation: <span className="text-foreground">{tx("Git worktree")}</span>
+                          {tx("Host-managed implementation:")} <span className="text-foreground">{tx("Git worktree")}</span>
                         </div>
 
                         <div>
@@ -1066,8 +1062,7 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
                           />
                         </div>
                         <p className="text-(length:--text-micro) text-muted-foreground">
-                          Provision runs inside the derived worktree before agent execution. Teardown is stored here for
-                          future cleanup flows.
+                          {tx("Provision runs inside the derived worktree before agent execution. Teardown is stored here for future cleanup flows.")}
                         </p>
                       </div>
                     ) : null}

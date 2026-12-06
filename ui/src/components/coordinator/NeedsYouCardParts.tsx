@@ -18,7 +18,7 @@ import { timeAgo } from "@/lib/timeAgo";
 import { DecisionCardFooter } from "@/components/DecisionCardFooter";
 import { NeedsYouPanel, NeedsYouPanelRow, needsYouCardLabel } from "./NeedsYouCardKit";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
-import { useUiText } from "../../i18n/ui-text";
+import { useUiText, uiText } from "../../i18n/ui-text";
 
 /**
  * Who is asking (PAP-775, UI2): the requester's avatar and name, agent or
@@ -37,7 +37,7 @@ export function NeedsYouRequester({ item, agentMap, userLabelMap, currentUserId 
     if (requester.id === currentUserId) return null;
     const name = userLabelMap?.get(requester.id) ?? requester.name ?? tx("A teammate");
     return <span data-attention-requester="user" className={base} title={name}>
-      <Avatar size="xs" aria-hidden="true"><AvatarFallback>{deriveInitials(name)}</AvatarFallback></Avatar><span className="truncate">from {name}</span>
+      <Avatar size="xs" aria-hidden="true"><AvatarFallback>{deriveInitials(name)}</AvatarFallback></Avatar><span className="truncate">{tx("from {{name}}", { name })}</span>
     </span>;
   }
   const agent = requester?.kind === "agent" ? agentMap.get(requester.id) : undefined;
@@ -45,7 +45,7 @@ export function NeedsYouRequester({ item, agentMap, userLabelMap, currentUserId 
   if (!name) return null;
   return <span data-attention-requester="agent" className={base} title={name}>
     <AgentAvatar agent={agent ?? { id: requester?.id, name }} name={name} size={20} />
-    <span className="truncate">from {name}</span>
+    <span className="truncate">{tx("from {{name}}", { name })}</span>
   </span>;
 }
 
@@ -89,7 +89,7 @@ export function NeedsYouAudience({ item, currentUserId, userLabelMap, onClaim, c
   return <div className="flex shrink-0 items-center gap-2 text-xs leading-4.5 text-muted-foreground" data-attention-audience={description.kind} title={responders ?? undefined}>
     {description.kind === "pool" ? <span className="inline-flex items-center gap-1"><UserRound className="size-3.5" aria-hidden="true" />{tx("No owner yet")}</span> : null}
     {description.claimable && onClaim ? <Button type="button" variant="outline" size="xs" disabled={claiming} onClick={(event) => { event.stopPropagation(); onClaim(item); }}>
-      <Hand className="h-3 w-3" />{claiming ? "Claiming…" : "Claim"}
+      <Hand className="h-3 w-3" />{claiming ? tx("Claiming…") : tx("Claim")}
     </Button> : null}
     {alternative?.kind === "assign" ? <Button asChild variant="outline" size="xs">
       <Link to={alternative.href} disableIssueQuicklook data-attention-open-to-assign onClick={(event) => event.stopPropagation()}>{tx("Open to assign")}</Link>
@@ -118,7 +118,7 @@ export function NeedsYouTaskLink({ task, short = false, onOpen }: {
   return <button type="button" data-attention-task-link title={task.title ?? undefined} onClick={() => onOpen(href)}
     className={cn("flex min-w-0 items-center gap-1.5 text-left text-(length:--text-compact) leading-5 text-muted-foreground hover:text-foreground", short ? "shrink-0" : "max-w-full")}>
     {task.status ? <StatusIcon status={task.status} size="sm" /> : null}
-    <span className="min-w-0 truncate">{task.identifier ?? "Open task"}{short || !task.title ? null : ` · ${task.title}`}</span>
+    <span className="min-w-0 truncate">{task.identifier ?? uiText("Open task")}{short || !task.title ? null : ` · ${task.title}`}</span>
     <ArrowUpRight className="size-4 shrink-0" />
   </button>;
 }
@@ -143,12 +143,12 @@ export function NeedsYouReceiptCard({ receipt, userLabelMap, onDismiss, onOpen, 
     <div className="flex items-center justify-between gap-4">
       <span className="text-xs leading-4.5 text-muted-foreground">{tx("View a request update")}</span>
       <div className="flex shrink-0 items-center gap-3 text-xs leading-4.5 text-muted-foreground">
-        <span className="inline-flex items-center gap-1"><Avatar size="xs" aria-hidden="true"><AvatarFallback>{deriveInitials(actor)}</AvatarFallback></Avatar>from {actor}</span>
+        <span className="inline-flex items-center gap-1"><Avatar size="xs" aria-hidden="true"><AvatarFallback>{deriveInitials(actor)}</AvatarFallback></Avatar>{tx("from")} {actor}</span>
         <time dateTime={receipt.createdAt} title={new Date(receipt.createdAt).toLocaleString()}>{timeAgo(receipt.createdAt)}</time>
       </div>
     </div>
     <div className="space-y-1.5">
-      <h2 className={ANALYTICS_MASK_CLASS}>{receipt.title ?? "Your request"}</h2>
+      <h2 className={ANALYTICS_MASK_CLASS}>{receipt.title ?? tx("Your request")}</h2>
       {receipt.reason ? <p className={cn("text-sm text-muted-foreground", ANALYTICS_MASK_CLASS)}>{receipt.reason}</p> : null}
     </div>
     <NeedsYouPanel>

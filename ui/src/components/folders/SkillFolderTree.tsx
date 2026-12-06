@@ -653,7 +653,7 @@ function TreeBranch({
                   <DropdownMenuItem onSelect={() => onEditFolder(folder)}>{tx("Edit color")}</DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => onMoveFolder(folder, isInMySkills ? "company" : "my")}>
                     <MoveRight className="h-3.5 w-3.5" />
-                    Move to {isInMySkills ? tx("Organization") : tx("My Skills")}
+                    {tx("Move to")} {isInMySkills ? tx("Organization") : tx("My Skills")}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem variant="destructive" onSelect={() => onDeleteFolder(folder)}>
@@ -1005,7 +1005,7 @@ export function MoveToFolderDialog({
         <div className="min-h-5 text-xs text-muted-foreground">
           {previewPath ? (
             <span>
-              Moving to <span className="font-mono text-foreground">{previewPath}</span>
+              {tx("Moving to")} <span className="font-mono text-foreground">{previewPath}</span>
             </span>
           ) : (
             <span>{tx("Pick a destination folder.")}</span>

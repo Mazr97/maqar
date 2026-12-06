@@ -49,10 +49,7 @@ export function PhotonConnectStep({
     <div className="space-y-5">
       <div className="space-y-2">
         <h1 className="text-xl font-bold">{tx("Connect iMessage Photon")}</h1>
-        <p className="text-sm text-muted-foreground">
-          Connect {agentName} to Photon Cloud. Pro supports direct messages through
-          a shared line. Dedicated numbers also support individually enabled groups.
-        </p>
+        <p className="text-sm text-muted-foreground">{tx("Connect {{agentName}} to Photon Cloud. Pro supports direct messages through a shared line. Dedicated numbers also support individually enabled groups.", { agentName })}</p>
         <p className="text-sm">
           <a
             className="underline"
@@ -75,9 +72,8 @@ export function PhotonConnectStep({
       </div>
       {repairing && (
         <p className="text-sm text-muted-foreground">
-          Reconnect keeps this project and{" "}
-          {endpoint.photonAllocation === "shared" ? "shared DM allocation" : endpoint.botExternalId ?? "dedicated number"}. Leave the secret blank
-          to reuse the saved connection.
+          {tx("Reconnect keeps this project and")}{" "}
+          {endpoint.photonAllocation === "shared" ? tx("shared DM allocation") : endpoint.botExternalId ?? tx("dedicated number")}{tx(". Leave the secret blank to reuse the saved connection.")}
         </p>
       )}
       <label className="grid gap-2 text-sm font-medium">
@@ -122,7 +118,7 @@ export function PhotonConnectStep({
       {inspection.data && (
         <fieldset className="space-y-3">
           <legend className="text-sm font-medium">
-            {inspection.data.allocation === "shared" ? tx("Shared DMs") : tx("Dedicated numbers")} in {inspection.data.projectName}
+            {inspection.data.allocation === "shared" ? tx("Shared DMs") : tx("Dedicated numbers")} {tx("in")} {inspection.data.projectName}
           </legend>
           {!inspection.data.eligible && (
             <p role="alert" className="text-sm text-destructive">
@@ -133,9 +129,7 @@ export function PhotonConnectStep({
           )}
           {inspection.data.allocation === "shared" && inspection.data.eligible && (
             <p className="text-sm text-muted-foreground">
-              Direct messages only. Enroll each test sender in your Photon project's Users page,
-              then use the number Photon assigns to that sender. Paperclip identity linking is
-              still required. Groups cannot be enabled on this channel.
+              {tx("Direct messages only. Enroll each test sender in your Photon project's Users page, then use the number Photon assigns to that sender. Paperclip identity linking is still required. Groups cannot be enabled on this channel.")}
             </p>
           )}
           {inspection.data.lines.map((line) => (

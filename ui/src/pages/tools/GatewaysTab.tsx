@@ -345,7 +345,7 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
               {tx("Cancel")}
             </Button>
             <Button type="submit" size="sm" disabled={createDisabled || !createDraft.name.trim() || !createDraft.profileId}>
-              {createGatewayMutation.isPending ? "Creating..." : tx("Create gateway")}
+              {createGatewayMutation.isPending ? tx("Creating...") : tx("Create gateway")}
             </Button>
           </div>
         </form>
@@ -514,7 +514,7 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                           !tokenDraft.expiresAt
                         }
                       >
-                        {createTokenMutation.isPending ? "Issuing..." : tx("Issue token")}
+                        {createTokenMutation.isPending ? tx("Issuing...") : tx("Issue token")}
                       </Button>
                     </div>
                   </form>
@@ -523,7 +523,7 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                 {createdToken ? (
                   <div className="space-y-2 rounded-md border border-border bg-muted/40 p-3 text-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="font-medium text-foreground">New token for {createdToken.name}</div>
+                      <div className="font-medium text-foreground">{tx("New token for {{name}}", { name: createdToken.name })}</div>
                       <Button type="button" variant="outline" size="sm" onClick={() => void copyText(createdToken.token, "Gateway bearer token")}>
                         <Copy className="mr-1.5 h-3.5 w-3.5" />
                         {tx("Copy token")}
@@ -561,14 +561,14 @@ export function GatewaysTab({ companyId }: { companyId: string }) {
                                   <span className="text-xs text-muted-foreground">
                                     {token.revokedAt ? (
                                       <>
-                                        revoked <RelativeTime value={token.revokedAt} />
+                                        {tx("revoked")} <RelativeTime value={token.revokedAt} />
                                       </>
                                     ) : token.expiresAt ? (
                                       <>
-                                        expires <RelativeTime value={token.expiresAt} />
+                                        {tx("expires")} <RelativeTime value={token.expiresAt} />
                                       </>
                                     ) : (
-                                      "no expiry"
+                                      tx("no expiry")
                                     )}
                                   </span>
                                   {!revoked ? (

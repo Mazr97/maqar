@@ -71,8 +71,7 @@ export function ChatIdentityConfirm() {
       <main className="mx-auto max-w-lg space-y-4 px-6 py-12">
         <h1 className="text-xl font-bold">{tx("This identity link is unavailable")}</h1>
         <p className="text-sm text-muted-foreground">
-          The link is invalid, expired, already used, or belongs to another
-          Paperclip organization.
+          {tx("The link is invalid, expired, already used, or belongs to another Paperclip organization.")}
         </p>
       </main>
     );
@@ -145,11 +144,7 @@ export function ChatIdentityConfirm() {
           </dd>
         </div>
       </dl>
-      <p className="text-sm text-muted-foreground">
-        Confirm only if this is your {providerNames[identity.provider]}{" "}
-        identity. Paperclip will check your current organization membership on
-        every action.
-      </p>
+      <p className="text-sm text-muted-foreground">{tx("Confirm only if this is your {{providerNames}} identity. Paperclip will check your current organization membership on every action.", { providerNames: providerNames[identity.provider] })}</p>
       {confirm.error ? (
         <p className="text-sm text-destructive">
           {tx("This link could not be confirmed. It may have expired or been revoked.")}
@@ -157,14 +152,14 @@ export function ChatIdentityConfirm() {
       ) : null}
       {identity.canConfirm === false ? (
         <div className="space-y-3">
-          <p className="text-sm">You need membership in {identity.companyName} before linking this account.</p>
+          <p className="text-sm">{tx("You need membership in {{companyName}} before linking this account.", { companyName: identity.companyName })}</p>
           {requestAccess.isSuccess ? <p role="status" className="text-sm">{tx("Access requested. An admin can approve it in Paperclip. After approval, return here to confirm; if this link expires, send the connect command in Slack again.")}</p>
             : <Button disabled={requestAccess.isPending || !identity.selfService} onClick={() => requestAccess.mutate()}>{tx("Request access")}</Button>}
           {requestAccess.error ? <p role="alert" className="text-sm text-destructive">{tx("Couldn't request access. The link may have expired. Send the connect command again and retry.")}</p> : null}
         </div>
       ) : <Button disabled={confirm.isPending} onClick={() => confirm.mutate()}>
         {confirm.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-        Confirm identity
+        {tx("Confirm identity")}
       </Button>}
     </main>
   );

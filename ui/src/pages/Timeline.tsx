@@ -409,8 +409,8 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
         }}
         options={[
           { value: "today", label: tx("Today") },
-          { value: "7d", label: "7 days" },
-          { value: "30d", label: "30 days" },
+          { value: "7d", label: tx("7 days") },
+          { value: "30d", label: tx("30 days") },
         ]}
       />
       <Input
@@ -530,9 +530,9 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
             </Card>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs text-muted-foreground">
-                {data.spans.length} run{data.spans.length === 1 ? "" : "s"} ·{" "}
-                {new Date(data.window.from).toLocaleString()} to {new Date(data.window.to).toLocaleString()}
-                {data.window.capped ? " · window capped" : ""}
+                {data.spans.length} {tx("run")}{data.spans.length === 1 ? "" : "s"} ·{" "}
+                {new Date(data.window.from).toLocaleString()} {tx("to")} {new Date(data.window.to).toLocaleString()}
+                {data.window.capped ? tx("· window capped") : ""}
               </p>
               {rangeControls}
             </div>

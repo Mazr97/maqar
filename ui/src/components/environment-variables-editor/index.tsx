@@ -33,7 +33,7 @@ import { useUiText, uiText } from "../../i18n/ui-text";
 const DEFAULT_RESERVED_PREFIXES = ["PAPERCLIP_"];
 
 const DEFAULT_HINT =
-  "Set the KEY to the env var name the process expects, for example GH_TOKEN. Choose a secret to resolve a stored value at run start. PAPERCLIP_* variables are injected automatically.";
+  uiText("Set the KEY to the env var name the process expects, for example GH_TOKEN. Choose a secret to resolve a stored value at run start. PAPERCLIP_* variables are injected automatically.");
 
 // Canonical entries for dirty comparison. Must mirror the emit semantics of
 // valueFromRows (trimmed names, incomplete refs dropped, last-writer-wins on
@@ -387,7 +387,7 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
       }
     }
     updateDraft(working);
-    toast?.pushToast({ title: tx("Imported {{n}} variable{{value}}", { n: pairs.length, value: pairs.length === 1 ? "" : "s" }), tone: "success" });
+    toast?.pushToast({ title: pairs.length === 1 ? tx("Imported 1 variable") : tx("Imported {{n}} variables", { n: pairs.length }), tone: "success" });
     return true;
   }
 
@@ -455,7 +455,7 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
       {attentionCount > 1 ? (
         <p className="inline-flex items-center gap-1.5 text-(length:--text-micro) font-medium text-amber-700 dark:text-amber-400">
           <AlertCircle className="size-3.5" />
-          {attentionCount} bindings need attention
+          {attentionCount} {tx("bindings need attention")}
         </p>
       ) : null}
 
@@ -576,8 +576,7 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
         <p className="inline-flex items-start gap-1 text-(length:--text-micro) text-muted-foreground/70">
           <UserRound className="mt-0.5 size-3 shrink-0" />
           <span>
-            User secrets resolve from the user responsible for the run. Required bindings fail until that user
-            sets their value under Secrets → My secrets.
+            {tx("User secrets resolve from the user responsible for the run. Required bindings fail until that user sets their value under Secrets → My secrets.")}
           </span>
         </p>
       ) : null}

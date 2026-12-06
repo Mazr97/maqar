@@ -59,9 +59,9 @@ export function ComposioAppSetup({ name, toolkit, connections, onClose, onBack, 
       </select>
     </div>
     {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-    {result ? <p role="status" className="text-sm text-muted-foreground">Finish connecting {name} in Composio, then return here.</p> : null}
+    {result ? <p role="status" className="text-sm text-muted-foreground">{tx("Finish connecting {{name}} in Composio, then return here.", { name })}</p> : null}
     {result?.authorizationUrl ? <Button asChild variant="outline" className="w-full">
-      <a href={result.authorizationUrl} target="_blank" rel="noopener noreferrer">Connect {name} in Composio<ExternalLink className="size-4" /></a>
+      <a href={result.authorizationUrl} target="_blank" rel="noopener noreferrer">{tx("Connect")} {name} {tx("in Composio")}<ExternalLink className="size-4" /></a>
     </Button> : null}
     <div className="flex items-center justify-between gap-2">
       <Button variant="ghost" disabled={busy} onClick={onBack ?? onClose}>{onBack ? tx("Back") : tx("Cancel")}</Button>

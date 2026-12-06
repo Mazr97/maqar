@@ -1087,17 +1087,13 @@ export function CompanyExport() {
       <div className="sticky top-0 z-10 border-b border-border bg-background px-5 py-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-4 text-sm">
-            <span className="font-medium">
-              {selectedCompany?.name ?? tx("Organization")} export
-            </span>
+            <span className="font-medium">{tx("{{name}} export", { name: selectedCompany?.name ?? tx("Organization") })}</span>
             <span className="text-muted-foreground">
-              Exporting {selectedCount.toLocaleString()} of {totalFiles.toLocaleString()} file{totalFiles === 1 ? "" : "s"}
+              {tx("Exporting")} {selectedCount.toLocaleString()} {tx("of")} {totalFiles.toLocaleString()} {tx("file")}{totalFiles === 1 ? "" : "s"}
               {selectedCount > 0 && ` (~${formatBytes(estimatedZipBytes)})`}
             </span>
             {warnings.length > 0 && (
-              <span className="text-amber-500">
-                {warnings.length} warning{warnings.length === 1 ? "" : "s"}
-              </span>
+              <span className="text-amber-500">{(warnings.length === 1) ? tx("{{length}} warning", { length: warnings.length }) : tx("{{length}} warnings", { length: warnings.length })}</span>
             )}
           </div>
           <Button
@@ -1114,7 +1110,7 @@ export function CompanyExport() {
             <Download className="mr-1.5 h-3.5 w-3.5" />
             {downloadMutation.isPending
               ? tx("Building export...")
-              : tx("Export {{value}} file{{value2}}", { value: selectedCount.toLocaleString(), value2: selectedCount === 1 ? "" : "s" })}
+              : selectedCount === 1 ? tx("Export 1 file") : tx("Export {{value}} files", { value: selectedCount.toLocaleString() })}
           </Button>
         </div>
       </div>
@@ -1225,9 +1221,7 @@ export function CompanyExport() {
                   type="button"
                   onClick={() => setTaskLimit((prev) => prev + TASKS_PAGE_SIZE)}
                   className="w-full rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:bg-accent/30 hover:text-foreground transition-colors"
-                >
-                  Show more tasks ({visibleTaskChildren} of {totalTaskChildren})
-                </button>
+                >{tx("Show more tasks ({{visibleTaskChildren}} of {{totalTaskChildren}})", { visibleTaskChildren, totalTaskChildren })}</button>
               </div>
             )}
           </div>

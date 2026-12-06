@@ -260,7 +260,7 @@ export function MakeRoutineDialog({
               onChange={(event) => setTitle(event.target.value)}
               required
               aria-label={tx("What repeats")}
-              placeholder={fresh ? "e.g. Review the investor pipeline" : undefined}
+              placeholder={fresh ? tx("e.g. Review the investor pipeline") : undefined}
             />
           </label>
 
@@ -294,7 +294,7 @@ export function MakeRoutineDialog({
               ) : null}
               {frequency === "monthly" ? (
                 <>
-                  <span className="text-muted-foreground">on day</span>
+                  <span className="text-muted-foreground">{tx("on day")}</span>
                   <NativeSelect
                     aria-label={tx("Day of the month")}
                     className="w-auto"
@@ -318,7 +318,7 @@ export function MakeRoutineDialog({
               />
             </div>
             <p className="text-xs text-muted-foreground" data-cadence-preview="">
-              {cadenceLabel}, your time ({zone}).{hint ? ` ${hint}` : ""}
+              {cadenceLabel}{tx(", your time (")}{zone}).{hint ? ` ${hint}` : ""}
             </p>
           </fieldset>
 
@@ -343,7 +343,7 @@ export function MakeRoutineDialog({
           <p className="text-xs text-muted-foreground" data-routine-filing-note="">
             {fresh ? tx("Filed under {{responsibilityTitle}}.", { responsibilityTitle: newFor!.responsibilityTitle }) : (
               <>
-                The task itself stays as it is.{" "}
+                {tx("The task itself stays as it is.")}{" "}
                 {filedUnder.length > 0
                   ? tx("The routine is filed under {{filedUnder}}, like the task.", { filedUnder: joinTitles(filedUnder) })
                   : tx("The routine is filed wherever the task is.")}
@@ -352,9 +352,7 @@ export function MakeRoutineDialog({
           </p>
 
           {create.error ? (
-            <p role="alert" className="text-sm text-destructive">
-              Couldn’t make the routine. {describeError(create.error).body}
-            </p>
+            <p role="alert" className="text-sm text-destructive">{tx("Couldn’t make the routine. {{body}}", { body: describeError(create.error).body })}</p>
           ) : null}
 
           <DialogFooter className="sm:justify-between">
