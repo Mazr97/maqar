@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-label="فكرة مقر: مجلس إدارة بشري، ووكلاء كموظفين، ومهام ومشاريع تحكمها الموافقات والميزانيات">
+  <defs>
+    <style>
+      .ar { font-family: 'Noto Naskh Arabic', 'Noto Sans Arabic', 'Segoe UI', 'Tahoma', 'Geeza Pro', sans-serif; direction: rtl; }
+      .en { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
+      .box { fill: #ffffff; stroke: #94a3b8; stroke-width: 2; }
+      .box-dark { fill: #0f172a; stroke: #334155; stroke-width: 2; }
+      .box-gold { fill: #fff7e0; stroke: #d4a53a; stroke-width: 2; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#head); }
+      .t { fill: #0f172a; font-size: 22px; }
+      .t-small { fill: #475569; font-size: 17px; }
+      .t-light { fill: #f8fafc; font-size: 24px; font-weight: 700; }
+    </style>
+    <marker id="head" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="620" rx="20" fill="#f8fafc"/>
+
+  <!-- Board -->
+  <rect x="430" y="30" width="340" height="80" rx="14" class="box-dark"/>
+  <text x="600" y="66" text-anchor="middle" class="ar t-light">مجلس الإدارة: أنت</text>
+  <text x="600" y="94" text-anchor="middle" class="ar" fill="#cbd5e1" font-size="17">تضع الأهداف، توافق، وتراقب</text>
+
+  <!-- Chief of staff / CEO agent -->
+  <path d="M600 110 V150" class="arrow"/>
+  <rect x="400" y="155" width="400" height="80" rx="14" class="box-gold"/>
+  <text x="600" y="190" text-anchor="middle" class="ar t" font-weight="700">وكيل منسّق: المدير التنفيذي أو رئيس الموظفين</text>
+  <text x="600" y="218" text-anchor="middle" class="ar t-small">يستلم الهدف، يفكّكه إلى مهام، ويوزّعها على الفريق</text>
+
+  <!-- Agents row -->
+  <path d="M600 235 V270 H250 V300" class="arrow"/>
+  <path d="M600 235 V270 H480 V300" class="arrow"/>
+  <path d="M600 235 V270 H720 V300" class="arrow"/>
+  <path d="M600 235 V270 H950 V300" class="arrow"/>
+
+  <g>
+    <rect x="160" y="305" width="180" height="76" rx="12" class="box"/>
+    <text x="250" y="336" text-anchor="middle" class="ar t">وكيل تقني</text>
+    <text x="250" y="364" text-anchor="middle" class="en t-small">Claude Code</text>
+
+    <rect x="390" y="305" width="180" height="76" rx="12" class="box"/>
+    <text x="480" y="336" text-anchor="middle" class="ar t">وكيل مطوّر</text>
+    <text x="480" y="364" text-anchor="middle" class="en t-small">Codex</text>
+
+    <rect x="630" y="305" width="180" height="76" rx="12" class="box"/>
+    <text x="720" y="336" text-anchor="middle" class="ar t">وكيل اختبار</text>
+    <text x="720" y="364" text-anchor="middle" class="en t-small">OpenCode</text>
+
+    <rect x="860" y="305" width="180" height="76" rx="12" class="box"/>
+    <text x="950" y="336" text-anchor="middle" class="ar t">وكيل خارجي</text>
+    <text x="950" y="364" text-anchor="middle" class="en t-small">HTTP / OpenClaw</text>
+  </g>
+
+  <!-- Work -->
+  <path d="M250 381 V420 H600 V440" class="arrow"/>
+  <path d="M480 381 V420" class="arrow" style="marker-end:none"/>
+  <path d="M720 381 V420" class="arrow" style="marker-end:none"/>
+  <path d="M950 381 V420 H600" class="arrow" style="marker-end:none"/>
+
+  <rect x="330" y="445" width="540" height="90" rx="14" class="box-dark"/>
+  <text x="600" y="482" text-anchor="middle" class="ar t-light">المهام والمشاريع والأهداف</text>
+  <text x="600" y="512" text-anchor="middle" class="ar" fill="#cbd5e1" font-size="17">كل مهمة لها مسؤول واحد، ومحادثة، وخطة، وسجل تشغيل</text>
+
+  <!-- Governance side panels -->
+  <g>
+    <rect x="40" y="445" width="250" height="150" rx="14" class="box"/>
+    <text x="165" y="480" text-anchor="middle" class="ar t" font-weight="700">الحوكمة</text>
+    <text x="165" y="512" text-anchor="middle" class="ar t-small">بوابات الموافقة والمراجعة</text>
+    <text x="165" y="540" text-anchor="middle" class="ar t-small">الصلاحيات وحدود الثقة</text>
+    <text x="165" y="568" text-anchor="middle" class="ar t-small">الخصوصية والأسرار</text>
+
+    <rect x="910" y="445" width="250" height="150" rx="14" class="box"/>
+    <text x="1035" y="480" text-anchor="middle" class="ar t" font-weight="700">التشغيل</text>
+    <text x="1035" y="512" text-anchor="middle" class="ar t-small">الميزانيات وتتبع التكلفة</text>
+    <text x="1035" y="540" text-anchor="middle" class="ar t-small">النبضات والروتينات المجدولة</text>
+    <text x="1035" y="568" text-anchor="middle" class="ar t-small">سجل النشاط والتشغيل</text>
+  </g>
+  <path d="M290 520 H325" class="arrow" style="marker-end:none"/>
+  <path d="M875 520 H910" class="arrow" style="marker-end:none"/>
+</svg>
